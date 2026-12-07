@@ -1,0 +1,91 @@
+{
+  "at": "2026-11-09T11:47:02.947Z",
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "status": "PASS_BOUNDED_OFFLINE_BIO_SAVE_RECOVERY",
+  "androidBuild": 131,
+  "environment": "Android 36 emulator 5570, existing ordinary adult staging member A, English/light/default font.",
+  "delivered": [
+    "One Save with both emulator radios off produces a native error instead of success; all five profile rowsets unchanged.",
+    "Exact bio draft retained and Save reenabled after dismissing the error.",
+    "Network restoration retains draft; no automatic save observed before explicit retry.",
+    "One ordinary online retry persists only profiles.bio and reopened editor shows the exact value.",
+    "Original bio restored through the app; all five profile rowsets match baseline."
+  ],
+  "checks": {
+    "databaseTablesUnchangedAfterRestoration": 119,
+    "productSourcesUnchanged": 517,
+    "sessionMetadataUnchanged": true,
+    "appIdentitiesPreserved": true,
+    "radioSettingsRestored": true,
+    "defaultNetworkAvailable": true,
+    "emulatorsLeftOpen": true
+  },
+  "limitations": [
+    "Failure before save completion while fully offline is covered, not mid-request or lost-acknowledgement failure, partial multi-table writes, new photo uploads, account switch, cold start, iOS or physical devices.",
+    "First attempt had a harness dialog-ID mismatch and restored networking before capturing the error; the bounded repeat uses the observed app-scoped alert-title ID. No application defect was inferred from the harness timeout.",
+    "Error timing includes native UI observation latency, not a precisely instrumented application response time.",
+    "Reconnect observation is bounded to this attempt; it does not prove every deferred-write timing scenario."
+  ],
+  "captures": [
+    {
+      "file": "01-editor.png",
+      "sha256": "52807f845d531afb6c181b4933b1ff7aa361893dff725d313510033af484c477"
+    },
+    {
+      "file": "02-unsaved-draft.png",
+      "sha256": "d5a65679dfacba2d2ac95e262ba829f40e6ce2a1e44634505a5a31506b47bbb9"
+    },
+    {
+      "file": "03-first-attempt-draft-retained.png",
+      "sha256": "a5a24e4972976a9f434913f355359aa361441a09b4e462ccec2ad2d0e57783bb"
+    },
+    {
+      "file": "03-observed-after-network-restore.png",
+      "sha256": "3059a4bf856ee28e5e34cd70e7f395e12e689a929ec70c66912bb901c6fbf792"
+    },
+    {
+      "file": "03-offline-save-result.png",
+      "sha256": "97c32ce779572e8843bee74324097072c38e60920d2133a1a7ad352a843a7c5c"
+    },
+    {
+      "file": "04-offline-draft-retained.png",
+      "sha256": "2694080d5ab8a32acaa0af77a2eeab635bcf7e92fe3aed860256cfceeab973f8"
+    },
+    {
+      "file": "05-reconnected-before-retry.png",
+      "sha256": "de98aaa009d80ee48c1e152504636d12afd8b1b4882f231035005651e35472d0"
+    },
+    {
+      "file": "06-explicit-retry-result.png",
+      "sha256": "5f1b0409b420e33a7adc6ec078a5b8640a4b5902c7c55dc99c9e961035eb6ec7"
+    },
+    {
+      "file": "07-reopened-after-retry.png",
+      "sha256": "992255670a67a41a537ea83a2f60ef342e0af5ba40c6f28353cf6667df5ed9c2"
+    },
+    {
+      "file": "08-original-draft.png",
+      "sha256": "7a12a86c89e7a6c0e4542f706dffd3b87af8916ca1c1dc9272c4f05f02c5590e"
+    },
+    {
+      "file": "09-original-restored.png",
+      "sha256": "99a183f4ca0dea778049c95d9993fba74522197a93d05446353584b009169b94"
+    }
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendConfigurationChanged": false,
+    "directDatabaseWrites": false,
+    "hostNetworkChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

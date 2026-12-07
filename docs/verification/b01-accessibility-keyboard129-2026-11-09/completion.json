@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-09T02:49:16.619Z",
+  "taskId": "B01",
+  "criterion": "T07",
+  "status": "NOT_ACCEPTED_INPUT_METHOD_LIMITATION",
+  "milestoneAchieved": false,
+  "scope": "Existing offline Android API 36 client 2, build 129, empty English login. No authenticated content.",
+  "basis": "https://support.google.com/accessibility/android/answer/6110948?hl=en",
+  "installedTalkBackVersion": "16.0.0.738667889",
+  "evidence": [
+    "en-login-navigation-ready.json",
+    "en-hardware-result.json",
+    "restored.json",
+    "restored-login.json"
+  ],
+  "actualObservation": {
+    "talkBackBound": true,
+    "touchExplorationEnabled": true,
+    "injectedAltRightCount": 12,
+    "injectedNavigationMovedFocus": false,
+    "hardwareAltRightCount": 1,
+    "hardwareReadbackFocus": "auth-back-welcome",
+    "activationAttempted": false
+  },
+  "limits": [
+    "No focus-order, activation, spoken-output, physical-device or whole-app accessibility acceptance.",
+    "No app defect established.",
+    "Initial notification prompts prevented those initial probes from starting. Notification access was not granted; normal Back dismissed the prompt.",
+    "One diagnostic observation failed because an empty target argument was lost across the shell. The helper now omits that optional argument; the readback then succeeded.",
+    "The hardware event was outside the observer session; unchanged readback does not prove it was handled by TalkBack."
+  ],
+  "restoration": {
+    "at": "2026-11-09T02:47:59.748Z",
+    "accessibilitySettingsRestored": true,
+    "networkRestored": true,
+    "observerUninstalled": true,
+    "firstClientPreserved": true,
+    "sourceHashesMatched": 517,
+    "sessionMetadataUnchanged": true
+  },
+  "emptyEnglishLoginRestored": true,
+  "emulatorsLeftOpen": true,
+  "unchanged": {
+    "appCode": true,
+    "backend": true,
+    "administrator": true,
+    "production": true,
+    "noEmails": true,
+    "noPurchases": true,
+    "noPublication": true,
+    "noCredentialsEntered": true
+  },
+  "nextBoundary": "Keep T07 open for a working supported input or real-device screen-reader test. Do not repeat these failed injection methods without new evidence."
+}

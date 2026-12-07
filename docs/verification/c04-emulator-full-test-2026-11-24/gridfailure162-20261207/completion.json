@@ -1,0 +1,155 @@
+{
+  "at": "2026-12-07T09:14:58.050Z",
+  "status": "PASS_SCOPED_N149_GRID_IMAGE_FAILURE_RECOVERY",
+  "caseId": "N149",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 162,
+  "candidateAfter": 163,
+  "language": "en",
+  "theme": "light",
+  "scope": "Own private photo grid on Android162 when its one controlled Storage object is missing: explicit load-failure feedback, correct detail/return and recovery once exact bytes are restored. EN/light, original A. Existing N148 success variants are retained. If a defect is reproduced, bounded diagnosis/correction and affected native aftertest only.",
+  "native": {
+    "at": "2026-12-07T09:14:58.034Z",
+    "result": "PASS_SCOPED",
+    "candidate": 163,
+    "accountAlias": "A",
+    "language": "en",
+    "theme": "light",
+    "screenPixels": [
+      1080,
+      2400
+    ],
+    "fontScale": 1,
+    "missingFileShowsFailureAndRetry": true,
+    "retryWhileMissingReturnsFailure": true,
+    "detailRemainsAccessibleWhileImageMissing": true,
+    "restoredExactBytesThenOneRetryShowsImage": true,
+    "recoveredDetailAndReturn": true,
+    "postCleanupRestartCount": 0,
+    "postCleanupGridEmpty": true,
+    "originalAStillSignedIn": true,
+    "visuallyInspected": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/missing-grid162.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/missing-grid163.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/recovered-grid163.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/recovered-detail163.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/cleanup-empty-grid.png"
+    ]
+  },
+  "diagnosis": {
+    "at": "2026-12-07T09:06:35.888Z",
+    "caseId": "N149",
+    "candidate": 162,
+    "result": "REPRODUCED",
+    "failure": "Missing controlled Storage image leaves own profile tile blank with no failure feedback or retry; exact detail displays existing Media preview unavailable.",
+    "cause": "ProfileGridPost passes no onError handler to PostImage; protected transport and detail fallback are already present.",
+    "affectedEvidence": "N148 successful photo tile path remains valid; this newly executed load-failure state was explicitly outside N148 acceptance.",
+    "scope": [
+      "B01",
+      "C04"
+    ],
+    "maxDiagnosisMinutes": 20,
+    "maxCorrectionMinutes": 35,
+    "correctionStartedAt": "2026-12-07T09:06:35.889Z",
+    "evidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/missing-grid162.xml",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/missing-grid162.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/missing-detail162-ready.xml"
+    ]
+  },
+  "resultAnalysis": "Android162 left a blank own-photo tile when its controlled Storage file was missing. Android163 displays the existing localized Media preview unavailable message and a separate Try again button while retaining the post-detail target. Retry with the file still absent returns to explicit failure. After restoring exactly the original JPEG bytes, one ordinary retry displays the photo; exact detail and return work. Cleanup and app restart yield count0/empty grid with original A signed in. All120 protected tables and auth fields match baseline.",
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx"
+  ],
+  "tests": {
+    "countRegression": {
+      "passed": 6,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/count-regression.json"
+    },
+    "profileRegression": {
+      "passed": 20,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/profile-regression.json"
+    },
+    "typecheck": {
+      "exitCode": 0,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/typecheck.txt"
+    },
+    "lint": {
+      "exitCode": 0,
+      "existingWarnings": 1,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/lint.txt"
+    },
+    "build": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/android163/build-01.json"
+  },
+  "fixture": {
+    "setup": "One authenticated-member private photo fixture; its exact Storage object was removed before native loading and restored for recovery. No production media or other user object touched.",
+    "memberBVisibleRows": 0,
+    "remainingFixturePosts": 0,
+    "remainingFixtureAssets": 0,
+    "remainingFixtureMedia": 0,
+    "remainingFixtureStorageObjects": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "adminsAdminSessionCountSchemaSchedulesPreserved": true,
+    "storageRemoved": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/storage-removed.json",
+    "storageRestored": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/storage-restored.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/cleanup.json",
+    "restoration": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/final.json"
+  },
+  "preservation": {
+    "originalAStillSignedIn": true,
+    "languageAndThemeUnchanged": true,
+    "dataPreservingUpgrade": true,
+    "newAccount": false,
+    "newAdmin": false,
+    "providerChange": false,
+    "externalCommunication": false,
+    "storeOrProductionPublication": false,
+    "priorEvidence": [
+      "N148 successful-photo variants",
+      "N147 count/text paging/geometry",
+      "N146 deletion",
+      "N118 protected media access/publication"
+    ],
+    "affectedPriorEvidence": "N148 successful-image rendering now has an error callback/key; positive EN/light photo detail/return after retry is aftertested. Other N148 variants remain delivered on162. Protected PostImage/access code, all account guards, count and pagination are unchanged."
+  },
+  "boundaries": [
+    "One native EN/light missing-file/retry/recovery case on original A at1080x2400/font1. Existing text translations reused; no new full Sorani/theme/accessibility-group acceptance.",
+    "No denied-credential/offline/fullscreen/multi-photo/concurrent media acceptance. Full S07/fulltest/M1/publication remain incomplete."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/intent.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/visual-review.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/source-binding.json",
+    "bundleBinding": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/android163/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/android163/installation.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T09:02:30Z",
+    "endedAt": "2026-12-07T09:14:58.050Z",
+    "activeMinutes": 13,
+    "totalBefore": 441,
+    "totalAfter": 454,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T09:06:35.889Z",
+    "method": "Conservative rounded session time includes remainder review, setup, native failure, one-file correction, checks/build, native aftertest, cleanup and documentation. N149 original162 failure and163 aftertest count as two executions; phases are not additional cases."
+  },
+  "planCheck": {
+    "status": "PASS",
+    "at": "2026-12-07T09:15:14.335Z",
+    "command": "pnpm plan:check",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "evidenceLinksChecked": 1518,
+    "boundary": "Plan governance only, not app readiness or publication acceptance."
+  }
+}

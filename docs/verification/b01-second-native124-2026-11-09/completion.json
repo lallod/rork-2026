@@ -1,0 +1,84 @@
+{
+  "dateLocal": "2026-11-09",
+  "timezone": "Europe/Oslo",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "TWO_MATCHING_NATIVE_CLIENTS_READY_SECOND_NORMAL_LOGIN_PENDING",
+  "acceptance": {
+    "preparationComplete": true,
+    "secondMemberLoggedInAtLastCapture": false,
+    "twoMemberJourneyPassed": false,
+    "wholeB01Accepted": false,
+    "milestoneAchieved": false
+  },
+  "firstClient": {
+    "serial": "emulator-5570",
+    "avd": "B01Google36",
+    "androidBuild": 124,
+    "visibleProfileBeforeAndAfter": "lallo.d / Lallo D / STAGING TEST A",
+    "identitySourcesSettingsNetworkAndConfigurationUnchanged": true,
+    "noLogoutResetReinstallOrInput": true
+  },
+  "secondClient": {
+    "serial": "emulator-5572",
+    "avd": "B01Client236",
+    "existingIndependentDeviceReused": true,
+    "sourceBuild": 106,
+    "targetBuild": 124,
+    "apkSha256": "88ae84119f9ad156761e291d5ae6b0a0a118496df6100ab3cb1b4a9a5ef80eba",
+    "installedBytesMatchFirstClientCandidate": true,
+    "uidPreserved": "10217",
+    "dataDirectoryInodePreserved": "352815",
+    "firstInstallTimePreserved": "2026-11-04 11:23:07",
+    "renderer": "host, launch argument only",
+    "configurationFileChanged": false,
+    "snapshotLoadedOrSaved": false,
+    "dataClearedOrSessionCopied": false,
+    "finalScreen": "Normal KurdLove Login; email/password fields empty, Sign in disabled, Google entry not activated"
+  },
+  "observations": [
+    "Only emulator-5570 was connected at the initial device read.",
+    "The existing admin browser tab displayed its login form; no login attempt was made.",
+    "The independent second client was started once with host GPU, not the previously problematic software renderer.",
+    "Android package metadata used appId rather than userId. The helper was corrected before installation.",
+    "Direct shell stat of the private data directory was denied. No bypass was attempted; Android's exposed ceDataInode package metadata was used instead.",
+    "The app initially showed a loading screen. It subsequently rendered Welcome and normal Login in the same process, without restarting or clearing data.",
+    "The loading captures were not accepted as readiness or performance evidence.",
+    "The first client's ordinary profile was visually confirmed before and after preparation."
+  ],
+  "evidence": [
+    "baseline.json",
+    "started.json",
+    "ready.json",
+    "installed.json",
+    "03-second-loaded.json",
+    "03-second-loaded.png",
+    "02-second-login.json",
+    "02-second-login.png",
+    "original-visible.json",
+    "03-original-after.png",
+    "postflight.json"
+  ],
+  "supersedes": {
+    "evidence": "docs/verification/b01-two-native-2026-11-04/completion.json",
+    "portion": "Second-client build 106 and previous software-renderer launch state only",
+    "preserves": "Normal second-member login requirement and all unverified two-member acceptance criteria"
+  },
+  "boundaries": {
+    "credentialsReadEnteredOrSubmitted": false,
+    "googleProviderPromptRepeated": false,
+    "newAccounts": false,
+    "applicationOrBackendSourceChanged": false,
+    "databaseTestRun": false,
+    "privateExportRead": false,
+    "emailPurchaseProductionOrPublication": false,
+    "bothEmulatorsLeftOpen": true
+  },
+  "resume": "Complete normal login for the already approved ordinary test account B in B01Client236:5572. Verify both visible member identities before the existing B01 two-member sequence. Do not copy credentials or sessions, use the administrator as a member, or repeat preparation while these clients remain available.",
+  "limitations": [
+    "Preparation is not match, chat, story, private-image, moderation, account-switch or notification acceptance.",
+    "No full performance, resource, physical-device or iOS acceptance.",
+    "No new database fingerprint assertion is made by this preparation-only packet.",
+    "TalkBack's separately documented Windows-capture limitation remains open."
+  ]
+}

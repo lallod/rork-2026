@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "H09"
+  ],
+  "date": "2026-11-24",
+  "recordedAt": "2026-11-24T21:31:47.581Z",
+  "status": "WINDOWS_CONFIRMED_MAC_XCODE_PREREQUISITE_REMAINS_UNAVAILABLE",
+  "authority": {
+    "question": "Er både en Mac med Xcode og en Apple-utviklerkonto faktisk tilgjengelige for KurdLove nå?",
+    "answer": "nei, windows",
+    "source": "Direct owner reply in this chat"
+  },
+  "facts": {
+    "workingPlatform": "Windows",
+    "macXcodeEnvironmentProvided": false,
+    "appleDeveloperAccountStatus": "Not independently established by this reply",
+    "physicalIphoneOrAndroidAvailability": "Not established by this reply"
+  },
+  "scope": {
+    "blockedPortion": "Existing Mac/Swift/Foundation and iOS build/signing prerequisites under H09, with B05/C04/C06 retaining their criteria.",
+    "existingAndroidAndWebEvidencePreserved": true,
+    "nativeObservationRemainsParked": true,
+    "noAlternativeProviderOrCloudBuildAuthorized": true
+  },
+  "resumption": {
+    "responsible": "Owner or existing authorized provider makes actual Mac/Xcode and permitted iOS signing access available.",
+    "doNotRepeatAvailabilityQuestionWithoutReportedChange": true
+  },
+  "changes": {
+    "productCode": 0,
+    "builds": 0,
+    "providerChanges": 0,
+    "purchases": 0,
+    "publication": 0
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "changedRemainders": [
+      "H09"
+    ],
+    "statusesAndDeliveredColumnsPreserved": true,
+    "lockedScopeBytesPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "570237e093790ea29b09bedc59c12e7ab1a97d864aefb0cdce5fa0976c9897a4",
+    "planAfterSha256": "3d6a95e41842dd1deca386d6cc7a98879ba02048d108ad1ef58b393c7b9fa01d",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40,
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "checkScope": "Plan governance, not app readiness."
+  }
+}

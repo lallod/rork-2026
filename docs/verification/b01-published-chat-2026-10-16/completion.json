@@ -1,0 +1,54 @@
+{
+  "date": "2026-10-16",
+  "taskIds": ["B01", "H04"],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "result": "PASS_PUBLISHED_MEMBER_B_ENDED_CHAT_AND_LOGOUT_BOUNDARY",
+  "origin": "https://kurdlove-beta.pages.dev",
+  "deployment": "9325d275-8324-4a82-84e9-b831c28e07a0",
+  "candidateSha256": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e",
+  "sourceCountUnchanged": 440,
+  "scope": "Independent remaining published-web acceptance while owner password entry is pending. Existing ended match is not recreated or changed.",
+  "authentication": "Ordinary Google UI, existing owner-approved adult test member B and existing grant. No administrator or recovery session used for member access.",
+  "observations": [
+    "Google login returned to the published member feed.",
+    "Messages showed zero new matches, zero pending requests and No conversations yet.",
+    "Old pair route showed Match ended and This conversation is no longer available at 390x844.",
+    "No message rows, private images, composer, input, attachment or call controls were rendered.",
+    "Fresh reload at 320x740 preserved the ended state. No horizontal overflow; screenshot reviewed.",
+    "Open Messages returned to /messages and the visible No conversations yet state.",
+    "Ordinary Settings > Log Out > confirmation returned to /welcome.",
+    "The same old pair URL after logout returned to /welcome without composer or member navigation.",
+    "The separate owner recovery tab still showed Secure link verified, with password submission pending. No password field was read, filled or submitted."
+  ],
+  "viewportChecks": [
+    {"width":390,"height":844,"scrollWidth":390,"images":0,"composer":false,"messageInputs":0,"messageRows":0,"callControls":0},
+    {"width":320,"height":740,"scrollWidth":320,"images":0,"composer":false,"afterReload":true}
+  ],
+  "preservation": {
+    "profiles": 3,
+    "messages": 6,
+    "admins": 1,
+    "matchStillEnded": true,
+    "blocks": 0,
+    "existingRequestStillDeclined": true,
+    "profileMessagesRequestsAndSecurityUnchanged": true,
+    "memberBSessionsAfterLogout": 0,
+    "adminSessions": 0,
+    "memberARecoverySessions": 1,
+    "productCodeChanged": false,
+    "backendChanged": false,
+    "publication": false,
+    "passwordChangedByAgent": false
+  },
+  "cleanup": {"testTabClosed":true,"viewportReset":true,"recoveryTab31MarkedHandoff":true,"localServerStarted":false},
+  "probeNotes": [
+    "An initial read-only request query used recipient_id; corrected to the existing receiver_id column before the baseline. No database mutation occurred.",
+    "The initial return locator matched hidden and visible navigation-stack copies. The visible locator confirmed the result; this was an automation ambiguity, not an app defect."
+  ],
+  "remaining": [
+    "Owner password entry, confirmation and submission followed by completion/logout/login acceptance remains pending.",
+    "Published ended-chat acceptance for member A is not claimed by this member-B run. Earlier local two-member and server role/HTTP evidence remains valid.",
+    "Native unmatch, pre-unmatch issued media links, natural recovery expiry/interruption and other existing B01/H04 boundaries remain open."
+  ]
+}

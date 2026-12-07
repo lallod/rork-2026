@@ -1,0 +1,350 @@
+{
+  "taskId": "H07",
+  "recordedAt": "2026-10-18T15:13:07Z",
+  "status": "LOCAL_WEBHOOK_FIXES_VERIFIED_PROVIDER_LOGIN_PENDING",
+  "ownerDecision": "owner-decision.json",
+  "scope": "Existing RevenueCat handler and payment regression checks only; local execution with synthetic signed payloads.",
+  "affectedPriorEvidence": {
+    "path": "docs/payment-preactivation-hardening-report-2026-08-02.md",
+    "reason": "Eight reproduced handler-validation groups failed. This reopens only the affected HTTP input/refund boundary, not the delivered SQL ordering or account-isolation portions.",
+    "preserved": [
+      "Existing service RPC contract and SQL ledger/ordering implementation",
+      "Existing native account-isolation and server-authoritative membership implementation"
+    ]
+  },
+  "before": {
+    "command": "node scripts/payment-webhook-contract-check.cjs",
+    "exitCode": 1,
+    "result": {
+      "taskId": "H07",
+      "checkedAt": "2026-10-18T15:05:53.077Z",
+      "sourcePath": "supabase/functions/payment-webhook/index.ts",
+      "sourceSha256": "6c4e7c8956b258e4aa94dfdfc9c9370f34b97b8697ab06667ca481bf58b7f0ab",
+      "status": "REPRODUCED_HANDLER_FINDINGS",
+      "passed": 17,
+      "total": 25,
+      "checks": [
+        {
+          "name": "GET and OPTIONS never enter the billing ledger",
+          "status": "PASS"
+        },
+        {
+          "name": "All four security settings are required",
+          "status": "PASS"
+        },
+        {
+          "name": "Unknown configured environments cannot become production transactions",
+          "status": "FAIL",
+          "detail": "Expected values to be strictly equal:\n\n200 !== 503\n"
+        },
+        {
+          "name": "Missing and incorrect authorization are rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "Missing, malformed and wrong-secret signatures are rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "Tampered raw JSON is rejected before parsing or persistence",
+          "status": "PASS"
+        },
+        {
+          "name": "Old and future signatures outside five minutes are rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "A newly signed retry may carry an older event timestamp",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid JSON and missing/non-object events are rejected",
+          "status": "FAIL",
+          "detail": "Expected values to be strictly equal:\n\n200 !== 400\n"
+        },
+        {
+          "name": "A missing event type is not treated as a future supported event",
+          "status": "FAIL",
+          "detail": "Expected values to be strictly equal:\n\n200 !== 400\n"
+        },
+        {
+          "name": "TEST, PRODUCT_CHANGE and future types cannot unlock membership",
+          "status": "PASS"
+        },
+        {
+          "name": "App, store and environment boundaries remain enforced",
+          "status": "PASS"
+        },
+        {
+          "name": "Stable event, transaction and member identifiers are required",
+          "status": "PASS"
+        },
+        {
+          "name": "Nonpositive or noninteger event timestamps never reach SQL",
+          "status": "FAIL",
+          "detail": "Expected values to be strictly equal:\n\n200 !== 400\n"
+        },
+        {
+          "name": "Invalid or missing purchase dates cannot throw or silently become now",
+          "status": "FAIL",
+          "detail": "Invalid time value"
+        },
+        {
+          "name": "Malformed expiration values cannot become an unlimited entitlement",
+          "status": "FAIL",
+          "detail": "Invalid time value"
+        },
+        {
+          "name": "Provider-supported null expiry for a non-renewing purchase is preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "Apple renewal may be charged before the next period starts",
+          "status": "PASS"
+        },
+        {
+          "name": "Negative provider refund amounts retain their nonzero magnitude",
+          "status": "FAIL",
+          "detail": "Expected values to be strictly equal:\n\n0 !== 999\n"
+        },
+        {
+          "name": "Malformed and overflowing prices are rejected instead of coerced",
+          "status": "FAIL",
+          "detail": "Expected values to be strictly equal:\n\n200 !== 400\n"
+        },
+        {
+          "name": "Unknown price remains unknown and a free trial remains zero",
+          "status": "PASS"
+        },
+        {
+          "name": "Apple and Google purchases enter only the ordered server RPC",
+          "status": "PASS"
+        },
+        {
+          "name": "Lifecycle status mapping preserves cancellation, pause and expiration",
+          "status": "PASS"
+        },
+        {
+          "name": "Duplicate and stale RPC receipts are returned without client-side replay logic",
+          "status": "PASS"
+        },
+        {
+          "name": "Database rejection cannot return a successful purchase acknowledgment",
+          "status": "PASS"
+        }
+      ],
+      "limits": [
+        "Actual TypeScript handler with real HMAC and Request/Response; imports and RPC are isolated fixtures.",
+        "No network, provider account, database writes, deployed functions, live credentials or charges.",
+        "Not proof of SQL concurrency, RevenueCat delivery, store purchase/restore or physical-device acceptance."
+      ]
+    }
+  },
+  "after": {
+    "command": "node scripts/payment-webhook-contract-check.cjs",
+    "exitCode": 0,
+    "result": {
+      "taskId": "H07",
+      "checkedAt": "2026-10-18T15:06:49.433Z",
+      "sourcePath": "supabase/functions/payment-webhook/index.ts",
+      "sourceSha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+      "status": "LOCAL_HANDLER_PASS",
+      "passed": 25,
+      "total": 25,
+      "checks": [
+        {
+          "name": "GET and OPTIONS never enter the billing ledger",
+          "status": "PASS"
+        },
+        {
+          "name": "All four security settings are required",
+          "status": "PASS"
+        },
+        {
+          "name": "Unknown configured environments cannot become production transactions",
+          "status": "PASS"
+        },
+        {
+          "name": "Missing and incorrect authorization are rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "Missing, malformed and wrong-secret signatures are rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "Tampered raw JSON is rejected before parsing or persistence",
+          "status": "PASS"
+        },
+        {
+          "name": "Old and future signatures outside five minutes are rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "A newly signed retry may carry an older event timestamp",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid JSON and missing/non-object events are rejected",
+          "status": "PASS"
+        },
+        {
+          "name": "A missing event type is not treated as a future supported event",
+          "status": "PASS"
+        },
+        {
+          "name": "TEST, PRODUCT_CHANGE and future types cannot unlock membership",
+          "status": "PASS"
+        },
+        {
+          "name": "App, store and environment boundaries remain enforced",
+          "status": "PASS"
+        },
+        {
+          "name": "Stable event, transaction and member identifiers are required",
+          "status": "PASS"
+        },
+        {
+          "name": "Nonpositive or noninteger event timestamps never reach SQL",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid or missing purchase dates cannot throw or silently become now",
+          "status": "PASS"
+        },
+        {
+          "name": "Malformed expiration values cannot become an unlimited entitlement",
+          "status": "PASS"
+        },
+        {
+          "name": "Provider-supported null expiry for a non-renewing purchase is preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "Apple renewal may be charged before the next period starts",
+          "status": "PASS"
+        },
+        {
+          "name": "Negative provider refund amounts retain their nonzero magnitude",
+          "status": "PASS"
+        },
+        {
+          "name": "Malformed and overflowing prices are rejected instead of coerced",
+          "status": "PASS"
+        },
+        {
+          "name": "Unknown price remains unknown and a free trial remains zero",
+          "status": "PASS"
+        },
+        {
+          "name": "Apple and Google purchases enter only the ordered server RPC",
+          "status": "PASS"
+        },
+        {
+          "name": "Lifecycle status mapping preserves cancellation, pause and expiration",
+          "status": "PASS"
+        },
+        {
+          "name": "Duplicate and stale RPC receipts are returned without client-side replay logic",
+          "status": "PASS"
+        },
+        {
+          "name": "Database rejection cannot return a successful purchase acknowledgment",
+          "status": "PASS"
+        }
+      ],
+      "limits": [
+        "Actual TypeScript handler with real HMAC and Request/Response; imports and RPC are isolated fixtures.",
+        "No network, provider account, database writes, deployed functions, live credentials or charges.",
+        "Not proof of SQL concurrency, RevenueCat delivery, store purchase/restore or physical-device acceptance."
+      ]
+    }
+  },
+  "fixes": [
+    "Reject unknown configured environments instead of mapping an accepted unknown environment to production.",
+    "Reject array events, missing event types and blank identity fields before the service RPC.",
+    "Reject invalid/nonpositive/fractional/missing dates without throwing or silently substituting the current time.",
+    "Allow explicit null expiry for provider-supported non-renewing transactions, not malformed or missing expiry.",
+    "Preserve legitimate Apple renewal dates that start after the webhook event.",
+    "Store signed negative refund amounts as a nonzero positive magnitude with refunded status; retain the original provider price in metadata.",
+    "Reject malformed, nonfinite, negative non-refund and database-integer-overflow amounts."
+  ],
+  "regression": {
+    "command": "pnpm active-app:payment-check",
+    "exitCode": 0,
+    "existingAccountSafetyChecks": {
+      "passed": 26,
+      "total": 26
+    },
+    "newWebhookGroups": {
+      "passed": 25,
+      "total": 25
+    },
+    "existingStaticIntegrityChecks": "PASS",
+    "note": "The script now runs both behavior checks. Existing unrelated working-tree changes were preserved."
+  },
+  "types": {
+    "command": ".\\tmp\\b01-deno-1.46.3\\deno.exe check --no-config --no-lock supabase/functions/payment-webhook/index.ts",
+    "exitCode": 0,
+    "earlierRestrictedAttempt": {
+      "command": ".\\tmp\\b01-deno-1.46.3\\deno.exe check --no-remote supabase/functions/payment-webhook/index.ts",
+      "result": "The no-remote option rejected the esm.sh Supabase dependency. The subsequent normal type check passed; this was not an application failure."
+    }
+  },
+  "sourceSha256": {
+    "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+    "scripts/payment-webhook-contract-check.cjs": "f1bdf04bc2f588d181de7d895ed42cf1cc4b4f6b7fd4b8be32809c49ccf99c07",
+    "scripts/active-app-payment-integrity-check.cjs": "5ef99bce87363fb267513a9ec0d38b680617d88d641edb2fe6ae404bf2e411a8",
+    "scripts/membership-account-safety-check.cjs": "90e2f481dabb2fef1bd9a122f1dff3647c315f14819306cbf4fb425e49281b86",
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "0bb44d40e961869aec35e1c2ec00c6c822cd5f4692114c59b64a8e945a0e3fff",
+    "rork-2026-main/expo/lib/api/membership.ts": "5afdd49bbaa1e176976a7f6a88ffc709907825128c2c675f954baa4491e682cf"
+  },
+  "providerAccess": {
+    "observedOn": "2026-10-18",
+    "url": "https://app.revenuecat.com/login",
+    "status": "NORMAL_PASSWORD_SIGN_IN_REQUIRED",
+    "observation": "The project email was submitted once; RevenueCat displayed the Password field. No authenticated dashboard was reached.",
+    "accountExistence": "Not inferred from the generic login flow.",
+    "passwordEntered": false,
+    "passwordResetRequested": false,
+    "accountCreated": false,
+    "termsAccepted": false,
+    "providerConfigurationVerified": false,
+    "keysCreatedOrRead": false
+  },
+  "primarySources": [
+    {
+      "url": "https://www.revenuecat.com/docs/integrations/webhooks",
+      "supports": "Raw-body HMAC signatures, five-minute freshness, and retries using newly generated signatures."
+    },
+    {
+      "url": "https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields",
+      "supports": "Negative refund prices, nullable non-renewing expiry, and Apple renewal period-start timestamps."
+    },
+    {
+      "url": "https://www.revenuecat.com/docs/integrations/webhooks/sample-events",
+      "supports": "Provider event field formats used for local synthetic fixtures."
+    },
+    {
+      "url": "https://www.revenuecat.com/docs/test-and-launch/sandbox",
+      "supports": "RevenueCat Test Store is a separate preliminary test route, not physical Apple/Google store acceptance."
+    }
+  ],
+  "unchanged": {
+    "deployedFunctions": true,
+    "databaseMigrations": true,
+    "remoteAccountsAndKeys": true,
+    "paymentFeatureFlag": true,
+    "production": true,
+    "lockedScopeAndTaskIds": true
+  },
+  "limits": [
+    "No real purchase, card, charge, publication or deployment.",
+    "HTTP Request/Response and HMAC are real; CORS imports, service client and RPC responses are fixtures. No payment-handler network call or database write occurred.",
+    "Duplicate/stale results are mocked RPC receipts, not new SQL concurrency evidence.",
+    "No actual RevenueCat webhook delivery, entitlement verification, store purchase/restore, or T17 physical-device acceptance.",
+    "TEST_STORE is rejected by the existing Apple/Google provider boundary; it must not be disguised as APP_STORE or PLAY_STORE.",
+    "Final products, prices, benefits and provider/store configuration remain open under H07. Premium selection must not be asked again.",
+    "B01 provider moderation remains separate and was not polled again."
+  ]
+}

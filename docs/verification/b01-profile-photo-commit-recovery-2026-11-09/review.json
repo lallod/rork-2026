@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-09T18:19:04.440Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_LOCAL_COMMIT_ACK_RECOVERY",
+  "reproduced": "The actual photo replacement function throws after a simulated committed RPC loses its response. It also accepted malformed responses of the expected length without checking the requested paths, order or primary flag.",
+  "fix": "Validate the complete commit acknowledgement. On an error, thrown response or incomplete acknowledgement, make one read of active profile photos through the captured account client, filtered by owner and ordered by sort_order. Accept only an exact path/order/primary match; otherwise retain the error and never compensate a potentially committed operation.",
+  "controls": {
+    "passed": 295,
+    "newRecoveryCases": 26,
+    "beforeRecoveryCases": {
+      "passed": 2,
+      "failed": 24,
+      "notDistinctProductDefects": true
+    },
+    "typecheck": true,
+    "focusedLint": true,
+    "packageScriptIntegrity": true,
+    "sourceHashesVerified": true,
+    "regressionRegistered": true
+  },
+  "productDelta": [
+    {
+      "file": "lib/supabase/profilePhotos.ts",
+      "before": "2c9b469156bf4b709f077c2cf059d2fcdc36d5dd592644ea9de4f807caea261b",
+      "after": "4d825bbe1d82136bf97b4ae1b12c83ed192ca42d250631f76386aab5a21e666d"
+    }
+  ],
+  "compatibility": "The existing atomic RPC migration returns storage_path, sort_order and is_primary. No RPC, table, policy, permission or server flag is modified.",
+  "limitations": [
+    "Controlled source execution with API fixtures is not a native network-loss test.",
+    "Installed Android 136/129 is unchanged; this correction is not yet in an installed candidate.",
+    "If readback is unavailable, the function deliberately remains uncertain. A later explicit retry with local draft URIs is not made idempotent by this correction.",
+    "Lost acknowledgement before the final commit, signing-URL failure, process death, multiple partial uploads and full account-switch acceptance remain open.",
+    "No physical Android, iOS or overall B01/M1 acceptance."
+  ],
+  "boundaries": {
+    "nativeTestRun": false,
+    "deviceChanged": false,
+    "newBuild": false,
+    "backendChanged": false,
+    "productionChanged": false,
+    "adminChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

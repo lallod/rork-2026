@@ -1,0 +1,53 @@
+{
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "result": "LOCAL_OVERLAPPING_HANDLER_SQL_DELIVERY_VERIFIED",
+  "reason": "Continue the existing duplicate/out-of-order/server-chain criterion while native UI capture is blocked. Previous SQL evidence explicitly excluded independent-session concurrency; no full app scan or new feature scope.",
+  "evidence": {
+    "newChecks": "docs/verification/h07-concurrency-2026-10-19/results-retry.json",
+    "adapterRegression": "docs/verification/h07-concurrency-2026-10-19/sequential-adapter-regression.json",
+    "concurrencyCleanup": "docs/verification/h07-concurrency-2026-10-19/results-retry.json.cleanup.json",
+    "regressionCleanup": "docs/verification/h07-concurrency-2026-10-19/sequential-adapter-regression.json.cleanup.json",
+    "initialAttemptCleanup": "docs/verification/h07-concurrency-2026-10-19/results.json.cleanup.json",
+    "previousSequentialAcceptance": "docs/verification/h07-premium-2026-10-18/local-database-results.json"
+  },
+  "delivered": [
+    "Six new overlapping delivery groups passed against actual payment SQL on disposable PostgreSQL 16.13 bound to 127.0.0.1.",
+    "Two distinct writer backend PIDs were observed waiting on the real advisory lock before it was released; partial state remained absent while blocked.",
+    "Duplicate delivery persisted one payment, one receipt, one event and one membership result.",
+    "Purchase followed by a newer refund ended inactive with payment/refund records; newer refund followed by a delayed purchase retained the refund and recorded the stale-event rejection.",
+    "A concurrent claim on the same transaction by a second synthetic account was rejected with no ownership change or partial rows.",
+    "Injected pre-commit failure rolled back the first transaction; the waiting retry applied once. This injection is not an actual network disconnect or process termination.",
+    "An unrelated subscription committed while the first subscription's advisory lock was still held, demonstrating that this lock is not global.",
+    "Eleven sequential regression groups passed because the shared test adapter was changed; previous product acceptance was not reopened.",
+    "All disposable clusters, including the stopped initial setup attempt, were confirmed stopped and removed."
+  ],
+  "implementation": {
+    "modified": ["scripts/admin-language-draft-concurrency-check.ps1", "scripts/payment-webhook-database-check.cjs"],
+    "added": ["scripts/payment-webhook-concurrency-cases.cjs"],
+    "selection": "payment-webhook-concurrency selects only the six new groups; existing payment-webhook keeps the sequential suite.",
+    "productFixRequired": false,
+    "unchangedProductSourceCount": 7,
+    "productBaseline": "docs/verification/h07-premium-2026-10-18/local-database-results.json",
+    "baselineComparison": "All seven handler/SQL source hashes match the prior delivery. Test-tool hashes changed as recorded in the new evidence; sources remained unchanged during both runs."
+  },
+  "attempts": [
+    { "kind": "sandboxed setup", "result": "initdb restricted-token error 87; no checks executed; cleanup retained" },
+    { "kind": "scoped local retry", "result": "6/6 concurrency groups passed" },
+    { "kind": "changed-adapter regression", "result": "11/11 sequential groups passed" }
+  ],
+  "boundaries": [
+    "Real TypeScript handler, HMAC, HTTP Request/Response objects and PostgreSQL transactions; imported Supabase client and transport remain an isolated adapter.",
+    "Synthetic APP_STORE-labelled test fixtures are confined to the disposable local database, not relabelled RevenueCat Test Store events or live provider evidence.",
+    "New concurrency groups exercise the Apple-normalized chain; prior sequential tests cover both Apple and Google. This is not both-store concurrent delivery certification.",
+    "Minimal fixture auth/profile helpers, not full hosted Supabase Auth/RLS or actual provider webhook delivery.",
+    "Account-owner check covers an existing same-transaction identity, not all restore/transfer or cross-store/cross-subscription cases.",
+    "No native SDK/runtime, physical-device, real-store, full member-app or T17 acceptance."
+  ],
+  "changesNotMade": ["Member app", "Payment handler", "Database migrations", "Live Supabase", "RevenueCat settings", "API keys", "Feature flags", "MFA", "Gmail", "Real purchases", "Cards", "Deployment", "Publication"],
+  "remaining": [
+    "Supported native screen capture and the bounded SDK test in the existing installed probe; unchanged capture retries and rebuilding are not needed.",
+    "Actual authorized provider/member-app/server delivery, pending/expiry/refund/restore and store-specific acceptance remain open.",
+    "Final prices, exact Apple/Google products and benefits, real store configuration and T17 stay open under H07."
+  ]
+}

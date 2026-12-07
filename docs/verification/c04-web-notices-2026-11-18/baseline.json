@@ -1,0 +1,47 @@
+{
+  "format": "kurdlove.c04-web-notice-packaging.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "at": "2026-11-18T00:17:37.435Z",
+  "mode": "baseline",
+  "result": "MISSING_WEB_NOTICE_REPRODUCED",
+  "results": [
+    {
+      "name": "Existing successful Pages packaging omits Android notice payload",
+      "result": "REPRODUCED",
+      "buildExit": 0
+    }
+  ],
+  "inputs": [
+    {
+      "file": "scripts/build-kurdlove-beta-pages.cjs",
+      "sha256": "1d9ea654d3cffc6c1aef0113f97658c0084642675d50590c2d2372240cef1d13"
+    },
+    {
+      "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+      "sha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/source-candidate.json",
+      "sha256": "0b2405b56673b6ddbde1bf054877ca3600fe329964f20aacc28253999f9cb241"
+    }
+  ],
+  "retainedCandidate": "05c6ea0510974e0ab0b81a2f1d3a13903bd23492",
+  "androidCandidateUnchanged": true,
+  "limits": [
+    "No current-candidate web build or hosted deployment acceptance.",
+    "No IPA or physical iOS acceptance.",
+    "Existing notice payload is not full license clearance; unresolved license/terms and platform-specific contents remain open."
+  ],
+  "boundaries": {
+    "production": false,
+    "upload": false,
+    "purchase": false,
+    "email": false,
+    "providerAccess": false,
+    "appUserJourneysRepeated": 0,
+    "newUserJourneysApproved": []
+  }
+}

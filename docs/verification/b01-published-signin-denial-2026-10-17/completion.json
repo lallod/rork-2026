@@ -1,0 +1,120 @@
+{
+  "date": "2026-10-17",
+  "timeZone": "Europe/Oslo",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PUBLISHED_MEMBER_SIGNIN_DENIAL_AND_GOOGLE_RECOVERY_PASSED",
+  "candidate": {
+    "url": "https://kurdlove-beta.pages.dev",
+    "supabaseProject": "jajzwkfwuoxkvisvznet",
+    "deployment": "9325d275-8324-4a82-84e9-b831c28e07a0",
+    "artifactSha256": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e",
+    "productSourcesUnchanged": 440
+  },
+  "scope": {
+    "member": "Approved ordinary staging member B",
+    "credentialSubmitted": "One deliberately invalid fixture value, not a real credential. No new password or account credential was created or changed.",
+    "passwordLoginSubmissions": 1,
+    "realGoogleSignInAfterDenial": true,
+    "existingGoogleGrantOnly": true,
+    "adminUsed": false
+  },
+  "observed": [
+    {
+      "at": "2026-10-16T22:42:30.909Z",
+      "route": "/auth",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "documentWidth": 390,
+      "status": "Invalid login credentials",
+      "memberNavigationPresent": false,
+      "retryEnabled": true,
+      "googleEnabled": true
+    },
+    {
+      "at": "2026-10-16T22:43:08.291Z",
+      "route": "/auth",
+      "viewport": {
+        "width": 320,
+        "height": 740
+      },
+      "documentWidth": 320,
+      "status": "Invalid login credentials",
+      "memberNavigationPresent": false,
+      "scrolledToErrorAndActions": true
+    }
+  ],
+  "acceptance": {
+    "emptyFormSubmitDisabled": true,
+    "filledFormSubmitEnabled": true,
+    "actualServerAuthenticationRejected": true,
+    "denialCreatedNoMemberBSession": true,
+    "genericErrorWithoutAccountDetails": true,
+    "errorLayoutVisuallyReviewedAt390And320": true,
+    "googleAuthenticationSucceededAfterDenial": true,
+    "sameFictionalMemberBProfileOpened": true,
+    "denialMessageAbsentAfterSuccessfulAuthentication": true,
+    "ordinaryLogoutReachedWelcome": true,
+    "noMemberNavigationAfterLogout": true
+  },
+  "databaseEvidence": [
+    "before.json",
+    "denied.json",
+    "signed-in.json",
+    "final.json"
+  ],
+  "sessions": {
+    "before": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "afterDenial": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "afterGoogle": {
+      "A": 1,
+      "B": 1,
+      "admin": 0
+    },
+    "final": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    }
+  },
+  "preservation": {
+    "profiles": 3,
+    "messages": 6,
+    "profileMessagesRequestsAndSecurityUnchanged": true,
+    "singleAdministratorPreserved": true,
+    "memberARecoveryTabUntouched": true,
+    "memberARecoverySessionPreserved": true,
+    "noPasswordChange": true,
+    "noAccountDeletion": true,
+    "noProductOrBackendChange": true,
+    "noPublication": true,
+    "noScopeExpansion": true,
+    "testTabClosed": true,
+    "viewportOverrideReset": true
+  },
+  "evidenceHandling": {
+    "screenshots": "Inline screenshots at 390 and 320 were visually reviewed; no local screenshot files saved.",
+    "credentialNotRetainedInEvidence": true,
+    "queryOrSessionSecretsNotRead": true
+  },
+  "boundaries": [
+    "Existing ordinary Google test account B was used. This is one real rejected email/password submission, not successful password authentication or full recovery acceptance.",
+    "No brute-force, enumeration, rate-limit, selected-Google-account denial, natural expired email, native or physical-device acceptance is claimed.",
+    "The successful post-denial Google login validates recovery from this failed UI attempt; earlier successful-login acceptance is preserved rather than reopened.",
+    "Normal logout is global for the same account, so account A was not signed in for a parallel test that could revoke its pending recovery session."
+  ],
+  "remaining": "The same B01/H04 remainder stays active, excluding this delivered published one-attempt denial and post-denial Google recovery slice. Owner password entry/submission and other named native, email and media boundaries remain open.",
+  "milestoneAchieved": false
+}

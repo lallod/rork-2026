@@ -1,0 +1,24 @@
+{
+  "at": "2026-11-09T13:37:20.957Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_EVIDENCE_REVIEW",
+  "captureHashesVerified": 11,
+  "sourceHashesVerified": 517,
+  "visuallyReviewed": [
+    "03-immediate-editor.png",
+    "05-returned-language.png",
+    "06-offline-rollback.png",
+    "08-explicit-retry.png",
+    "09-restored-profile.png",
+    "startup-wait.png",
+    "startup-second-observation.png"
+  ],
+  "notes": [
+    "Initial startup checks preceded member navigation readiness; an idle-state dump failed, then a fresh screenshot showed the ordinary member Feed. The bounded resume succeeded without account changes or data reset.",
+    "The early route action did not wait for save confirmation; screenshot and UI dump latency means this is not a measurement of first-frame latency or proof of every intervening frame.",
+    "Build132 retained Sorani in this turn; the prior historical native reversion is not itself proven to have this exact cause. The separate old-response overwrite was reproduced in actual source callbacks and fixed with query-engine regression coverage.",
+    "Existing visual-fixture binding was updated for the new busy variable; the older full visual suite was not rerun or its evidence overwritten."
+  ],
+  "fullB01Accepted": false,
+  "fullM1Accepted": false
+}

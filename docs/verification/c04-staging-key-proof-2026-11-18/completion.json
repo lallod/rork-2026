@@ -1,0 +1,130 @@
+{
+  "format": "kurdlove.c04-staging-key-proof-completion.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-18",
+  "result": "BLOCKED_CURRENT_CANDIDATE_PUBLIC_KEY_SERVER_ACCEPTANCE",
+  "candidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+  "summary": "The public anon key actually embedded in signed Android 148 and the current local web package is rejected by the staging Data API root. The dashboard displays the same key and offers Disable JWT-based API keys. An existing publishable key also receives 401 at the same root. No key is rotated and no application configuration is changed.",
+  "evidence": [
+    {
+      "kind": "artifact-and-environment-binding",
+      "result": "PASS_METADATA",
+      "detail": "Candidate package reference hashes, signed APK bytes, APK-bound Hermes bundle and actual packaged web JavaScript bind the same public anon key to both artifacts and the recorded Expo preview environment."
+    },
+    {
+      "kind": "guard-tests",
+      "result": "PASS",
+      "count": 4,
+      "detail": "Fixed project/role/hash/expiry, one-bit signature delta, fixed HEAD headers and exact 200/401 acceptance predicate. These are helper tests, not app acceptance."
+    },
+    {
+      "kind": "candidate-key-head",
+      "result": "FAIL_PRECONDITION",
+      "status": 401,
+      "detail": "Stopped before sending the modified-signature negative control."
+    },
+    {
+      "kind": "candidate-key-error-diagnostic",
+      "result": "DIAGNOSTIC",
+      "status": 401,
+      "knownReason": "invalid-api-key",
+      "detail": "Only a bounded error response was read. Successful schema bodies and member data were not read."
+    },
+    {
+      "kind": "dashboard-read",
+      "result": "OBSERVED",
+      "project": "jajzwkfwuoxkvisvznet",
+      "legacyPublicKeySha256": "722640fb5c164322369f7a88d11113fe96d22f2e6fa9616069310d5546cd7e28",
+      "sameAsBothPackages": true,
+      "legacyDisableButtonVisible": true,
+      "settingsChanged": false,
+      "secretKeyRevealed": false,
+      "detail": "Existing logged-in session; public legacy key, existing publishable key and status only. No private key copied or revealed."
+    },
+    {
+      "kind": "existing-publishable-key-diagnostic",
+      "result": "DIAGNOSTIC_NOT_ACCEPTANCE",
+      "status": 401,
+      "knownReason": "unclassified-error-raw-text-withheld",
+      "publicKeySha256": "385cc08d78166d82c5791bd2f89aa0abc512ada7bb65174e9080d18972e1cbe6",
+      "detail": "Existing default public key, no Authorization bearer. The conditional legacy-bearer second request was not sent because the first request failed."
+    }
+  ],
+  "classification": {
+    "A": "C04 required live candidate public-key preflight is rejected; the current package cannot be approved as connected on the strength of decoded JWT claims.",
+    "C": "Authoritative resolution of the dashboard-versus-Data-API mismatch is missing. Both public key routes failed; no demonstrated local-code fix or approved provider-setting change follows from these observations.",
+    "B": "After a material resolution, establish original-key server acceptance and the bounded negative control, then only affected candidate/configuration acceptance.",
+    "D": "No migration, redesign, upgrade or unrelated new work added."
+  },
+  "stopRule": {
+    "diagnosticRequests": 3,
+    "automaticRetries": 0,
+    "negativeSignatureRequests": 0,
+    "reason": "Original public JWT rejected; dashboard comparison and existing-publishable alternative added new information, but did not establish a working public baseline. Stop rather than retry, weaken protections or rotate keys blindly.",
+    "resumeRequires": "A documented material change or authoritative new diagnostic information explaining/fixing the public-key rejection; do not repeat these same requests unchanged."
+  },
+  "preserved": {
+    "packagingReceipt": "docs/verification/c04-consolidated-package-2026-11-18/completion.json",
+    "packagingStillValid": true,
+    "androidVersion": 148,
+    "sourceAndArtifactsUnchanged": true,
+    "earlierApprovedJourneysRetained": true
+  },
+  "limits": [
+    "No root cause established for the existing publishable-key 401; do not call it an invalid-key response or conclude that every Supabase service is broken.",
+    "Dashboard key identity and an enabled-looking control are not proof of server acceptance or JWT signature validity.",
+    "No member-session, table-RLS, OAuth, hosted browser, emulator, physical-mobile, iOS or production acceptance performed.",
+    "This result does not revoke historical user-journey acceptance. It names a current C04 environment precondition requiring resolution.",
+    "Existing separate CI-cost/exact-submission, rights and final-platform requirements remain open."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "build": false,
+    "mobileInstall": false,
+    "memberDataMutation": false,
+    "keyRotation": false,
+    "privateAuthKeysRead": false,
+    "providerSettingsChanged": false,
+    "email": false,
+    "purchase": false,
+    "push": false,
+    "publication": false,
+    "newUserJourneysApproved": []
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/check.cjs",
+      "sha256": "7410dce542beda2362b3e70334a55f5a96fa348fe8854fc010e885bd6fe7646e"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/check.test.cjs",
+      "sha256": "c7e402b645b1e97724959dda60b9bf088c8a02c1c5e8965560e171b34992575e"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/tests.tap",
+      "sha256": "1dd77406cf249fde0e91e29b5518a035d377aac0916fa1dfc6510c43335e3c44"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/attempt-01.json",
+      "sha256": "3415b1251499290dc699fc5559445d2c21bc5fd52d2bc0772c9e9e57ea89ee4f"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/diagnose.cjs",
+      "sha256": "81a93103cc7102995e63d141466b1c043f64443ea89a2dfd433c7239083fc603"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/root-diagnostic.json",
+      "sha256": "6101ff9ae297629d16b98957dfb6dc0c93c9331b043e13643b084594486f673f"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/current-key-diagnostic.cjs",
+      "sha256": "ab3fbac38ec54d98d04d5b0b8cc2157255454fc6df2ec7a9b7172ad20012b4c1"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/current-key-diagnostic.json",
+      "sha256": "b2506b5e9f28e20ea3d4c4fde1447fd65afdcf9cee6e4f22c08a442fd2b97cc4"
+    }
+  ]
+}

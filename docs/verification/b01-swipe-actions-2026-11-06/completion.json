@@ -1,0 +1,286 @@
+{
+  "at": "2026-11-06T04:48:15.699Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S06"
+  ],
+  "status": "PASS_SCOPED",
+  "environment": "staging",
+  "platform": "Android emulator API 36",
+  "versionCode": 121,
+  "apkSha256": "e4b82f5ccc42fe3b6b88bb9c92787cb7c56aa7aefa16060cd2fff13dab880d4f",
+  "passed": {
+    "offlinePassRetainsCardAndStoresNothing": true,
+    "reconnectDoesNotAutomaticallyResubmit": true,
+    "explicitLoadRetryRestoresCard": true,
+    "manualPassRetryStoresOneAction": true,
+    "likeStoresOneActionWithoutRealMatch": true,
+    "superlikeStoresOneActionWithoutRealMatch": true,
+    "rewindRestoresSameCardAndRemovesEachAction": true,
+    "all119TablesRestored": true,
+    "schemaAndSecurityUnchanged": true,
+    "naturalDayFixturePreserved": true,
+    "workspaceSourcesUnchanged": 517,
+    "buildSourcesUnchanged": 517,
+    "apkUnchanged": true,
+    "settingsAndNetworkModesRestored": true,
+    "restoredFeedVisuallyConfirmed": true
+  },
+  "scope": "Buttons on one disclosed AI test profile; no real recipient, match, message or notification.",
+  "notes": [
+    "Test-only city, distance and relationship-intent filters were prepared and exactly restored.",
+    "The first online action attempt stopped before tapping because the load-retry screen was present.",
+    "Network modes were restored; Android assigned a new default-network instance after reconnect.",
+    "The pending natural-day story is part of this baseline and was not removed."
+  ],
+  "notAccepted": [
+    "Full S06",
+    "Real-member matching or recipient UI",
+    "Swipe gestures",
+    "Offline rewind",
+    "Sorani",
+    "Screen reader",
+    "iOS",
+    "Physical mobile",
+    "Full natural-day expiry",
+    "B01/M1 completion"
+  ],
+  "files": [
+    {
+      "file": "01-ready.json",
+      "sha256": "5b4ffe4c463680c416e49430f328c0cfdfdccaacedfbf057191c5c39462a2000"
+    },
+    {
+      "file": "01-ready.png",
+      "sha256": "8f8d20544b511a5f5ba0e89a3a21fa8820a085505f9030a8f78d9f304511f41c"
+    },
+    {
+      "file": "02-open-intent.json",
+      "sha256": "d7590a8df5a41a04ca2d917a900fb6bbbf2d1dda489bd7b78390dad3857a0f53"
+    },
+    {
+      "file": "02-open-intent.png",
+      "sha256": "ab580919b8d4ac06e841d9e5a78f202e7eb6b6b6b56bb13734f1c02c525dfa8e"
+    },
+    {
+      "file": "03-target-ready.json",
+      "sha256": "e8919547208a9edbad256a1e8f74230246eacc366f69613223d2e20c2d2cf222"
+    },
+    {
+      "file": "03-target-ready.png",
+      "sha256": "d123a78b09d34eec0d64e43581bc62562fcbe8ce2f267611fae5404dec4b7ba4"
+    },
+    {
+      "file": "04-offline-pass-before.png",
+      "sha256": "606a53985a2357e2b41b047a16c5de53cb64f8eb9615f55ffd3a37e9ae5e5e25"
+    },
+    {
+      "file": "04-offline-pass-intent.json",
+      "sha256": "d6c17306552aa0e2be023e68dd74dea6b5723f5f6c1bd196a0d5c43ed6a52aa9"
+    },
+    {
+      "file": "04-offline-pass.json",
+      "sha256": "10f62de19c08c45e19d9d3ef5c0b207f33027c4e2310bbbe3ce47060e3308092"
+    },
+    {
+      "file": "04-offline-pass.png",
+      "sha256": "24289a9ae78bfc94507ab73b9570a6c81f7d5e8993cc0b115c833426aff6df32"
+    },
+    {
+      "file": "05-online-ready.json",
+      "sha256": "a100f1402cde001c3de6740664567289301da83a83f415dc48bb7ada4171db98"
+    },
+    {
+      "file": "05-online-ready.png",
+      "sha256": "d579b15454100eabb8bea8d60763ec476e818c2bddbd76200174d87f631b38a3"
+    },
+    {
+      "file": "05-pass-retry-before.png",
+      "sha256": "c2ba0c8f308a24ee2118ebc04f4d193956392f304ab718bc59c8fa40f53019ef"
+    },
+    {
+      "file": "06-loaded-again.json",
+      "sha256": "a71cb69eff7860faa25e527d247ff6963849c4392b80ba66c5b4af65fd14544e"
+    },
+    {
+      "file": "06-loaded-again.png",
+      "sha256": "61112cf86d278ad98e39513a31640861002e2ee72df4fe55a6ff0f66e4e066cc"
+    },
+    {
+      "file": "07-pass-retry-before.png",
+      "sha256": "14edb8a50bb045f3c2be8aa132492fe8d9d6b45295cb4872bff5340dd49b792a"
+    },
+    {
+      "file": "07-pass-retry-intent.json",
+      "sha256": "dc662ced65844069ccfc9754f73557cfa45f6013e85117a5a4e501ddd80a451a"
+    },
+    {
+      "file": "07-pass-retry.json",
+      "sha256": "b3e94fc1e02fffc11e7c7cdf17fd88f013c72651de00e20e847070ad1bb596de"
+    },
+    {
+      "file": "07-pass-retry.png",
+      "sha256": "bfa2e9df30768b06ea399935a2a195989b3910dc06eb37bc33b1dad05d5a0e0d"
+    },
+    {
+      "file": "08-pass-undone-before.png",
+      "sha256": "41a2b075ef99ae3fbaf7895154ac2a678a75d3e57fc792a1805335ac9cd4dfce"
+    },
+    {
+      "file": "08-pass-undone-intent.json",
+      "sha256": "7131df4a48b940998d59bc25fd8d81ff3004e4bd2219adf2dab9ffcb59ce09be"
+    },
+    {
+      "file": "08-pass-undone.json",
+      "sha256": "5ed73db2f87eb0d5339f82854613a13b99480965fed1a809a3b1df2b7b8f1e12"
+    },
+    {
+      "file": "08-pass-undone.png",
+      "sha256": "ad85d42278cde4f9298d723542ee80b3149641eb2735580b27d8f723d31f9c79"
+    },
+    {
+      "file": "09-like-saved-before.png",
+      "sha256": "19574bfc09983c2a1ac455a5e15dbfc89c0aeccaa310e49a0949dbb8e33027ce"
+    },
+    {
+      "file": "09-like-saved-intent.json",
+      "sha256": "96266f13566c1d1b0e638410807f8fbfb6b1f8263ad94e9c9000e3e4ce73bb74"
+    },
+    {
+      "file": "09-like-saved.json",
+      "sha256": "c1403f79adfa735cb10eb899b9ee0aecca7a940ddb5ad39e85fc57ccf41697be"
+    },
+    {
+      "file": "09-like-saved.png",
+      "sha256": "a25d6ac61eccd71e22534f21f6eeadc10b1c2b0a3cadf7cfa6ede93ac37daa6c"
+    },
+    {
+      "file": "10-like-undone-before.png",
+      "sha256": "cc8fe8af5abe2fe22eca99c22135d4a0b567d0ee36842956f66da72635e66f37"
+    },
+    {
+      "file": "10-like-undone-intent.json",
+      "sha256": "271d7eb7e0ff466d97932048119b0b2a3f2b4b7eed5d948eb6dc79261a9790cc"
+    },
+    {
+      "file": "10-like-undone.json",
+      "sha256": "8db1295bfe6c23465bb7ab46f2798217fd8c252969250eace020dc81c753e1ce"
+    },
+    {
+      "file": "10-like-undone.png",
+      "sha256": "1699875e7456aaa61603ac7f82d02a215f1bea5ae0af65d17989f7091d0d9c05"
+    },
+    {
+      "file": "11-superlike-saved-before.png",
+      "sha256": "60b74eb1b99d7a568974765e61d40d33e9a9bb88887404651b76405a509b6aa9"
+    },
+    {
+      "file": "11-superlike-saved-intent.json",
+      "sha256": "92c345b7780bd237133a3b63f28bfe94a3016eb48922e4a6e06c37c70e56d91d"
+    },
+    {
+      "file": "11-superlike-saved.json",
+      "sha256": "9fa2fbca61f488c2add59847ab3426e4432f3ba7b90c268895c21e39b4dbfec9"
+    },
+    {
+      "file": "11-superlike-saved.png",
+      "sha256": "ecc0bc8bd26b4244cc9369086b0a16e7336d9e9be752d9c8a129bce54c1744e7"
+    },
+    {
+      "file": "12-superlike-undone-before.png",
+      "sha256": "c8d50b6f0a43f125fea455ff91015ded8bae8135bb77b5333d1fe64e53f08708"
+    },
+    {
+      "file": "12-superlike-undone-intent.json",
+      "sha256": "e2f16b53ac9c0298ac1696da8a4278b4105c07b99f2c4c9f9d64451f31613e01"
+    },
+    {
+      "file": "12-superlike-undone.json",
+      "sha256": "091544862443e38d3dffb02ebe701c8524425c3b002c263a3a96cd4a2fa54205"
+    },
+    {
+      "file": "12-superlike-undone.png",
+      "sha256": "3b8965cde7d9d6d7b845c06800c0880243d93154aa9a0c3d4a6e764a90ab6f1e"
+    },
+    {
+      "file": "99-restored-feed.png",
+      "sha256": "9901a16ebf6ca881c31c40d2491f930a700f41f1ea6cb1690ddc73d53f9b6255"
+    },
+    {
+      "file": "README.md",
+      "sha256": "f9bedcf82507dc2c65cc746fd460275db06748fee6b4ba5f8e8ef891d4ebe56f"
+    },
+    {
+      "file": "baseline.json",
+      "sha256": "821724118803cea596e3865ee28f9553a2ba91c1ee105034406f1170ead76c2e"
+    },
+    {
+      "file": "before-cleanup.json",
+      "sha256": "d2b708943ecd97b17d13c15c2d28f57ea919c980eac012ff0e57df24b6879295"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "5b66c5dd3470a2f742c24096fb32fa7019a5b17e3d842518710b473dd8231a80"
+    },
+    {
+      "file": "dating-intent-filter.json",
+      "sha256": "5696afae2a11af4d3875031b595a52aea77a0f8dbee567ba8f6192bf08abc27c"
+    },
+    {
+      "file": "inspection.json",
+      "sha256": "b5f09591b9bf352234f3d4a78031d97d4230fcdabac699a0400ba87968386f93"
+    },
+    {
+      "file": "intent-filter.json",
+      "sha256": "5ee2f852356fe52af5e09e93f0d3a542a392a1d919f4b34a64f78429e1816372"
+    },
+    {
+      "file": "like-saved.json",
+      "sha256": "1e714bb613995fee0b9064c021c92435bc66491414753334cbaf3c0273568d82"
+    },
+    {
+      "file": "like-undone.json",
+      "sha256": "17dadd4dfd2eb3016f270818a5446d1a07a926a17a8fdc4e4d19cef256b05ce3"
+    },
+    {
+      "file": "loaded-before-pass.json",
+      "sha256": "f692cb317bb8b8d93189e1780cde785e755345b2ab4ec31e95a4cd2f1ca62da7"
+    },
+    {
+      "file": "offline-pass-readback.json",
+      "sha256": "ce4366a8bf24c45112b74bf3b36ab66ad49fc2459a9989f00d33cf8790bb5e33"
+    },
+    {
+      "file": "online-before-retry.json",
+      "sha256": "2105e041dd5921a5e21151d68bd2b7f4b28495c13c56e238dfa01a10759de882"
+    },
+    {
+      "file": "pass-saved.json",
+      "sha256": "07f89fa30922e25441c3ecbfa0af0d328eae13188c01bcb6c44c5aeb9e9cb214"
+    },
+    {
+      "file": "pass-undone.json",
+      "sha256": "ece1318606f41d691ff3047fea6b9d749855606d8d9532a51bf2695b0a062f39"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "2347bd3f60a9f188e9428b845b69a5687d4943ac3f2f75201c36becd129b8567"
+    },
+    {
+      "file": "setup.json",
+      "sha256": "761454fc542792dca8d23501a4cf35f7ab5b29855cdacc48ab55fcada07eb50f"
+    },
+    {
+      "file": "superlike-saved.json",
+      "sha256": "89734fa6695355e97e840619d17cb058424b38eb7728667f7f69b04bb0c146e7"
+    },
+    {
+      "file": "superlike-undone.json",
+      "sha256": "8b97731da7a3ecbb6f289d2b8a50a30979d71c4fe37d6010350f7a9d373bbe0b"
+    },
+    {
+      "file": "visual-review.json",
+      "sha256": "10b6ae6267fefc88d897543e10920644b8ec89a62566f17567d7950498f93864"
+    }
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "at": "2026-11-04T08:58:44.742Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "status": "PASS_SCOPED_EVENT_WAITLIST",
+  "delivered": "Persistent member-owned event waitlist, private own position, owner paged queue, member leave/rejoin, and owner remove/admit-next with capacity and replay guards.",
+  "affectedEarlierEvidence": [
+    "docs/verification/b01-event-host-2026-10-30/completion.json",
+    "docs/verification/b01-event-checkin-2026-11-04/completion.json"
+  ],
+  "supersessionScope": "Only the formerly unavailable waitlist and its active remainder. Delivered check-in and other owner controls are preserved. Actual attendee update delivery remains open.",
+  "databaseChecks": 53,
+  "apiChecks": 53,
+  "screenChecks": 30,
+  "stagingChecksBeforeAndAfter": [
+    12,
+    12
+  ],
+  "visualCombinations": 8,
+  "hostRegressionCombinations": 8,
+  "nativeBehaviourChecks": 11,
+  "androidVersion": 104,
+  "sourceControls": 510,
+  "apkSha256": "5c8366cab47dd0ac681a2d2b3db2815aa14578182bd909a4150b43b82fc0d313",
+  "native": "Real full-event RSVP and owner host controls opened the waitlist. Join, restart, leave, rejoin, removal and admission were confirmed in staging. Capacity and queue counters were correct; the admitted guest appeared in the existing attendance list. Refresh was read-only. Sorani and 130 percent text were inspected and restored. Two marked event graphs and their one test notification were removed with exact unrelated-state preservation.",
+  "database": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "migration": "supabase/migrations/202611040010_event_waitlist.sql",
+    "newTables": false,
+    "additiveRsvpMetadata": true,
+    "existingPoliciesChanged": false,
+    "migrationAftertested": true,
+    "persistenceLifecycle": "Shares existing RSVP account export/deletion. Direct RSVP cannot bypass the eligible queue or forge waitlist receipts. Only the member can join; owner can admit the next eligible guest into an available place. No automatic admission."
+  },
+  "review": {
+    "effectDrivenWrites": false,
+    "synchronousDuplicateGuard": true,
+    "pinnedActorAndAccountScope": true,
+    "serverPaging": 30,
+    "minimumTouchTargetsDp": [
+      44,
+      48
+    ],
+    "lateAccountFeedbackGuard": true,
+    "existingThemeAndLocalizationUsed": true,
+    "typeAssertionsAtRpcBoundaryValidated": true,
+    "ambiguousWriteRequiresRefresh": true
+  },
+  "evidence": {
+    "database": "docs/verification/b01-event-waitlist-2026-11-04/database-local-r2.json",
+    "api": "docs/verification/b01-event-waitlist-2026-11-04/api-local.json",
+    "ui": "docs/verification/b01-event-waitlist-2026-11-04/ui-local.json",
+    "activation": "docs/verification/b01-event-waitlist-2026-11-04/activation.json",
+    "stagingAftertest": "docs/verification/b01-event-waitlist-2026-11-04/staging-aftertest.json",
+    "native": "docs/verification/b01-event-waitlist-2026-11-04/native/steps.json",
+    "nativePreservation": "docs/verification/b01-event-waitlist-2026-11-04/native/final-state.json",
+    "visual": "docs/verification/b01-event-waitlist-2026-11-04/visual-review.json",
+    "bundle": "docs/verification/b01-event-waitlist-2026-11-04/native104/bundle-audit.json",
+    "inventory": "docs/verification/b01-event-waitlist-2026-11-04/inventory-syntax-review.json",
+    "finalChecks": "docs/verification/b01-event-waitlist-2026-11-04/postflight.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/migrations/202611040010_event_waitlist.sql",
+      "sha256": "851526fef39197490e2136e9eee2062539c6a0ac454627a3c78bc66e67c85f36"
+    },
+    {
+      "file": "scripts/event-waitlist-check.cjs",
+      "sha256": "32c0e72f0bbd39411a9da4daf0af903d61fc907ee324f2fc505a7a2ac7555ff8"
+    },
+    {
+      "file": "scripts/event-waitlist-api-check.cjs",
+      "sha256": "4710576b94aa819c133cf0fd25f2ef44eb0b15a2c30a40517cbf7fd6e3be0e08"
+    },
+    {
+      "file": "scripts/event-waitlist-ui-check.cjs",
+      "sha256": "1295d7f37650619b11a3281c512f54b583c06d311929c777343b76ae0a7d5a7b"
+    },
+    {
+      "file": "scripts/event-waitlist-visual-check.cjs",
+      "sha256": "ba4145cb9f9b3def3150069de05997d935c7f73374fe29a6847dc9e1f2f397b5"
+    },
+    {
+      "file": "scripts/event-host-integrity-check.cjs",
+      "sha256": "de3abb32e6c29876bf80c71b644e78d598df6daf58d6950f9e23cc696987a3bc"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "851f65990cc043b038bf3ea6ddd37eb6bf7746f315b0f1d95e49b9b1e0c68041"
+    },
+    {
+      "file": "package.json",
+      "sha256": "f735f3ac9ca465b1bf091a031a02ce2460ad61c08d6db47c915d23a6208fa5c1"
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-detail.tsx",
+      "sha256": "aa259a367a146c7201cae6c0be53bfc681dc3804ea23fabd3cafddf22b2b011c"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "43e65cdbf5077fb35cb77816f4b35028d38b604232ead2d258bb3700d78e3dfb"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+      "sha256": "b641bfad6fba6818df6e438d8bc441d75a9a2e0703de7acdb7050da19addd3aa"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "a55794bcaf8a2383aeb497caace1a33cb3fb77fe8debbd2e811e9bb53173a807"
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-waitlist.tsx",
+      "sha256": "2cda598312e4f522a77bd3ca7d1de0ddc8880cf5b09e040e722e96454d80f70b"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/eventWaitlist.ts",
+      "sha256": "1a8f701e880cdc2caa21ddf0136289345358cf488947ac88684b0932f7241bd6"
+    },
+    {
+      "file": "scripts/i18n-source-inventory.cjs",
+      "sha256": "6544cce60f882598c7acf2e565d93292fb32340a337d7f399b6700e05cb44b0c"
+    },
+    {
+      "file": "scripts/i18n-inventory-isolation-check.cjs",
+      "sha256": "9920dc20207d4980d4281d0a813cae80864aa895b1b173fdc7f4593901f90d3a"
+    },
+    {
+      "file": "scripts/live-event-ui-check.cjs",
+      "sha256": "0af43992b33d45303842505b4ee3ea0a3f3d610b84eddb284d84ad0534d2b00f"
+    },
+    {
+      "file": "scripts/event-rsvp-transport-check.cjs",
+      "sha256": "d490be8023056b8d0fd5a4822883220d297beca1c3bff0e3b92e18f56395cb43"
+    },
+    {
+      "file": "scripts/button-integrity-facts-check.cjs",
+      "sha256": "58d15e0e5186b4b1b8fa74c3ce46f6166fd08aff169ebb83677b573b926b9855"
+    }
+  ],
+  "newSoraniPhrases": 19,
+  "oldDictionaryEntriesPreserved": true,
+  "oneExistingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "testProcedureCorrections": [
+    "Initial local SQL harness lacked fixed search_path on its has_block_between stub; the corrected isolated run passed.",
+    "Host screen extraction added the new route guard to its fixture; the app did not require a change.",
+    "Local signing was retried with explicit build attempt 01; all identity and manifest checks retained.",
+    "Initial native restart used id instead of eventId; unavailable was correct and the intended route then passed. A shell-interpolated fixture SQL request rolled back and was retried from a parameterized file."
+  ],
+  "limitations": [
+    "Two ordinary adults were used, but only account A was operated in the native emulator; account B fixture joins used its authenticated member path.",
+    "Paging, blocked/inactive peers, direct-write guards, race conflicts and lost acknowledgements were checked in isolated SQL/API/screens and rollback-scoped staging checks, not multiple physical phones.",
+    "Existing organizer RSVP notification was exercised with already-disabled push delivery. This does not claim an attendee broadcast or push delivery.",
+    "Service-specific purchase/renewal remains blocked under B01/H07; membership billing is not service-listing payment.",
+    "No physical device, iPhone, app-wide readiness, production deployment, hosted admin/app update or store publication is claimed."
+  ],
+  "nextConcreteRemainder": "B01 actual updates to event attendees, then only uncovered event sequences. Preserve Android 98-104 deliveries. Do not retry service-payment provider blockers without a new basis.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false,
+  "testCorrection": "docs/verification/b01-event-waitlist-2026-11-04/test-correction.json"
+}

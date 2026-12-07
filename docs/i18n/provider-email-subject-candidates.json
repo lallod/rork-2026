@@ -1,0 +1,18 @@
+{
+  "format": "kurdlove.provider-email-subject-candidates.v1",
+  "checkedOn": "2026-10-09",
+  "sourceBasis": "upstream-default-candidate-not-effective-config",
+  "sourceUrl": "https://github.com/supabase/auth/blob/master/internal/mailer/templatemailer/templatemailer.go",
+  "sourceSymbol": "defaultTemplateSubjects",
+  "upstreamRevision": null,
+  "configurationVerified": false,
+  "status": "human-review-required-not-active",
+  "boundary": "Upstream defaults read on the recorded date, not a pinned installed provider version or effective staging configuration. The five staging subject inputs remain empty and read-only. These are translation proposals only; no sending or activation.",
+  "rows": [
+    { "template": "invite-user", "member": "Invite", "source": "You've been invited" },
+    { "template": "change-email-address", "member": "EmailChange", "source": "Confirm your new email address" },
+    { "template": "password-changed", "member": "PasswordChangedNotification", "source": "Your password was changed" },
+    { "template": "email-address-changed", "member": "EmailChangedNotification", "source": "Your email address was changed" },
+    { "template": "phone-number-changed", "member": "PhoneChangedNotification", "source": "Your phone number was changed" }
+  ]
+}

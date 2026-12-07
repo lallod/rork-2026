@@ -1,0 +1,132 @@
+{
+  "format": "kurdlove.c04-database-runtime.v1",
+  "taskId": "C04",
+  "result": "RUNTIME_IDENTIFIED_LOCAL_MAJOR_MISMATCH_APPROVAL_PENDING",
+  "recordedAt": "2026-11-23T10:09:41.960Z",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "observedRuntime": {
+    "engine_version": "PostgreSQL 17.6 on aarch64-unknown-linux-gnu, compiled by gcc (GCC) 15.2.0, 64-bit",
+    "server_version": "17.6",
+    "server_version_num": "170006",
+    "database_name": "postgres"
+  },
+  "localConfiguration": {
+    "file": "supabase/config.toml",
+    "currentSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+    "frozenSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+    "frozenManifestMatches": true,
+    "currentAndFrozenIdentical": true,
+    "localMajorVersion": 15,
+    "proposedLocalMajorVersion": 17
+  },
+  "observedDifference": {
+    "field": "db.major_version",
+    "frozenCandidate": 15,
+    "workingCopy": 15,
+    "installedStagingMajor": 17,
+    "declaredMajorParity": false,
+    "memberFlowFailureReproduced": false
+  },
+  "policySource": {
+    "url": "https://supabase.com/docs/guides/local-development/cli/config#dbmajor_version",
+    "accessedOn": "2026-11-23",
+    "section": "db.major_version",
+    "paraphrase": "This setting controls the local database major version; the documented requirement is to match the remote database major version.",
+    "scopeCaveat": "No CLI upgrade, config pull/push, database start/restart or migration was run. New CLI v3 commands in current documentation were not applied to the existing installed CLI."
+  },
+  "proposal": {
+    "file": "supabase/config.toml",
+    "before": "major_version = 15",
+    "after": "major_version = 17",
+    "patch": "docs/verification/c04-database-runtime-2026-11-23/proposed-local-major.patch",
+    "patchApplyCheckPassed": true,
+    "applied": false,
+    "appSourceFilesChanged": 0,
+    "expectedSourceFilesIfApproved": 1,
+    "expectedActiveMinutesIfApproved": 10,
+    "approval": "PENDING_EXACT_EXCEPTION_TO_PLAN_UPGRADE_FREEZE",
+    "approvalReason": "PLAN.md coding-closure rule 1 forbids dependency upgrades. Changing the configured local database major requires an explicit, limited exception.",
+    "affectedCheck": "Confirm the exact one-line configuration delta and its major version against the observed staging runtime; declare the working-copy overlay without altering or assigning new acceptance to frozen candidate 8072c9e.",
+    "excluded": [
+      "No managed database upgrade",
+      "No local database start, restart, data migration or install",
+      "No CI, app rebuild, source upload, push or deployment",
+      "No permission, credential, admin or MFA change"
+    ]
+  },
+  "method": {
+    "ordinaryExistingSupabaseSession": true,
+    "sqlFile": "docs/verification/c04-database-runtime-2026-11-23/read-only.sql",
+    "sqlRuns": 1,
+    "resultRows": 1,
+    "queryReviewedInEditor": true,
+    "memberRowsRead": 0,
+    "appFunctionsInvoked": 0,
+    "databaseWrites": 0,
+    "explicitSavePressed": false,
+    "privateQueryDraft": "Console showed Unsaved edits. The old unsaved query URL no longer existed and the UI opened a new query; no prior query was overwritten."
+  },
+  "retainedEvidence": [
+    "docs/verification/c04-installed-database-binding-2026-11-23/completion.json",
+    "docs/verification/c03-isolated-auth-transition-2026-10-22/completion.json"
+  ],
+  "acceptance": {
+    "runtimeEngineIdentified": true,
+    "localRemoteMajorParityAccepted": false,
+    "priorEightDatabaseBindingsRetained": true,
+    "c03TestsRepeated": false,
+    "corrected": false,
+    "milestoneAchieved": false
+  },
+  "codingBudget": {
+    "correctionsUsed": 1,
+    "activeMinutesAdded": 12,
+    "activeMinutesUsed": 25,
+    "remainingActiveMinutes": 335,
+    "startedAt": "2026-11-23T09:56:24.169Z",
+    "endedAt": "2026-11-23T10:07:26.991Z",
+    "correctionLimit": 3,
+    "activeMinuteLimit": 360,
+    "previousActiveMinutesUsed": 13,
+    "chargeBasis": "Round up the full interval from the runtime query through diagnosis and reviewable-patch preparation. The configuration difference was investigated, so this is charged active work.",
+    "proposedCorrectionWouldUseNextSlot": true
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-database-runtime-2026-11-23/read-only.sql",
+      "bytes": 206,
+      "sha256": "14df5c5634b85948e64866198bd63b28b04044da6b3a79e2c72f835c302374a8"
+    },
+    {
+      "file": "docs/verification/c04-database-runtime-2026-11-23/observed.json",
+      "bytes": 615,
+      "sha256": "8d6c36750e5eea7d683cbfafc54f21976041052c6f4ddc16d3ebfa97bd22b081"
+    },
+    {
+      "file": "docs/verification/c04-database-runtime-2026-11-23/proposed-local-major.patch",
+      "bytes": 239,
+      "sha256": "7f23e3d8eb7354127d9e1f449bb8a2d98bff0ca5048c23f4648c3a1eaa30266c"
+    }
+  ],
+  "planPreservation": {
+    "beforeSha256": "c49173c28ef23ded161237428cc2a2c42bc46c055ec53f40a598da428ef47628",
+    "afterSha256": "52eb59d99203a344a9af42de1a0709be3585c779d20e968fef74ff71aaa33476",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "rawLockedBlockSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "C04"
+    ],
+    "otherRemaindersUnchanged": true,
+    "plan": "PLAN.md",
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "plan-check.txt"
+  }
+}

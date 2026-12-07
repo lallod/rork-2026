@@ -1,0 +1,654 @@
+{
+  "recordedAt": "2026-10-18T01:44:38.810Z",
+  "taskId": "B01",
+  "status": "LOCAL_CHAT_CONTEXT_COMPONENTS_PASS",
+  "passedChecks": 95,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Shipping-off path makes no translation/source/auth calls; post attribution localizes without translating its name",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Only service names, durations and the exact unsent event field are available; no automatic provider request or person/business translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Reference-only requests bind exact originals, including duration; price/business name and post attribution remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Narrow EN/Sorani layouts preserve 44/48px non-nested actions, visible media and stable thumbnail size",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Translated choices still create original-valued localized prompts; event/provider navigation keeps original IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Existing prompt disablement remains effective independently of read-only translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "source aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "scope aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "removed aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Unsent event never accepts a 300-character truncated title or a hidden/blocked organizer",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "consumed invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "owner invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "recipient invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Losing conversation access cancels the exact-source read and removes its transient cache",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Unapproved provider output is never displayed",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Wrong provider, local/synthetic mode and changed member fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Shipping-off path makes no translation/source/auth calls; post attribution localizes without translating its name",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Only service names, durations and the exact unsent event field are available; no automatic provider request or person/business translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Reference-only requests bind exact originals, including duration; price/business name and post attribution remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Narrow EN/Sorani layouts preserve 44/48px non-nested actions, visible media and stable thumbnail size",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Translated choices still create original-valued localized prompts; event/provider navigation keeps original IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Existing prompt disablement remains effective independently of read-only translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "source aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "scope aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "removed aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Unsent event never accepts a 300-character truncated title or a hidden/blocked organizer",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "consumed invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "owner invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "recipient invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Losing conversation access cancels the exact-source read and removes its transient cache",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Unapproved provider output is never displayed",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Wrong provider, local/synthetic mode and changed member fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Shipping-off path makes no translation/source/auth calls; post attribution localizes without translating its name",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Only service names, durations and the exact unsent event field are available; no automatic provider request or person/business translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Reference-only requests bind exact originals, including duration; price/business name and post attribution remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Narrow EN/Sorani layouts preserve 44/48px non-nested actions, visible media and stable thumbnail size",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Translated choices still create original-valued localized prompts; event/provider navigation keeps original IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Existing prompt disablement remains effective independently of read-only translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "source aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "scope aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "removed aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Unsent event never accepts a 300-character truncated title or a hidden/blocked organizer",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "consumed invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "owner invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "recipient invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Losing conversation access cancels the exact-source read and removes its transient cache",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Unapproved provider output is never displayed",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Wrong provider, local/synthetic mode and changed member fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Shipping-off path makes no translation/source/auth calls; post attribution localizes without translating its name",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Only service names, durations and the exact unsent event field are available; no automatic provider request or person/business translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Reference-only requests bind exact originals, including duration; price/business name and post attribution remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Narrow EN/Sorani layouts preserve 44/48px non-nested actions, visible media and stable thumbnail size",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Translated choices still create original-valued localized prompts; event/provider navigation keeps original IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Existing prompt disablement remains effective independently of read-only translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "source aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "scope aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "removed aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Unsent event never accepts a 300-character truncated title or a hidden/blocked organizer",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "consumed invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "owner invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "recipient invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Losing conversation access cancels the exact-source read and removes its transient cache",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Unapproved provider output is never displayed",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Wrong provider, local/synthetic mode and changed member fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Shipping-off path makes no translation/source/auth calls; post attribution localizes without translating its name",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Only service names, durations and the exact unsent event field are available; no automatic provider request or person/business translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Reference-only requests bind exact originals, including duration; price/business name and post attribution remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Narrow EN/Sorani layouts preserve 44/48px non-nested actions, visible media and stable thumbnail size",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Translated choices still create original-valued localized prompts; event/provider navigation keeps original IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Existing prompt disablement remains effective independently of read-only translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "source aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "scope aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "removed aborts service-intro translation and rejects late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Unsent event never accepts a 300-character truncated title or a hidden/blocked organizer",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "consumed invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "owner invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "recipient invalidates unsent event translation without changing shared data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Losing conversation access cancels the exact-source read and removes its transient cache",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Unapproved provider output is never displayed",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Wrong provider, local/synthetic mode and changed member fail closed",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "screenshots": [
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-ckb-dark-disabled-prompts.png",
+      "sha256": "81d0245a4f163b9149be9d9b347688c20a4f9e0d7b56678f56b1e8dc269ecfca"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "dfdf076e01176c0c23f2084f270c457f1eabb6d319e753dc37dab423c56bcf0b"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-ckb-dark-review-rejected.png",
+      "sha256": "efb8de5c9eaf9e2fc58d3c85e700edd156c35e0879cd9130fbc57e7ffb6887e1"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "71b981f8b45ea5d05e0d8b4497e3804e8b6d3b81430b1ce848f1606fee5f8e6c"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-en-light-disabled-prompts.png",
+      "sha256": "1aae6538864fd1c690c76670bc2cce644e81559bf3b6a1a8050b76fabe1dac31"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "8f7203f76e1d1a42b30f1c6ff3db480b34b41d35145bed7bc7be6fabd115ca08"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-en-light-review-rejected.png",
+      "sha256": "b0de43510b2bcb5d4dbb676f5d2ac4d956ae55a8001f9c3e6d0036c3b29194bb"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "6389c56258f07cb00631e6565ccafecaea6a8afcffab250bd939118e193e4522"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-412-ckb-dark-disabled-prompts.png",
+      "sha256": "b547bae620646fe6e038dd2514ddcd5329300bd259627d3ca042dd84b034490c"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "734439933dbbde75846344f3939818ce9085995eb4d974e13b7966a98c48267a"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-412-ckb-dark-review-rejected.png",
+      "sha256": "126bc34ea93bbe30de0694950c2dc6d6cbd91a84f441326c927a0b4be40cb243"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "85436ead17c464cbbb57047c0a1b870dab814b77395e0c7095aaa05b60d6a4f3"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-ckb-dark-disabled-prompts.png",
+      "sha256": "d294fc61cbd8b3ea565dedf082537326859c80377fbe1f9d76c6760e0ddf0a77"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "dd047fb6b7d6a4c03e3714754b057b7ac4990d9dac1179e505a17ebedcf0da2e"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-ckb-dark-review-rejected.png",
+      "sha256": "ff7fd63b7438b9331191a9511f45f6caba43db84b14b463d3b69dffb73eca8b8"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "6d335facf1aa958d60a0821277bcb1c99fee9f4599e6b95f6b3b144344118179"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-en-light-disabled-prompts.png",
+      "sha256": "b599532850cbceb1884944eb722359ff30d9da189ab6d856693c48b0353478c6"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "e5df5e63f4a592121f5719e5ab6c3cf9ffded9d708a1b0e9f9f3948bfecd2568"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-en-light-review-rejected.png",
+      "sha256": "d2785631d1a5fb16a5e8feffd75e77093e49b5590db5c2607f4a3db1960340c8"
+    },
+    {
+      "path": "tmp/b01-service-duration-context-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "312c16ccd8b59a98c9522105947182b97e7f84e49218184eaaec8a1cfc783c86"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-chat-context.tsx",
+      "sha256": "b0532f0047b8d23491a25dfea42b633f7bb688289d297e5c1b9e069ec0176332"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-context-ports.tsx",
+      "sha256": "e8097dc2fa92dce78ba5c37d5d39a2873eb5226c60e206e993d7877fc5a309d4"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-extras-ports.tsx",
+      "sha256": "2d9f1501155759a1144b2d0212d90dfc9075f96bad0042519efc634fed3eb1b5"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-lists-ports.tsx",
+      "sha256": "f2e7a746eb56a513e63841c36db8f234b2794011d015b03188120fd23ede8455"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-previews-ports.tsx",
+      "sha256": "f96ce8d61c5014e797ba035da7766f97e23cbc7a67828d7e35fd7cc2c7682eb7"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "6c87e43e8dfe2d1f71df2c4224ece560b2800287e0d16845d73f08d01855a730"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "e2aa4b33ed570ba4e7bbe5986b4f28639d3f5f028abc8fffe7e4f14dfb5730a1"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedTranslationSource.ts",
+      "sha256": "fa57d512b13251b726cc3b092373ead0c1be50da8f30e8ce826d155f8ff7825f"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "9ed54e14631d4017b797c422290d959a7e4897f49187032d3c646ca8c8b3bac9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/ServiceDurationText.tsx",
+      "sha256": "8aaf7215aea97cdb75a0ab942dd5203ddcb925580ab828f990363cdc7e0e2fd6"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "8f1a388af66dfc1c09cab024bb6e0749564189975938e31eef5cb7656063c6a3"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "3e7cc088fc6e7761449b92bd29e07f7b129a03c9545814533759cf424ad36536"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "66c7798b2c0550a52009ea64b17fad8e798952a7037caef65071511c83ea6dcf"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "7ce8780de180af66b73193f09aee60f5a005f8dd031b5dc24d7209e745e6d1d1",
+  "limits": [
+    "Actual chat-intro/banner components, styles, source loader and translation runtime with synthetic identity/consent/database/provider ports.",
+    "Not full logged-in routes, hosted RLS, provider approval or native physical-device acceptance; shipping switches remain off."
+  ]
+}

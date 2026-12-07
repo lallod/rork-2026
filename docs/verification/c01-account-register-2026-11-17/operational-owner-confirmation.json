@@ -1,0 +1,36 @@
+{
+  "format": "kurdlove.c01-operational-owner-confirmation.v1",
+  "taskIds": ["C01", "H02"],
+  "confirmedOn": "2026-11-17",
+  "source": "Explicit project-owner answer to the pending operational-responsibility question in this conversation.",
+  "questionId": "call_56e93bde9b88483bb14990e2c2582185",
+  "ownerResponse": "Ja, Lallo Darsim er ansvarlig for alle tre",
+  "operationalOwner": "Lallo Darsim",
+  "providers": ["supabase", "cloudflare", "expo"],
+  "responsibilities": ["Operations", "Access administration", "Monitoring-alert follow-up"],
+  "closed": "Operational responsibility for these three integrations is confirmed. Do not ask the same responsibility question again.",
+  "notImplied": [
+    "Legal ownership, provider membership or provider-account role changes",
+    "Responsibility for other providers or unrelated operational areas",
+    "A current authenticated admin session",
+    "Credential scope, expiry, safe storage or a replacement consuming job",
+    "Successful application or provider acceptance tests",
+    "Publication, purchase, email or production authorization"
+  ],
+  "registerHandling": "Applied only to Operational owner on the three prepared private account records, preserving account identity dates, roles, IDs and credential fields. Live import remains pending normal superadmin acceptance.",
+  "preparationVerification": {
+    "result": "PASS",
+    "procedure": "scripts/c01-account-inventory.cjs",
+    "procedureSha256": "c8160d6d7e8931250ef466a29e0bcc60aa0c82f0a4384fcb73e4b2b9c1c77233",
+    "privateOutputSha256": "380d257b187a7dbc059add7bd4680bd2c7db76a07e995a8e3a3873941b069fb9",
+    "currentValueFreeReport": "docs/verification/c01-account-register-2026-11-17/inventory-current.json",
+    "updatedRecords": ["supabase-staging", "cloudflare", "expo"],
+    "all19RecordIdsIdentitiesRolesDatesAndOtherFieldsPreserved": true,
+    "other16CandidatesUnchanged": true,
+    "oldPreparationEvidencePreserved": true,
+    "reportContainsNoEmailValues": true,
+    "providerRequests": 0,
+    "liveRecordsImported": 0,
+    "appTestsRepeated": 0
+  }
+}

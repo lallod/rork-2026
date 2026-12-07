@@ -1,0 +1,340 @@
+{
+  "taskId": "B01",
+  "screen": "S13",
+  "at": "2026-10-27T03:46:00.380Z",
+  "result": "PASS_SCOPED_NATIVE_QUESTIONS",
+  "wholeTaskComplete": false,
+  "environment": "Android 61 to 62, API 36 emulator, existing ordinary staging member, English/light/100%, portrait 1080x2400",
+  "changedAppFiles": [
+    "app/question-detail.tsx"
+  ],
+  "sourceFilesVerified": 482,
+  "apk": "tmp/b01-questions62-20261027.apk",
+  "apkSha256": "7ea739903c58c9ff22bab4d206f3adef79ffa3ed72e8850012f280be86e80524",
+  "cause": "A live pending question offered answer submission although the existing visible-target backend guard rejects it.",
+  "implementation": "Use one publication-status gate for the live composer and canSubmit; preserve local preview behavior, pending notice and owner delete action. No new strings, backend, permissions or dependencies.",
+  "checks": {
+    "checks": [
+      {
+        "name": "question-moderation-compose-check",
+        "exitCode": 0,
+        "at": "2026-10-27T03:21:33.032Z"
+      },
+      {
+        "name": "member-translation-questions-check",
+        "exitCode": 0,
+        "at": "2026-10-27T03:21:35.111Z"
+      },
+      {
+        "name": "member-text-localization-check",
+        "exitCode": 0,
+        "at": "2026-10-27T03:21:38.016Z"
+      },
+      {
+        "name": "local-question-encryption-check",
+        "exitCode": 0,
+        "at": "2026-10-27T03:21:51.940Z"
+      },
+      {
+        "name": "local-saved-storage-check",
+        "exitCode": 0,
+        "at": "2026-10-27T03:21:58.042Z"
+      },
+      {
+        "name": "expo-types",
+        "exitCode": 0,
+        "at": "2026-10-27T03:22:24.444Z"
+      }
+    ],
+    "status": "PASS"
+  },
+  "newTargetedRegressionCases": 9,
+  "regressionBefore": {
+    "at": "2026-10-27T03:25:49.324Z",
+    "expectedFailure": true,
+    "source": "tmp/b01-question-source61-20261027/app/question-detail.tsx",
+    "exitCode": 1,
+    "output": "TypeError: Cannot read properties of undefined (reading 'getText')\n    at evaluate (C:\\Users\\Lallo\\Desktop\\codex\\1\\scripts\\question-moderation-compose-check.cjs:9:86)\n    at Object.run (C:\\Users\\Lallo\\Desktop\\codex\\1\\scripts\\question-moderation-compose-check.cjs:13:29)\n    at C:\\Users\\Lallo\\Desktop\\codex\\1\\scripts\\question-moderation-compose-check.cjs:47:42\n    at Object.<anonymous> (C:\\Users\\Lallo\\Desktop\\codex\\1\\scripts\\question-moderation-compose-check.cjs:49:3)\n    at Module._compile (node:internal/modules/cjs/loader:1562:14)\n    at Object..js (node:internal/modules/cjs/loader:1699:10)\n    at Module.load (node:internal/modules/cjs/loader:1313:32)\n    at Function._load (node:internal/modules/cjs/loader:1123:12)\n    at TracingChannel.traceSync (node:diagnostics_channel:322:14)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:217:24)\n"
+  },
+  "nativeCases": [
+    {
+      "name": "Empty question form and draft preservation",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-invalid-disabled.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/61-unsaved-draft-prompt.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-ready-settled.png"
+      ],
+      "observation": "Empty submission is disabled. Back prompts before discarding; Cancel preserves the title, body, category, city and anonymous choice. Confirmed discard is not claimed."
+    },
+    {
+      "name": "Anonymous question creation with offline failure and explicit retry",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-offline.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-created.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-list-after-create.png"
+      ],
+      "observation": "Offline submission retains the draft and creates zero rows. One explicit online attempt creates exactly one own pending anonymous question. Owner can see it; the peer visibility RPC excludes it."
+    },
+    {
+      "name": "Pending-question answer gate regression",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/61-answer-retry.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-pending-composer-guard.png"
+      ],
+      "observation": "Android 61 offered an answer composer for a pending question; the existing backend rejected its answer. Android 62 hides that composer and retains the pending notice, anonymity and own delete action. Published AI question composer remains available."
+    },
+    {
+      "name": "Own pending question deletion",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-delete-prompt.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-delete-cancel.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-deleted.png"
+      ],
+      "observation": "Cancel retains the question; confirmed deletion soft-deletes that single test row and returns to the ten-question list. Both owner and peer visibility RPCs then exclude it."
+    },
+    {
+      "name": "Question and answer report destinations",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-report.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-report.png"
+      ],
+      "observation": "The AI question flag opens Report question, and a foreign AI answer flag opens Report answer. Both are cancelled without submission; reports remain unchanged. No full report-delivery acceptance is claimed."
+    },
+    {
+      "name": "Published AI question answer with offline failure and explicit retry",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-ai-question-ready.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-offline-failed.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-posted.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-visible.png"
+      ],
+      "observation": "The empty answer button is disabled. Offline failure preserves the complete neutral draft with zero saved answers. One manual retry after reconnection creates exactly one own answer and changes the thread count from two to three."
+    },
+    {
+      "name": "Own answer deletion and cleanup",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-delete-prompt.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-delete-cancel.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-deleted.png",
+        "docs/verification/b01-native-questions-2026-10-27/screenshots/62-final-feed.png"
+      ],
+      "observation": "The own answer shows You and Delete rather than Report. Cancel retains it; confirmation soft-deletes only this test answer and restores two replies. Feed, ordinary member session and original device settings remain available."
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-27T03:19:29.452Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-ai-question.png",
+      "sha256": "7e3159c6a1cacd129f4bad19374c0a74177782d775410c1336d87ef6c6b09f75"
+    },
+    {
+      "at": "2026-10-27T03:14:26.681Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-answer-draft.png",
+      "sha256": "b6fec34619ca3d3c8869bf0e56872e03fdf94532d74d8302f2400d7430331f18"
+    },
+    {
+      "at": "2026-10-27T03:14:23.840Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-answer-keyboard.png",
+      "sha256": "afde324314d3943e294caaccafffc8ecbcb62726cefb211485dace4536d11200"
+    },
+    {
+      "at": "2026-10-27T03:14:39.103Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-answer-offline.png",
+      "sha256": "217395cccfccf419ae5696280aecdd24082d7b60752d3fbe113c4efa71732d33"
+    },
+    {
+      "at": "2026-10-27T03:15:48.580Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-answer-retry.png",
+      "sha256": "7d3eefdc19e98086435c38be8b240529e0e8ce20b764862d954f2168a4755a19"
+    },
+    {
+      "at": "2026-10-27T03:08:10.983Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-before.png",
+      "sha256": "6e7d254a072e71996535863d75494ec94b58b4a8179c6f0fcf0b4a16dd56bf5f"
+    },
+    {
+      "at": "2026-10-27T03:09:12.304Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-empty.png",
+      "sha256": "5d2914e8ada5e171133f9fa274fc0539aa8387095866290aeec1d8f85ad068cb"
+    },
+    {
+      "at": "2026-10-27T03:10:10.291Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-filled.png",
+      "sha256": "6e8919e0bfe993c035eb0e929df4ccce1c1d6b671e1cb2503342a2022659337d"
+    },
+    {
+      "at": "2026-10-27T03:09:45.650Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-invalid-disabled.png",
+      "sha256": "a676735a9779fa1c5341bfeeb6d5ff60a5fd7bf2243076b18591a97452b1bd65"
+    },
+    {
+      "at": "2026-10-27T03:12:16.508Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-offline.png",
+      "sha256": "471d8cca9f81be225cf6823b0b266c9a041f9f1d80d1584b023889e646b1de53"
+    },
+    {
+      "at": "2026-10-27T03:11:30.376Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-ready-settled.png",
+      "sha256": "6d39c633509fd28f839566fb9328943d89505d6d77efbfd1f60d7e6e50f80c89"
+    },
+    {
+      "at": "2026-10-27T03:10:54.456Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-create-ready.png",
+      "sha256": "412f5a5ce7ae477d7f7dfc70131f06a3292d616ec1ec2618c2960a844887d672"
+    },
+    {
+      "at": "2026-10-27T03:26:53.319Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-current-during-build.png",
+      "sha256": "74e72732aa125c1b83ec2f035315b198fb87209a8cef997ee768fb66155f0222"
+    },
+    {
+      "at": "2026-10-27T03:13:22.958Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-created.png",
+      "sha256": "78f04755232a8a7bb96bcefa0e053d97595aa5adf72f42b9337a8b10ba708f87"
+    },
+    {
+      "at": "2026-10-27T03:18:59.090Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-list-after-create.png",
+      "sha256": "f56229ba4ee229f23a61767c17a15f2dd7b7322a7c7a9db9d679735db239d277"
+    },
+    {
+      "at": "2026-10-27T03:09:08.505Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-list-settled.png",
+      "sha256": "a0516b456e286b82b093f0e4d534ea195c6c060627b30c6d992820e560605d28"
+    },
+    {
+      "at": "2026-10-27T03:08:48.418Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-list.png",
+      "sha256": "ed1ac510da3ed5ce7c9abceac097a050c573e619f59b52ece9086248d55837db"
+    },
+    {
+      "at": "2026-10-27T03:24:53.290Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-report-cancel.png",
+      "sha256": "2349a370013edc62e82ff83dffc7ad2acaa4addb5e3d45aa441514eeb8a3ce75"
+    },
+    {
+      "at": "2026-10-27T03:24:45.891Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-question-report-destination.png",
+      "sha256": "d5862efcda4d899bab496c6d8ab15a81d5c7b45543e48891dd7a11459e5fe288"
+    },
+    {
+      "at": "2026-10-27T03:10:12.421Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-unsaved-draft-prompt.png",
+      "sha256": "5ef527166069beb876ca294b0a1fc1bf10f36ee7d7eac0a1931071796e9d7056"
+    },
+    {
+      "at": "2026-10-27T03:36:07.152Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-ai-question-ready.png",
+      "sha256": "acf649928340004f55022bae471be101c2de3b96f24d323b087a158c4e2c479a"
+    },
+    {
+      "at": "2026-10-27T03:40:31.298Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-delete-cancel.png",
+      "sha256": "da2fad8d3875d4a3f77140424e964337f8e4f342cc2ed3ca4d88703741c78157"
+    },
+    {
+      "at": "2026-10-27T03:40:04.509Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-delete-prompt.png",
+      "sha256": "1418f59e6ec9b49d169abedffa8550faa5570fe8c32438d70dfb393a644ee5b3"
+    },
+    {
+      "at": "2026-10-27T03:40:41.261Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-deleted.png",
+      "sha256": "6466c391d32014a345d04c29e1133b5f4ef70a7348c6cdb3e238e8a53ec70ab9"
+    },
+    {
+      "at": "2026-10-27T03:38:09.698Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-offline-failed.png",
+      "sha256": "90d847d18f9ee5e6667904f88826d9697e59876c44c91ee3633ccb6dd3f3876b"
+    },
+    {
+      "at": "2026-10-27T03:38:00.966Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-offline-ready.png",
+      "sha256": "079f308dd02aa758757d9e08f282cbda0c9eb34e43b49df827cd19fb0cdc3010"
+    },
+    {
+      "at": "2026-10-27T03:39:09.682Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-posted.png",
+      "sha256": "8d65f2facf7ffbc1cc57549926f845bc23c11b658f5395844027c3228474adf7"
+    },
+    {
+      "at": "2026-10-27T03:37:18.160Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-report.png",
+      "sha256": "f310edcbbd406e17a17ef7535c665eced72be1ff490ece8f3d96d6f15c152d48"
+    },
+    {
+      "at": "2026-10-27T03:39:15.111Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-answer-visible.png",
+      "sha256": "55a9b2bc74434d91903df1e51c2d7d109df47712039642e92548e2160af3f63a"
+    },
+    {
+      "at": "2026-10-27T03:41:35.106Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-final-feed.png",
+      "sha256": "9afd37957bb91bf391f5cf738672fbf789f8824f05ec5e2efd4380d51840a6ea"
+    },
+    {
+      "at": "2026-10-27T03:34:08.041Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-pending-composer-guard.png",
+      "sha256": "a95f4da47d2d46ed0f24fe9777fe4d251baa3c9b4551af3b5297a7d0641a2b8e"
+    },
+    {
+      "at": "2026-10-27T03:35:09.013Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-delete-cancel.png",
+      "sha256": "512e1d9892818a5644572af0d4b333b9cf788a217101ce9946d3866e636bffec"
+    },
+    {
+      "at": "2026-10-27T03:34:42.336Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-delete-prompt.png",
+      "sha256": "cae090b8d900ad474896ab364c64ba809e81c2cbeb0a2ab9dfdc3f24508daa04"
+    },
+    {
+      "at": "2026-10-27T03:35:18.896Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-deleted.png",
+      "sha256": "53952a441099ac0f4a8b70b266d6d9be4ee5e7edf58878beefd4c0970248d176"
+    },
+    {
+      "at": "2026-10-27T03:36:45.090Z",
+      "screenshot": "docs/verification/b01-native-questions-2026-10-27/screenshots/62-question-report.png",
+      "sha256": "e0ac5fbf500289275cfca3e2f535c7e5dbe1056efd7a12a92350986de3bddf78"
+    }
+  ],
+  "supersedesOnly": {
+    "evidence": "docs/verification/b01-native-questions-2026-10-27/screenshots/61-answer-retry.png",
+    "portion": "Reproduced pending-question composer mismatch; no previously delivered test is reopened."
+  },
+  "preservation": {
+    "uid": "10217",
+    "firstInstall": "2026-10-14 23:15:18",
+    "dataPreservingUpgrade": true,
+    "existingMemberSessionPreserved": true,
+    "memberProfileSettingsLocationFingerprints": 2,
+    "unchangedUnmarkedTableFingerprints": 16,
+    "ownNeutralQuestionSoftDeleted": "9018a3f0-5cc0-4aa5-82bf-94b9395abf4a",
+    "ownNeutralAnswerSoftDeleted": "d8fd7e8d-bd71-47e0-aa1e-501b29096e1a",
+    "noReportSubmitted": true,
+    "noHardDeletion": true,
+    "noOtherContentChanged": true,
+    "networkAndDeviceSettingsRestored": true,
+    "emulatorLeftOpen": true
+  },
+  "limitations": [
+    "Pending question visibility is verified by read-only member-role RPC projections, not a second native login. Public anonymous visibility after approval is not claimed.",
+    "Answer write/retry/delete is tested on an existing disclosed AI question; an approved real-member question and its moderation lifecycle remain outside this delivery.",
+    "No lost acknowledgement after server persistence, concurrent submission, separate answer-fetch error UI, filtering, saved-question flow, report submission or attachment acceptance.",
+    "No Sorani keyboard, linguistic or screen-reader acceptance, iOS, physical device, native landscape or whole B01 acceptance.",
+    "Native question creation ran in 61; only question-detail.tsx changed in 62. Early report-destination captures from 61 are not accepted as proof; named 62 captures are used."
+  ],
+  "noBackendChanges": true,
+  "noAdminOrMfaChanges": true,
+  "noPurchasesOrEmail": true,
+  "noProductionChanges": true,
+  "published": false,
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

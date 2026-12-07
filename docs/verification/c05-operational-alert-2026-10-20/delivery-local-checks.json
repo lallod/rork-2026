@@ -1,0 +1,120 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T09:25:30.775Z",
+  "status": "PASS_LOCAL_DURABLE_ALERT_CANDIDATE",
+  "source": "supabase/candidates/c05-operational-alert/delivery.sql",
+  "sourceSha256": "9915006f9ac218b21740a6a88e97c0fa4e0cf4f64bc0a563063140306c7426c9",
+  "checks": [
+    {
+      "name": "Candidate DDL can be fully rolled back in the isolated database",
+      "status": "PASS"
+    },
+    {
+      "name": "Member, anonymous and service roles have no direct ledger access",
+      "status": "PASS"
+    },
+    {
+      "name": "Only service_role can execute both entry points; helper is not public",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual authenticated execution cannot reserve an event even with a forged service claim",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing role and a member role fail closed inside the function",
+      "status": "PASS"
+    },
+    {
+      "name": "Production, unknown environment, categories and invalid counts are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Wrong or ambiguous project identity blocks reservations and completions",
+      "status": "PASS"
+    },
+    {
+      "name": "First reservation stores only fixed categories, time, event id and bounded counts",
+      "status": "PASS"
+    },
+    {
+      "name": "Sixteen overlapping calls on the embedded engine cannot claim a reserved event",
+      "status": "PASS"
+    },
+    {
+      "name": "A reserved event survives database close/reopen without being resent",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing and wrong event IDs cannot acknowledge another attempt",
+      "status": "PASS"
+    },
+    {
+      "name": "A provider-accepted result is recorded once; duplicate acknowledgement preserves time",
+      "status": "PASS"
+    },
+    {
+      "name": "Accepted means provider acceptance only; it cannot be downgraded or resent during cooldown",
+      "status": "PASS"
+    },
+    {
+      "name": "A new condition is distinct but cannot reset the prior condition cooldown",
+      "status": "PASS"
+    },
+    {
+      "name": "After the cooldown, one new event id is reserved and stale completion is ignored",
+      "status": "PASS"
+    },
+    {
+      "name": "An unknown transport result is never treated as success or automatically retried",
+      "status": "PASS"
+    },
+    {
+      "name": "A matching later provider receipt can settle an uncertain event",
+      "status": "PASS"
+    },
+    {
+      "name": "Known provider rejection has a five-minute backoff, not a success cooldown",
+      "status": "PASS"
+    },
+    {
+      "name": "An interrupted reservation has no automatic lease takeover, even after a day",
+      "status": "PASS"
+    },
+    {
+      "name": "Observation-invalid has no counts and all seven fixed codes are accepted",
+      "status": "PASS"
+    },
+    {
+      "name": "Null, unknown and production resolutions cannot change state",
+      "status": "PASS"
+    },
+    {
+      "name": "Candidate transaction rollback removes a reservation completely",
+      "status": "PASS"
+    },
+    {
+      "name": "Future stored times block new dispatch instead of bypassing the cooldown",
+      "status": "PASS"
+    },
+    {
+      "name": "Future reservation cannot be marked accepted with an earlier database time",
+      "status": "PASS"
+    }
+  ],
+  "fixture": {
+    "engine": "PGlite",
+    "syntheticOnly": true,
+    "databaseReopened": true,
+    "networkRequests": 0
+  },
+  "limits": [
+    "Candidate only; not installed in staging, production, a worker or the app.",
+    "PGlite serializes its clients. Overlapping embedded calls are not a live multi-session PostgreSQL contention test.",
+    "Unique-key insert and row locking are present; live transaction and independent-session checks remain prerequisites to installation.",
+    "Provider transport must reserve and commit before sending, validate the provider response against eventId, and only then resolve.",
+    "Uncertain/crashed sends stay held for explicit provider reconciliation; no exactly-once external-delivery guarantee.",
+    "Accepted is only provider acceptance, not proof of email receipt. Real alert rules, free allowance and receipt remain unverified.",
+    "No raw errors, member content, contact addresses, tokens or provider credentials enter the ledger."
+  ]
+}

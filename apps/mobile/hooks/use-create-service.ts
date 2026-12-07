@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { createService } from "@/services/mock-api";
 import { pickImageFromLibrary } from "@/services/media";
 import { appQueryClient } from "@/services/query-client";
@@ -63,11 +64,13 @@ export function useCreateService() {
         listingPeriod
       });
 
-      addDraftService({
-        ...createdService,
-        city: createdService.city || city,
-        country: createdService.country || country
-      });
+      if (ALLOW_LOCAL_DATA_FALLBACK) {
+        addDraftService({
+          ...createdService,
+          city: createdService.city || city,
+          country: createdService.country || country
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["services"] }),
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),

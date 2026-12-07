@@ -1,0 +1,53 @@
+{
+  "at": "2026-11-08T21:53:43.886Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_SCOPED_EXPORT_CACHE_ABSENCE_AFTER_NATURAL_24_HOURS",
+  "priorExport": {
+    "evidence": "docs/verification/b01-native-export-uri124-2026-11-07/completion.json",
+    "requestedAt": "2026-11-07T15:54:05.888Z",
+    "successfulReadAt": "2026-11-07T16:04:21.147Z",
+    "completedExportAuditPreserved": true
+  },
+  "observation": {
+    "at": "2026-11-08T21:50:25.829Z",
+    "hoursSinceExport": 29.939,
+    "hoursSincePositiveRead": 29.768,
+    "directTargetCacheReadable": true,
+    "targetUid": 10217,
+    "matchingPersonalDataOrDraftExportFiles": 0,
+    "expiredMatchingFiles": 0,
+    "noNewExport": true,
+    "naturalClockUnchanged": true
+  },
+  "method": {
+    "standardSameCertificateInstrumentation": true,
+    "targetProcessRestartExpected": true,
+    "rootOrDebuggableChange": false,
+    "payloadReadOrCopied": false,
+    "probeFileWritesOrDeletes": false,
+    "noNetworkPermissionRequested": true,
+    "normalAppForegroundUsageBeforeProbe": true,
+    "noManualAppCacheOrDataClear": true,
+    "androidReference": "https://source.android.com/docs/core/tests/development/instr-app-e2e"
+  },
+  "preservation": {
+    "all119TablesUnchanged": true,
+    "originalMemberSessionPreserved": true,
+    "installedAppApkAndSourcesUnchanged": true,
+    "settingsTimezoneNetworkModesSecurityAndScopeLockUnchanged": true,
+    "noKeyRotationOrProviderMutation": true,
+    "temporarySigningKeyFileRemoved": true,
+    "probeUninstalled": true,
+    "localSignedProbeRemoved": true
+  },
+  "limitations": [
+    "The final absence after natural elapsed time is observed; the exact deletion instant and deletion actor were not instrumented",
+    "This does not prove a continuously running 24-hour timer while the app is suspended, killed or the phone is locked",
+    "Other receiver, account/session-change, file-error, iOS and physical-device boundaries remain separate"
+  ],
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noEmailPurchasePublicationProductionOrAccountDeletion": true
+}

@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-03T21:49:19.994Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_CREATION_IDEMPOTENCY",
+  "project": "jajzwkfwuoxkvisvznet",
+  "versionCode": 92,
+  "apkSha256": "08f240b156a9b504301bc4d24d561e44057970290f6b5dcbde8a68d332d4e280",
+  "migration": "supabase/migrations/202611030001_service_creation_idempotency.sql",
+  "migrationSha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+  "activationEvidence": "docs/verification/b01-service-recovery-2026-11-03/staging/retry-2/activation.json",
+  "databaseAftertest": "docs/verification/b01-service-recovery-2026-11-03/staging/retry-2/after-test.json",
+  "databaseAftertestCount": 16,
+  "isolatedDatabaseTests": 16,
+  "native": {
+    "actualMemberSubmission": true,
+    "acknowledgementBytesWithheld": 907,
+    "providerId": "55ca7b0c-6233-4fc1-abd6-93b9bf223890",
+    "retainedDraft": true,
+    "noExtraProviderOnNetworkReturn": true,
+    "manualRetrySameProviderAndService": true,
+    "firstContentUnchanged": true,
+    "oneProviderOneServiceOneOfferingOneListing": true,
+    "ownerReopened": true,
+    "ownerSoftDeleted": true,
+    "networkRestored": true
+  },
+  "setupCorrections": [
+    "Initial SQL transaction rolled back when default anonymous EXECUTE was detected; only the new overload now revokes that grant.",
+    "A rollback-only test incorrectly assumed an existing period CHECK constraint; the fixture was aligned without changing hosted rules.",
+    "First relay closed on stdin end; second idle connection check stopped before submission. Both restored networking. Final test verifies the live native write before suppressing its acknowledgement."
+  ],
+  "preserved": {
+    "oldFunctions": 1040,
+    "tablesAndPolicies": 117,
+    "priorSourceFiles": 486,
+    "existingAdmin": true,
+    "providerAccountMfa": true,
+    "production": true
+  },
+  "limitations": [
+    "Warm retry in the same mounted service form only; durable service recovery across process death remains open under B01.",
+    "No physical iPhone/Android, iOS, camera/HEIC, full service/payment acceptance, or global B01/M1 completion is claimed.",
+    "Historical November 1 focus-timeout ANR is not closed by this test; no new ANR was observed.",
+    "One soft-deleted neutral test service tree is retained as history; no hard deletion or real publication."
+  ],
+  "scopeLockUnchanged": true,
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "storeOrOtaPublished": false
+}

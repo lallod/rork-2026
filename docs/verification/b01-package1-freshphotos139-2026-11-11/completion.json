@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-10T23:56:06.358Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "androidBuild": 139,
+  "status": "REPRODUCED_NEW_PHOTO_RETRY_DUPLICATES_UPLOADS",
+  "acceptancePassed": false,
+  "finding": "After two fresh local photos upload, a lost final commit response plus unavailable recovery read leaves local URIs in the editor. One later explicit Save uploads the same two files again. Text saves; two original uploads are soft-deleted and two duplicate uploads become active.",
+  "impact": "Unnecessary repeated upload bandwidth and storage; first copies remain under normal retention. No duplicate visible tiles or cross-account exposure observed.",
+  "firstSaveUploads": 2,
+  "laterExplicitRetryAdditionalUploads": 2,
+  "cleanupPassed": true,
+  "checks": [
+    {
+      "table": "public.media_assets",
+      "neutralRows": 4,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.media_deletion_queue",
+      "neutralRows": 4,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.profile_photos",
+      "neutralRows": 4,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "storage.objects",
+      "neutralRows": 4,
+      "priorRowsUnchanged": true
+    }
+  ],
+  "evidence": [
+    "draft-ready.json",
+    "ack-cut.json",
+    "interrupted-readback.json",
+    "relay-second-final.json",
+    "retry-observation.json",
+    "cleanup.json",
+    "postflight.json"
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullB01Accepted": false,
+    "fullPackage1Accepted": false
+  }
+}

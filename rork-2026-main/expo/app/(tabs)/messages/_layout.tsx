@@ -1,5 +1,8 @@
 import { Stack } from "expo-router";
 import { useTheme } from "@/contexts/ThemeContext";
+import { LocalizedHeaderTitle } from "@/components/LocalizedText";
+
+export const unstable_settings = { initialRouteName: "index" };
 
 export default function MessagesLayout() {
   const { colors } = useTheme();
@@ -7,6 +10,7 @@ export default function MessagesLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
+        headerTitle: LocalizedHeaderTitle,
         contentStyle: { backgroundColor: colors.background },
       }}
     >

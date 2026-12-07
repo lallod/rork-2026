@@ -3,6 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Request } from "express";
 import { env } from "./env.js";
+import { assertSupabaseServiceRoleKey } from "./supabase-service-role.js";
 
 const MEDIA_ROUTE_PREFIX = "/uploads";
 const MIME_EXTENSIONS: Record<string, string> = {
@@ -111,6 +112,10 @@ export function getMediaUploadDir() {
 }
 
 export function getPublicMediaUrl(req: Request, relativePath: string) {
+  if (/^https?:\/\//i.test(relativePath)) {
+    return relativePath;
+  }
+
   const configuredBaseUrl = env.mediaPublicBaseUrl.trim().replace(/\/$/, "");
   const baseUrl = configuredBaseUrl || (() => {
     const forwardedProto = String(req.header("x-forwarded-proto") ?? "").split(",")[0].trim();
@@ -126,6 +131,50 @@ export function getPublicMediaUrl(req: Request, relativePath: string) {
   })();
 
   return `${baseUrl}${MEDIA_ROUTE_PREFIX}/${relativePath.replace(/\\/g, "/")}`;
+}
+
+function getSupabaseStorageConfig() {
+  const supabaseUrl = env.supabaseUrl.trim().replace(/\/$/, "");
+  const serviceRoleKey = env.supabaseServiceRoleKey.trim();
+  const bucket = env.supabaseStorageBucket.trim();
+
+  if (!supabaseUrl || !serviceRoleKey || !bucket) {
+    throw new MediaUploadError("Supabase Storage is not configured", 500);
+  }
+  try {
+    assertSupabaseServiceRoleKey(serviceRoleKey);
+  } catch (error) {
+    throw new MediaUploadError(error instanceof Error ? error.message : "Supabase Storage service role key is invalid", 500);
+  }
+
+  return { supabaseUrl, serviceRoleKey, bucket };
+}
+
+async function saveSupabaseMediaUpload(ownerFolder: string, fileName: string, buffer: Buffer, mimeType: string) {
+  const { supabaseUrl, serviceRoleKey, bucket } = getSupabaseStorageConfig();
+  const objectPath = `${ownerFolder}/${fileName}`;
+  const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
+  const uploadUrl = `${supabaseUrl}/storage/v1/object/${encodeURIComponent(bucket)}/${encodedPath}`;
+  const body = new ArrayBuffer(buffer.byteLength);
+  new Uint8Array(body).set(buffer);
+  const response = await fetch(uploadUrl, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${serviceRoleKey}`,
+      apikey: serviceRoleKey,
+      "Cache-Control": "3600",
+      "Content-Type": mimeType,
+      "x-upsert": "false"
+    },
+    body: new Blob([body], { type: mimeType })
+  });
+
+  if (!response.ok) {
+    const message = await response.text().catch(() => "");
+    throw new MediaUploadError(`Supabase Storage upload failed${message ? `: ${message}` : ""}`, response.status >= 400 && response.status < 500 ? 400 : 500);
+  }
+
+  return `${supabaseUrl}/storage/v1/object/public/${encodeURIComponent(bucket)}/${encodedPath}`;
 }
 
 export async function saveMediaUpload(input: MediaUploadInput) {
@@ -149,6 +198,16 @@ export async function saveMediaUpload(input: MediaUploadInput) {
 
   const ownerFolder = safeOwnerFolder(input.ownerId);
   const fileName = `${Date.now()}-${randomUUID()}.${extension}`;
+
+  if (env.mediaStorageProvider === "supabase") {
+    const publicUrl = await saveSupabaseMediaUpload(ownerFolder, fileName, buffer, mimeType);
+    return {
+      bytes: buffer.length,
+      mimeType,
+      relativePath: publicUrl
+    };
+  }
+
   const uploadDir = path.join(getMediaUploadDir(), ownerFolder);
   await mkdir(uploadDir, { recursive: true });
   await writeFile(path.join(uploadDir, fileName), buffer, { flag: "wx" });

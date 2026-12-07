@@ -1,0 +1,116 @@
+{
+  "at": "2026-10-27T17:00:13.620Z",
+  "taskId": "B01",
+  "screenId": "S13",
+  "result": "PASS_SCOPED_QUESTION_FOOTER_SORANI_LAYOUT",
+  "fullTaskComplete": false,
+  "fullS13Complete": false,
+  "milestoneAchieved": false,
+  "scope": "Existing B01 mobile language/layout remainder. A reproduced Android67 footer overflow justified one five-style repair and a data-preserving local Android68 build. No full rescan or scope expansion.",
+  "repair": {
+    "file": "rork-2026-main/expo/app/question-detail.tsx",
+    "changedStyles": [
+      "authorText",
+      "questionFooter",
+      "questionFooterActions",
+      "replyCount",
+      "saveButton"
+    ],
+    "nonStyleSourceUnchanged": true,
+    "other482SourceControlsMatch": true,
+    "before": "screenshots/question-detail-sorani-top.png",
+    "after": "screenshots/68-question-sorani-footer-fixed.png",
+    "regressionBefore": "checks/footer-before-verified.json",
+    "localChecks": 49,
+    "typecheck": true
+  },
+  "native": {
+    "version": "68",
+    "uid": "10217",
+    "firstInstall": "2026-10-14 23:15:18",
+    "apkSha256": "bda649d1985d9bf3091ff7218cc2ff74b1fb886ddfbc1bfdfc13fb49bd214d58",
+    "apk": "tmp/b01-question-sorani68-20261027.apk",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "dataPreservingUpgrade": true,
+    "debuggable": false,
+    "permissionsUnchanged": true,
+    "privateSigningMaterialRemoved": true,
+    "localBuild": true,
+    "ordinaryMemberSessionPreserved": true
+  },
+  "observed": [
+    "Sorani/dark/130-percent: long author wraps separately; save/report controls stay fully inside the question card.",
+    "Report action opens the question-target report form; no reason selected, attachment chosen, or report submitted.",
+    "Return and scrolling reveal both existing answers. English/light/100-percent footer remains readable and both controls visible.",
+    "Question list, empty search with keyboard, answer composer with empty keyboard input, and empty create form/category/anonymous controls were observed. No member content was submitted."
+  ],
+  "remainingObserved": [
+    {
+      "taskId": "B01",
+      "detail": "Five reason options in the Sorani report form remain English: Fake profile or impersonation; Harassment or hate; Scam or money request; Underage user; Other safety concern.",
+      "evidence": "screenshots/68-report-button-reachable.png",
+      "fixed": false
+    },
+    {
+      "taskId": "B01",
+      "detail": "At 130-percent Sorani text the read-receipts label displaces its switch beyond the settings card.",
+      "evidence": "screenshots/display-controls-130.png",
+      "fixed": false
+    },
+    {
+      "taskId": "B01",
+      "detail": "Empty question-details placeholder is vertically clipped at 130-percent. Actual creation keyboard, full text entry and scroll acceptance remain unverified.",
+      "evidence": "screenshots/question-create-sorani-bottom.png",
+      "fixed": false
+    }
+  ],
+  "admin": {
+    "evidence": "admin-access.json",
+    "boundedRejectedAttempts": 2,
+    "moderationVerified": false,
+    "retryWithoutNewBasis": false,
+    "passwordOrMfaChanged": false,
+    "emailRequested": false
+  },
+  "restoration": {
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "language": "en",
+    "theme": "light",
+    "network": {
+      "http_proxy": "null",
+      "global_http_proxy_host": "",
+      "global_http_proxy_port": "0",
+      "reverse": ""
+    },
+    "databaseUnchanged": true,
+    "databaseEvidence": [
+      "database-before.json",
+      "database-after.json"
+    ],
+    "emulatorLeftOpen": true
+  },
+  "limits": [
+    "Not full Sorani/RTL acceptance",
+    "Not screen-reader or iOS acceptance",
+    "Not physical-mobile acceptance",
+    "Approved member content/moderation/anonymous public view remain open",
+    "No creation-form keyboard acceptance",
+    "checks/footer-before.json is an execution-start failure, superseded by footer-before-verified.json"
+  ],
+  "boundary": {
+    "databaseMutation": false,
+    "backendChange": false,
+    "productionChange": false,
+    "newAdmin": false,
+    "securityChange": false,
+    "email": false,
+    "purchase": false,
+    "cloudBuild": false,
+    "storeOrOtaPublication": false,
+    "commitOrPush": false
+  }
+}

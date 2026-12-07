@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "result": "HOST_ACCESSIBILITY_AVAILABLE_GUEST_UI_UNAVAILABLE",
+  "purpose": "Check the documented screenshot-free accessibility mode as a distinct alternative to the previously failed screen capture. No repeat of the SetIsBorderRequired capture attempt.",
+  "priorEvidence": "docs/verification/h07-native-install-2026-10-19/completion.json",
+  "startup": {
+    "avd": "H07Store36",
+    "serial": "emulator-5570",
+    "existingAvdReused": true,
+    "newBuildOrInstall": false,
+    "firstAttempt": {
+      "launcherPid": 11632,
+      "qemuPid": 10748,
+      "crashHelperPid": 24212,
+      "result": "Startup failed before device availability; repeated access-denied writes to the default user .android feature-flags lock.",
+      "cleanup": "Exact launcher path checked. Child identities checked through approved read-only process inventory; only this attempt's launcher, QEMU and crash helper were stopped.",
+      "log": "tmp/h07-native-20261019/ax-only.stdout.log"
+    },
+    "correctedAttempt": {
+      "launcherPid": 4580,
+      "environmentChange": "Set ANDROID_EMULATOR_HOME explicitly to the existing workspace-isolated android-home directory, only for the launched process. ANDROID_AVD_HOME still targets the existing isolated AVD.",
+      "documentation": "https://developer.android.com/tools/variables",
+      "localHelp": "Existing emulator -help-environment confirms ANDROID_EMULATOR_HOME replaces the default configuration directory.",
+      "sandboxExecution": "Scoped escalated launch approved; no persistent Windows environment or security settings changed.",
+      "bootCompleted": true,
+      "bootEvidence": "adb -s emulator-5570 shell getprop sys.boot_completed returned 1.",
+      "log": "tmp/h07-native-20261019/ax-isolated.stdout.log"
+    }
+  },
+  "accessibility": {
+    "tool": "Computer Use node_repl / @oai/sky",
+    "mode": { "include_screenshot": false, "include_text": true },
+    "selectedWindowTitle": "Android Emulator - H07Store36:5570",
+    "observations": "Read before boot completion, after confirmed boot completion, then refreshed for cleanup.",
+    "returnedHostControls": ["close", "minimize", "power", "volume", "screenshot", "zoom", "layout", "back", "home", "overview", "more"],
+    "guestArea": "qt_scrollarea_viewport.MainWindow exposed as one custom element, without Android content or app controls.",
+    "screenshotsRequested": 0,
+    "screenshotsReturned": 0,
+    "guestUiInputs": 0,
+    "closeButtonAttempt": "One state-derived indexed click on the host close button failed with coordinate input geometry is unavailable. No retry or guessed coordinates.",
+    "visualAcceptance": false,
+    "usableNativeInteraction": false
+  },
+  "packageStateAfterObservation": {
+    "id": "com.kurdlove.h07test",
+    "versionCode": 1,
+    "targetSdk": 36,
+    "debuggable": true,
+    "installed": true,
+    "stopped": true,
+    "notLaunched": true
+  },
+  "cleanup": {
+    "emulator": "Pinned console identity returned H07Store36; adb emu kill then completed. A later device inventory was empty.",
+    "recordedProcessIdsAbsent": [11632, 10748, 24212, 4580],
+    "avdRetained": true,
+    "existingMemberAvdsNotStartedOrWiped": true,
+    "errorDialog": "The first attempt left a crashpad_handler.exe Application Error dialog. A screenshot-free read of that exact dialog was stopped by Computer Use app approval timed out; no further dialog interaction or bypass was attempted. Dismissal is not verified.",
+    "temporaryProviderAccessCreated": false
+  },
+  "preservedHashes": {
+    "tmp/h07-test-store-debug-20261019.apk": "562b58e038d40c9fc4f6075d79845e6f1c6c4bec71ca56f39edf1f8699f92598",
+    "tmp/b02-online-mobile-20261017.apk": "7681fce9d6359a2f0706876d5f5c450df85d0dd1694f82af6fa9045bf44ff230",
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+    "rork-2026-main/expo/eas.json": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805",
+    "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+  },
+  "sdkConfigured": false,
+  "purchaseAttempts": 0,
+  "restoreAttempts": 0,
+  "keyReadOrEntered": false,
+  "providerOrBackendChanged": false,
+  "productCodeChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "T17Accepted": false,
+  "documentationVerification": {
+    "planCheck": "Passed: one locked plan, 32 tasks, 726 evidence links and matching generated admin snapshot.",
+    "inventoryCheck": "Passed: 950 files, 206621 occurrences, 71621 translation decisions, 44687 exclusions; ten historical CSV inputs unchanged.",
+    "deltaReview": "docs/verification/h07-native-accessibility-2026-10-19/plan-inventory-review.json",
+    "onlyGeneratedAdminStatusOccurrencesChanged": true,
+    "scopedDiffCheck": "Passed without whitespace errors.",
+    "lockFileAndScopeUnchanged": true,
+    "launchReadinessClaim": false
+  },
+  "nextDependency": "A working supported native screen/input surface or physical-device tester. Do not repeat this unchanged host-only accessibility check, failed indexed click, old screenshot failure or app build. Then continue only the existing H07 SDK/member/store acceptance criteria."
+}

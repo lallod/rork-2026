@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01",
+    "H04",
+    "H03"
+  ],
+  "date": "2026-10-21",
+  "status": "DELIVERED_SCOPED_PREISSUED_RECIPIENT_LINK_BOUNDARY",
+  "environment": "Supabase staging jajzwkfwuoxkvisvznet, ordinary adult test B, normal Google OAuth PKCE.",
+  "approval": "Owner fortsett/neste approved the immediately preceding scoped test including temporary match access, two test notifications and exact cleanup.",
+  "evidence": [
+    {
+      "path": "docs/verification/b01-preissued-recipient-link-2026-10-21/preflight.json",
+      "sha256": "fac54fdbb94b814817314c527cc998cf39fddda9b4b780cf0fe6dff70e9bf1f1"
+    },
+    {
+      "path": "docs/verification/b01-preissued-recipient-link-2026-10-21/execution-shape.json",
+      "sha256": "db11886ab81791215054f7f7bfd11433fa34880759b72f96b508bc094f5a4fb8"
+    },
+    {
+      "path": "docs/verification/b01-preissued-recipient-link-2026-10-21/initial-attempt-check.json",
+      "sha256": "e8a478b7e89c1b110ee145629114ce0bfbc303ab98e8ad8cc341365ddd9b484a"
+    },
+    {
+      "path": "docs/verification/b01-preissued-recipient-link-2026-10-21/attempt-2/live-before.json",
+      "sha256": "8dd38fa2b5c0c02f09c14d6fb10a0eb96f67c2477463e2577aa231c0913eedd8"
+    },
+    {
+      "path": "docs/verification/b01-preissued-recipient-link-2026-10-21/attempt-2/fixture-opened.json",
+      "sha256": "8938d2b86a279b00a05cc6d2d0ca9586a39eece39b9ad009a9ef23e4c8b06618"
+    },
+    {
+      "path": "docs/verification/b01-preissued-recipient-link-2026-10-21/attempt-2/live-result.json",
+      "sha256": "9a8343519b72c2e50c6e1e001040ec28b2225144d7ed142daa59cdbdb89fa9f2"
+    },
+    {
+      "path": "docs/verification/b01-preissued-recipient-link-2026-10-21/attempt-2/final.json",
+      "sha256": "e3faa2d65202f77676d0524e540d1d55878b0ece4d5b9093ed4a94bb3e4c0861"
+    }
+  ],
+  "observations": {
+    "requestedLinkLifetimeSeconds": 90,
+    "beforeUnmatch": "The recipient received HTTP 200 image/jpeg from the newly issued link.",
+    "afterUnmatch": "The actual member RPC returned 204. Conversation access was false and new recipient signing returned 400 without a URL.",
+    "existingLinkBeforeExpiry": "The same URL still returned HTTP 200 with identical image bytes. Immediate signed-URL revocation is NOT provided by this boundary.",
+    "naturalExpiry": "After the real token expiry, the same URL returned HTTP 400 JSON without image bytes. New signing was still denied.",
+    "expiredLinkCheckedAtUtc": "2026-10-20T23:53:15.204Z",
+    "fixture": "Only the existing approved A/B test match was temporarily reopened; existing neutral PRIVATE TEST media was reused."
+  },
+  "cleanup": {
+    "exactOriginalEndedMatchRestored": true,
+    "newlyCreatedTestNotificationsRemoved": 2,
+    "externalPushQueuedOrAttempted": false,
+    "applicationAndStorageTablesRestoredExactly": 117,
+    "accountsProfilesPoliciesFunctionsPreserved": true,
+    "ordinaryTestSessions": 0,
+    "existingAdministratorCount": 1,
+    "existingAdministratorSessions": 1,
+    "localServerStopped": true,
+    "processExitCode": 0,
+    "temporaryBrowserTabsClosed": true,
+    "existingRedirectUsedWithoutSettingsChange": true
+  },
+  "firstAttempt": "Stopped before OAuth/fixture creation because the local harness rejected its form request. Read-only comparison proved no member session or fixture change. Only the helper referrer policy was corrected; strict Origin validation remained. Original evidence is preserved.",
+  "assessment": "Recorded artifacts were independently compared: event order, actual HTTP status/content digests, natural expiry, exact fixture restoration, all 117 tables, profiles, rules and final session counts.",
+  "scope": {
+    "productCodeChanged": false,
+    "securityRulesChanged": false,
+    "productionChanged": false,
+    "published": false,
+    "credentialsOrSignedUrlsRecorded": false
+  },
+  "limits": [
+    "This closes the named short-lived pre-issued recipient URL HTTP observation only; no immediate revocation claim.",
+    "The requested 90-second test lifetime is not a test of the full product 3600-second lifetime.",
+    "Server expiry does not erase bytes previously downloaded or stored in browser/OS caches.",
+    "No rendered app, native Android/iOS, physical device or complete M1 acceptance is claimed.",
+    "Auth sign-in/logout audit history remains. Public/storage table preservation is not a claim of no Auth-system audit events."
+  ]
+}

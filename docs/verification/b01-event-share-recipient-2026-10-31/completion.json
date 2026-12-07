@@ -1,0 +1,137 @@
+{
+  "at": "2026-10-31T23:39:49.074Z",
+  "localDate": "2026-11-01",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_RECIPIENT_AND_LATEST_EDGE_SCROLL",
+  "androidBuild": 86,
+  "priorAndroidBuild": 85,
+  "changedAppFiles": [
+    "app/(tabs)/messages/chat.tsx"
+  ],
+  "sourceCount": 488,
+  "changedTestFiles": [
+    "scripts/message-pagination-check.cjs",
+    "scripts/message-refresh-budget-check.cjs"
+  ],
+  "reproducedDefect": "reproduced-defect.json",
+  "fix": "Native inverted list autoscrollToTopThreshold=48; existing minIndexForVisible=1 and web behavior retained.",
+  "native": {
+    "groups": 6,
+    "conversationListUnreadBeforeOpen": true,
+    "uniqueCorrectEventCard": true,
+    "focusedLatestEdgeAutoscroll": true,
+    "olderHistoryPositionPreserved": true,
+    "backgroundUnseenMs": 52725,
+    "backgroundUnreadBeforeReturn": true,
+    "backgroundReadAfterReturn": true,
+    "correctErbilEventTarget": true,
+    "unreadClearedAfterRead": true,
+    "noSavedDraftsVisible": true,
+    "nativeRecipient": "A",
+    "sender": "B ordinary authenticated member RPC",
+    "nativeSender": false
+  },
+  "receiptPolicy": "Unchanged existing policy: messages loaded in the focused foreground conversation are marked read, not per-bubble viewport visibility. Background is not marked read.",
+  "sourceChecks": {
+    "at": "2026-10-31T22:55:23.239Z",
+    "status": "PASS",
+    "results": [
+      {
+        "script": "message-pagination-check",
+        "checks": 38,
+        "passed": 38
+      },
+      {
+        "script": "message-read-receipt-check",
+        "checks": 74,
+        "passed": 74
+      },
+      {
+        "script": "message-foreground-check",
+        "checks": 59,
+        "passed": 59
+      },
+      {
+        "script": "message-refresh-budget-check",
+        "checks": 40,
+        "passed": 40
+      },
+      {
+        "script": "ordinary-message-shares-check",
+        "checks": 108,
+        "passed": 108
+      }
+    ],
+    "checks": 319,
+    "sourceChecksOnly": true
+  },
+  "installation": {
+    "at": "2026-10-31T23:13:38.788Z",
+    "versionCode": 86,
+    "priorVersion": 85,
+    "uid": 10217,
+    "firstInstall": "2026-10-14 23:15:18",
+    "apkSha256": "a54bcc93af77cfb546e81bf2adb72d13b414f442565887834e182b46eeb68b10",
+    "inPlaceUpdate": true,
+    "dataCleared": false,
+    "authenticationInjected": false,
+    "settingsPreserved": true,
+    "rebooted": false,
+    "installerCommandTimedOut": true,
+    "independentlyVerifiedInstalledAfterTimeout": true
+  },
+  "startup": {
+    "ordinarySessionRetryRequired": true,
+    "transientWelcomeObserved": true,
+    "existingMemberSessionRecovered": true,
+    "newCredentialsOrSessions": false,
+    "note": "Native screen inventory had two idle-state failures on feed; a fresh screenshot grounded the ordinary Chat tap. No startup-performance acceptance."
+  },
+  "harnessCorrection": "The refresh-budget harness lacked the already-existing endedChatBlocked field. Corrected its default and added ended-chat negative cases; earlier failed harness evidence retained.",
+  "cleanup": {
+    "restorations": [
+      {
+        "source": "staging/",
+        "messagesRemoved": 3,
+        "internalNotificationsRemoved": 5,
+        "changedTables": [],
+        "nativeSessionPreserved": true
+      },
+      {
+        "source": "r2/staging/",
+        "messagesRemoved": 4,
+        "internalNotificationsRemoved": 6,
+        "changedTables": [],
+        "nativeSessionPreserved": true
+      }
+    ],
+    "changedTables": [],
+    "totalMessagesRemoved": 7,
+    "totalInternalNotificationsRemoved": 11,
+    "originalEndedMatchRestored": true,
+    "originalReadReceiptsRestored": true
+  },
+  "boundaries": {
+    "backendChanged": false,
+    "adminChanged": false,
+    "authenticationInjected": false,
+    "permissionsWeakened": false,
+    "appDataCleared": false,
+    "emulatorStopped": false,
+    "externalPush": false,
+    "email": false,
+    "purchase": false,
+    "productionChanged": false,
+    "published": false,
+    "scopeLockUnchanged": true
+  },
+  "remaining": [
+    "Simultaneous native clients",
+    "Multiple eligible recipients",
+    "Real approved member event sharing",
+    "iOS and physical mobile acceptance",
+    "Other existing B01 remainder"
+  ],
+  "wholeAppAccepted": false
+}

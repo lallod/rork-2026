@@ -1,0 +1,188 @@
+{
+  "taskId": "B01",
+  "startedAt": "2026-10-18T11:16:14.745Z",
+  "syntheticOnly": true,
+  "contract": "b01-pilot-v3",
+  "transport": "b01-transport-v1",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "accountId": "2366ab70fd9511d448eebb775fd7997d",
+  "temporaryProfile": "b01-translation-v3-20261018",
+  "approvedMaximumRequests": 4,
+  "reservedAttempts": 4,
+  "automaticRetries": 0,
+  "approval": "Owner answered Neste to the specific maximum-four synthetic A/B test and separate temporary access with revocation after use.",
+  "memberDataSent": false,
+  "applicationActivated": false,
+  "productionChanged": false,
+  "paidPlanOrCardUsed": false,
+  "humanSoraniApproval": false,
+  "status": "pilot-completed-review-required",
+  "freePlan": {
+    "label": "Free",
+    "monthlyPriceUsd": 0,
+    "neuronsPerDay": 10000,
+    "planEvidence": "api-v2-results-2026-10-18.json; same-day browser-verified plan, no subscription changes since then",
+    "currentBrowserUsage": {
+      "neuronsUsedToday": 19.26,
+      "dailyLimit": 10000
+    },
+    "subscriptionPageFreshlyRendered": false
+  },
+  "files": [
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/fixtures.json",
+      "sha256": "ce86a11ebe52c97bd9fded58e3e928506600a7300e010269fd68a03f41e66017"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "9558531ed903c893e9143f09934186c6f79061c0e7b57988984196199ab4f281"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/pilotTransport.ts",
+      "sha256": "1fa8ab0e241e6ee3aafe89228fa9f28e2e87531325108bc9f5411bc4467f2d9c"
+    },
+    {
+      "file": "scripts/member-translation-live-pilot.cjs",
+      "sha256": "57ecebd8aa120c015252065472970b23b33df57fdf60f73a2dfdd2aa612cbd20"
+    }
+  ],
+  "results": [
+    {
+      "id": "A1",
+      "fixtureId": "A",
+      "source": "en",
+      "target": "ckb",
+      "requestSha256": "8c85009d47be6ab2195c8738deed028f2dfdba0e720666fb7cbb5e363b6fc082",
+      "startedAt": "2026-10-18T11:16:17.836Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T11:16:19.263Z",
+      "durationMs": 1427,
+      "result": {
+        "status": "review-required",
+        "translation": "ناتحم وەڵامی ژمارەی مۆبایلم بدەمەوە. تکایە ڕێز لە بڕیارم بگرە.",
+        "semanticAcceptance": false,
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 577,
+        "responseSha256": "14fab2bec728b79e295eaa01fddadc16b76aa3b523a91d6e68f5beaf205c364b",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ناتحم وەڵامی ژمارەی مۆبایلم بدەمەوە. تکایە ڕێز لە بڕیارم بگرە.\"}",
+        "usage": {
+          "prompt_tokens": 268,
+          "completion_tokens": 37,
+          "total_tokens": 305
+        }
+      }
+    },
+    {
+      "id": "B1",
+      "fixtureId": "B",
+      "source": "nb",
+      "target": "ckb",
+      "requestSha256": "99fe10c99b85aa1de5b4e12048b7c454b9997d1387737b3f475f5f2b3b4f8860",
+      "startedAt": "2026-10-18T11:16:19.264Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T11:16:21.839Z",
+      "durationMs": 2575,
+      "result": {
+        "status": "rejected",
+        "reason": "changed-numbers",
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 706,
+        "responseSha256": "3b7627264261b5d2290437445571e5b471daf61c16ea14fdbbea692626f98b0b",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ناوی من دیلانە. ڕۆژ هەینی کاتژمێر ١٨:٣٠ لە کتێبخانە یەکتر دەبینین. بلیەتەکە ٥٠ NOK دەخرێتە سەر.\\\",\\\"preserve\\\":[\\\"Dilan\\\",\\\"18:30\\\",\\\"50\\\",\\\"NOK\\\"]}\"}",
+        "usage": {
+          "prompt_tokens": 303,
+          "completion_tokens": 72,
+          "total_tokens": 375
+        }
+      }
+    },
+    {
+      "id": "A2",
+      "fixtureId": "A",
+      "source": "en",
+      "target": "ckb",
+      "requestSha256": "8c85009d47be6ab2195c8738deed028f2dfdba0e720666fb7cbb5e363b6fc082",
+      "startedAt": "2026-10-18T11:16:21.840Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T11:16:23.374Z",
+      "durationMs": 1534,
+      "result": {
+        "status": "review-required",
+        "translation": "ناتحم وەڵامی ژمارەی مۆبایلم بدەمەوە. تکایە ڕێز لە بڕیارم بگرە.",
+        "semanticAcceptance": false,
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 577,
+        "responseSha256": "0124d09f66eefbdb43faa7c2cb0d4e367b1896c777a38f1668318203c7a979e8",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ناتحم وەڵامی ژمارەی مۆبایلم بدەمەوە. تکایە ڕێز لە بڕیارم بگرە.\"}",
+        "usage": {
+          "prompt_tokens": 268,
+          "completion_tokens": 37,
+          "total_tokens": 305
+        }
+      }
+    },
+    {
+      "id": "B2",
+      "fixtureId": "B",
+      "source": "nb",
+      "target": "ckb",
+      "requestSha256": "99fe10c99b85aa1de5b4e12048b7c454b9997d1387737b3f475f5f2b3b4f8860",
+      "startedAt": "2026-10-18T11:16:23.374Z",
+      "status": "completed",
+      "finishedAt": "2026-10-18T11:16:26.080Z",
+      "durationMs": 2706,
+      "result": {
+        "status": "rejected",
+        "reason": "changed-numbers",
+        "requestAttempted": true,
+        "automaticRetry": false
+      },
+      "observation": {
+        "httpStatus": 200,
+        "responseBytes": 904,
+        "responseSha256": "8213e5340075a0a1b5d56c6b2710662d73dc2fd70d35c1cfc3f1771935cd9302",
+        "finishReason": "stop",
+        "finalAssistantContent": "{\"translation\":\"ناوی من دیلانە. ڕۆژ هەینی کاتژمێر ١٨:٣٠ لە کتێبخانە یەکتر دەبینین. بلیەتەکە ٥٠ NOK دەخرێتە سەر.\\\",\\\"preserve\\\":[\\\"Dilan\\\",\\\"18:30\\\",\\\"50\\\",\\\"NOK\\\"]} (Note: The user requested a JSON object with one key. Let me re-format to strictly follow the instruction.) 1. Wait, the instruction says: Return only one JSON object with exactly one key: {\"\n\n}",
+        "usage": {
+          "prompt_tokens": 303,
+          "completion_tokens": 117,
+          "total_tokens": 420
+        }
+      }
+    }
+  ],
+  "cleanup": {
+    "checkedAt": "2026-10-18T11:16:29.365Z",
+    "command": "wrangler auth delete b01-translation-v3-20261018",
+    "exitCode": 0,
+    "cliReportedLoggedOut": true,
+    "cliReportedProfileDeleted": true,
+    "defaultProfileNotTargeted": true,
+    "accessAfterDeletion": {
+      "httpStatus": 403,
+      "accountMatched": false
+    },
+    "accessRevoked": true
+  },
+  "accountPreflight": {
+    "httpStatus": 200,
+    "accountMatched": true
+  },
+  "finishedAt": "2026-10-18T11:16:29.626Z",
+  "unusedApprovedAttempts": 0
+}

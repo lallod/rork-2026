@@ -1,0 +1,105 @@
+{
+  "recordedAt": "2026-10-18T03:39:46.965Z",
+  "taskId": "B01",
+  "status": "LOCAL_SYNTHETIC_SERVICES_BINDINGS_PASS",
+  "passedGroups": 13,
+  "results": [
+    {
+      "name": "AI biography and indexed offering fields bind exact raw values, provider and member",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated review binds its separate author, exact root service and both engagement rows",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid route/member/kind/index/field cannot issue a source RPC",
+      "status": "PASS"
+    },
+    {
+      "name": "Missing/out-of-range/malformed offerings cannot fall back to unrelated bio or fields",
+      "status": "PASS"
+    },
+    {
+      "name": "AI source root/type/disclosure/actor/date and exact IDs fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated review cannot attach to missing/self/wrong/ordinary parent or stale engagement",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated source matching rejects changed owner, provider owner, parent, kind, field, text and member",
+      "status": "PASS"
+    },
+    {
+      "name": "Each AI read boundary rechecks abort/account/current access and rejects late source replies",
+      "status": "PASS"
+    },
+    {
+      "name": "Real review reads only the consent-gated exact review UUID and never gains an AI prefix",
+      "status": "PASS"
+    },
+    {
+      "name": "Real review projection rejects parent/author/actor/date/text/extra-column mismatches and denied rows",
+      "status": "PASS"
+    },
+    {
+      "name": "App field, text and server registries agree on all bounded service/review fields and preserve reference-only transport",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual route eligibility allows verified ordinary services or disclosed live AI services, never local/unpublished content",
+      "status": "PASS"
+    },
+    {
+      "name": "Route preserves raw request names, pricing, tags and review metadata with explicit AI dispatch",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticServiceTranslationSource.ts",
+      "sha256": "67b98f0ccc0e8fa93bf6c81e15d6e3c1ffea8e770652968b58313c2dd4e51415"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/aiServiceMemberReviewSource.ts",
+      "sha256": "997e1935308708996b39e174c901af10765a53c7fe0ef44cb062460c1521e8bc"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "1e49973b12cca63e29929b14ec51134a2f0fce0994839d27a59f518f0c941b0a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "e0f7f9affe960bf86e417b56cd14c6c34a286e2fef9707633588b64efaf380ed"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticServiceTranslation.tsx",
+      "sha256": "b84ea3689f6702f275a1748ec958621a2ca6127bf5cc24d4d99783141c248133"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/AiServiceMemberReviewTranslation.tsx",
+      "sha256": "69f1542f96b7567b5b550ab1ad52f7fe6c888dff4d8c1592cd53b0bf7a9f5fec"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/ServiceOfferingTranslation.tsx",
+      "sha256": "2c8b2d572be0c5eb9c44ffe1671e06c7f04a7322ac9968cbd0ad2b17979c984e"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/ServiceDurationText.tsx",
+      "sha256": "7bf41d2153717e006c3d8cf9ac576a066e084d58169f53bccc49cce50a8975f4"
+    },
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "29d653dc5fe84e296fe4e99d0031eca260b51aac0883e97766a196bfd57bc1fe"
+    }
+  ],
+  "testSha256": "7d17166b362614b8539326b6e9048bebebf25d4b89ebce95db784f0cc2b2a357",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual source readers and route expressions with synthetic ports. Not hosted, complete-route or native acceptance."
+  ]
+}

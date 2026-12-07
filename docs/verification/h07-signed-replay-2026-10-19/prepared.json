@@ -1,0 +1,180 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "LOCAL_TEST_PACKET_REPLAY_PREPARED_LIVE_SCOPE_PENDING",
+  "reason": "Actual stale signed replay remains open. Earlier provider retries used fresh delivery signatures; this probe preserves one original raw TEST packet and signature without any purchase.",
+  "authorization": {
+    "localPreparation": "Owner requested continued work under the existing H07 remainder.",
+    "liveExecutionApproved": false,
+    "scopedQuestionAsked": true
+  },
+  "sources": [
+    {
+      "url": "https://www.revenuecat.com/docs/integrations/webhooks",
+      "checked": "2026-10-19",
+      "finding": "Dashboard TEST events are supported. HMAC covers timestamp plus raw body; each delivery retry gets a new timestamp and signature."
+    },
+    {
+      "url": "https://www.revenuecat.com/docs/integrations/webhooks/event-types-and-fields",
+      "checked": "2026-10-19",
+      "finding": "TEST uses a sample purchase-like payload, not a real purchase."
+    },
+    {
+      "url": "https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/",
+      "checked": "2026-10-19",
+      "finding": "Temporary test-only URL, no account or domain required; local service is exposed until tunnel stops. Our receiver must retain its own authorization, HMAC, random path and size guards."
+    }
+  ],
+  "scope": {
+    "target": "https://jajzwkfwuoxkvisvznet.supabase.co/functions/v1/payment-webhook",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "appId": "appdaa2f89acd",
+    "eventType": "TEST",
+    "environment": "SANDBOX",
+    "maxAcceptedProviderPackets": 1,
+    "maxOutboundStagingRequests": 2,
+    "minimumReplayAgeSeconds": 306,
+    "maxTemporaryAccessMinutes": 20,
+    "temporarySettings": [
+      "REVENUECAT_WEBHOOK_AUTHORIZATION",
+      "REVENUECAT_WEBHOOK_SIGNING_SECRET",
+      "REVENUECAT_ALLOWED_APP_IDS",
+      "REVENUECAT_ALLOWED_ENVIRONMENTS"
+    ],
+    "freshSecretsOnly": true,
+    "rawPacketMemoryOnly": true,
+    "reportsContainHashesNotReplayCredentials": true,
+    "fixedTargetNoRedirects": true,
+    "purchaseEventsRejected": true,
+    "productionOrMembers": false,
+    "newProviderPurchase": false,
+    "productOrBackendCodeChange": false
+  },
+  "implementation": {
+    "probe": "scripts/lib/revenuecat-signed-replay-probe.cjs",
+    "receiver": "scripts/revenuecat-signed-replay-receiver.cjs",
+    "test": "scripts/revenuecat-signed-replay-probe-check.cjs",
+    "receiverBinding": "127.0.0.1 on a random port, random exact path, exact loopback Host; no CORS or file serving.",
+    "configuration": "One JSON line through process stdin after explicit --approved-staging-replay flag, never argv, Git or app config.",
+    "execution": "Validate HMAC and exact TEST/app/environment before first outbound request. Require 200 accepted+ignored for same event, retain unchanged bytes/signature, wait at least 306 seconds from receipt and signature timestamp, send once more, require 401 Invalid webhook signature. No retry on failure.",
+    "expiry": "Probe and receiver close after at most 20 minutes; all in-flight sends are abortable and have a 15-second timeout.",
+    "memoryLimit": "64 KiB request and 4 KiB response bounds; raw packet and signing configuration are not returned in reports. JS string garbage collection is not a guaranteed physical-memory wipe.",
+    "cleanup": "Close receiver/tunnel, remove only four temporary staging settings, verify original seven names and closed 503, and remove only the newly created temporary webhook after its exact identity and deletion approval are established."
+  },
+  "localTests": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "Unchanged real handler accepts fresh TEST and rejects identical stale signature before database",
+        "status": "PASS"
+      },
+      {
+        "name": "Authentication, signature and tamper rejection never forward",
+        "status": "PASS"
+      },
+      {
+        "name": "Old and future signatures and duplicate timestamp fields are rejected",
+        "status": "PASS"
+      },
+      {
+        "name": "Only exact TEST, staging app and SANDBOX can be captured",
+        "status": "PASS"
+      },
+      {
+        "name": "Method, body size, JSON and content encoding are bounded",
+        "status": "PASS"
+      },
+      {
+        "name": "Only one capture may forward even with concurrent delivery",
+        "status": "PASS"
+      },
+      {
+        "name": "Only one stale replay may forward even when requested concurrently",
+        "status": "PASS"
+      },
+      {
+        "name": "Expiry and explicit closure discard the packet without replay",
+        "status": "PASS"
+      },
+      {
+        "name": "A future accepted signing timestamp is not replayed before its full age",
+        "status": "PASS"
+      },
+      {
+        "name": "Insufficient remaining lifetime refuses capture before any network request",
+        "status": "PASS"
+      },
+      {
+        "name": "Unexpected first response, redirect, malformed or oversized reply terminates without retry",
+        "status": "PASS"
+      },
+      {
+        "name": "Wrong authorization rejection on replay is not counted as signature replay success",
+        "status": "PASS"
+      },
+      {
+        "name": "Closing an in-flight capture prevents a delayed success from reviving the probe",
+        "status": "PASS"
+      },
+      {
+        "name": "Short secrets and unbounded lifetime cannot start a probe",
+        "status": "PASS"
+      },
+      {
+        "name": "Loopback receiver is closed before configuration and rejects routes, methods and foreign hosts",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP receiver bounds request bytes and accepts no unsigned or purchase packet",
+        "status": "PASS"
+      },
+      {
+        "name": "HTTP TEST capture preserves raw bytes, reports no secrets and closes without automatic retry",
+        "status": "PASS"
+      }
+    ],
+    "sourcePath": "supabase/functions/payment-webhook/index.ts",
+    "sourceSha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+    "externalNetworkRequests": 0,
+    "loopbackHttpTests": 3,
+    "providerPacketCaptured": false,
+    "actualElapsedFiveMinuteTest": false,
+    "productSourcesChanged": false,
+    "limitation": "Local preparation only, using a controlled clock and synthetic signatures. Not actual provider or staging replay acceptance."
+  },
+  "sourceSha256": {
+    "scripts/lib/revenuecat-signed-replay-probe.cjs": "053405b9057d5638b9cacc80114737e2508617532476099f940c78a1ff49dae9",
+    "scripts/revenuecat-signed-replay-receiver.cjs": "799c63aef9878f81d392b83934ee3e343668164bab7bf03b03592ba5a5d2a2b8",
+    "scripts/revenuecat-signed-replay-probe-check.cjs": "37fd980696ad39ea7697b6529b0715879adba9518530a5af998073aa3a22b763",
+    "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+    "supabase/functions/_shared/supabase.ts": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+    "supabase/functions/_shared/cors.ts": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+    "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+  },
+  "externalRoute": {
+    "cloudflaredOnPath": false,
+    "downloadPerformed": false,
+    "tunnelStarted": false,
+    "needs": "Verify official binary, supported Host-header override and exact temporary public route before any provider configuration. Do not modify existing tunnel configuration or expose app/filesystem."
+  },
+  "acceptance": {
+    "localPreparation": true,
+    "actualProviderRawPacket": false,
+    "actualStaleSignedReplay": false,
+    "realElapsedWait": false,
+    "stagingChanges": false,
+    "nativeStoreOrT17": false
+  },
+  "documentationChecks": {
+    "planGovernance": "PASS: one locked plan, 32 tasks, 748 evidence links; generated admin status matches PLAN.md v1.1.",
+    "sourceFingerprints": "PASS: seven prepared-tool/backend/plan-lock fingerprints unchanged at final review.",
+    "sourceInventory": "PASS: 950 files, 206651 occurrences, 71639 translation decisions and 44701 exclusions; historical inputs preserved.",
+    "inventoryDelta": "Only seven added/changed and five removed/changed generated admin status occurrences; all other occurrence rows identical. Prior H07 delivery and remainder preserved.",
+    "inventoryReview": "docs/verification/h07-signed-replay-2026-10-19/inventory-review.json",
+    "receiverCliGuard": "PASS: no approval flag returns exit 1 without starting a listener.",
+    "whitespace": "PASS: scoped diff and new-script whitespace validation.",
+    "launchReadiness": false
+  },
+  "nextAction": "After the concrete scoped approval, establish only the short-lived protected relay, verify pinned staging source/settings, send one dashboard TEST (no purchase), replay the unchanged signed packet once after the real five-minute window, then clean up. Stop on route/auth/format/response mismatch; do not weaken guards or make another purchase. Preserve all earlier completed transport evidence."
+}

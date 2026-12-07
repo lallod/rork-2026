@@ -1,0 +1,76 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T07:42:05.981Z",
+  "status": "ORIGINAL_ADMIN_PRESERVED_DIAGNOSTIC_CLOSED",
+  "results": [
+    {
+      "file": "admin/index.html",
+      "fresh": false,
+      "status": 200,
+      "sha256": "04f66043686cd46845aa356014e502cf608319741452112bb6695f11bef61bcb",
+      "expectedBytes": true,
+      "scriptAndNetworkDenied": false,
+      "cfCacheStatus": null
+    },
+    {
+      "file": "admin/c05-worker-rejection-20261020/index.html",
+      "fresh": false,
+      "status": 200,
+      "sha256": "454d698ce501e40057ce4a34909cd3f71381d6f0ecd019e6e6d27094a8cc6b45",
+      "expectedBytes": true,
+      "scriptAndNetworkDenied": true,
+      "cfCacheStatus": null
+    },
+    {
+      "file": "admin/c05-worker-rejection-20261020/index.html",
+      "fresh": true,
+      "status": 200,
+      "sha256": "454d698ce501e40057ce4a34909cd3f71381d6f0ecd019e6e6d27094a8cc6b45",
+      "expectedBytes": true,
+      "scriptAndNetworkDenied": true,
+      "cfCacheStatus": null
+    },
+    {
+      "file": "admin/c05-worker-rejection-20261020/probe.js",
+      "fresh": false,
+      "status": 200,
+      "sha256": "99b90809d2b00a9aafa86c36afd50cfe5f0d80ba399d3f4f2697d1be31d03b0a",
+      "expectedBytes": true,
+      "scriptAndNetworkDenied": true,
+      "cfCacheStatus": null
+    },
+    {
+      "file": "admin/c05-worker-rejection-20261020/probe.js",
+      "fresh": true,
+      "status": 200,
+      "sha256": "99b90809d2b00a9aafa86c36afd50cfe5f0d80ba399d3f4f2697d1be31d03b0a",
+      "expectedBytes": true,
+      "scriptAndNetworkDenied": true,
+      "cfCacheStatus": null
+    },
+    {
+      "file": "admin/c05-worker-rejection-20261020/probe.css",
+      "fresh": false,
+      "status": 200,
+      "sha256": "7cdf136387ac3c749b1db8b3a65d6f7fbb16ddace576b71ada4fd9e873291150",
+      "expectedBytes": true,
+      "scriptAndNetworkDenied": true,
+      "cfCacheStatus": null
+    },
+    {
+      "file": "admin/c05-worker-rejection-20261020/probe.css",
+      "fresh": true,
+      "status": 200,
+      "sha256": "7cdf136387ac3c749b1db8b3a65d6f7fbb16ddace576b71ada4fd9e873291150",
+      "expectedBytes": true,
+      "scriptAndNetworkDenied": true,
+      "cfCacheStatus": null
+    }
+  ],
+  "boundaries": [
+    "Existing admin HTML unchanged. Only the temporary diagnostic prefix has deny-all script/connect CSP.",
+    "Canonical cached HTML may persist until Cloudflare expires it; it cannot run the probe under the verified current CSP.",
+    "Fresh route content is a static closed notice; both script and style are non-executable tombstones.",
+    "Archived deployment URLs fail the probe exact-origin guard; no diagnostic credential was published."
+  ]
+}

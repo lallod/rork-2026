@@ -1,0 +1,15 @@
+{
+  "legacyCatalogEntries": 1577,
+  "legacyUniqueEnglishSourcesWithSorani": 1577,
+  "manualSoraniSources": 2766,
+  "activeUniqueSources": 3421,
+  "activeSourcesReused": 235,
+  "activeSourcesTranslatedManually": 2669,
+  "activeSourcesTranslatedDynamically": 411,
+  "activeSourcesExcludedTechnical": 101,
+  "activeSourcesProtectedContent": 4,
+  "activeSourcesProtectedUserContent": 1,
+  "activeSourcesMissing": 0,
+  "activeUserVisibleSources": 3315,
+  "activeCoveragePercent": 100
+}

@@ -1,0 +1,171 @@
+{
+  "at": "2026-12-07T09:32:19.696Z",
+  "status": "PASS_SCOPED_N150_PROFILE_OFFLINE_READ_RECOVERY",
+  "caseId": "N150",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 163,
+  "candidateAfter": 164,
+  "language": "en",
+  "theme": "light",
+  "scope": "First profile-post read during an emulator-only network outage, after the ordinary member feed has loaded online. Distinguish failed/loading reads from a successful empty list; recover the one private fixture and total through normal UI after reconnection. EN/light, original A, exact cleanup. No offline login restart or publication retest.",
+  "native": {
+    "at": "2026-12-07T09:32:19.679Z",
+    "result": "PASS_SCOPED",
+    "candidate": 164,
+    "accountAlias": "A",
+    "language": "en",
+    "theme": "light",
+    "screenPixels": [
+      1080,
+      2400
+    ],
+    "fontScale": 1,
+    "firstOfflineReadShowsError": true,
+    "noFalseEmptyState": true,
+    "failedManualRetryRetainsError": true,
+    "oneRetryAfterReconnectionRestoresPost": true,
+    "recoveredHeaderCount": 1,
+    "correctDetailAndReturn": true,
+    "postCleanupRestartCount": 0,
+    "postCleanupGridEmpty": true,
+    "networkAndOriginalAStillPreserved": true,
+    "nativeLoadingTransitionAcceptance": false,
+    "visuallyInspected": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/offline-grid163-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/offline-grid164-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/recovered-grid164.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/recovered-count-one.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/cleanup-empty-grid.png"
+    ]
+  },
+  "diagnosis": {
+    "at": "2026-12-07T09:18:55.680Z",
+    "correctionStartedAt": "2026-12-07T09:18:55.681Z",
+    "caseId": "N150",
+    "candidate": 163,
+    "result": "REPRODUCED",
+    "failure": "First profile-post read after confirmed network loss displayed No posts yet and Create post despite an existing private own post; count remained correctly unknown.",
+    "cause": "The live grid branch checks only visible array length and ignores own query error/pending state. Initial failed read becomes an empty array; no retry action is rendered.",
+    "affectedEvidence": "New offline/first-read state was explicitly outside N147/N148/N149. Their delivered success, paging and image-error evidence remains valid.",
+    "maxDiagnosisMinutes": 20,
+    "maxCorrectionMinutes": 35,
+    "evidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/network-off163.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/offline-grid163-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/offline-grid163-settled.xml",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/offline-readback.json"
+    ]
+  },
+  "resultAnalysis": "Android163 showed No posts yet/Create post when the first own-post read had no network, although the controlled private post existed; the count correctly remained unknown. One profile file now separates pending, failed and successfully empty reads and supplies a retry for both grid and total. Native164 shows the error during confirmed disconnection, retains it after an unsuccessful retry, and one retry after reconnect restores the correct private post and count1. Detail/return work; exact cleanup and app restart produce confirmed count0/empty grid. Network settings and login are preserved. All119 business/other protected tables are identical; the sole auth.users difference is original A.updated_at. No auth value was rewritten.",
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx"
+  ],
+  "tests": {
+    "renderedReadStates": {
+      "passed": 7,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/read-state-check.json"
+    },
+    "countRegression": {
+      "passed": 6,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/count-regression.json"
+    },
+    "profileRegression": {
+      "passed": 20,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/profile-regression.json"
+    },
+    "typecheck": {
+      "exitCode": 0,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/typecheck.txt"
+    },
+    "lint": {
+      "exitCode": 0,
+      "existingWarnings": 1,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/lint.txt"
+    },
+    "build": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/android164/build-01.json"
+  },
+  "fixture": {
+    "setup": "One authenticated-member private text fixture, original A only; ordinary member feed first loaded online. Emulator wifi/data disabled only during the two bounded before/after trials. No offline app startup or new sign-in.",
+    "memberBVisibleRows": 0,
+    "remainingFixturePosts": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [
+      "auth.users"
+    ],
+    "changedAuthFields": [
+      {
+        "id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "column_name": "updated_at"
+      }
+    ],
+    "authNote": "Only original A.updated_at changed during the normal app session; no auth rewrite",
+    "adminsAdminSessionCountSchemaSchedulesPreserved": true,
+    "prepared": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/prepare.json",
+    "unchangedReadback": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/recovery-readback.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/cleanup.json",
+    "restoration": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/final.json"
+  },
+  "preservation": {
+    "originalAStillSignedIn": true,
+    "languageAndThemeUnchanged": true,
+    "networkRestored": true,
+    "dataPreservingUpgrade": true,
+    "newAccount": false,
+    "newAdmin": false,
+    "providerChange": false,
+    "externalCommunication": false,
+    "storeOrProductionPublication": false,
+    "priorEvidence": [
+      "N149 image retry",
+      "N148 successful-photo variants",
+      "N147 count/text paging/geometry",
+      "N146 deletion",
+      "N131 offline startup recovery",
+      "N118 protected access/publication"
+    ],
+    "affectedPriorEvidence": "Only the profile grid read-state selection and its manual refetch action changed. Native successful one-post rendering/count1 and final empty/count0 are aftertested. Image handling, publication, paging and original startup-recovery evidence remain delivered."
+  },
+  "boundaries": [
+    "EN/light first own-post read and manual retry during emulator network loss. Seven local rendered-branch tests cover pending/scope-transition/cached-error/local branches; they are not native acceptance of those other states.",
+    "No other language/theme, warm-cache revocation, offline sign-in/app restart, account switching, Saved/Liked failure, later-page/concurrency or full S07/fulltest/M1/publication acceptance."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/intent.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/visual-review.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/source-binding.json",
+    "bundleBinding": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/android164/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/android164/installation.json",
+    "networkBefore": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/network-off163.json",
+    "networkBeforeRestored": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/network-on163.json",
+    "networkAfter": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/network-off164.json",
+    "networkAfterRestored": "docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/network-on164.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T09:15:20Z",
+    "endedAt": "2026-12-07T09:32:19.696Z",
+    "activeMinutes": 17,
+    "totalBefore": 454,
+    "totalAfter": 471,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T09:18:55.681Z",
+    "method": "Conservative rounded session time includes remainder review, fixture/native failure, one-file correction, tests/build, native aftertest, cleanup and documentation. Original163 failure and164 aftertest are two executions of N150. Subphases are not additional cases."
+  },
+  "planCheck": {
+    "at": "2026-12-07T09:32:43.888Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1521,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

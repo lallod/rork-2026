@@ -1,0 +1,93 @@
+{
+  "at": "2026-11-09T01:19:29.304Z",
+  "taskIds": ["B01", "B02"],
+  "status": "PASS_SCOPED_NATIVE_REJECTION_AND_RESTORATION",
+  "scope": "One ordinary staging member, deliberately invalid password, Sorani Android login. One attempt before and one after the exact translation correction.",
+  "defect": {
+    "beforeVersion": 126,
+    "beforeEvidence": "../b01-native-signin-denial126-2026-11-09/outcome.json",
+    "observed": "Invalid login credentials was translated as a generic invalid-data error.",
+    "cause": "Missing exact manual-catalog entry allowed the broad Invalid fallback to replace the credential-specific meaning.",
+    "productFile": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+    "productDelta": "One exact translation entry; no authentication or backend behavior changed.",
+    "afterMeaning": "Email or password is incorrect; the message does not identify which credential was wrong.",
+    "afterEvidence": "outcome.json",
+    "productSha256": "defe8568c50456900281b74d8d0e135ab56e5cdebcb1bdb46d04e455488cebc5"
+  },
+  "regression": {
+    "testFile": "scripts/i18n-dynamic-coverage-test.cjs",
+    "addedCases": 2,
+    "beforePassed": 139,
+    "beforeFailed": 2,
+    "afterPassed": 141,
+    "afterFailed": 0,
+    "exactAndStaticTranslation": true,
+    "normalizedVariant": true,
+    "englishUnchanged": true,
+    "unrelatedInvalidDataFallbackPreserved": true,
+    "startupChecksPassed": 37,
+    "formatChecksPassed": 144,
+    "focusedChecksTotal": 322,
+    "typecheckPassed": true,
+    "focusedLintPassed": true,
+    "evidence": "../b01-native-signin-denial126-2026-11-09/local-fix.json"
+  },
+  "candidate": {
+    "versionCode": 127,
+    "apk": "tmp/b01-signin127-20261109.apk",
+    "sha256": "38038a24bd91e3bb4f6dcf2cd1a54a84e14285507eb9a76488ef2d48f35806ce",
+    "sourceControlsMatched": 517,
+    "bundledSourceMatches": 412,
+    "signaturePreserved": true,
+    "permissionCount": 38,
+    "permissionsUnchanged": true,
+    "backupGuardsPreserved": true,
+    "debuggable": false,
+    "buildEvidence": "../b01-signin127-2026-11-09/build-01.json",
+    "bundleEvidence": "../b01-signin127-2026-11-09/bundle-audit.json",
+    "signingEvidence": "../b01-signin127-2026-11-09/signing.json",
+    "installEvidence": "installed.json"
+  },
+  "nativeResult": {
+    "device": "emulator-5572",
+    "apiLevel": 36,
+    "ordinaryMember": "B",
+    "staysOnAuthenticationScreen": true,
+    "correctSoraniError": true,
+    "retryEnabled": true,
+    "googleButtonEnabledNotInvoked": true,
+    "screenshotsVisuallyInspected": ["denied.png", "restored-english.png"],
+    "visualObservation": "Credential error fits the RTL form without overlap. Restored English form has empty email and password and disabled submit.",
+    "englishEmptyLoginRestored": true
+  },
+  "preservation": {
+    "firstClientVersion": 124,
+    "firstClientProcessIdentitySettingsAndNetworkUnchanged": true,
+    "secondClientDataUidInodeAndFirstInstallPreserved": true,
+    "accountCountBeforeAndAfter": 15,
+    "ordinaryASessionsBeforeAndAfter": 1,
+    "ordinaryBSessionsBeforeAndAfter": 0,
+    "sessionDigestsLastSignInAndBanMetadataUnchanged": true,
+    "databaseComparisonEvidence": ["before.json", "database-after.json"],
+    "postflightEvidence": "postflight.json",
+    "realCredentialReadOrChanged": false,
+    "resetEmailRequested": false,
+    "adminTouched": false,
+    "backendConfigurationChanged": false,
+    "dataCleared": false,
+    "cloudBuildOrPublication": false,
+    "purchase": false
+  },
+  "testHarnessCorrection": {
+    "beforeRun": "The 126 postflight initially compared a live Date object with its saved ISO string. Saved database metadata were identical and UI restoration had already completed.",
+    "resolution": "Normalize database metadata through JSON before comparison; verify saved 126 evidence without another login attempt. The full 127 postflight passed.",
+    "evidence": "../b01-native-signin-denial126-2026-11-09/postflight.json"
+  },
+  "acceptanceLimits": [
+    "This delivers only the ordinary-member wrong-password rejection and its Sorani message on Android emulator.",
+    "No successful native B login, provider sign-in, registration, recovery, expired session or account-switch acceptance is claimed.",
+    "No physical Android, iOS, screen-reader, full-language or full-authentication acceptance is claimed.",
+    "Earlier startup and Sorani cold-start evidence remain delivered; no repeat was required for this exact catalog entry.",
+    "B01 remains partially delivered and M1 remains open. Locked scope and task IDs are unchanged."
+  ]
+}

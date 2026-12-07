@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["C05", "H08"],
+  "date": "2026-10-20",
+  "status": "OWNER_AND_INTENDED_DESTINATION_SELECTED_NOT_PROVISIONED",
+  "decisionBasis": {
+    "proposal": "Select Lallo as operations and recovery owner and a private Google Drive folder named KurdLove encrypted backups on kurdish.designer@gmail.com, conditional on existing free capacity and no payment. Planning selection only, excluding Gmail access, backup upload, sharing and decryption-key storage in Drive.",
+    "userReply": "fortsett/neste",
+    "interpretation": "Accepted only as the requested planning selection under the owner's standing instruction that next approves the immediately described step. Not evidence of a provider action, email receipt or successful backup."
+  },
+  "operationsOwner": "Lallo",
+  "recoveryOwner": "Lallo",
+  "intendedDestination": {
+    "provider": "Google Drive",
+    "account": "kurdish.designer@gmail.com",
+    "folderName": "KurdLove encrypted backups",
+    "desiredAccess": "owner-private",
+    "folderId": null,
+    "existingFreeCapacityRequired": true,
+    "paymentAllowed": false,
+    "accountVerified": false,
+    "capacityVerified": false,
+    "folderExistsVerified": false,
+    "folderPermissionsVerified": false,
+    "uploadedBackupVerified": false
+  },
+  "keyCustody": {
+    "requirement": "Keep decryption-key custody separate from the backup destination.",
+    "custodyLocationSelected": false,
+    "keyRead": false,
+    "keyUploaded": false
+  },
+  "actions": {
+    "providerRead": false,
+    "providerWrite": false,
+    "gmailRead": false,
+    "backupUpload": false,
+    "newExport": false,
+    "decryption": false,
+    "restore": false,
+    "newUacAttempt": false,
+    "productionChange": false,
+    "deployment": false
+  },
+  "remaining": [
+    "Verify the intended Drive account, existing free capacity, folder identity and owner-private permissions before any transfer.",
+    "Obtain specific authorization for the exact encrypted archives and destination before uploading; this selection does not authorize transfer.",
+    "Select and validate separate decryption-key custody and recovery access.",
+    "Obtain a fresh valid Windows disk-protection report through an actually elevated session before private restore, preserving the existing paging and runtime safeguards.",
+    "Perform the isolated restore and restored-file checks only after their existing gates pass.",
+    "Measure the chosen RPO and RTO goals of at most 24 hours each; the historical snapshot does not prove operational freshness.",
+    "Confirm actual receipt of KURDLOVE-ADMIN-5 separately; no new message or Gmail reading is authorized by this choice."
+  ],
+  "preservedEvidence": [
+    "docs/verification/c05-recovery-preflight-2026-10-20/readiness.json",
+    "docs/verification/c05-recovery-preflight-2026-10-20/encrypted-integrity.json",
+    "docs/verification/c05-operational-alert-2026-10-20/host-chain-completion.json"
+  ]
+}

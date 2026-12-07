@@ -1,0 +1,125 @@
+{
+  "taskId": "C05",
+  "relatedTaskIds": ["H08"],
+  "checkedOn": "2026-10-24",
+  "completedAtUtc": "2026-10-24T04:16:02Z",
+  "status": "PASS_READ_ONLY_QUOTA_FACTS_WITH_OPEN_OPERATIONAL_LIMITS",
+  "scope": "First consolidated account-specific Cloudflare and Supabase operational quota/cost read. Preserves the separately completed Sentry post-trial evidence; not a new capacity, outage or alert-delivery test.",
+  "method": "Visible authenticated provider dashboards using existing approved accounts. Ordinary existing-profile Cloudflare Google sign-in; no new consent, role, token or account creation. No browser session extraction or direct private UI API calls.",
+  "cloudflare": {
+    "accountId": "2366ab70fd9511d448eebb775fd7997d",
+    "plan": "Workers Free",
+    "subscriptionStatus": "Active",
+    "displayedMonthlyPlanPriceUsd": 0,
+    "paymentMethodOnFile": false,
+    "usage": {
+      "periodFrom": "2026-10-01",
+      "periodThrough": "2026-10-24",
+      "requestsInPeriod": 65,
+      "cpuTimeMsInPeriod": 57.39,
+      "requestsToday": 0,
+      "dailyRequestLimit": 100000,
+      "observabilityEventsToday": 0,
+      "dailyObservabilityEventLimit": 200000,
+      "workersBuildMinutesInPeriod": 0
+    },
+    "displayedPlanLimits": {
+      "cpuTimeMsPerRequest": 10,
+      "workersBuildMinutesPerMonth": 3000,
+      "workersBuildConcurrency": 1,
+      "workersAiNeuronsPerDay": 10000
+    },
+    "listedApplications": {
+      "pages": ["kurdlove-admin-staging", "kurdlove-beta", "kurdlove-public"],
+      "workers": ["kurdlove-city-staging", "kurdlove-language-staging"]
+    },
+    "notifications": {
+      "platformNotificationsView": "Empty state with Create a notification",
+      "customMonitorsView": "Empty state with Create Monitor",
+      "configuredQuotaNotificationObserved": false,
+      "newNotificationCreated": false,
+      "deliveryTested": false
+    },
+    "billableUsage": {
+      "selection": "Current Month",
+      "result": "Only Spectrum No data was displayed; this is not an all-products zero-cost invoice or remaining-capacity proof.",
+      "providerCaveat": "Daily refreshed estimates; calendar month can differ from billing period."
+    },
+    "sources": [
+      "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/billing/subscriptions",
+      "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/billing/billable-usage",
+      "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/workers-and-pages",
+      "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/workers/plans",
+      "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/notifications/cloudflare",
+      "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/notifications/custom"
+    ],
+    "screenshotsDirectory": "docs/verification/c05-cloudflare-quotas-2026-10-24",
+    "screenshots": ["subscription.png", "billable-usage.png", "workers-usage.png", "workers-limits.png", "current-plan.png", "platform-notifications.png", "monitors.png"]
+  },
+  "supabase": {
+    "organizationId": "lndavffakxtfmhdkmgre",
+    "organizationDisplayName": "KurdLove Production",
+    "entryProject": "jajzwkfwuoxkvisvznet",
+    "usageScope": "All projects in the organization, including the listed staging and production projects; not staging-only user counts.",
+    "plan": "Free",
+    "periodFrom": "2026-09-29",
+    "periodThrough": "2026-10-29",
+    "quotaExceeded": false,
+    "billingUiSpendCapLabel": "Spend cap is enabled",
+    "noOverageBillingNoticeVisible": true,
+    "usageSummary": {
+      "databaseSizeMaxGb": { "used": 0.054, "includedPerProject": 0.5 },
+      "egressGb": { "used": 0.369, "included": 5 },
+      "cachedEgressGb": { "used": 0.001, "included": 5 },
+      "storageSizeAverageGb": { "used": 0.028, "included": 1 },
+      "monthlyActiveUsers": { "used": 109, "included": 50000 },
+      "edgeFunctionInvocations": { "used": 188, "included": 500000 },
+      "realtimePeakConnections": { "used": 0, "included": 200 },
+      "realtimeMessages": { "used": 0, "included": 2000000 },
+      "logIngestionGb": { "used": 0.166, "included": 1, "upcomingLabel": true },
+      "logQueryGb": { "used": 0.663, "included": 100, "upcomingLabel": true }
+    },
+    "projectDatabaseSizeDisplayedMb": { "kurdlove-staging": 51.66, "kurdlove-production": 51.14 },
+    "unavailableInPlan": ["Monthly Active SSO Users", "Storage Image Transformations"],
+    "pastInvoiceAmountsUsd": [{ "date": "2026-08-29", "amount": 0 }, { "date": "2026-09-29", "amount": 0 }],
+    "paymentMethodPresence": "not established by this read",
+    "quotaAlertConfigurationAndDelivery": "not established by this read",
+    "dataCaveats": ["Usage can lag by one hour; MAU and absent Realtime data may lag up to 24 hours.", "Log ingestion and query were marked upcoming, with enforcement/billing notices referring to the start of 2027.", "Provider displayed a general technical-issue banner. This observation is not a clean-service or capacity acceptance."],
+    "sources": [
+      "https://supabase.com/dashboard/org/lndavffakxtfmhdkmgre/usage",
+      "https://supabase.com/dashboard/org/lndavffakxtfmhdkmgre/billing"
+    ],
+    "screenshotsDirectory": "docs/verification/c05-supabase-quotas-2026-10-24",
+    "screenshots": ["usage.png", "billing.png"]
+  },
+  "officialDocumentationChecked": [
+    { "url": "https://developers.cloudflare.com/workers/platform/limits/", "finding": "Free requests reset at midnight UTC. Exceeding the daily limit returns 1027; route fail-open versus fail-closed matters. No exhaustion test or route-mode assertion was made." },
+    { "url": "https://developers.cloudflare.com/pages/platform/limits/", "finding": "Pages Functions consume Workers quota. Pages Free hosted builds have separate limits: 500/month, one concurrent, 20-minute timeout. These are not measured remaining builds for direct uploads." },
+    { "url": "https://supabase.com/docs/guides/platform/cost-control", "finding": "Free usage is not billed. Paid-plan Spend Cap is not a universal budget or alarm and excludes opted-in fixed resources. Quota restrictions can interrupt service. The UI label does not establish a configurable Free-plan budget." }
+  ],
+  "expo": {
+    "url": "https://expo.dev/accounts/lallo/settings/billing",
+    "result": "Login page; no current account quota obtained.",
+    "signInAttempted": false,
+    "reason": "No browser session or established provider-login mapping was available. Did not guess a Google/GitHub account, reuse an old password, extract a CLI secret or create an account.",
+    "remaining": "Authenticated actual plan, period, remaining build/update allowance and applicable cost/overage behavior."
+  },
+  "preserved": {
+    "providerSettingsChanged": false,
+    "alertsCreatedOrSent": false,
+    "emailOrSupportSent": false,
+    "upgradeCardOrPayment": false,
+    "newCredentialsOrConsent": false,
+    "appBackendOrDataChanged": false,
+    "publishedOrBuilt": false,
+    "emulatorStoppedOrRestarted": false,
+    "temporaryProviderTabsClosed": true
+  },
+  "acceptanceBoundary": [
+    "Closes actual Cloudflare/Supabase plan, displayed quota/usage and cost-boundary fact collection only; do not repeat unchanged reads.",
+    "No quota was deliberately exhausted. Free-plan limits protect against some costs, not downtime, launch scale or all-provider costs.",
+    "Cloudflare quota notification is not configured; new sending is held by the owner's no-email rule. Supabase quota-alert delivery and Expo authenticated usage remain unverified.",
+    "Existing Sentry proof remains closed. Private restore, separate key custody, host protection, iOS/physical reporting, rollback and M1 acceptance remain open."
+  ],
+  "milestoneAchieved": false
+}

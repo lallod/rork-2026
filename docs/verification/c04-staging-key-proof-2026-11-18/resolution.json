@@ -1,0 +1,67 @@
+{
+  "format": "kurdlove.c04-public-key-resolution.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-18",
+  "candidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+  "result": "RESOLVED_INVALID_PREFLIGHT_ENDPOINT_PUBLIC_KEY_BOUNDARY_PASSED",
+  "summary": "The blocking inference was caused by a faulty verification endpoint, not a demonstrated app defect. Supabase restricts the /rest/v1/ OpenAPI root to elevated keys. The existing public key is accepted on the normal, zero-row Data API path, and a bearer with one changed signature bit is rejected.",
+  "completed": [
+    "One explicitly authorized, exact-filtered Logs query returned only the three named C04 request IDs, all UNAUTHORIZED_INVALID_API_KEY_TYPE.",
+    "Full compact SQL readback and Logs source verified before execution after initial safety rejection.",
+    "Four local helper tests passed with the in-process node:test runner.",
+    "Exactly two corrected HEAD requests returned 200 then 401, with no response bodies read.",
+    "Earlier Android 148/web public-key artifact binding reused without rebuilding or repeating user journeys."
+  ],
+  "supersedes": [
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/completion.json",
+      "only": "The inference that the root 401 establishes a failed candidate public key or an unexplained dashboard-versus-API mismatch, and its dependent baseline/negative-control blocker."
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/log-diagnostic-stop.json",
+      "only": "The absence of a working filtered-log route. The earlier stopped attempts remain historical facts."
+    }
+  ],
+  "classification": {
+    "A": "Verification defect corrected; no corresponding app-code change or key rotation was needed.",
+    "B": "Named public-key acceptance/signature-delta control is delivered. Member sessions, affected final candidate entrances/OAuth, hosted routing and remaining platform acceptance are not approved by this test.",
+    "C": "Previously documented exact-candidate submission/free-CI, rights and iOS/platform prerequisites remain; no new access or payment requested.",
+    "D": "No broader scan, key migration, redesign, upgrade or new feature."
+  },
+  "stopRule": {
+    "noAutomaticRepeat": true,
+    "next": "Do not repeat the accepted public-key pair or investigate the old OpenAPI-root 401 as an app-key outage. Continue only with the existing C04 remainder and its prerequisite gates."
+  },
+  "evidence": [
+    "docs/verification/c04-staging-key-proof-2026-11-18/filtered-log-result.json",
+    "docs/verification/c04-staging-key-proof-2026-11-18/table-boundary.json",
+    "docs/verification/c04-staging-key-proof-2026-11-18/table-boundary.cjs",
+    "docs/verification/c04-staging-key-proof-2026-11-18/table-boundary.test.cjs",
+    "docs/verification/c04-staging-key-proof-2026-11-18/table-boundary-tests.tap"
+  ],
+  "testRunnerNote": "node --test was blocked before any test by sandbox child-process spawn EPERM; node table-boundary.test.cjs ran the same node:test cases in-process and passed all four.",
+  "sources": [
+    "https://supabase.com/changelog/42949-breaking-change-removing-access-to-openapi-spec-via-the-anon-key",
+    "https://supabase.com/docs/guides/observability/advanced-log-filtering"
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "providerSettingsChanged": false,
+    "keyRotation": false,
+    "keysPrinted": false,
+    "memberContentRead": false,
+    "unfilteredLogRowsRead": false,
+    "production": false,
+    "email": false,
+    "purchase": false,
+    "push": false,
+    "publication": false,
+    "newUserJourneysApproved": []
+  },
+  "limits": [
+    "This is server-side behavioral key/signature evidence, not independent offline cryptographic verification.",
+    "No claim of full C04, package 4 or M1 completion."
+  ]
+}

@@ -1,302 +1,87 @@
 # Backend Contracts
 
-The app is still safe to run in demo mode. When `EXPO_PUBLIC_RORK_API_BASE_URL` is set and Settings -> Data & Access is switched to Live DB, the frontend expects these endpoints.
+KurdLove production is Supabase-native. The active mobile app talks to Supabase through the helpers in `lib/api`, and the active operator/admin surface is the web dashboard at `/admin`.
 
-## Local Run
+The older Prisma/API server can still exist for legacy smoke tests and local tooling, but it is not the production launch path for the app or admin dashboard.
 
-From the monorepo root:
+## Production Runtime
 
-```bash
-pnpm api:dev
-```
-
-The local API runs on:
+Required mobile environment:
 
 ```text
-http://localhost:4000
+EXPO_PUBLIC_AUTH_PROVIDER=supabase
+EXPO_PUBLIC_SUPABASE_URL=<production Supabase URL>
+EXPO_PUBLIC_SUPABASE_ANON_KEY=<production anon key>
+EXPO_PUBLIC_REQUIRE_AUTH=true
 ```
 
-Optional database setup:
-
-```bash
-pnpm api:db:generate
-pnpm api:db:push
-pnpm api:db:seed
-```
-
-The API reads `apps/api/.env`. If Postgres is not running yet, the API keeps using the demo store and `/api/health` reports `databaseReachable: false`.
-
-## Persistence Status
-
-These routes are Prisma-ready and fall back to the demo store when the database is not reachable:
-
-- auth: register, login, auth/me
-- current user and profiles
-- feed/posts
-- questions and answers
-- services and service providers
-- events and RSVP
-- saved items
-- notifications
-- reports and admin moderation
-- admin users and admin events
-
-Still intentionally demo/local-only:
-
-- full service payments
-- booking/scheduling
-- production password reset/email verification
-- real-time chat transport
-- production media storage/CDN hardening
-
-Media upload itself is implemented through `POST /api/media` and is used by signup, edit profile, post creation, event creation, service profile creation, image chat attachments and voice chat attachments. The current API stores uploads on local/server disk and exposes them through `/uploads`; production still needs durable object storage, CDN/base URL configuration, cleanup policy and moderation workflow.
-
-In another terminal:
-
-```bash
-pnpm rork:web
-```
-
-The local Rork web app runs on:
+Required web admin environment:
 
 ```text
-http://localhost:8091
+NEXT_PUBLIC_SUPABASE_URL=<production Supabase URL>
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<production anon key>
 ```
 
-To verify the local API contract:
+## Mobile App Data Contracts
 
-```bash
-pnpm api:smoke
-```
+The app must use Supabase-backed helpers for production data:
 
-The Expo app reads:
+- `lib/api/auth.ts`
+- `lib/api/profiles.ts`
+- `lib/api/social.ts`
+- `lib/api/events.ts`
+- `lib/api/questions.ts`
+- `lib/api/services.ts`
+- `lib/api/reports.ts`
+- `lib/api/notifications.ts`
+- `lib/api/membership.ts`
+- `lib/api/settings.ts`
+- `lib/api/push.ts`
+
+Production rules:
+
+- A validated live auth session is required before live app access is marked active.
+- Public reads must hide deleted, suspended, incomplete, blocked, or unavailable owners.
+- Public reads must hide synthetic profiles and synthetic-owned public content.
+- Direct detail routes must use the same public visibility rules as list screens.
+- User mutations must bind to the authenticated Supabase user, not to a caller-provided user id.
+- Self-interactions such as swiping, messaging, reviewing, following, or contacting your own profile/service must be blocked.
+
+## Reports And Moderation
+
+Mobile users create reports through the live reports helper. Moderation actions are not exposed inside the mobile app.
+
+Admin moderation, user status changes, service review, content review, payments, audit logs, and production readiness are handled by the web admin dashboard at:
 
 ```text
-EXPO_PUBLIC_RORK_API_BASE_URL=http://localhost:4000
+http://127.0.0.1:3000/admin
 ```
 
-Then open Settings -> Data & Access -> Live DB to make the app use these endpoints.
+The mobile routes below are boundary screens only:
 
-## Profiles
+- `/admin-dashboard`
+- `/admin/users`
+- `/admin/moderation`
+- `/admin/services`
+- `/admin/events`
 
-`GET /api/current-user`
+They must show an auth boundary or the `Admin is on web only` message. They must not contain mobile moderation controls, preview admin unlocks, or API-admin action buttons.
 
-```json
-{
-  "user": {}
-}
+## Storage And Media
+
+Production media must use Supabase Storage and live media tables. Public surfaces must only render approved, non-deleted media owned by visible users or visible content.
+
+## Legacy API
+
+The legacy `/api/...` server and Prisma schema remain for compatibility checks and local non-production tooling. Do not add new mobile production features against that API. New production app features should be Supabase-native and covered by `supabase:live-surface-check`.
+
+## Verification
+
+Use these checks when changing production app/admin contracts:
+
+```bash
+pnpm supabase:live-surface-check
+pnpm implementation:check
+pnpm rork:check
+pnpm admin:status
 ```
-
-`GET /api/profiles`
-
-```json
-{
-  "profiles": []
-}
-```
-
-The shape should match `UserProfile` in `mocks/users.ts`.
-
-`PATCH /api/current-user`
-
-```json
-{
-  "name": "Shilan Amedi",
-  "bio": "Updated bio",
-  "occupation": "UX Designer",
-  "education": "University of Oslo",
-  "location": "Oslo, Norway",
-  "interests": ["Poetry", "Travel"]
-}
-```
-
-Response:
-
-```json
-{
-  "user": {}
-}
-```
-
-## Posts
-
-`POST /api/posts`
-
-```json
-{
-  "content": "Post text",
-  "tags": ["Kurdistan", "Culture"],
-  "visibility": "Public",
-  "mood": "Happy"
-}
-```
-
-Response:
-
-```json
-{
-  "postId": "post_123"
-}
-```
-
-## Messages
-
-`POST /api/messages`
-
-```json
-{
-  "recipientId": "1",
-  "text": "Hello",
-  "sharedServiceId": "p1"
-}
-```
-
-Response:
-
-```json
-{
-  "messageId": "message_123"
-}
-```
-
-## Services
-
-`GET /api/services/categories`
-
-```json
-{
-  "categories": [
-    {
-      "id": "wellness",
-      "label": "Wellness",
-      "audience": "all",
-      "subcategories": ["Facial cleanse", "Self-care"]
-    }
-  ]
-}
-```
-
-`GET /api/services/providers`
-
-```json
-{
-  "providers": []
-}
-```
-
-`POST /api/services/providers`
-
-```json
-{
-  "businessName": "Narin Glow Studio",
-  "category": "wellness",
-  "subcategories": ["Facial cleanse"],
-  "location": "Oslo",
-  "bio": "Short provider description",
-  "priceIndication": "650 - 1200 NOK",
-  "listingPeriod": "week"
-}
-```
-
-Response:
-
-```json
-{
-  "provider": {
-    "id": "service-id",
-    "businessName": "Narin Glow Studio",
-    "listingPeriod": "week",
-    "listingStatus": "pending_payment"
-  }
-}
-```
-
-The provider shape should match `ServiceProvider` in `mocks/services.ts`.
-
-## Events
-
-`GET /api/events`
-
-```json
-{
-  "events": []
-}
-```
-
-`PATCH /api/events/:eventId/rsvp`
-
-```json
-{
-  "isRsvp": true
-}
-```
-
-Response:
-
-```json
-{
-  "event": {}
-}
-```
-
-The event shape should match `Event` in `mocks/events.ts`.
-
-## Admin
-
-`PATCH /api/admin/users/:userId`
-
-```json
-{
-  "action": "verify"
-}
-```
-
-Supported actions: `verify`, `role`, `suspend`.
-
-Response:
-
-```json
-{
-  "user": {}
-}
-```
-
-`PATCH /api/admin/moderation/:itemId`
-
-```json
-{
-  "action": "resolve"
-}
-```
-
-Supported actions: `resolve`, `dismiss`.
-
-Response:
-
-```json
-{
-  "item": {}
-}
-```
-
-`PATCH /api/admin/events/:eventId`
-
-```json
-{
-  "action": "publish"
-}
-```
-
-Supported actions: `publish`, `hide`.
-
-Response:
-
-```json
-{
-  "event": {}
-}
-```
-
-## Frontend Fallback
-
-If the API base URL is missing, the request fails, or the response shape is invalid, the app keeps showing demo data instead of crashing.

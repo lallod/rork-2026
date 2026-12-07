@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-09T23:14:57.163Z",
+  "restoredProfileRows": 1,
+  "softDeletedNeutralPhotos": 2,
+  "originalPhotosRestored": 1,
+  "nativeAcceptanceEvidence": false,
+  "reason": "Stop unreliable cleanup UI driver: first section toggle hid fields, then a missing leading character was caught before Save. Only known test mutations restored from baseline; no new acceptance test."
+}

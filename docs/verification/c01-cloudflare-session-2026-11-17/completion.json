@@ -1,0 +1,57 @@
+{
+  "format": "kurdlove.c01-h02-cloudflare-session.v1",
+  "recordedOn": "2026-11-17",
+  "taskIds": ["C01", "H02", "H04"],
+  "result": "BROWSER_SIGNIN_CONFIRMED_DOMAIN_OWNERSHIP_UNRESOLVED",
+  "method": "Normal browser sign-in using the existing Google profile after explicit owner approval of Cloudflare's displayed terms. Read-only account home and domain overview; no credential inspection.",
+  "authorization": {
+    "account": "lalo.peshawa@gmail.com",
+    "ownerResponse": "Ja, godta for denne innloggingen",
+    "scope": "Sign in to the existing Cloudflare account and read necessary KurdLove metadata; no purchase or access changes.",
+    "termsUrl": "https://www.cloudflare.com/subscriptionagreement/",
+    "privacyUrl": "https://www.cloudflare.com/privacypolicy/"
+  },
+  "observations": {
+    "initialPage": "Cloudflare sign-in with a saved Google profile, not an authenticated dashboard",
+    "authenticatedAccountId": "2366ab70fd9511d448eebb775fd7997d",
+    "authenticatedAccountLabel": "Lalo.peshawa@gmail.com's Account",
+    "accountMatchesExistingC01Evidence": true,
+    "visibleKurdLoveWorkers": ["kurdlove-city-staging", "kurdlove-language-staging"],
+    "workerDetailsOrHealthInspected": false,
+    "domainsOverview": {
+      "url": "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/domains/overview",
+      "search": "blank",
+      "resultLabel": "No data available",
+      "visibleDomainRows": 0,
+      "limit": "No domain is visible in this account overview. This does not establish ownership or non-ownership of kurdlove.app at another registrar or account, nor registrant identity."
+    }
+  },
+  "evidenceType": "Observed browser accessibility state; no screenshot artifact",
+  "screenshot": {
+    "exportBlockedBySafetyReview": true,
+    "reason": "Sharing the private signed-in account screenshot requires specific approval.",
+    "workaroundAttempted": false,
+    "approvalRequestedSeparately": true
+  },
+  "preserved": {
+    "productCodeUnchanged": true,
+    "providerSettingsUnchanged": true,
+    "tokensOrRolesModified": false,
+    "tokenListsRechecked": false,
+    "credentialsReadOrExported": false,
+    "credentialOrCallbackValuesSavedInEvidence": false,
+    "adminLoginAttempted": false,
+    "androidTestsRun": false,
+    "emailsOrSupportMessagesSent": false,
+    "purchaseOrDeployment": false,
+    "lockedScopeAndTaskStatusesUnchanged": true
+  },
+  "acceptanceLimit": "Current ordinary Cloudflare browser access is confirmed. C01, H02, H04 and M1 are not complete; CLI/API credentials, expiry, operational ownership and application behavior are not accepted by this observation.",
+  "remaining": [
+    "Named operational responsibility and actual external consumers of the two Supabase Legacy/Never credentials.",
+    "Unknown Expo and Cloudflare authorization/session lifetime and required least-privilege operational usage.",
+    "Domain ownership and the existing H04 sender/delivery prerequisites; the email prohibition remains.",
+    "Ordinary admin access when needed; its existing tab was not changed by this provider sign-in."
+  ],
+  "repeatOnlyAfter": "A concrete C01/H02/H04 operation needs this account, or relevant account/domain facts change. Do not repeat token inventories, completed guides or unrelated app tests merely to refresh this receipt."
+}

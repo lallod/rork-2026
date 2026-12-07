@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-24",
+  "observedAt": "2026-11-24T20:20:57.515Z",
+  "result": "PASS_SIX_RECEIPT_COLUMNS_AND_THREE_CONSTRAINTS",
+  "scope": "C04 installed backend/configuration identity: only the explicitly excluded receipt table column/constraint portion from the prior eight-binding receipt.",
+  "candidate": {
+    "commit": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+    "source": "tmp/c04-ci-passed-source-20261119/source/supabase/candidates/c03-data-edit-transactions/storage.sql",
+    "sourceSha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc",
+    "priorSourceBindingReused": true
+  },
+  "destination": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "name": "kurdlove-staging",
+    "table": "c03_data_edits.receipts",
+    "url": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/sql/574fa410-d6c0-41b4-af54-21dfe81c94bc"
+  },
+  "method": {
+    "ordinaryExistingSupabaseSession": true,
+    "queryRuns": 1,
+    "query": "PostgreSQL catalog SELECT limited to the named table; no app functions or data rows.",
+    "editorComparedBeforeExecution": true,
+    "editorDifference": "Automatic line indentation only; each trimmed line matches the reviewed query.",
+    "export": "Ordinary Export > Copy as JSON, nine rows",
+    "localComparison": true,
+    "privateConsoleDraftCreated": true,
+    "explicitConsoleSavePressed": false
+  },
+  "results": {
+    "columns": 6,
+    "constraints": 3,
+    "passed": 9,
+    "unexpectedDifferences": 0,
+    "checked": "Column names/order/types/nullability/defaults/identity/generated; primary key and two check definitions, referenced columns, validation and deferral states.",
+    "normalization": "Source IN (master, profile, content) is represented by PostgreSQL as equality ANY over the equivalent explicit text array."
+  },
+  "affectedRound": {
+    "round": "B",
+    "criterion": "Remaining live runtime/backend/language identity",
+    "result": "BLOCKED",
+    "deliveredPortion": "c03_data_edits.receipts column/constraint identity only",
+    "allRoundResults": {
+      "A": "BLOCKED",
+      "B": "BLOCKED",
+      "C": "BLOCKED"
+    },
+    "M1Achieved": false,
+    "earlierAcceptancePreserved": true
+  },
+  "limits": [
+    "No full schema/database/RLS/runtime acceptance.",
+    "No receipt or member data read; no idempotency, concurrency or admin journey retest.",
+    "No native/iOS/physical or whole C04/M1 acceptance."
+  ],
+  "boundaries": {
+    "applicationDataWrites": 0,
+    "applicationFunctionsInvoked": 0,
+    "receiptOrMemberRowsRead": 0,
+    "permissionsChanged": 0,
+    "productSourceChanges": 0,
+    "credentialsRead": 0,
+    "builds": 0,
+    "ciStarts": 0,
+    "deployments": 0,
+    "emails": 0,
+    "purchases": 0,
+    "publication": 0
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "changedRemainders": [
+      "C04"
+    ],
+    "statusesAndDeliveredColumnsPreserved": true,
+    "lockedScopeBytesPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "a3f5f25d251f2e4082d0a91688a41bdbccd9b811c6638ea42e8141d6ea2cf9bb",
+    "planAfterSha256": "570237e093790ea29b09bedc59c12e7ab1a97d864aefb0cdce5fa0976c9897a4",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40,
+    "workType": "Bounded read-only acceptance; no defect investigation or code correction.",
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "checkScope": "Plan governance, not app readiness."
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-installed-database-binding-2026-11-23/completion.json",
+      "sha256": "d532976b2d06efa18d7e77088a213cda0e8a0fcf863bc49911b02cf7b7829f9e"
+    },
+    {
+      "file": "docs/verification/c04-receipt-structure-2026-11-24/read-only.sql",
+      "sha256": "f0a0e24ad2a19b22deaf9784c23c471d7c9b6f606008c70cbea147d2306ee882"
+    },
+    {
+      "file": "docs/verification/c04-receipt-structure-2026-11-24/executed-read-only.sql",
+      "sha256": "acb5787b2c85e5aaafcea8f36ac6dc7cf8ca0b859439bac154d673ea7fc75ad3"
+    },
+    {
+      "file": "docs/verification/c04-receipt-structure-2026-11-24/expected.json",
+      "sha256": "6137a176f91b17fc18263ff971ba2c78f51aba1f8d218ed5e5a7cf5c398b8e44"
+    },
+    {
+      "file": "docs/verification/c04-receipt-structure-2026-11-24/observed.json",
+      "sha256": "6706c8595e2cc9e8338cfc86b5adb2deb60c9919fe9b1240d240b7e9ab8d36ac"
+    },
+    {
+      "file": "docs/verification/c04-receipt-structure-2026-11-24/comparison.json",
+      "sha256": "83af8068616a86d0e9b2d83d763d797a34204b6a9fc07eeae566634f41006100"
+    },
+    {
+      "file": "docs/verification/c04-receipt-structure-2026-11-24/structure-result.jpg",
+      "sha256": "dc4f8577ec57468bae3fd1b59d55dcae0300c745d16d931efd648f642cc03bd7"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "format": "kurdlove.c04-web-notice-completion.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T00:18:11.020Z",
+  "result": "LOCAL_PAGES_PACKAGING_FIX_DELIVERED_NOT_RELEASE_OR_LICENSE_CLEARANCE",
+  "reproducedDefect": {
+    "existingRequirement": "B06/C04 distribution notice inclusion on intended platforms",
+    "inputBuilderSha256": "1d9ea654d3cffc6c1aef0113f97658c0084642675d50590c2d2372240cef1d13",
+    "confirmedSameAsFrozenCandidate": true,
+    "observed": "Pages packaging exited 0 but omitted the existing Android notice payload.",
+    "consequence": "The produced web artifact did not carry the collected third-party notice text."
+  },
+  "change": {
+    "file": "scripts/build-kurdlove-beta-pages.cjs",
+    "sha256": "15d2c249eed678bec5062b22ffdb2195f81b211593af3e6c39791d210984f1dc",
+    "scope": "Copy the existing canonical notice payload to legal/third-party-notices.json, verify its bytes, and reject missing/invalid/stale input before replacing output.",
+    "preexistingVendorPathAndFontChangesPreserved": true
+  },
+  "acceptance": {
+    "targetedChecksPassed": 6,
+    "existingExportFiles": 49,
+    "packagedFiles": 50,
+    "noticeBytes": 282348,
+    "noticeSha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149",
+    "localHttpStatus": 200,
+    "localHttpByteEquality": true,
+    "sourceExportUnchanged": true,
+    "appUserJourneysRepeated": 0,
+    "newUserJourneysApproved": []
+  },
+  "sourceBoundary": {
+    "frozenCandidate": "05c6ea0510974e0ab0b81a2f1d3a13903bd23492",
+    "frozenCandidateChanged": false,
+    "android147Changed": false,
+    "rootPackagerChangeIncludedInCandidate": false,
+    "newSourceReconciliationRequiredBeforeSubmission": true,
+    "previousExactShaAuthorizationTransferred": false
+  },
+  "ios": {
+    "status": "EXTERNAL_PREREQUISITES_RETAINED_FROM_H09",
+    "freshAccessCheck": false,
+    "required": "Available authorized Mac/Xcode build path, signing access and an installable candidate IPA; native resource inclusion, private-storage Swift/Foundation and device acceptance remain necessary.",
+    "repeatedBlockedAttempt": false,
+    "applePurchase": false
+  },
+  "remainingWithinExistingTasks": [
+    "Bind the single web-packager delta with the next reviewed source candidate; retain 05c6ea0 and Android147 unchanged.",
+    "Verify normal current-candidate web output/hosted routing when authorized; existing-export packaging is not current release-build acceptance.",
+    "IPA inclusion and required iOS acceptance remain subject to H09.",
+    "Existing unresolved platform-specific license bodies, notices, vendor terms, font rights and competent acceptance remain open.",
+    "Existing private CI cost/access and exact-source submission boundaries remain unchanged."
+  ],
+  "boundaries": {
+    "deploy": false,
+    "push": false,
+    "ci": false,
+    "cloudBuild": false,
+    "providerAccountAccess": false,
+    "production": false,
+    "purchase": false,
+    "email": false,
+    "mobileInstall": false,
+    "appFeatureChange": false,
+    "newPlan": false
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-web-notices-2026-11-18/baseline.json",
+      "sha256": "a7fa96780e7ac8686ba9e2b1e835ab9ca114a6946868f65de8578c8f4e710fcc"
+    },
+    {
+      "file": "docs/verification/c04-web-notices-2026-11-18/verify.json",
+      "sha256": "b55c6aa54f7965442c8bb3274a209d0b79d4696d8e270ba76dc9979f9b24da30"
+    },
+    {
+      "file": "docs/verification/c04-web-notices-2026-11-18/check-packaging.cjs",
+      "sha256": "93b489754c5c18134ca83a8120fe17824a8ec9fccb82f4c500ccafa9d7903788"
+    }
+  ]
+}

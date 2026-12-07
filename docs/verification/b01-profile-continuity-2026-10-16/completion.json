@@ -1,0 +1,44 @@
+{
+  "task": "B01",
+  "date": "2026-10-16",
+  "result": "LOCAL_DIAGNOSTIC_COMPLETE_PUBLISHED_ACCEPTANCE_PENDING_SIGN_IN_APPROVAL",
+  "scope": "Existing continuous profile-image acceptance remainder; ordinary staging test account B only.",
+  "localDiagnostic": {
+    "evidence": "local-probe.json",
+    "source": "rork-2026-main/expo/contexts/AppDataContext.tsx",
+    "profilePhotoUrlLifetimeSeconds": 300,
+    "installedQueryClientWithActualSourceOptions": true,
+    "acceleratedClockSecondsPerQuery": 301,
+    "queriesObserved": 2,
+    "automaticRenewals": 0,
+    "manualRefetchReplacedFictionalReferences": true,
+    "limitation": "Fictional responses and accelerated time. This is not a rendered image failure, cache-erasure test, staging-signing test or native acceptance. A cached image may remain visible after URL expiry."
+  },
+  "browser": {
+    "target": "https://kurdlove-beta.pages.dev/auth?mode=login",
+    "reachedExistingGoogleAccountChooser": true,
+    "accountSelectionBlockedByAutomaticSecurityReview": true,
+    "signInCompleted": false,
+    "workaroundAttempted": false,
+    "explicitScopedApprovalRequested": true,
+    "temporaryTabClosed": true,
+    "ownerRecoveryTabPreserved": true,
+    "ownerRecoveryStatus": "Secure link verified. Choose a new password.",
+    "ownerRecoveryUpdateEnabled": false,
+    "passwordFieldsReadOrEdited": false
+  },
+  "preservation": {
+    "before": "before.json",
+    "after": "final.json",
+    "productSourcesUnchanged": 440,
+    "profilesMessagesRequestsAndSecurityUnchanged": true,
+    "adminCount": 1,
+    "adminSessions": 0,
+    "ordinaryTestBSessions": 0,
+    "ordinaryTestARecoverySessions": 1,
+    "productCodeChanged": false,
+    "backendChanged": false,
+    "deployed": false
+  },
+  "remaining": "With explicit sign-in approval, observe the actual published profile image continuously across its normal URL lifetime. Do not count this diagnostic as published/native completion or restart completed chat/recovery evidence."
+}

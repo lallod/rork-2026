@@ -1,0 +1,113 @@
+{
+  "at": "2026-11-09T15:41:16.575Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_PROFILE_CULTURE",
+  "androidBuilds": [
+    134,
+    129
+  ],
+  "fields": [
+    "kurdish-dialect",
+    "traditional-dance",
+    "kurdish-music",
+    "relationship-status"
+  ],
+  "captures": [
+    {
+      "file": "01-profile-before.png",
+      "sha256": "7ac1c00a46f847be5f066d42d279ae5c68e4566fa141a375ddd1ebaeb4d5ab9a"
+    },
+    {
+      "file": "02-two-selected-kurdish-dialect.png",
+      "sha256": "addf631dcc12a8882c32d1fbf2a4ae18991d4664d62bb1df030f63b437c4f036"
+    },
+    {
+      "file": "02-two-selected-kurdish-music.png",
+      "sha256": "234f236342c0e726dc54db95f6950335ea6183a4a596adb0d555948b7a79c068"
+    },
+    {
+      "file": "02-two-selected-traditional-dance.png",
+      "sha256": "a21612dd08e8a7d501a2c4587afb2cd5ed7ceb3d4fa16bf5da0d5465b1556154"
+    },
+    {
+      "file": "03-independent-deselect-kurdish-dialect.png",
+      "sha256": "0679839123ce82e9f08a06a3e2bee8f248f4ccf414213a31c72042ed4c4d1434"
+    },
+    {
+      "file": "03-independent-deselect-kurdish-music.png",
+      "sha256": "dc678cdbf51e9a079b213f2917eaf898c1fdc31e3c774057ef3d8cfd99e8d3f9"
+    },
+    {
+      "file": "03-independent-deselect-traditional-dance.png",
+      "sha256": "5208ae2212bb8863b5f2c16aca48e93255f02484dbfde6bb61aaea778713e673"
+    },
+    {
+      "file": "04-relationship-exclusive.png",
+      "sha256": "0ad128a9bf180296f32ed79e3753294c77d22628afcfd9121115f1e5d56d6a4b"
+    },
+    {
+      "file": "05-combined-save.png",
+      "sha256": "aa2d4e73d2c929d1dcb6b12dbc9c72d0ea3d18419d69ef628f1aa9e00827c56d"
+    },
+    {
+      "file": "06-reopened-kurdish-dialect.png",
+      "sha256": "e06236545c6267a5f48d6f327ce830a53a544519c8d8d6c9ccd5188cbf74967a"
+    },
+    {
+      "file": "06-reopened-kurdish-music.png",
+      "sha256": "d7f43011eb4cc8d45913ff78a2118791bf65dd7f40f156dde9f30e997d80802e"
+    },
+    {
+      "file": "06-reopened-traditional-dance.png",
+      "sha256": "710bbd62f0968f7cf87e432e1e01b1bab5f03cbff98984acdce1b7ddc8e42f21"
+    },
+    {
+      "file": "07-cleared-kurdish-dialect.png",
+      "sha256": "705b162d9db1e539306cfaebe366ed6dd211c2fed00e8cfc4e5d3b560f27cbd0"
+    },
+    {
+      "file": "07-cleared-kurdish-music.png",
+      "sha256": "9d33b2765594274d6b8bfd8d9552afaa99dc6fbc31397a5129b74f0407a61750"
+    },
+    {
+      "file": "07-cleared-traditional-dance.png",
+      "sha256": "a5243cf57ef92629ae0bc39010d6d1add60960f106f8af64d9f0f768ca40a3cc"
+    },
+    {
+      "file": "08-reopened-relationship.png",
+      "sha256": "3ec310ce3ed50aca8e1c5822dd0049741f2e07fffcaedfea544f4ae6d8a99ced"
+    },
+    {
+      "file": "09-original-relationship.png",
+      "sha256": "2a19810c49f82852d15fe30895d8fe37e7a64005658bac05b7073ac4a35248fa"
+    },
+    {
+      "file": "10-original-restored.png",
+      "sha256": "281744f6bc47c54585e5d4acc40019561b9dd081c3a2241d3a798e2ead7409af"
+    }
+  ],
+  "checks": {
+    "profileRowsetsRestored": 5,
+    "databaseTableControls": 119,
+    "productSourceControls": 517,
+    "appDataAndSessionsPreserved": true
+  },
+  "boundaries": {
+    "newBuild": false,
+    "productCodeChanged": false,
+    "productionChanged": false,
+    "schemaChanged": false,
+    "adminChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  },
+  "limits": [
+    "English, light theme, normal text, Android emulator only",
+    "No photo, partial-save, lost-acknowledgement, account-switch, screen-reader or physical-device acceptance"
+  ]
+}

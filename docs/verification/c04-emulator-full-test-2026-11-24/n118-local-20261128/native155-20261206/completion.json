@@ -1,0 +1,494 @@
+{
+  "at": "2026-12-06T18:14:46.189Z",
+  "startedAt": "2026-12-06T17:54:13.000Z",
+  "taskIds": [
+    "B01",
+    "C04",
+    "A03",
+    "A04"
+  ],
+  "caseId": "N118",
+  "result": "NATIVE_RECIPIENT_IMAGE_BOUNDARIES_PASS_N118_PARTIAL",
+  "authorization": {
+    "userReply": "innlogget",
+    "continuation": "Existing approved publication execution and controlled staging A/B fixture scope; no new task or scope expansion."
+  },
+  "candidate": {
+    "versionCode": 155,
+    "appId": "com.kurdlove.app",
+    "serial": "emulator-5570",
+    "source": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/candidate.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/installation.json",
+    "dataPreserved": true,
+    "noNewBuildOrInstall": true
+  },
+  "login": {
+    "status": "RESTORED_BY_OWNER_NORMAL_LOGIN",
+    "accountAlias": "A",
+    "evidence": [
+      "signed-in155.png",
+      "following-in-native.png",
+      "final-profile.png"
+    ],
+    "agentEnteredCredentials": false,
+    "passwordChanged": false,
+    "sessionInjected": false,
+    "googleAttempted": false,
+    "priorGoogleDiagnosticStillUnresolved": true
+  },
+  "method": {
+    "reader": "Actual installed Android155 ordinary signed-in A session and normal app API. Native Follow button used.",
+    "remoteTransitions": "Only the marked B followers-only post/image and A/B fixture relationships were controlled through verified staging SQL/Storage. This is recipient read/revocation acceptance, not publisher/moderator UI or two-native-client acceptance.",
+    "environment": "EN/light,1080x2400,font scale1.0",
+    "leaseMaximumMs": 30000,
+    "productCodeChanged": false,
+    "productionChanged": false,
+    "providerSecurityChanged": false
+  },
+  "fixture": {
+    "receipt": "fixture.json",
+    "postCount": 1,
+    "imageCount": 1,
+    "comments": 0,
+    "reactions": 0,
+    "messages": 0,
+    "content": "One controlled640x480 flat blue JPEG and explicitly labelled caption; no personal photo."
+  },
+  "checks": [
+    {
+      "name": "Native nonfollower cannot read known followers-only post",
+      "result": "PASS_SCOPED_NATIVE",
+      "evidence": [
+        "nonfollower-image-denied.png"
+      ],
+      "observed": "Post not found; neither caption nor image displayed."
+    },
+    {
+      "name": "Native follow unlocks protected recipient image",
+      "result": "PASS_SCOPED_NATIVE",
+      "evidence": [
+        "b-profile-before-follow.png",
+        "following-in-native.png",
+        "recipient-after-follow.png",
+        "inspect.json"
+      ],
+      "observed": "Actual Follow tap by ordinary A created A-to-B relationship. Caption and blue protected image visible in the same app session without restart."
+    },
+    {
+      "name": "Remote follower revocation",
+      "result": "PASS_SCOPED_NATIVE",
+      "upperBoundMs": 24401,
+      "evidence": [
+        "revoke-timed.json"
+      ],
+      "visualInspection": {
+        "before": "Caption and blue image visible",
+        "after": "Post not found; caption/image absent",
+        "firstDenial": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/timed-revoke-24s.png",
+        "laterDenial": "Byte-identical screenshot, verified by SHA-256"
+      },
+      "timing": "Conservative host bound from before the remote mutation to completed screenshot, including capture/pull overhead. Does not claim exact disappearance time."
+    },
+    {
+      "name": "Author blocks recipient",
+      "result": "PASS_SCOPED_NATIVE",
+      "upperBoundMs": 24391,
+      "evidence": [
+        "block-b-a.json"
+      ],
+      "visualInspection": {
+        "before": "Caption and blue image visible",
+        "after": "Post not found; caption/image absent",
+        "firstDenial": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-b-a-24s.png",
+        "laterDenial": "Byte-identical screenshot, verified by SHA-256"
+      },
+      "timing": "Conservative host bound from before the remote mutation to completed screenshot, including capture/pull overhead. Does not claim exact disappearance time."
+    },
+    {
+      "name": "Recipient blocks author",
+      "result": "PASS_SCOPED_NATIVE",
+      "upperBoundMs": 24398,
+      "evidence": [
+        "block-a-b.json"
+      ],
+      "visualInspection": {
+        "before": "Caption and blue image visible",
+        "after": "Post not found; caption/image absent",
+        "firstDenial": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-a-b-24s.png",
+        "laterDenial": "Byte-identical screenshot, verified by SHA-256"
+      },
+      "timing": "Conservative host bound from before the remote mutation to completed screenshot, including capture/pull overhead. Does not claim exact disappearance time."
+    },
+    {
+      "name": "Post rejected by moderation status",
+      "result": "PASS_SCOPED_NATIVE",
+      "upperBoundMs": 24409,
+      "evidence": [
+        "moderation.json"
+      ],
+      "visualInspection": {
+        "before": "Caption and blue image visible",
+        "after": "Post not found; caption/image absent",
+        "firstDenial": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/moderation-24s.png",
+        "laterDenial": "Byte-identical screenshot, verified by SHA-256"
+      },
+      "timing": "Conservative host bound from before the remote mutation to completed screenshot, including capture/pull overhead. Does not claim exact disappearance time."
+    },
+    {
+      "name": "Post soft-deleted",
+      "result": "PASS_SCOPED_NATIVE",
+      "upperBoundMs": 24426,
+      "evidence": [
+        "deletion.json"
+      ],
+      "visualInspection": {
+        "before": "Caption and blue image visible",
+        "after": "Post not found; caption/image absent",
+        "firstDenial": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/deletion-24s.png",
+        "laterDenial": "Byte-identical screenshot, verified by SHA-256"
+      },
+      "timing": "Conservative host bound from before the remote mutation to completed screenshot, including capture/pull overhead. Does not claim exact disappearance time."
+    },
+    {
+      "name": "Offline protected image expires; background/resume keeps it hidden",
+      "result": "PASS_SCOPED_NATIVE",
+      "upperBoundMs": 24434,
+      "evidence": [
+        "offline.json",
+        "online-image-recovered.png"
+      ],
+      "observed": "Caption/image visible before network loss; both absent at24s and29s, still absent on offline resume. Both return after network restoration in the same PID2029. Resume screenshot is byte-identical to inspected29s/settled screenshot."
+    }
+  ],
+  "observationLimits": [
+    "The first remote-unfollow attempt has visible images at6.3s/16.3s and denial at36.3s. That capture gap cannot establish the30-second bound. Exactly one timed repeat closes the missing bound at24.401s; the first attempt remains preserved.",
+    "Early recovery screenshots after restoring access can precede the ordinary renewal. A later visible-image prerequisite was observed before each subsequent mutation. The filename restored-before-deletion does not imply it was visible; restored-ready-for-deletion is the positive prerequisite.",
+    "No natural after-follow hang occurred in155. This complements the retained5 deadline/10 privacy checks but does not prove the cause of the earlier153 delay or native handling of an artificially stalled authentication promise.",
+    "No chat-share, active-match, hosted-admin, full language/theme matrix, physical-device or whole-app acceptance is claimed. Original134PASS/2FAIL/3BLOCK counts and N118 overall unresolved status are preserved."
+  ],
+  "cleanup": {
+    "receipt": "cleanup.json",
+    "status": "COMMITTED_AND_VERIFIED",
+    "deleted": {
+      "posts": 1,
+      "assets": 1,
+      "storageObjects": 1,
+      "follows": 1,
+      "notifications": 3
+    },
+    "remainingFixtureRows": 0,
+    "baselineRelationshipsRestored": true,
+    "existingAccountsAndSingleAdminPreserved": true,
+    "endedMatchPreserved": true,
+    "oauthUnchanged": true
+  },
+  "finalState": {
+    "receipt": "final-state.json",
+    "screenshot": "final-profile.png",
+    "signedInOriginalA": true,
+    "profilePosts": 0,
+    "profileFollowers": 0,
+    "profileFollowing": 0,
+    "wifi": "1",
+    "mobile": "1",
+    "appPid": "2029",
+    "fontScale": "1.0",
+    "display": "Physical size: 1080x2400"
+  },
+  "remaining": [
+    "Real chat-share recipient acceptance requires an authorized active match; the original A/B match remains ended and was not reactivated.",
+    "Hosted admin restricted-image preview deployment/acceptance requires working Cloudflare owner access; the known failed access was not retried."
+  ],
+  "accounting": {
+    "startedAt": "2026-12-06T17:54:13.000Z",
+    "checkpointAt": "2026-12-06T18:15:44.278Z",
+    "activeMinutes": 22,
+    "publicationTotal": 205,
+    "publicationMaximum": 7200,
+    "n118Total": 188,
+    "n118Maximum": 270,
+    "externalGapExcluded": true
+  },
+  "fullAcceptance": false,
+  "originalResultsPreserved": true,
+  "planGovernance": {
+    "status": "PASS",
+    "command": "pnpm plan:check",
+    "fixedTasks": 32,
+    "mappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "checkedLinks": 1464,
+    "appReadiness": false
+  },
+  "proofFiles": [
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/b-profile-before-follow.json",
+      "sha256": "f3a6cf853457b49dc1f57eacb1033a83df0d5d7e8106c047b852b0b6e112c2b4"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/b-profile-before-follow.png",
+      "sha256": "8192c4ae23a26635b78f0fd3086ec87e091b74a48179120df4e5a2e87dce7383"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/before-block-a-b.png",
+      "sha256": "62cc3402b52da05c1a237962cc6e8ab047f0fed885bd9dd072c48fa27be13669"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/before-block-b-a.png",
+      "sha256": "6984867df28bf44c38b95d8b8036b203d0970462cf5daf5d14129a5b988cee45"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/before-deletion.png",
+      "sha256": "e10e93d0c82d3c8ffcd71de71ac9c919f1e325ed4580c17341edfeb26151b096"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/before-moderation.png",
+      "sha256": "6a6480d166281224a8f051e533c3ef7f09eac5b02e74556a62da2ad37a34773c"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/before-offline-image.png",
+      "sha256": "ad7b483a32ce047571c9e9fc3c73c732c3f29e148dda1386da0ebd768f9f4d1d"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/before-timed-revoke.png",
+      "sha256": "af0892fd6c6c322613d26fdb8b578e6e2ad1c27241a7f47c71ed6388a5b719b3"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-a-b-24s.png",
+      "sha256": "f85c9c3a2c78f49c2eb75f0d6ad8debbac0fe868e195faabefedb40c9f0169eb"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-a-b-29s.png",
+      "sha256": "f85c9c3a2c78f49c2eb75f0d6ad8debbac0fe868e195faabefedb40c9f0169eb"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-a-b.json",
+      "sha256": "915cdafa95df86d53174cd4b9548f151484a574a923daaeff59dcac773018e39"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-b-a-24s.png",
+      "sha256": "315c2d39bfec1d6bf722bddda2613906fc5ed165529995eff9b8b532d2bccdbe"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-b-a-29s.png",
+      "sha256": "315c2d39bfec1d6bf722bddda2613906fc5ed165529995eff9b8b532d2bccdbe"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/block-b-a.json",
+      "sha256": "538b332005238659bd77763b441de5e46e92414557fce9d0c71f297ab5b3bdd5"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/cleanup.json",
+      "sha256": "baa72b6c1655e6c8f8cbde253ceba8d6ad16dfbce76acf61973f1b576357ce03"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/deletion-24s.png",
+      "sha256": "e89c841b764e8916acfaef20bf39f6dfe4b411c7c86e3a98e20c539586c47400"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/deletion-29s.png",
+      "sha256": "e89c841b764e8916acfaef20bf39f6dfe4b411c7c86e3a98e20c539586c47400"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/deletion.json",
+      "sha256": "2d30c102b61c6034e2bb30d87a977d9b4c01b39fb7c414c32f675f41e5f0fca5"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/final-profile.json",
+      "sha256": "d3dbdf336e36a5377c3a65ff4484b9fbfa913e0ba23aaa27f439143aca6adbd6"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/final-profile.png",
+      "sha256": "8a8704ffcc5747614670fe7b65df9f7df081e94764a3672a3839ffd520a40cf3"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/final-state.json",
+      "sha256": "9cb7e3dcae3b9cf20abe00f2503f6dd259ddfbbf47ed7b24721f3db2e2fef338"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/fixture.json",
+      "sha256": "0a53e3c6f6c92f2ecfe17c06ba3c94e4105656ec2b28e34c65646ff5355e1449"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/following-in-native.json",
+      "sha256": "6e4a9b7245d15c785d9df9ed3d3fa1a6b45d8895c50015b3f25117d42c3f643d"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/following-in-native.png",
+      "sha256": "7a48e184a7177bf3db1bbfd6d48ffff0ef6d879d9ab63b59db82938bb638d11d"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/inspect.json",
+      "sha256": "ea3dfcad6e028432c942d21c99359faa50577ff2119d70fb11d8b170b01f9981"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/moderation-24s.png",
+      "sha256": "a255f6ce93dbd823f19ffcb222c88ab1c0421b6303494a88d1ea2043aa3d6964"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/moderation-29s.png",
+      "sha256": "a255f6ce93dbd823f19ffcb222c88ab1c0421b6303494a88d1ea2043aa3d6964"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/moderation.json",
+      "sha256": "fa133d05ae9d2bea994cc5772225eddacdb3ad122a8c492de998a70eee12945c"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/nonfollower-image-denied.json",
+      "sha256": "b0864b02a9848a1cd7e8f3b7983bea5298da5eef99fd54e80f3730945f1a3f42"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/nonfollower-image-denied.png",
+      "sha256": "3b76d1010c5df07fc13cba68cd8dfef9869380842e2e53733bbd6858226f2d63"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/offline-image-24s.png",
+      "sha256": "972a2b999865b6937c368878d6d24305b71681676e052b3fecb0e99b7f4cb557"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/offline-image-29s.png",
+      "sha256": "33f2efbabe24409a4b18e7dc26154dba3d1ecbf3e7ff59fb4ddeb3d5449bfd63"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/offline-image-resume-settled.png",
+      "sha256": "33f2efbabe24409a4b18e7dc26154dba3d1ecbf3e7ff59fb4ddeb3d5449bfd63"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/offline-image-resume.png",
+      "sha256": "33f2efbabe24409a4b18e7dc26154dba3d1ecbf3e7ff59fb4ddeb3d5449bfd63"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/offline.json",
+      "sha256": "432ab082a6de826911a7ac9a0635057c4ada153a28ce75d8d3f82b8c0c0f3e7e"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/online-image-recovered.json",
+      "sha256": "c6065ccf257b6da699b0a18508d35a78082b3be67a607414173e4656ab102cb6"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/online-image-recovered.png",
+      "sha256": "9c2e698e0398e906adc4bae18be53c23ff3506f103e99298feb7fad5da735eaf"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/preflight.json",
+      "sha256": "9256ef9880ae31dc8391a9354dcc209c0e8694d114401488e2404d61ced62342"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/recipient-after-follow.json",
+      "sha256": "f6a55c23c270197766581faf652d7ee81105802499396c55fd1cefca7dcd237c"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/recipient-after-follow.png",
+      "sha256": "59f7fae6074f7a52e6b351409af6f25b32d9125265986491acc20b37450128ab"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/recipient-restored-without-restart.json",
+      "sha256": "5313cf49c143bc0fdc93103d3bd2b0d640166239929f1d45ce86c7db506872d3"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/recipient-restored-without-restart.png",
+      "sha256": "f0a1dfa35624f53b25ea20d66e8df427d3438f242f560fd2e0f90a77d37d6f44"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/remote-revoke-bound.json",
+      "sha256": "1b613bc7ad06eb51aa6993a2456629b4e51d3e67d2ac6a46fb26082827767d89"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/remote-revoke-bound.png",
+      "sha256": "281da7321a33d7da2e52edcfe329fa0616018fa74ee31e037c0a7860115c555b"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/remote-revoke-first.json",
+      "sha256": "791605183c6e673e3e6ccf34cec1dcbbb011250a5ea8fa8788c52f404b4cdd9d"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/remote-revoke-first.png",
+      "sha256": "68809a42e457737f75b0c04af4155c7b2f49568288634f05a3668940c9b319c2"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/remote-revoke-second.json",
+      "sha256": "adfe6c792d04e6ef76b1d07513009f83c12d5d9e5019368798d11f6ee525c30f"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/remote-revoke-second.png",
+      "sha256": "4e734ee0bd12c1d8e7a2dce8054fe06a417bb6d17a181853efa48368882584f2"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restore-after-timed.json",
+      "sha256": "30e0e7fb3f77d3a20f256fbf09ad10935e009636439385a90f0d89f68acc8749"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restore.json",
+      "sha256": "5f2c7838402f4d5bac24c9d1a1187efba13723d076bc3bb4ec55f32052a8182b"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-block-a-b.json",
+      "sha256": "dbcbfbbc12e4f9ccc85d5d6238dc14714de9ed7d80ec603a4a3de841a545731d"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-block-a-b.png",
+      "sha256": "62cc3402b52da05c1a237962cc6e8ab047f0fed885bd9dd072c48fa27be13669"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-deletion.json",
+      "sha256": "2b0f41f4edfa1c771dda3ae78f35edd6f3beaa5ec3f19ec0e66aa4d9455fd8b4"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-deletion.png",
+      "sha256": "a8b5a1d433b00dca2eee4d094ae100171884cf28dae4ee58f599e777ef467447"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-moderation.json",
+      "sha256": "1682fc84b33f2a3bc126200c7322d36e3a417cf136f63efc51dde2c08be9b2c7"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-moderation.png",
+      "sha256": "6a6480d166281224a8f051e533c3ef7f09eac5b02e74556a62da2ad37a34773c"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-offline.json",
+      "sha256": "f09fef50c70546df00fa7ff852320f43ea856111c02aeeadb948c3da73cf1731"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-before-offline.png",
+      "sha256": "ad7b483a32ce047571c9e9fc3c73c732c3f29e148dda1386da0ebd768f9f4d1d"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-ready-for-deletion.json",
+      "sha256": "93e59f6075248105a90521f738a9d10d55dbf2dcf9ce1f5e28cf824889d79116"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-ready-for-deletion.png",
+      "sha256": "e10e93d0c82d3c8ffcd71de71ac9c919f1e325ed4580c17341edfeb26151b096"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-ready-for-timing.json",
+      "sha256": "01f34ba2517ebfce313a0ab3943952d1d27e97b829c5b661141b18c71a263bda"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/restored-ready-for-timing.png",
+      "sha256": "57e5ea4fd69d3c73c2506ac7a08eec663045d4f64ef73f8ce8ec1680c0b43d8e"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/revoke-timed.json",
+      "sha256": "050ca1e493aa1b4ddea5646c66829d53f8e04848d78156e0bd320462bc77b6b0"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/revoke.json",
+      "sha256": "6c28834e2680a0a88607c2eb12ad7d099274e4a4c02b2450d35071ec47205c1e"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/signed-in155.png",
+      "sha256": "4813a286c072a32ae004542220e3cb792fdd670eb6a2cd38840756e893702dc3"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/timed-revoke-24s.png",
+      "sha256": "053087f2c3653b48e92191488bb07c837f46d7e1cd565cf794fa16621c43c66d"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/timed-revoke-28s.png",
+      "sha256": "053087f2c3653b48e92191488bb07c837f46d7e1cd565cf794fa16621c43c66d"
+    }
+  ]
+}

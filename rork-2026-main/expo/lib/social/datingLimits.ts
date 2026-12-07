@@ -13,11 +13,18 @@ export const DAILY_DATING_LIMITS_BY_PLAN: Record<MembershipPlan, DailyDatingLimi
   gold: { likes: null, superlikes: 5 },
 };
 
-export function hasActivePaidMembership(membership?: Pick<LiveMembership, "plan" | "status"> | null) {
-  return Boolean(membership?.plan && membership.plan !== "free" && (membership.status === "active" || membership.status === "restored"));
+type MembershipAccess = Pick<LiveMembership, "plan" | "status"> & Partial<Pick<LiveMembership, "renewsAt">>;
+
+export function hasActivePaidMembership(membership?: MembershipAccess | null) {
+  if (!membership?.plan || membership.plan === "free") return false;
+  if (membership.renewsAt !== undefined && !(Date.parse(membership.renewsAt) > Date.now())) return false;
+  if (membership.status === "active" || membership.status === "restored") return true;
+  return membership.status === "cancelled"
+    && Boolean(membership.renewsAt)
+    && new Date(membership.renewsAt as string).getTime() > Date.now();
 }
 
-export function getActiveDatingPlan(membership?: Pick<LiveMembership, "plan" | "status"> | null, hasLegacyPremium = false): MembershipPlan {
+export function getActiveDatingPlan(membership?: MembershipAccess | null, hasLegacyPremium = false): MembershipPlan {
   if (membership) {
     return hasActivePaidMembership(membership) ? membership.plan : "free";
   }
@@ -25,7 +32,7 @@ export function getActiveDatingPlan(membership?: Pick<LiveMembership, "plan" | "
   return hasLegacyPremium ? "premium" : "free";
 }
 
-export function getDailyDatingLimits(membership?: Pick<LiveMembership, "plan" | "status"> | null, hasLegacyPremium = false): DailyDatingLimits {
+export function getDailyDatingLimits(membership?: MembershipAccess | null, hasLegacyPremium = false): DailyDatingLimits {
   return DAILY_DATING_LIMITS_BY_PLAN[getActiveDatingPlan(membership, hasLegacyPremium)] ?? DAILY_DATING_LIMITS_BY_PLAN.free;
 }
 

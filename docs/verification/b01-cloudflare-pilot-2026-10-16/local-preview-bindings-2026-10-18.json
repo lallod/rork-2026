@@ -1,0 +1,90 @@
+{
+  "recordedAt": "2026-10-17T23:46:17.256Z",
+  "taskId": "B01",
+  "status": "LOCAL_PREVIEW_BINDINGS_PASS",
+  "passedGroups": 13,
+  "results": [
+    {
+      "name": "Search binds the full raw post body to the post ID, never the shortened decorated preview",
+      "status": "PASS"
+    },
+    {
+      "name": "Post translation changes only the caption preview, keeping hashtags, location and author separate",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic and local post previews have no ordinary translation reference",
+      "status": "PASS"
+    },
+    {
+      "name": "Published event preview uses raw title and event ID, not description, city, price or organizer",
+      "status": "PASS"
+    },
+    {
+      "name": "Local, synthetic, unpublished and ownerless event previews remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "Navigation and search ranking still use original records",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual search access expression rejects wrong member, stale account and missing safety preferences",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual search access rejects replaced, edited, synthetic and moved-author post results",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual search access rejects edited, hidden or moved-organizer event results and refetching",
+      "status": "PASS"
+    },
+    {
+      "name": "Changing the query/filter remounts the field; source-owner identity is part of its access key",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual swipe access requires the current visible live record, matching member and settled safety reads",
+      "status": "PASS"
+    },
+    {
+      "name": "Only the top nonsynthetic swipe biography is eligible; background cards get no translation context",
+      "status": "PASS"
+    },
+    {
+      "name": "Card keeps the two-line bio limit, compact-height fallback and original full-profile/photo actions",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/search.tsx",
+      "sha256": "784e771c95472a74aba1d240cb7ab8f758020a0b00194aacf2f3e7568c3f1fe2"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/swipe/index.tsx",
+      "sha256": "60f854f3d288a47a4f758c7fe594e31155d14e0e2f3d8c10d910a8fb053aeb59"
+    },
+    {
+      "path": "rork-2026-main/expo/components/SwipeCard.tsx",
+      "sha256": "04f69106f731d09c319cef5321102185b0cc3f5879cd5425428eafe6b65468e4"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "9ed54e14631d4017b797c422290d959a7e4897f49187032d3c646ca8c8b3bac9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "8f1a388af66dfc1c09cab024bb6e0749564189975938e31eef5cb7656063c6a3"
+    }
+  ],
+  "testSha256": "df9fa4609fe932803b30e5f5092d83a6961e2908d9aa2fcc95d79ac4278c9f4f",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual mapping and route access expressions with synthetic data; not full authenticated routes or physical acceptance.",
+    "Search post excerpts/event titles and top swipe bio only; event lists, other previews, synthetic records and other named B01 surfaces remain separate."
+  ]
+}

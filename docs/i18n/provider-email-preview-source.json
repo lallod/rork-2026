@@ -1,0 +1,79 @@
+{
+  "format": "kurdlove.provider-email-preview-source.v1",
+  "capturedOn": "2026-10-09",
+  "environment": "staging",
+  "project": "jajzwkfwuoxkvisvznet",
+  "sourceBasis": "supabase-dashboard-subject-input-and-preview-iframe-body",
+  "configurationVerified": false,
+  "customSmtpConfigured": false,
+  "editingAvailable": false,
+  "providerNotice": "Emails will be sent using the default templates. Set up custom SMTP to edit their subject and body.",
+  "boundary": "Read-only UI capture. Preview bodies are not proof of stored or delivered template bytes. Empty subject inputs remain unresolved. No recipients, real tokens or credentials were collected; no configuration was changed and no email was sent.",
+  "templates": [
+    {
+      "id": "confirm-sign-up", "title": "CONFIRMATION", "subjectField": "MAILER_SUBJECTS_CONFIRMATION", "noticeEnabled": null,
+      "subject": "Confirm your email address",
+      "previewBodyHtml": "<h2>Confirm your email address</h2>\n\n<p>Follow the link below to confirm this email address and finish signing up.</p>\n<p><a href=\"{{ .ConfirmationURL }}\">Confirm email address</a></p>"
+    },
+    {
+      "id": "invite-user", "title": "INVITE", "subjectField": "MAILER_SUBJECTS_INVITE", "noticeEnabled": null,
+      "subject": "",
+      "previewBodyHtml": "<h2>You've been invited</h2>\n\n<p>You've been invited to create an account. Follow the link below to accept.</p>\n<p><a href=\"{{ .ConfirmationURL }}\">Accept invitation</a></p>"
+    },
+    {
+      "id": "magic-link-or-otp", "title": "MAGIC_LINK", "subjectField": "MAILER_SUBJECTS_MAGIC_LINK", "noticeEnabled": null,
+      "subject": "Your sign-in link",
+      "previewBodyHtml": "<h2>Your sign-in link</h2>\n\n<p>Follow the link below to sign in. This link expires shortly and can only be used once.</p>\n<p><a href=\"{{ .ConfirmationURL }}\">Sign in</a></p>"
+    },
+    {
+      "id": "change-email-address", "title": "EMAIL_CHANGE", "subjectField": "MAILER_SUBJECTS_EMAIL_CHANGE", "noticeEnabled": null,
+      "subject": "",
+      "previewBodyHtml": "<h2>Confirm your new email address</h2>\n\n<p>Follow the link below to confirm {{ .NewEmail }} as your new email address.</p>\n<p><a href=\"{{ .ConfirmationURL }}\">Confirm new email address</a></p>\n\n<p>If you didn't request this change, you can safely ignore this email.</p>"
+    },
+    {
+      "id": "reset-password", "title": "RECOVERY", "subjectField": "MAILER_SUBJECTS_RECOVERY", "noticeEnabled": null,
+      "subject": "Reset your password",
+      "previewBodyHtml": "<h2>Reset your password</h2>\n\n<p>We received a request to reset your password. Follow the link below to choose a new one.</p>\n<p><a href=\"{{ .ConfirmationURL }}\">Reset password</a></p>\n\n<p>If you didn't request this, you can safely ignore this email.</p>"
+    },
+    {
+      "id": "reauthentication", "title": "REAUTHENTICATION", "subjectField": "MAILER_SUBJECTS_REAUTHENTICATION", "noticeEnabled": null,
+      "subject": "{{ .Token }} is your verification code",
+      "previewBodyHtml": "<h2>Your verification code</h2>\n\n<p>Use the code below to verify your identity. It expires shortly.</p>\n\n<p>{{ .Token }}</p>"
+    },
+    {
+      "id": "password-changed", "title": "PASSWORD_CHANGED_NOTIFICATION", "subjectField": "MAILER_SUBJECTS_PASSWORD_CHANGED_NOTIFICATION", "noticeEnabled": false,
+      "subject": "",
+      "previewBodyHtml": "<h2>Your password was changed</h2>\n\n<p>The password for your account was recently changed.</p>\n\n<p>If you didn't make this change, reset your password and contact support immediately.</p>"
+    },
+    {
+      "id": "email-address-changed", "title": "EMAIL_CHANGED_NOTIFICATION", "subjectField": "MAILER_SUBJECTS_EMAIL_CHANGED_NOTIFICATION", "noticeEnabled": false,
+      "subject": "",
+      "previewBodyHtml": "<h2>Your email address was changed</h2>\n\n<p>The email address for your account was changed from {{ .OldEmail }} to {{ .Email }}.</p>\n\n<p>If you didn't make this change, contact support immediately.</p>"
+    },
+    {
+      "id": "phone-number-changed", "title": "PHONE_CHANGED_NOTIFICATION", "subjectField": "MAILER_SUBJECTS_PHONE_CHANGED_NOTIFICATION", "noticeEnabled": false,
+      "subject": "",
+      "previewBodyHtml": "<h2>Your phone number was changed</h2>\n\n<p>The phone number for your account was changed from {{ .OldPhone }} to {{ .Phone }}.</p>\n\n<p>If you didn't make this change, contact support immediately.</p>"
+    },
+    {
+      "id": "sign-in-method-linked", "title": "IDENTITY_LINKED_NOTIFICATION", "subjectField": "MAILER_SUBJECTS_IDENTITY_LINKED_NOTIFICATION", "noticeEnabled": false,
+      "subject": "A new sign-in method was linked to your account",
+      "previewBodyHtml": "<h2>A new sign-in method was linked</h2>\n\n<p>Your {{ .Provider }} account was linked as a new sign-in method for {{ .Email }}.</p>\n\n<p>If you didn't make this change, contact support immediately.</p>"
+    },
+    {
+      "id": "sign-in-method-removed", "title": "IDENTITY_UNLINKED_NOTIFICATION", "subjectField": "MAILER_SUBJECTS_IDENTITY_UNLINKED_NOTIFICATION", "noticeEnabled": false,
+      "subject": "A sign-in method was removed from your account",
+      "previewBodyHtml": "<h2>A sign-in method was removed</h2>\n\n<p>Your {{ .Provider }} account was removed as a sign-in method for {{ .Email }}.</p>\n\n<p>If you didn't make this change, contact support immediately.</p>"
+    },
+    {
+      "id": "mfa-method-added", "title": "MFA_FACTOR_ENROLLED_NOTIFICATION", "subjectField": "MAILER_SUBJECTS_MFA_FACTOR_ENROLLED_NOTIFICATION", "noticeEnabled": false,
+      "subject": "A new verification method was added to your account",
+      "previewBodyHtml": "<h2>A new verification method was added</h2>\n\n<p>Sign-in verification method {{ .FactorType }} was added to your account.</p>\n\n<p>If you didn't make this change, contact support immediately.</p>"
+    },
+    {
+      "id": "mfa-method-removed", "title": "MFA_FACTOR_UNENROLLED_NOTIFICATION", "subjectField": "MAILER_SUBJECTS_MFA_FACTOR_UNENROLLED_NOTIFICATION", "noticeEnabled": false,
+      "subject": "A verification method was removed from your account",
+      "previewBodyHtml": "<h2>A verification method was removed</h2>\n\n<p>Sign-in verification method {{ .FactorType }} was removed from your account.</p>\n\n<p>If you didn't make this change, contact support immediately.</p>"
+    }
+  ]
+}

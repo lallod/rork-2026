@@ -1,0 +1,149 @@
+{
+  "format": "kurdlove.c04-google-preview-return-completion.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:25:27.639Z",
+  "result": "PASS_SCOPED_ACCOUNT_A_GOOGLE_RETURN_PROFILE_RELOAD_AND_LOGOUT",
+  "baseCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "preview": "https://8710d567.kurdlove-beta.pages.dev",
+  "deliveryOverlay": "docs/verification/c04-preview-delivery-2026-11-23/mime-correction.json",
+  "reproducedIssue": {
+    "before": "The real Google callback from candidate 8710d567 returned to the old beta Site URL because this preview callback was absent from the twelve configured redirect rules.",
+    "affectedEvidence": "docs/verification/c04-google-preview-return-2026-11-23/preflight.json",
+    "fix": "One owner-approved Google-login callback pattern for the exact immutable preview was added. The previous twelve rules and Site URL were read back unchanged.",
+    "after": "The next ordinary Google attempt returned to the correct preview /auth, entered the authenticated feed, and opened the pre-existing account A profile.",
+    "resolved": true
+  },
+  "approval": "docs/verification/c04-google-preview-return-2026-11-23/authorization.json",
+  "configuration": "docs/verification/c04-google-preview-return-2026-11-23/activation.json",
+  "browser": "docs/verification/c04-google-preview-return-2026-11-23/member-browser.json",
+  "checks": {
+    "observedPassed": 5,
+    "observedFailed": 0,
+    "names": [
+      "google-return",
+      "own-profile",
+      "authenticated-reload",
+      "normal-logout",
+      "post-logout-profile-guard"
+    ],
+    "viewport": {
+      "height": 1021,
+      "horizontalOverflow": false,
+      "scrollWidth": 337,
+      "width": 337
+    },
+    "consoleErrors": 0,
+    "screenshotsVisuallyInspected": [
+      "member-profile.jpg",
+      "redirect-configuration-saved.jpg"
+    ],
+    "attemptsAfterRuleChange": 1
+  },
+  "acceptedBoundary": "Only account A real post-build Google web return, own profile, reload continuity, normal logout and subsequent private-route denial on preview 8710d567.",
+  "retainedEvidence": [
+    "docs/verification/c04-preview-delivery-2026-11-23/completion.json",
+    "docs/verification/c04-preview-delivery-2026-11-23/corrected-hosted-check.json",
+    "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+    "docs/verification/c04-rounds-reconciliation-2026-11-23/completion.json"
+  ],
+  "preservation": {
+    "static52ChecksNotRepeated": true,
+    "priorSignedOutBaselineNotReopened": true,
+    "sourceFilesChanged": false,
+    "rebuilt": false,
+    "published": false,
+    "sourceUpload": false,
+    "gitPush": false,
+    "ciStarted": false,
+    "accountCreated": false,
+    "profileEdited": false,
+    "memberMessageOrPostCreated": false,
+    "emailSent": false,
+    "payment": false,
+    "providerCredentialsReadOrCopied": false,
+    "sessionTokenExtractedOrCopied": false,
+    "adminUsedAsMember": false,
+    "providerMfaChanged": false,
+    "adminGateChanged": false,
+    "nativeInput": false,
+    "androidInstalled": false,
+    "paintRequested": false,
+    "automaticDataDeletion": false,
+    "onlyAuthorizedConfigurationDelta": true
+  },
+  "cleanup": {
+    "appVisibleSignedOut": true,
+    "privateProfileDeniedAfterLogout": true,
+    "appTabKeptOpen": true,
+    "ordinaryProviderDashboardSessionRetained": true,
+    "serverSideSessionCountNotClaimed": true
+  },
+  "remaining": [
+    "Only other uncovered real member/two-client/session/provider and required runtime/backend/language/configuration boundaries in the current C04 remainder.",
+    "Native observation is still parked; Android149 installation and native final entrance remain unaccepted.",
+    "Existing language/rights/iOS/signing/physical-device requirements remain."
+  ],
+  "status": {
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/preflight.json",
+      "bytes": 5842,
+      "sha256": "ea1085972a21aa55d00888e1311fd9631fc74142dcd0d5a77861ecf56f81bf0e"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/authorization.json",
+      "bytes": 1666,
+      "sha256": "9788c15a6e8b3710925af4d9b30fa383384f93ce5bea97b95c8793ccce2772d6"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/activation.json",
+      "bytes": 2376,
+      "sha256": "2284f3b3d9456781afacad6e1a01ada5421b0256c5e2d7e9a94445210d4de8f8"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/member-browser.json",
+      "bytes": 3173,
+      "sha256": "8d89f83ee63601cc6cfcc4e54efa5db0acfc34d48ec88f1078d422b3b6ce4992"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/redirect-configuration-before.jpg",
+      "bytes": 81055,
+      "sha256": "95dd7b2e28b8e4ea15fe41ca9569cddadce2f0998c206e9b56709d4ca111e8bf"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/proposed-redirect.jpg",
+      "bytes": 46053,
+      "sha256": "81f1eecf6b413357c4c73c46b39376b65f9a95bf0e7e649741ba39525daddf80"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/redirect-configuration-saved.jpg",
+      "bytes": 87624,
+      "sha256": "493efbdf8805aa15017020c5c91af6f56262d65d9593cb18ea373fb47494628b"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/member-feed-after-google.jpg",
+      "bytes": 59712,
+      "sha256": "1093c11a9a8582deae9873f84212c8c0fc0a16c286c39623756f1b3176f89f41"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/member-profile.jpg",
+      "bytes": 38751,
+      "sha256": "184d43187aa4da4b03b50207bbc1aa9d847280be22ba0a724e5a29e82f3ccfc9"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/member-profile-after-reload.jpg",
+      "bytes": 38820,
+      "sha256": "0d555f574758fdd3d31c2905f820f1c957d91583d6c984001be4b656c1f21db9"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/member-logged-out-profile-guard.jpg",
+      "bytes": 64384,
+      "sha256": "1b16c757e64ea4ebef0fd93a18df6fac9a065283e460352c6dc15512c357353b"
+    }
+  ]
+}

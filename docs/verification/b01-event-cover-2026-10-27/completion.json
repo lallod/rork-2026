@@ -1,0 +1,281 @@
+{
+  "at": "2026-10-27T19:03:35.378Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_COVER_PICKER_UPLOAD_RETRY",
+  "androidBuild": 71,
+  "environment": "Existing Android API 36 emulator, ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "83da340d1e33dcb3c67af48485775c1f763c13016a9ae0d81fa858a9e3d07632",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [
+    "lib/media/imagePicker.ts"
+  ],
+  "defect": {
+    "evidence": "defect.json",
+    "nativeAfterTest": "PASS",
+    "supersedesPendingAfterTest": true
+  },
+  "localChecks": {
+    "distinctChecks": 436,
+    "typecheck": true,
+    "evidence": [
+      "checks/results.json",
+      "checks/event-service-upload-recovery-check.json"
+    ],
+    "testMaintenance": "Existing durable-chat-outbox ownership behavior was reflected in nine outdated test expectations; chat source was not changed."
+  },
+  "nativeChecks": [
+    {
+      "name": "Undefined optional selectionLimit no longer blocks Android library opening",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/70-cover-picker-error.png",
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-picker.png"
+      ]
+    },
+    {
+      "name": "Neutral QA image opens in the native 16:9 crop UI and returns a visible preview",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-crop-ready.png",
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-preview-details.png"
+      ]
+    },
+    {
+      "name": "Cancel during a replacement picker retains the first cover",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-replacement-picker.png",
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-replacement-cancelled.png",
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-preview-details.png"
+      ]
+    },
+    {
+      "name": "Picking and filling the draft creates no remote event, asset or storage object",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-preview-details.png",
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-draft-ready.png"
+      ],
+      "database": "database-draft-ready.json"
+    },
+    {
+      "name": "Offline upload reports a safe error and keeps cover and draft",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-upload-offline-result.png"
+      ],
+      "database": "database-offline-upload.json"
+    },
+    {
+      "name": "Network restoration does not automatically replay the request",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-network-restored-no-replay.png"
+      ],
+      "database": "database-reconnected-no-replay.json"
+    },
+    {
+      "name": "One explicit retry creates one pending owned event and one owned JPEG, with matching cover reference",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-uploaded-detail.png"
+      ],
+      "database": "database-uploaded.json"
+    },
+    {
+      "name": "Owner list and reopened detail display the same neutral cover",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-my-events-cover.png",
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-detail-reopened.png"
+      ],
+      "database": "database-reopened.json"
+    },
+    {
+      "name": "Ordinary app removal soft-deletes only the marked event and returns to an empty owner list",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-remove-confirmation.png",
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-removed-my-events.png"
+      ],
+      "database": "database-removed.json"
+    },
+    {
+      "name": "Loaded member feed, original account, device settings and network are preserved",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-cover-2026-10-27/screenshots/71-final-feed.png"
+      ],
+      "database": "database-final.json"
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-27T18:16:11.506Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/70-before.png",
+      "sha256": "d5842de2bda114cb5f6744d68a7ec781598c9b36ec01e3b6c43fbf56fd6fb13d"
+    },
+    {
+      "at": "2026-10-27T18:27:24.003Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/70-cover-picker-error.png",
+      "sha256": "208aed5d9218762f17bd744453522fb6b1a6f2fca9a6f04ade95fbc47bc9495d"
+    },
+    {
+      "at": "2026-10-27T18:16:50.345Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/70-create-event-empty.png",
+      "sha256": "72b27dee8e11ad19b03162a101e90552f7c22dd849c9cf661c2059179eac97bb"
+    },
+    {
+      "at": "2026-10-27T18:21:34.910Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/70-event-form-ready.png",
+      "sha256": "65d46aeb5b86f979e21f86aadbddd92498cce006a7c231d6417cf5d6fa7192f1"
+    },
+    {
+      "at": "2026-10-27T18:24:47.226Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/70-event-options.png",
+      "sha256": "6616dff5132f9f0d6b3654d3b0353a84da88eef882015465b34f32d51bc4b486"
+    },
+    {
+      "at": "2026-10-27T18:47:19.086Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-crop.png",
+      "sha256": "beab9d03341d48eb4391adec8e422296894e9c7a62924d57f3f8df4610370373"
+    },
+    {
+      "at": "2026-10-27T18:58:45.471Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-detail-reopened.png",
+      "sha256": "0f824714f7b3d14ea4ab63eaaa3522462c1d80d74f07d0e8f1ed5ec0dc6ae1fb"
+    },
+    {
+      "at": "2026-10-27T18:46:46.505Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-picker.png",
+      "sha256": "eef84ac42338e6ce7cdccd918ffc487a6e26a411db182eaa1ae750a36f6c67fe"
+    },
+    {
+      "at": "2026-10-27T18:52:09.374Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-cover-preview-details.png",
+      "sha256": "86fc146478fdd49471b396746e4df839a0c9d4edd8ba3197962c45ea7eb431ef"
+    },
+    {
+      "at": "2026-10-27T18:41:58.781Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-create-event-start.png",
+      "sha256": "ec973302930c2fe7434eec64dfb53c08ec44675c96e15bd22d9124d9cdb6d626"
+    },
+    {
+      "at": "2026-10-27T18:47:55.383Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-crop-ready.png",
+      "sha256": "c7ccd282a715e0f026092dbe4d68269717f83747ce9e661ca94b288930ab350b"
+    },
+    {
+      "at": "2026-10-27T18:54:01.332Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-draft-ready.png",
+      "sha256": "45717456469d5a92ce32041a8e6dd96f999c085718b5f5c0d7e3fbef7c42cddb"
+    },
+    {
+      "at": "2026-10-27T19:00:49.376Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-final-feed.png",
+      "sha256": "77ab93685f49d0dd8e727915c60ec2e1e29714c2be6da82fecba05e950c0c14a"
+    },
+    {
+      "at": "2026-10-27T18:58:24.746Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-my-events-cover.png",
+      "sha256": "807e1faa0bc9e94572c0cf1f4f868aa9b3b002166b25fc4ac554cab4564b177d"
+    },
+    {
+      "at": "2026-10-27T18:56:11.345Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-network-restored-no-replay.png",
+      "sha256": "58f3f342916fb5f8fe8e6aa0c6ab31e5e9e5d81fd3992254ce7be85df933e648"
+    },
+    {
+      "at": "2026-10-27T18:59:39.215Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-remove-confirmation.png",
+      "sha256": "084244a701cb0d380392a7abc01ec10bb7cd24636df7d063eb3b89fe362fc199"
+    },
+    {
+      "at": "2026-10-27T19:00:03.522Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-removed-my-events.png",
+      "sha256": "81583c3b4e9728c0985d29e834d57dbda789284631cbde94384dc278951562e5"
+    },
+    {
+      "at": "2026-10-27T18:49:13.641Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-replacement-cancelled.png",
+      "sha256": "5c3bbe7a3e5b74a86207d0bb85d39a1801af2adc0e7727a67c16f525145f2396"
+    },
+    {
+      "at": "2026-10-27T18:49:10.670Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-replacement-picker.png",
+      "sha256": "6cfcfa631730cea85b161f0e3bf725af8ca136ec9c514460676b4199942e8c40"
+    },
+    {
+      "at": "2026-10-27T18:55:23.359Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-upload-offline-result.png",
+      "sha256": "4c2ee90aca426ba92f7615b9c8aeb4e6f2c687bd780c3b351f4293d2ba6d6dc4"
+    },
+    {
+      "at": "2026-10-27T18:57:19.807Z",
+      "screenshot": "docs/verification/b01-event-cover-2026-10-27/screenshots/71-uploaded-detail.png",
+      "sha256": "a16ef08b0fe83842cee848af13448de27395e27ea320cf43ab4dbd6ea2ba7073"
+    }
+  ],
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "createdEvents": 1,
+    "softDeletedEvents": 1,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 1,
+    "retainedNeutralObjects": 1,
+    "retainedHistory": "One marked pending soft-deleted event and its neutral test JPEG remain. App event removal does not hard-purge its media. No claim of media deletion or retention-policy acceptance."
+  },
+  "preservation": {
+    "otherEventRowsUnchanged": 4,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "eventRsvpsNotificationsPriorMediaQuestionsAnswersSyntheticAndOtherStorageUnchanged": true,
+    "eventPoliciesAndTriggersUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "sourceChangeLimitedToOptionalPickerParameter": true,
+    "backendCodeOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "finalDevice": {
+    "at": "2026-10-27T19:00:50.658Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-27T19:00:51.911Z",
+      "pid": "20482",
+      "focus": [
+        "  mCurrentFocus=Window{711177 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "emulatorLeftOpen": true
+  },
+  "observations": [
+    "70-create-event-empty, 71-create-event-start and 71-cover-crop are intermediate captures, not acceptance evidence for the settled forms/crop.",
+    "An overlapping UI dump failed once during the offline transition; the action completed and its actual error was subsequently captured. No app failure is inferred from the automation error.",
+    "Dates were checked only in the emulator time zone. No time-zone or DST acceptance is claimed."
+  ],
+  "limits": [
+    "Pending owner cover flow only; approved attendee/host flows, capacity races and other event remainder stay open.",
+    "Offline before request and warm explicit retry; not interruption after a committed upload/create response or process death.",
+    "No new iOS, physical-device, screen-reader or Sorani acceptance. Existing completed evidence is not reopened."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

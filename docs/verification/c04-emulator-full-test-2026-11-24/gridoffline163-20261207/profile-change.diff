@@ -1,0 +1,38 @@
+diff --git a/docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/profile-before.tsx b/rork-2026-main/expo/app/(tabs)/profile/index.tsx
+index 39216652..b59b769e 100644
+--- a/docs/verification/c04-emulator-full-test-2026-11-24/gridoffline163-20261207/profile-before.tsx
++++ b/rork-2026-main/expo/app/(tabs)/profile/index.tsx
+@@ -292,6 +292,8 @@ export default function ProfileScreen() {
+   });
+   const likedScope = JSON.stringify([authUserId, dataSourceMode, liveCurrentUserId, likedPostsQuery.dataUpdatedAt]);
+   const ownScope = JSON.stringify([authUserId, dataSourceMode, liveCurrentUserId, liveOwnPostsQuery.dataUpdatedAt]);
++  const ownGridReadState = !isLiveMode ? "ready" : liveOwnPostsQuery.isError ? "error"
++    : liveOwnPostsQuery.isPending || loadedOwnScope !== ownScope ? "loading" : "ready";
+   const likedAccount = useSettingsAccount(liveCurrentUserId, JSON.stringify([likedScope, activeTab, profileFocused]));
+   const ownAccount = useSettingsAccount(liveCurrentUserId, JSON.stringify([ownScope, activeTab, profileFocused]));
+   const localDraftPostsQuery = useQuery({
+@@ -819,7 +821,23 @@ export default function ProfileScreen() {
+         </View>
+ 
+         {activeTab === "grid" && (
+-          profileGridPosts.length > 0 ? (
++          ownGridReadState !== "ready" ? (
++            <View style={styles.emptyTabState}>
++              {ownGridReadState === "error" && <AlertCircle size={32} color={colors.destructive} />}
++              <Text testID="profile-grid-read-status" accessibilityRole={ownGridReadState === "error" ? "alert" : undefined}
++                style={[styles.emptyTabTitle, { color: colors.foreground }]}>
++                {ownGridReadState === "error" ? "Could not load posts" : "Loading posts..."}
++              </Text>
++              {ownGridReadState === "error" && <TouchableOpacity testID="profile-grid-read-retry" accessibilityRole="button"
++                accessibilityLabel="Retry loading posts" disabled={liveOwnPostsQuery.isFetching || liveOwnPostCountQuery.isFetching}
++                accessibilityState={{ disabled: liveOwnPostsQuery.isFetching || liveOwnPostCountQuery.isFetching, busy: liveOwnPostsQuery.isFetching || liveOwnPostCountQuery.isFetching }}
++                style={[styles.emptyAction, { backgroundColor: colors.primary }]}
++                onPress={() => { void liveOwnPostsQuery.refetch(); void liveOwnPostCountQuery.refetch(); }}>
++                <RefreshCw size={18} color={colors.primaryButtonText} />
++                <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Try again</Text>
++              </TouchableOpacity>}
++            </View>
++          ) : profileGridPosts.length > 0 ? (
+             <View style={styles.photoGrid}>
+               {profileGridPosts.map((post, index) => (
+                 <ProfileGridPost key={JSON.stringify([translationScope, ownScope, post.id])} post={post} index={index} size={photoSize}

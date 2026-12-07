@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-16T00:39:46.860Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "ANDROID_25_INSTALLED_WITHOUT_DATA_RESET",
+  "versionCode": 25,
+  "apk": "tmp/b01-auth-mobile-20261016.apk",
+  "apkSha256": "d4347b89f844a30a49fe35621cb2322168ede2b60feda9d18af4781e08e51b66",
+  "emulator": "B01Google36",
+  "serial": "emulator-5570",
+  "previousVersionOnThisEmulator": 23,
+  "android24OnSeparateRuntimePreserved": true,
+  "installWithoutUninstallOrDataWipe": true,
+  "appUidAndFirstInstallTimePreserved": true,
+  "installedBytesMatchSignedCandidate": true,
+  "emulatorAndAdbStopped": true,
+  "unrelatedRuntimeMetadataPreserved": true,
+  "browserAttempt": {
+    "localAuthPageOpened": true,
+    "userSaidNextAfterScopedConnectionQuestion": true,
+    "continueWithGoogleExecuted": false,
+    "reason": "Browser safety review did not accept the short response as explicit approval for the second Google connection; a direct answer was requested.",
+    "secondAccountConnectionCompleted": false,
+    "secondAccountCreated": false
+  },
+  "appLaunchedForVisualTest": false,
+  "nativeGoogleLoginAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "accountIsolationAcceptance": false,
+  "productSourceEdited": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "published": false,
+  "b01Complete": false,
+  "m1Complete": false
+}

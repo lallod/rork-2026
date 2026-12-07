@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-09T23:17:28.953Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_BOUNDED_MULTI_PHOTO_PARTIAL_SAVE_EXPLICIT_RETRY",
+  "androidBuild": 139,
+  "closesOnly": "Three persisted photos reordered plus two changed text fields; lost final photo-order commit acknowledgement with unavailable recovery read, photo order persisted while text stayed unsaved, retained draft and later explicit retry without duplicate media; reopen and exact restore.",
+  "evidence": [
+    "first-attempt-disposition.json",
+    "attempt2-before.json",
+    "ack-cut.json",
+    "interrupted-readback.json",
+    "relay-second-final.json",
+    "retry-readback.json",
+    "reopened.json",
+    "cleanup.json",
+    "postflight.json"
+  ],
+  "checks": [
+    {
+      "table": "public.media_assets",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.media_deletion_queue",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.profile_photos",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "storage.objects",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    }
+  ],
+  "withheldEncryptedResponseBytes": 730,
+  "rejectedRecoveryConnections": 5,
+  "harnessNotes": [
+    "Initial noninteractive relay closed before any test action; network restored.",
+    "First native save bypassed the proxy through a cached client and succeeded normally; interruption was not accepted.",
+    "One corrected attempt restarted the existing session to observe routing and reused the same two already-uploaded neutral photos."
+  ],
+  "limitations": [
+    "Not interruption while two new local photos upload, or loss of an earlier individual upload acknowledgement.",
+    "Not every multi-table field interruption, process death, account switch, pipeline v2, iOS or physical acceptance.",
+    "Neutral removed media remains under unchanged 14-day retention; actual purge is not claimed."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullB01Accepted": false,
+    "fullPackage1Accepted": false
+  }
+}

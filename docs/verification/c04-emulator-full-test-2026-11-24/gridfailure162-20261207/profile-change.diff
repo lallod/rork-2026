@@ -1,0 +1,54 @@
+diff --git a/docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/profile-before.tsx b/rork-2026-main/expo/app/(tabs)/profile/index.tsx
+index 695b4670..39216652 100644
+--- a/docs/verification/c04-emulator-full-test-2026-11-24/gridfailure162-20261207/profile-before.tsx
++++ b/rork-2026-main/expo/app/(tabs)/profile/index.tsx
+@@ -66,6 +66,10 @@ function ProfileGridPost({ post, index, size, translation }: {
+   const { language } = useLanguage();
+   const runtime = useMemberTranslation();
+   const [previewOpen, setPreviewOpen] = useState(false);
++  const [mediaAttempt, setMediaAttempt] = useState(0);
++  const [failedMediaKey, setFailedMediaKey] = useState<string | null>(null);
++  const mediaKey = JSON.stringify([post.media, mediaAttempt]);
++  const mediaFailed = failedMediaKey === mediaKey;
+   const source = { kind: "post" as const, id: post.id, field: "body", original: post.content,
+     parentId: post.sourcePost?.authorId, ...translation };
+   const canPreview = !post.media && Boolean(runtime) && isSupabaseAuthEnabled() && !getApiBaseUrl()
+@@ -76,14 +80,25 @@ function ProfileGridPost({ post, index, size, translation }: {
+   return <View style={{ width: size, height: size }}>
+     <TouchableOpacity testID={`profile-post-${post.id}`} accessibilityRole="button"
+       accessibilityLabel={`Open profile post ${index + 1}`} activeOpacity={0.85} onPress={openPost}>
+-      {post.media ? <PostImage uri={post.media} style={[styles.gridPhoto, { width: size, height: size, backgroundColor: colors.secondary }]}
+-        contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
++      {post.media ? mediaFailed ? (
++        <View style={[styles.gridMediaFailure, { width: size, height: size, backgroundColor: colors.secondary }]}>
++          <AlertCircle size={22} color={colors.mutedForeground} />
++          <Text style={[styles.gridMediaFailureText, { color: colors.foreground }]}>Media preview unavailable</Text>
++        </View>
++      ) : <PostImage key={mediaKey} uri={post.media} style={[styles.gridPhoto, { width: size, height: size, backgroundColor: colors.secondary }]}
++        onError={() => setFailedMediaKey(mediaKey)} contentFit="cover" transition={Platform.OS === "web" ? 0 : 200} />
+         : <View style={[styles.gridPhoto, styles.textPostTile, canPreview && styles.translatableTile,
+           { width: size, height: size, backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+           {!canPreview && <FileText size={22} color={colors.primary} />}
+           <Text translate={false} style={[styles.textPostPreview, { color: colors.foreground }]} numberOfLines={canPreview ? 2 : 4}>{post.content}</Text>
+         </View>}
+     </TouchableOpacity>
++    {post.media && mediaFailed && <TouchableOpacity testID={`profile-post-retry-${post.id}`} accessibilityRole="button"
++      accessibilityLabel="Try again" style={[styles.gridMediaRetry, { backgroundColor: colors.card }]}
++      onPress={() => setMediaAttempt(attempt => attempt + 1)}>
++      <RefreshCw size={16} color={colors.primary} />
++      <Text style={[styles.gridMediaRetryText, { color: colors.primary }]}>Try again</Text>
++    </TouchableOpacity>}
+     {canPreview && <TouchableOpacity testID={`profile-post-preview-${post.id}`} accessibilityRole="button" accessibilityLabel="Translate text"
+       style={styles.gridTranslationAction} onPress={() => setPreviewOpen(true)}><Languages size={18} color={colors.primary} /></TouchableOpacity>}
+     <Modal visible={previewOpen && canPreview} transparent animationType="none" onRequestClose={() => setPreviewOpen(false)}>
+@@ -954,6 +969,10 @@ const styles = StyleSheet.create({
+   tabItem: { flex: 1, minHeight: 48, alignItems: "center", justifyContent: "center", paddingVertical: 10, borderBottomWidth: 1.5, borderBottomColor: "transparent" },
+   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: GRID_GAP },
+   gridPhoto: {},
++  gridMediaFailure: { alignItems: "center", justifyContent: "center", paddingHorizontal: 6, paddingBottom: 48, gap: 4 },
++  gridMediaFailureText: { fontSize: 12, textAlign: "center", flexShrink: 1 },
++  gridMediaRetry: { position: "absolute", bottom: 0, start: 0, end: 0, minHeight: 44, paddingHorizontal: 4, paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
++  gridMediaRetryText: { fontSize: 12, textAlign: "center", flexShrink: 1 },
+   textPostTile: { borderWidth: StyleSheet.hairlineWidth, padding: 10, justifyContent: "center", gap: 8 },
+   textPostPreview: { fontSize: 11, lineHeight: 15, fontWeight: "800" as const },
+   translatableTile: { paddingBottom: 48, gap: 0 },

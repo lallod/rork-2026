@@ -1,0 +1,328 @@
+{
+  "at": "2026-12-07T10:42:56.522Z",
+  "status": "PASS_SCOPED_N152_COLLECTION_LANGUAGE_THEME_VARIANTS",
+  "caseId": "N152",
+  "taskIds": [
+    "B01",
+    "B02",
+    "B03",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 166,
+  "newBuild": false,
+  "productChanges": [],
+  "scope": "Only remaining EN/dark and ckb/light,dark filled Saved/Liked, first-read offline errors, manual retry recovery and correct detail/return. One existing marked synthetic AI post, original A; native temporary save/like and ordinary language/theme controls. EN/light N145/N151 evidence retained without repeated acceptance.",
+  "native": {
+    "at": "2026-12-07T10:42:56.522Z",
+    "result": "PASS_SCOPED",
+    "candidate": 166,
+    "accountAlias": "A",
+    "screenPixels": [
+      1080,
+      2400
+    ],
+    "fontScale": 1,
+    "variants": [
+      {
+        "language": "en",
+        "theme": "dark",
+        "candidate": 166,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "result": "PASS_SCOPED",
+            "retryBounds": [
+              391,
+              1671,
+              689,
+              1797
+            ],
+            "rowBounds": [
+              37,
+              1491,
+              1043,
+              1661
+            ],
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-offline.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-retry.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-recovered.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-detail.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-return.xml"
+            ],
+            "visualEvidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-offline.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-recovered.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-detail.png"
+            ]
+          },
+          {
+            "tab": "liked",
+            "result": "PASS_SCOPED",
+            "retryBounds": [
+              391,
+              1671,
+              689,
+              1797
+            ],
+            "rowBounds": [
+              37,
+              1369,
+              1043,
+              1539
+            ],
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-offline.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-retry.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-recovered.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-detail-ready.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-return.xml"
+            ],
+            "visualEvidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-offline.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-recovered.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-detail-ready.png"
+            ]
+          }
+        ],
+        "networkRestoredWithinSameAppProcess": true
+      },
+      {
+        "language": "ckb",
+        "theme": "dark",
+        "candidate": 166,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "result": "PASS_SCOPED",
+            "retryBounds": [
+              306,
+              2002,
+              774,
+              2129
+            ],
+            "rowBounds": [
+              37,
+              1661,
+              1043,
+              1868
+            ],
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-offline.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-retry.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-recovered.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-detail.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-return.xml"
+            ],
+            "visualEvidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-offline.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-recovered.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-detail.png"
+            ]
+          },
+          {
+            "tab": "liked",
+            "result": "PASS_SCOPED",
+            "retryBounds": [
+              306,
+              2002,
+              774,
+              2129
+            ],
+            "rowBounds": [
+              37,
+              1661,
+              1043,
+              1868
+            ],
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-offline.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-retry.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-recovered.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-detail-ready.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-return.xml"
+            ],
+            "visualEvidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-offline.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-recovered.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-detail-ready.png"
+            ]
+          }
+        ],
+        "networkRestoredWithinSameAppProcess": true
+      },
+      {
+        "language": "ckb",
+        "theme": "light",
+        "candidate": 166,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "result": "PASS_SCOPED",
+            "retryBounds": [
+              306,
+              1671,
+              774,
+              1798
+            ],
+            "rowBounds": [
+              37,
+              1454,
+              1043,
+              1661
+            ],
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-offline.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-retry.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-recovered.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-detail.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-return.xml"
+            ],
+            "visualEvidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-offline.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-recovered.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-detail.png"
+            ]
+          },
+          {
+            "tab": "liked",
+            "result": "PASS_SCOPED",
+            "retryBounds": [
+              306,
+              1671,
+              774,
+              1798
+            ],
+            "rowBounds": [
+              37,
+              1330,
+              1043,
+              1537
+            ],
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-offline.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-retry.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-recovered.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-detail-ready.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-return.xml"
+            ],
+            "visualEvidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-offline.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-recovered.png",
+              "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-detail-ready.png"
+            ]
+          }
+        ],
+        "networkRestoredWithinSameAppProcess": true
+      }
+    ],
+    "visuallyInspected": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-offline.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-recovered.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-saved-detail.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-offline.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-recovered.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/en-dark-liked-detail-ready.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-offline.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-recovered.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-saved-detail.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-offline.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-recovered.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-dark-liked-detail-ready.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-offline.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-recovered.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-saved-detail.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-offline.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-recovered.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/ckb-light-liked-detail-ready.png"
+    ],
+    "cleanupVisuals": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/cleanup-saved.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/cleanup-liked.png"
+    ],
+    "languageThemeNetworkRestored": true,
+    "originalAStillSignedIn": true
+  },
+  "resultAnalysis": "The three remaining Saved/Liked variants (EN/dark, ckb/dark, ckb/light) show distinct localized first-read errors and visible retry controls during network loss. One manual retry per tab after reconnection restores the exact existing marked AI post; full caption, image detail and return are correct. One-line row summaries intentionally ellipsize; full text remains in detail. English/light N145/N151 acceptance is retained without rerunning it. 119 of120 protected tables and all original settings are identical. Only original A auth.updated_at changed during the app session; all other auth-field fingerprints, interactions, admins, sessions, schema and schedules are preserved. No auth or timestamp rewrite.",
+  "fixture": {
+    "setup": "Two native temporary save/like interactions on one existing marked synthetic AI post; no content/account created.",
+    "remainingInteractions": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [
+      "auth.users"
+    ],
+    "changedAuthFields": [
+      {
+        "id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "column_name": "updated_at"
+      }
+    ],
+    "changedSettingsFields": [],
+    "restoration": "119 of120 protected tables and all original settings are identical. Only original A auth.updated_at changed during the app session; all other auth-field fingerprints, interactions, admins, sessions, schema and schedules are preserved. No auth or timestamp rewrite.",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/after-variants-readback.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/final.json",
+    "timestampsArtificiallyRestored": false
+  },
+  "preservation": {
+    "priorEvidence": [
+      "N145 EN/light filled collections",
+      "N151 EN/light offline/failed retry/recovery",
+      "N148 own-photo language/theme variants",
+      "N150 own-grid offline",
+      "N118 access/chat/admin"
+    ],
+    "newAccount": false,
+    "newAdmin": false,
+    "providerChange": false,
+    "externalCommunication": false,
+    "productionOrStorePublication": false
+  },
+  "boundaries": [
+    "One existing marked AI post, original A,1080x2400/font1. Three remaining language/theme executions of one composite case; tabs/retries/detail/cleanup are subphases. No fresh full test or whole S07/language/RTL/accessibility acceptance.",
+    "Other saved entity types, account switching, revocation, later-page/concurrency, smaller/larger-font layouts, screen-reader labels and human Sorani correctness remain outside this case. Known N26/N07/N38/N43 gates remain unchanged.",
+    "Early startup and language-save observations were still pending; tests waited for ordinary loaded feed and confirmed ckb save. Two early language readbacks still saw en; no duplicate language write was made. No startup-performance acceptance or new cause diagnosis is claimed."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/intent.json",
+    "sourceBinding": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/source-binding.json",
+    "installedBinding": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/installed-binding.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/visual-review.json",
+    "languageBefore": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/language-before.json",
+    "languageSorani": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/language-ckb.json",
+    "languageRestored": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/language-restored.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T10:24:43.345Z",
+    "endedAt": "2026-12-07T10:42:56.522Z",
+    "activeMinutes": 23,
+    "preparationReviewMinutes": 4,
+    "totalBefore": 497,
+    "totalAfter": 520,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Rounded elapsed work plus four conservative initial remainder/procedure-review minutes; one composite case, three variant executions."
+  },
+  "planCheck": {
+    "at": "2026-12-07T10:44:53.023Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1529,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

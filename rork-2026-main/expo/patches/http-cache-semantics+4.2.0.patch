@@ -1,0 +1,119 @@
+diff --git a/node_modules/http-cache-semantics/index.js b/node_modules/http-cache-semantics/index.js
+--- a/node_modules/http-cache-semantics/index.js
++++ b/node_modules/http-cache-semantics/index.js
+@@ -131,9 +131,9 @@
+     // the directive's value is considered invalid. Caches are encouraged to consider responses that have invalid freshness information to be stale
+     const parts = header.trim().split(/,/);
+     for (const part of parts) {
+         const [k, v] = part.split(/=/, 2);
+-        cc[k.trim()] = v === undefined ? true : v.trim().replace(/^"|"$/g, '');
++        cc[k.trim().toLowerCase()] = v === undefined ? true : v.trim().replace(/^"|"$/g, '');
+     }
+ 
+     return cc;
+ }
+@@ -393,10 +393,9 @@
+      */
+     evaluateRequest(req) {
+         this._assertRequestHasHeaders(req);
+ 
+-        // In all circumstances, a cache MUST NOT ignore the must-revalidate directive
+-        if (this._rescc['must-revalidate']) {
++        if (!this._allowsReuse()) {
+             return this._evaluateRequestMissResult(req);
+         }
+ 
+         if (!this._requestMatches(req, false)) {
+@@ -425,9 +424,9 @@
+         if (this.stale()) {
+             // If a value is present, then the client is willing to accept a response that has
+             // exceeded its freshness lifetime by no more than the specified number of seconds
+             const allowsStaleWithoutRevalidation = 'max-stale' in requestCC &&
+-                (true === requestCC['max-stale'] || requestCC['max-stale'] > this.age() - this.maxAge());
++                (true === requestCC['max-stale'] || requestCC['max-stale'] >= this.age() - this.maxAge());
+ 
+             if (allowsStaleWithoutRevalidation) {
+                 return this._evaluateRequestHitResult(undefined);
+             }
+@@ -451,12 +450,12 @@
+         // The presented effective request URI and that of the stored response match, and
+         return !!(
+             (!this._url || this._url === req.url) &&
+             this._host === req.headers.host &&
+-            // the request method associated with the stored response allows it to be used for the presented request, and
++            // HEAD can revalidate a stored GET representation, but not a response to another method.
+             (!req.method ||
+                 this._method === req.method ||
+-                (allowHeadMethod && 'HEAD' === req.method)) &&
++                (allowHeadMethod && this._method === 'GET' && 'HEAD' === req.method)) &&
+             // selecting header fields nominated by the stored response (if any) match those presented, and
+             this._varyMatches(req)
+         );
+     }
+@@ -616,11 +615,8 @@
+             return 0;
+         }
+ 
+         if (this._isShared) {
+-            if (this._rescc['proxy-revalidate']) {
+-                return 0;
+-            }
+             // if a response includes the s-maxage directive, a shared cache recipient MUST ignore the Expires field.
+             if (this._rescc['s-maxage']) {
+                 return toNumberOrZero(this._rescc['s-maxage']);
+             }
+@@ -678,21 +674,41 @@
+     stale() {
+         return this.maxAge() <= this.age();
+     }
+ 
++    _allowsReuse() {
++        if (!this.storable() || this._rescc['no-cache']) {
++            return false;
++        }
++        if (!this.stale()) {
++            return true;
++        }
++        return !(
++            this._rescc['must-revalidate'] ||
++            (this._isShared && (
++                this._rescc['proxy-revalidate'] ||
++                this._rescc['s-maxage'] ||
++                (this._resHeaders['set-cookie'] &&
++                    !this._rescc.public &&
++                    !this._rescc.immutable)
++            ))
++        );
++    }
++
+     /**
+      * @returns {boolean} `true` if `stale-if-error` condition allows use of a stale response.
+      */
+     _useStaleIfError() {
+-        return this.maxAge() + toNumberOrZero(this._rescc['stale-if-error']) > this.age();
++        const sie = toNumberOrZero(this._rescc['stale-if-error']);
++        return sie > 0 && this._allowsReuse() && this.maxAge() + sie >= this.age();
+     }
+ 
+     /** See `evaluateRequest()` for a more complete solution
+      * @returns {boolean} `true` if `stale-while-revalidate` is currently allowed.
+      */
+     useStaleWhileRevalidate() {
+         const swr = toNumberOrZero(this._rescc['stale-while-revalidate']);
+-        return swr > 0 && this.maxAge() + swr > this.age();
++        return swr > 0 && this._allowsReuse() && this.maxAge() + swr > this.age();
+     }
+ 
+     /**
+      * Creates a `CachePolicy` instance from a serialized object.
+@@ -831,9 +847,9 @@
+      */
+     revalidatedPolicy(request, response) {
+         this._assertRequestHasHeaders(request);
+ 
+-        if (this._useStaleIfError() && isErrorResponse(response)) {
++        if (this._requestMatches(request, true) && this._useStaleIfError() && isErrorResponse(response)) {
+           return {
+               policy: this,
+               modified: false,
+               matches: true,

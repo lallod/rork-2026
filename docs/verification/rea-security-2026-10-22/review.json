@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "taskIds": ["A02", "A03", "A04", "A05", "A06", "B01", "B02", "B04", "B05", "B06", "C02", "C04"],
+  "status": "BOUNDED_REVIEW_DELIVERED_LOCAL_FIXES_NOT_DEPLOYED",
+  "sourceEvidence": "docs/verification/rea-security-2026-10-22/source-review.json",
+  "method": {
+    "rea": "Reused the exact 6.7.0 output from bolk 2: 59 endpoint facts and one storage fact. These are hints, not security coverage or findings.",
+    "manual": "Reviewed mobile entry points, account-scoped clients, private storage/export/monitoring and the named SQL/Edge authorization boundaries.",
+    "sourcePatternCheck": "415 allowlisted files, including 404 app sources and 11 selected server files. No credential-pattern findings. No secret-store values were read; this is not a guarantee that all secrets are absent.",
+    "freshRuntimeCheck": "Only recovery and affected language checks, plus an isolated in-memory PostgreSQL reproduction of a newly observed conditional role gap.",
+    "unchangedEvidence": "Prior scoped Auth/HTTP, URL-lifetime and native-source evidence retained. No repeated live member tests, account changes or full database parity scan."
+  },
+  "boundaries": [
+    {
+      "area": "Authentication and account/environment isolation",
+      "files": ["rork-2026-main/expo/lib/supabase/client.ts", "rork-2026-main/expo/lib/supabase/accountScope.ts", "rork-2026-main/expo/lib/api/client.ts", "rork-2026-main/expo/contexts/AppAccessContext.tsx", "supabase/functions/_shared/supabase.ts"],
+      "observed": "Native API credentials are bound to provider/project/origin. Supabase writes capture an account and pin the token; account changes invalidate it. Access restore clears query state across accounts. Edge functions verify the bearer with auth.getUser and check active, nondeleted, nonsynthetic database roles for administration.",
+      "limit": "Client-side hiding is not authorization. This pass did not replay every current function against a hosted identity or prove all account-switch interleavings."
+    },
+    {
+      "area": "Google OAuth, recovery and deep links",
+      "files": ["rork-2026-main/expo/lib/auth/googleWebOAuth.web.ts", "rork-2026-main/expo/lib/supabase/auth.ts", "rork-2026-main/expo/app/auth.tsx", "rork-2026-main/expo/app/+native-intent.tsx"],
+      "observed": "Web OAuth has origin-bound sessionStorage PKCE intent, callback origin/path/duplicate checks, expiry, signed-out checks and cleanup. Recovery consumes a verified code/token exchange, strips credentials from the web URL and signs out after password update. Deep-link route normalization is navigation, not permission.",
+      "fix": "Two stale recovery completion messages now match password-only admin login without a local-PC requirement, in English and Sorani.",
+      "limit": "No real recovery email, account password, provider consent or native link handling was exercised in this turn."
+    },
+    {
+      "area": "Publication ownership and private attachments",
+      "files": ["rork-2026-main/expo/lib/api/publicationAccount.ts", "rork-2026-main/expo/lib/supabase/messageMedia.ts", "rork-2026-main/expo/lib/supabase/mediaUrls.ts", "supabase/migrations/202609280002_private_attachment_reference_guards.sql", "supabase/migrations/202610160001_unmatched_conversation_access.sql"],
+      "observed": "Publication uses a pinned account through upload/insert/confirmation. SQL binds private references to asset ownership, bucket/path and visible message/conversation membership; arbitrary media URL aliases are rejected. Conversation access checks blocks, deletion and ended matches.",
+      "retainedEvidence": "docs/verification/b01-product-recipient-ttl-2026-10-21/attempt-2/completion.json",
+      "limit": "An already issued image link remains usable until its expiry, up to the documented 3600-second product lifetime. Blocking/unmatch denies new signing but does not immediately revoke issued URLs or downloaded bytes. Cache, network interruption and physical-device acceptance remain open."
+    },
+    {
+      "area": "Sensitive local storage",
+      "files": ["rork-2026-main/expo/lib/supabase/authStorage.ts", "rork-2026-main/expo/lib/onboarding/draftEncryption.ts", "rork-2026-main/expo/lib/storage/privateLocalRecord.ts"],
+      "observed": "Native sensitive records use authenticated encryption with address-bound associated data and a device-only SecureStore key. Migration preserves the original until encrypted write validation succeeds. Missing/corrupt keys do not silently fall back to native plaintext. Storage and account guards preserve unknown/corrupt user drafts rather than deleting them.",
+      "limit": "Web storage is not native SecureStore. No new iOS compilation, OS backup/restore, protected-device or process-death acceptance is claimed. B05/T19 remain open."
+    },
+    {
+      "area": "Export and account deletion",
+      "files": ["rork-2026-main/expo/lib/api/dataExport.ts", "rork-2026-main/expo/lib/privacy/personalDataExportCache.ts", "supabase/migrations/202608020003_data_export_retention_operations.sql", "supabase/functions/delete-account-soft/index.ts"],
+      "observed": "Export is auth.uid-bound, not caller-selected, with active-account checks and cooldown. The app verifies the account before sharing and uses unique private cache filenames. Known export files have a bounded sharing grace period. Account deletion derives its user from verified Auth, not request-body IDs.",
+      "limit": "The platform share consumer can retain exported data. Retention choices, full recovery and physical OS behavior are not settled by source inspection."
+    },
+    {
+      "area": "Monitoring and logs",
+      "files": ["rork-2026-main/expo/lib/monitoring/sentry.ts"],
+      "observed": "The configured app sanitizer removes request query/hash, breadcrumb message/data, extra payloads and span data, limits user fields to ID, and redacts credential/email-shaped message content. Screenshots/view hierarchy and default PII sending are disabled.",
+      "limit": "No telemetry was sent. Pattern redaction is not a proof that every future arbitrary text, context or downstream provider log is anonymous. Existing C05 operational evidence is retained."
+    },
+    {
+      "area": "Push recipient and routing boundaries",
+      "files": ["rork-2026-main/expo/lib/notifications/navigation.ts", "rork-2026-main/expo/lib/notifications/pushRecipient.ts", "rork-2026-main/expo/lib/notifications/pushNotifications.ts", "supabase/migrations/202608020018_push_delivery_hardening.sql"],
+      "observed": "Notification targets use known route/entity types rather than arbitrary URLs. Registration captures account/environment identity and invalidates pending work on account change. The SQL registration derives the member from auth.uid and requires an active real profile; disabling is owner-bound.",
+      "retainedEvidence": ["docs/verification/b04-server-2026-09-30/rollback.json", "docs/verification/b04-server-2026-09-30/http.json"],
+      "limit": "Prior 63 SQL and 38 real Auth/HTTP checks are not new runs. Token/installation possession is not cryptographically attested. Actual provider delivery and physical permission/background handling remain B04/T14 work."
+    },
+    {
+      "area": "Dependency, permission and artifact boundaries",
+      "observed": "The installed Expo tools still contain node-forge 1.4.0, braces 3.0.3 and http-cache-semantics 4.2.0. The latter's LF-normalized source hash matches the prior verified local patch: bf064ba2555210a19c8e208619c5bc78eb585115ee358dedaa76b1474f3623d1. App permission declarations and the existing device-backup plugin were read; no permissions were added.",
+      "retainedEvidence": ["docs/verification/b06-cache430-review-2026-10-20/result.json", "docs/verification/b01-profile-deadline-web-2026-10-22/completion.json"],
+      "limit": "The 20 October upstream/advisory report is dated evidence, not a new registry query. Three known B06 advisory dispositions remain open. Existing web artifact/map/secret checks do not certify a rebuilt candidate containing today's copy change. Android 35, published web and merged native manifests were not rebuilt or republished."
+    }
+  ],
+  "findings": [
+    {
+      "taskId": "A06",
+      "priority": "P2",
+      "title": "Initial profile role depends on the profile row already existing",
+      "status": "REPRODUCED_CONDITIONALLY_LOCAL_CANDIDATE_PASSES_NOT_INSTALLED",
+      "source": "supabase/migrations/202606260001_initial_platform.sql",
+      "sourceLocations": [509, 524, 589],
+      "description": "The role trigger protects UPDATE only; the INSERT ownership policy checks only user_id. In the isolated SQL fixture, a member with an absent profile can insert an active privileged role. Automatic Auth profile creation normally supplies a member row, and the same fixture proves an intact ordinary account cannot delete its profile or change its role. A missing-row state was deliberately arranged by the database owner. No normal-account exploit or missing real profile has been demonstrated in staging.",
+      "candidate": "supabase/candidates/202610220001_profile_initial_role_guard.sql",
+      "candidateEffect": "An additional restrictive INSERT policy keeps default member recovery and existing ownership constraints; authorized admin and service behavior remain. No schema/data rewrite or UPDATE-policy change.",
+      "evidence": ["docs/verification/rea-security-2026-10-22/profile-role-before.json", "docs/verification/rea-security-2026-10-22/profile-role-after.json"],
+      "nextWithinExistingScope": "Bolk 4 begins with read-only hosted profile/grant/policy parity, then a narrowly scoped rollout/negative check if appropriate. Preserve the only real admin and do not create a staging test admin.",
+      "previousEvidenceImpact": "The delivered A06 private-media contract package and 65/65 checks remain valid for their original scope. This new conditional profile-insert reproduction is a named additional A06 remainder, not a reason to rerun those tests."
+    },
+    {
+      "taskId": "B01",
+      "priority": "P3",
+      "title": "Recovery guidance incorrectly required MFA and a local PC",
+      "status": "FIXED_LOCALLY",
+      "source": "rork-2026-main/expo/app/auth.tsx",
+      "sourceLocations": [705],
+      "evidence": "docs/verification/rea-security-2026-10-22/language-delta.json",
+      "checks": "The new source assertion failed before the fix. After the fix, recovery/provider callback checks, 15 initialization cases, typecheck, targeted lint, 28 catalog checks, 50 source-reconciliation checks and 16 export checks passed.",
+      "limit": "Copy and comment only. No authentication guard changed. Not deployed or rendered on a device."
+    }
+  ],
+  "languageInventory": {
+    "status": "RECONCILED_AND_STATIC_COVERAGE_PASS",
+    "firstCoverageAttempt": "Stopped on stale accepted source-inventory fingerprints after the source changes; did not overwrite historical CSVs or claim a pass.",
+    "reviewEvidence": "docs/verification/rea-security-2026-10-22/inventory-review-final.json",
+    "reconciliation": "Reviewed 98 changed rows across the six expected source/generated files. Accepted the current fingerprints only after reviewing the two copy changes, derived language metadata and updated plan status. All 11 historical CSV inputs remain unchanged.",
+    "secondCoverageAttempt": "The reconciled source inventory exposed four internal strings: a route name, a TypeScript preference key, a dialect option-group key and an incoming-likes API guard. Their actual uses were inspected; the API caller displays an existing Sorani-translated fallback instead of the internal error.",
+    "classifierChange": "Only exact file, source, property and string-literal kind combinations are excluded. Any additional visible context still requires translation. No global exemption for dialect, privacyPreferences or the guard message was added.",
+    "classifierChecks": {
+      "script": "scripts/i18n-catalog-portability-test.cjs",
+      "before": "FAILED on the newly added incoming-likes internal-context assertion",
+      "after": "PASS: 28 scoped positive/negative checks, existing runtime parity and malformed-input checks",
+      "reviewedContexts": 4
+    },
+    "finalCoverage": {
+      "script": "scripts/i18n-active-app-coverage-test.cjs",
+      "exitCode": 0,
+      "scannedFiles": 958,
+      "sourceOccurrences": 208013,
+      "activeUserVisibleSources": 3357,
+      "dynamicPatterns": 422,
+      "missingSources": 0,
+      "rawPrimitiveBypasses": 0
+    },
+    "changedDictionaryRows": 2,
+    "unchangedDictionaryRows": 4476,
+    "runtimeLanguageActivated": false,
+    "limit": "This is static source coverage within the current scanner and runtime-pattern rules, not human translation approval, proof of every runtime value or physical-device rendering. The four internal classifications do not change app behavior."
+  },
+  "finalVerification": {
+    "planGovernance": "PASS: one locked plan, 32 fixed task IDs, 1023 evidence links and matching admin snapshot",
+    "recovery": "PASS: source/callback checks and 15 initialization cases",
+    "profileRoleCandidate": "PASS: 13 isolated SQL checks; not installed in staging",
+    "mobileTypecheckAndTargetedLint": "PASS",
+    "languageCatalogSourceExport": "PASS: 28 catalog, 50 source and 16 export checks",
+    "staticLanguageCoverage": "PASS: 3357 active app/backend texts, 422 dynamic patterns, zero missing",
+    "scopedDiffWhitespace": "PASS",
+    "liveDeploymentOrDeviceTest": false
+  },
+  "preserved": ["The only real administrator and all accounts", "Staging and production data/settings", "MFA and provider accounts", "Android 35 and published web", "Completed tests and locked PLAN scope", "Historical language inventories", "No purchase, external upload, commit or push"],
+  "limits": ["This is bounded static/manual review plus explicitly described isolated tests, not a security certification or 100 percent launch acceptance.", "REA has incomplete deep data flow and did not execute the SQL or the deployed app.", "No full current hosted schema/role drift check was made in this turn.", "Physical devices, iOS/native, actual network interruptions and controlled image-cache clearing retain their existing acceptance requirements."],
+  "milestoneM1Achieved": false
+}

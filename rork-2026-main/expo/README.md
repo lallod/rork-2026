@@ -107,7 +107,6 @@ components/   Shared React Native components
 constants/    Theme, colors, spacing, and app constants
 hooks/        App hooks
 lib/          API client and shared utilities
-mocks/        Demo data used by preview flows
 types/        Shared TypeScript types
 ```
 

@@ -1,0 +1,99 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T08:28:12.316Z",
+  "status": "PASS_LOCAL_ONLY",
+  "candidate": "supabase/candidates/c05-profile-media-scope/schema.sql",
+  "candidateSha256": "fcc405bda8be921db30d11e6dd6f6baa0266b1918722f62182fd81b44da26801",
+  "checks": [
+    {
+      "name": "Installed source reproduces unrelated hidden-profile media changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Candidate installation is reversible without touching rows",
+      "status": "PASS"
+    },
+    {
+      "name": "Exactly two trigger bodies lose only the unscoped media call",
+      "status": "PASS"
+    },
+    {
+      "name": "Candidate installation preserves all fixture media rows",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted/false: only target-owner media is hidden",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted/false: unrelated media, stale post links and gallery preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted/false: remaining cleanup dispatches preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted/false: repeated lifecycle event is idempotent for media",
+      "status": "PASS"
+    },
+    {
+      "name": "hidden/false: only target-owner media is hidden",
+      "status": "PASS"
+    },
+    {
+      "name": "hidden/false: unrelated media, stale post links and gallery preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "hidden/false: remaining cleanup dispatches preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "hidden/false: repeated lifecycle event is idempotent for media",
+      "status": "PASS"
+    },
+    {
+      "name": "suspended/false: only target-owner media is hidden",
+      "status": "PASS"
+    },
+    {
+      "name": "suspended/false: unrelated media, stale post links and gallery preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "suspended/false: remaining cleanup dispatches preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "suspended/false: repeated lifecycle event is idempotent for media",
+      "status": "PASS"
+    },
+    {
+      "name": "active/true: only target-owner media is hidden",
+      "status": "PASS"
+    },
+    {
+      "name": "active/true: unrelated media, stale post links and gallery preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "active/true: remaining cleanup dispatches preserved",
+      "status": "PASS"
+    },
+    {
+      "name": "active/true: repeated lifecycle event is idempotent for media",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit orphan maintenance is unchanged and still callable separately",
+      "status": "PASS"
+    }
+  ],
+  "scope": "Isolated PGlite using six actual read-only staging function definitions and synthetic rows. Non-media cleanup functions are dispatch-recording stubs.",
+  "limits": [
+    "No live installation, data restoration or hosted retest.",
+    "Other existing global cleanup behavior is preserved and is not certified by this focused test.",
+    "No storage/Auth/RLS/concurrent-client or full lifecycle acceptance is claimed."
+  ]
+}

@@ -1,0 +1,2655 @@
+{
+  "purpose": "Screenshot evidence for the owner-requested layout discussion. Not a plan, task queue, app readiness result, or native acceptance.",
+  "capturedLocalDate": "2026-10-25",
+  "timezone": "Europe/Oslo",
+  "artifactCount": 86,
+  "appSource": "rork-2026-main/expo",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "language": "en",
+  "theme": "KurdLove",
+  "method": "Current Expo web UI controlled with CUA. Original viewport JPEGs retained. Long internal scroll regions composed at measured offsets with midpoint overlap seams; no generative edits or rescaling.",
+  "localPreview": {
+    "origin": "http://127.0.0.1:8492",
+    "metro": "http://localhost:8092",
+    "fixtureSource": [
+      "scripts/web-interaction-smoke.cjs:seedSmokeSession",
+      "scripts/app-visual-audit.cjs:addReviewFixtures"
+    ],
+    "mode": "existing local E2E member fixture",
+    "externalApi": "blocked by preview CSP",
+    "realSession": false
+  },
+  "delivery": "Images emitted directly in the chat for mobile viewing. No Drive use or external image links in this delivery.",
+  "actions": [
+    "Read-only app route and form-state navigation",
+    "Local example service form traversed and discarded without publication",
+    "Local registration draft traversed with fictional name/date; no email/password entered, no account submission or remote consent record",
+    "One local test like to display the match overlay; no external message or real match"
+  ],
+  "unchanged": [
+    "Product source code",
+    "Live accounts and data",
+    "Administrator count and authentication",
+    "Provider MFA",
+    "Deployment",
+    "PLAN locked scope/hash, task status and acceptance evidence"
+  ],
+  "limitations": [
+    {
+      "ids": [
+        "59-onboarding-unavailable"
+      ],
+      "detail": "Current onboarding-profile uses the live current-user query and does not load in the isolated fixture. The four onboarding steps remain uncaptured; only the failure state is documented."
+    },
+    {
+      "ids": [
+        "14-incoming-likes",
+        "35-photo-access"
+      ],
+      "detail": "These pages show the current sign-in/access state. Authenticated contents remain uncaptured."
+    },
+    {
+      "ids": [
+        "26-service-map",
+        "24-service-profile"
+      ],
+      "detail": "External map content is unavailable in the isolated preview. The surrounding page and local markers/list are captured."
+    },
+    {
+      "ids": [
+        "34-premium",
+        "36-subscription",
+        "55-modal",
+        "72-create-service-listing"
+      ],
+      "detail": "Current unavailable-payment/plan state is shown; no purchase performed."
+    },
+    {
+      "detail": "Native camera/photo permissions and OS photo picker are not web app pages. Create story opens the OS picker directly on web; no photo chosen or story published."
+    },
+    {
+      "detail": "English mobile-web reference only. This is not a complete recording of animations, all dynamic member states, or native Android/iOS acceptance."
+    }
+  ],
+  "equivalentEntries": {
+    "/feed": "/",
+    "/services": "/discover",
+    "/dating": "/swipe",
+    "/alerts": "/notifications",
+    "/settings": "/profile/settings",
+    "/messages/requests": "/message-requests",
+    "/chat and /chat-detail": "/messages/chat",
+    "/settings/:section": "/settings-detail?section=:section",
+    "/admin/*": "App web-only boundary represented by /admin-dashboard; PC administration not part of this mobile reference"
+  },
+  "artifacts": [
+    {
+      "id": "01-registration-start",
+      "label": "Registrering – start",
+      "file": "01-registration-start.jpg",
+      "url": "http://localhost:8091/auth",
+      "width": 390,
+      "height": 844,
+      "sha256": "49624bdc5cbc4ea7da8b608de8ce51bec85019e64495a8f2430c13cd54d7d487",
+      "dataMode": "public / no form submitted"
+    },
+    {
+      "id": "02-login",
+      "label": "Innlogging",
+      "file": "02-login.jpg",
+      "url": "http://localhost:8091/auth",
+      "width": 390,
+      "height": 844,
+      "sha256": "d59f59a3117c6947b6b2704fda76a81ff42fc47ba8f39906443ee556f5f48f96",
+      "dataMode": "public / no form submitted"
+    },
+    {
+      "id": "03-password-recovery",
+      "label": "Glemt passord",
+      "file": "03-password-recovery.jpg",
+      "url": "http://localhost:8091/auth",
+      "width": 390,
+      "height": 844,
+      "sha256": "95997e190cbfe88970795ddf6787531ac31214859a34512d0b7a70d9e8f20fbf",
+      "dataMode": "public / no form submitted"
+    },
+    {
+      "id": "04-feed",
+      "label": "Feed",
+      "url": "http://127.0.0.1:8492/",
+      "capturedAtUtc": "2026-10-24T23:27:03.561Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 704,
+        "scrollHeight": 1027,
+        "scrollTop": 323.3333435058594,
+        "width": 390,
+        "x": 0,
+        "y": 66
+      },
+      "panels": [
+        {
+          "file": "04-feed-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "04-feed-part-1.jpg",
+          "scrollTop": 323.3333435058594
+        }
+      ],
+      "fullScroll": true,
+      "file": "04-feed.png",
+      "width": 390,
+      "height": 1167,
+      "sha256": "55f92d7d277bd9c8c1e4f385014d97b6f3f912b7225dd57fc467051ea877ef9e",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "05-dating",
+      "label": "Dating",
+      "url": "http://127.0.0.1:8492/swipe",
+      "capturedAtUtc": "2026-10-24T23:29:12.825Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "05-dating-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "05-dating.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "efb9699696700a9213312075ea88a0b229a71b1d43fe6ba77afe45cc93c5975b",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "06-own-profile",
+      "label": "Egen profil",
+      "url": "http://127.0.0.1:8492/profile",
+      "capturedAtUtc": "2026-10-24T23:29:15.729Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 708,
+        "scrollHeight": 2440,
+        "scrollTop": 1732,
+        "width": 390,
+        "x": 0,
+        "y": 62
+      },
+      "panels": [
+        {
+          "file": "06-own-profile-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "06-own-profile-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "06-own-profile-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "06-own-profile-part-3.jpg",
+          "scrollTop": 1519.3333740234375
+        },
+        {
+          "file": "06-own-profile-part-4.jpg",
+          "scrollTop": 1732
+        }
+      ],
+      "fullScroll": true,
+      "file": "06-own-profile.png",
+      "width": 390,
+      "height": 2576,
+      "sha256": "285eb9634e96003c572875e0b055a6848a9d0c2b4a73518ba84f1c3e9abe752a",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "07-messages",
+      "label": "Meldinger",
+      "url": "http://127.0.0.1:8492/messages",
+      "capturedAtUtc": "2026-10-24T23:53:02.603Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "07-messages-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "07-messages.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "ef5f091c45dac040bdfe656cc46e437a02f1474ec5978a205a5d2f11ead0d564",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "08-notifications",
+      "label": "Varsler",
+      "url": "http://127.0.0.1:8492/notifications",
+      "capturedAtUtc": "2026-10-24T23:29:18.919Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "08-notifications-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "08-notifications.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "d2b980a511897db4bbe12cb4f8eb7848610497fe99e21e8a83990e0c7196d80b",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "09-services",
+      "label": "Tjenester",
+      "url": "http://127.0.0.1:8492/discover",
+      "capturedAtUtc": "2026-10-24T23:29:21.384Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 704,
+        "scrollHeight": 1627,
+        "scrollTop": 923.3333129882812,
+        "width": 390,
+        "x": 0,
+        "y": 66
+      },
+      "panels": [
+        {
+          "file": "09-services-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "09-services-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "09-services-part-2.jpg",
+          "scrollTop": 923.3333129882812
+        }
+      ],
+      "fullScroll": true,
+      "file": "09-services.png",
+      "width": 390,
+      "height": 1767,
+      "sha256": "59208c0268e378234c31733d87eea7279db66326f59f937184871f7137bf322e",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "10-search",
+      "label": "Søk",
+      "url": "http://127.0.0.1:8492/search",
+      "capturedAtUtc": "2026-10-24T23:31:57.623Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 1960,
+        "scrollTop": 1254,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "10-search-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "10-search-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "10-search-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "10-search-part-3.jpg",
+          "scrollTop": 1254
+        }
+      ],
+      "fullScroll": true,
+      "file": "10-search.png",
+      "width": 390,
+      "height": 2098,
+      "sha256": "2af530800e703dd113ff55c949b55434ee8676d811099b02ead97afa0b8bb587",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "11-message-requests",
+      "label": "Meldingsforespørsler",
+      "url": "http://127.0.0.1:8492/message-requests",
+      "capturedAtUtc": "2026-10-24T23:31:59.365Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "11-message-requests-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "11-message-requests.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "7831662e645b3137a9a607050db9bf84278d52bbb11d17ca2f39e952114d8d46",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "12-chat",
+      "label": "Samtale",
+      "url": "http://127.0.0.1:8492/messages/chat?userId=1",
+      "capturedAtUtc": "2026-10-24T23:33:01.653Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "12-chat-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "12-chat.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "35f92fa1606792ddfab2de18ebb33bc73583c2c92e16097e3cb9fa83bcba5b58",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "13-dating-filters",
+      "label": "Datingfiltre",
+      "url": "http://127.0.0.1:8492/swipe-filters",
+      "capturedAtUtc": "2026-10-24T23:32:04.081Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 1819,
+        "scrollTop": 1113.3333740234375,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "13-dating-filters-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "13-dating-filters-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "13-dating-filters-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "13-dating-filters-part-3.jpg",
+          "scrollTop": 1113.3333740234375
+        }
+      ],
+      "fullScroll": true,
+      "file": "13-dating-filters.png",
+      "width": 390,
+      "height": 1957,
+      "sha256": "a743a890696d868d7fea476e05aba247d0b292bb0e279c8ec21b445886ae1f4f",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "14-incoming-likes",
+      "label": "Mottatte likes",
+      "url": "http://127.0.0.1:8492/incoming-likes",
+      "capturedAtUtc": "2026-10-24T23:32:05.557Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "14-incoming-likes-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "14-incoming-likes.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "b381dace07898eb68a426f321229f9f98e0447c7f9559ed414b268a7e61d3dc6",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "15-events",
+      "label": "Arrangementer",
+      "url": "http://127.0.0.1:8492/events",
+      "capturedAtUtc": "2026-10-24T23:33:03.719Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 788,
+        "scrollHeight": 1238,
+        "scrollTop": 450.6666564941406,
+        "width": 390,
+        "x": 0,
+        "y": 56
+      },
+      "panels": [
+        {
+          "file": "15-events-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "15-events-part-1.jpg",
+          "scrollTop": 450.6666564941406
+        }
+      ],
+      "fullScroll": true,
+      "file": "15-events.png",
+      "width": 390,
+      "height": 1295,
+      "sha256": "69e16102eb2c22885f83d10c7219619567cbb6d81d5dc654ac2d6a6d957eb315",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "16-event-detail",
+      "label": "Arrangementdetaljer",
+      "url": "http://127.0.0.1:8492/event-detail?eventId=e1",
+      "capturedAtUtc": "2026-10-24T23:33:05.820Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 844,
+        "scrollHeight": 915,
+        "scrollTop": 70.66666412353516,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "16-event-detail-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "16-event-detail-part-1.jpg",
+          "scrollTop": 70.66666412353516
+        }
+      ],
+      "fullScroll": true,
+      "file": "16-event-detail.png",
+      "width": 390,
+      "height": 915,
+      "sha256": "3cdcc2415189f6abdff6ba310f14ddebf541fe8123b2d836dbd4eed97cb3ae4f",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "17-my-events",
+      "label": "Mine arrangementer",
+      "url": "http://127.0.0.1:8492/my-events",
+      "capturedAtUtc": "2026-10-24T23:33:07.530Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "17-my-events-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "17-my-events.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "c78690ed2ddf5d32c52b5f1f2abe00ab2c1bc0ca4f1dbfa8646db80caa70994c",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "18-create-event",
+      "label": "Opprett arrangement",
+      "url": "http://127.0.0.1:8492/create-event",
+      "capturedAtUtc": "2026-10-24T23:33:09.952Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 659,
+        "scrollHeight": 1285,
+        "scrollTop": 626,
+        "width": 390,
+        "x": 0,
+        "y": 111
+      },
+      "panels": [
+        {
+          "file": "18-create-event-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "18-create-event-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "18-create-event-part-2.jpg",
+          "scrollTop": 626
+        }
+      ],
+      "fullScroll": true,
+      "file": "18-create-event.png",
+      "width": 390,
+      "height": 1470,
+      "sha256": "e4995b08486e28a48b91b9065c504da1fa4a86f4148bd8b54ab9f80c689100c7",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "19-questions",
+      "label": "Spørsmål og svar",
+      "url": "http://127.0.0.1:8492/questions",
+      "capturedAtUtc": "2026-10-24T23:33:35.954Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "19-questions-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "19-questions.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "f05bbe7926cb0d9acf61f10367b74d9f9b9ba7a946a25f67bc7a1f04bad08307",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "20-question-detail",
+      "label": "Spørsmålsdetaljer",
+      "url": "http://127.0.0.1:8492/question-detail?questionId=q1",
+      "capturedAtUtc": "2026-10-24T23:33:37.651Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "20-question-detail-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "20-question-detail.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "81b95c0a8dd5eae4ba5252f675cfde982f600b5d7a42ab8ee4bc66ac6c408fc5",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "21-create-question",
+      "label": "Opprett spørsmål",
+      "url": "http://127.0.0.1:8492/create-question",
+      "capturedAtUtc": "2026-10-24T23:33:40.084Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 659,
+        "scrollHeight": 742,
+        "scrollTop": 83.33333587646484,
+        "width": 390,
+        "x": 0,
+        "y": 111
+      },
+      "panels": [
+        {
+          "file": "21-create-question-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "21-create-question-part-1.jpg",
+          "scrollTop": 83.33333587646484
+        }
+      ],
+      "fullScroll": true,
+      "file": "21-create-question.png",
+      "width": 390,
+      "height": 927,
+      "sha256": "ac6811f447e7ecf643040522df470d131710481250cc5ca06068ee9f789f5a6d",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "22-create-post",
+      "label": "Opprett innlegg",
+      "url": "http://127.0.0.1:8492/create-post",
+      "capturedAtUtc": "2026-10-24T23:33:42.117Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 635.3333740234375,
+        "scrollHeight": 808,
+        "scrollTop": 172.6666717529297,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "22-create-post-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "22-create-post-part-1.jpg",
+          "scrollTop": 172.6666717529297
+        }
+      ],
+      "fullScroll": true,
+      "file": "22-create-post.png",
+      "width": 390,
+      "height": 1017,
+      "sha256": "e6b808a769c8946f79cd67e45fe0b91565ccea8ec53de93463b9d5c97ee00045",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "23-post-detail",
+      "label": "Innleggsdetaljer",
+      "url": "http://127.0.0.1:8492/post-detail?postId=p1",
+      "capturedAtUtc": "2026-10-24T23:33:43.725Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "23-post-detail-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "23-post-detail.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "3d2fe76d5a5bb93ad2abab0d313ef866bab941b5d92cf42aee29c24ce1c77006",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "24-service-profile",
+      "label": "Tjenesteprofil",
+      "url": "http://127.0.0.1:8492/service-profile?providerId=p1",
+      "capturedAtUtc": "2026-10-24T23:34:15.212Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 770,
+        "scrollHeight": 2259,
+        "scrollTop": 1489.3333740234375,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "24-service-profile-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "24-service-profile-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "24-service-profile-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "24-service-profile-part-3.jpg",
+          "scrollTop": 1489.3333740234375
+        }
+      ],
+      "fullScroll": true,
+      "file": "24-service-profile.png",
+      "width": 390,
+      "height": 2333,
+      "sha256": "e62f781f17b2667ab1dd2359538420bd841033ae8dc9d663ae761c99a1075083",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "25-my-services",
+      "label": "Mine tjenester",
+      "url": "http://127.0.0.1:8492/my-services",
+      "capturedAtUtc": "2026-10-24T23:34:16.891Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "25-my-services-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "25-my-services.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "2b584109f7e9b937d61b321d8de191414279452f84c6bf7d694dba93535fbcaa",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "26-service-map",
+      "label": "Tjenestekart",
+      "url": "http://127.0.0.1:8492/service-map",
+      "capturedAtUtc": "2026-10-24T23:34:18.592Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "26-service-map-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "26-service-map.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "ed66ee152492fa9d91ed72dbab8683e53d7439c566029a3fb757a1f784d7e21c",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "27-create-service",
+      "label": "Opprett tjeneste – start",
+      "url": "http://127.0.0.1:8492/create-service-profile",
+      "capturedAtUtc": "2026-10-24T23:34:20.920Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 770,
+        "scrollHeight": 998,
+        "scrollTop": 228,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "27-create-service-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "27-create-service-part-1.jpg",
+          "scrollTop": 228
+        }
+      ],
+      "fullScroll": true,
+      "file": "27-create-service.png",
+      "width": 390,
+      "height": 1072,
+      "sha256": "960f82f11926147c17236f4c705ffe28c99a01becbed6fdd7cc00cd9776cf64d",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "28-user-profile",
+      "label": "Annen brukers profil",
+      "url": "http://127.0.0.1:8492/user-profile?userId=1",
+      "capturedAtUtc": "2026-10-24T23:34:23.762Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 844,
+        "scrollHeight": 1496,
+        "scrollTop": 652,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "28-user-profile-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "28-user-profile-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "28-user-profile-part-2.jpg",
+          "scrollTop": 652
+        }
+      ],
+      "fullScroll": true,
+      "file": "28-user-profile.png",
+      "width": 390,
+      "height": 1496,
+      "sha256": "bc5b6943aca4d48683a09ae0ec96f9457f73889254cea328086f545f51a021bf",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "29-followers",
+      "label": "Følgere",
+      "url": "http://127.0.0.1:8492/social-list?mode=followers&userId=1",
+      "capturedAtUtc": "2026-10-24T23:34:25.484Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "29-followers-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "29-followers.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "7f2947be05ab7955b5be27f0a56f67071aff4d4abd08da473443813dca51a232",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "30-following",
+      "label": "Følger",
+      "url": "http://127.0.0.1:8492/social-list?mode=following&userId=1",
+      "capturedAtUtc": "2026-10-24T23:34:27.257Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "30-following-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "30-following.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a9f95ba97769b5ca7aad98ba11db7d5c819f678e20ab27948ba9e72cf3e7ff6d",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "31-profile-posts",
+      "label": "Innlegg fra profil",
+      "url": "http://127.0.0.1:8492/social-list?mode=posts&userId=1",
+      "capturedAtUtc": "2026-10-24T23:34:53.322Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "31-profile-posts-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "31-profile-posts.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "e75dd2f871fced459587dc4f53b27f60b3e1fe77aac2b59fb8856749aaf2f412",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "32-settings",
+      "label": "Innstillinger",
+      "url": "http://127.0.0.1:8492/settings",
+      "capturedAtUtc": "2026-10-24T23:34:56.218Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 1949,
+        "scrollTop": 1169.3333740234375,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "32-settings-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "32-settings-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "32-settings-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "32-settings-part-3.jpg",
+          "scrollTop": 1169.3333740234375
+        }
+      ],
+      "fullScroll": true,
+      "file": "32-settings.png",
+      "width": 390,
+      "height": 2013,
+      "sha256": "1cdd6ecb900efcde9e71bbb7a378436e6c0738300060b4e05ba876e64e424d00",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "33-edit-profile",
+      "label": "Rediger profil",
+      "url": "http://127.0.0.1:8492/edit-profile",
+      "capturedAtUtc": "2026-10-24T23:34:58.313Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 832,
+        "scrollTop": 52,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "33-edit-profile-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "33-edit-profile-part-1.jpg",
+          "scrollTop": 52
+        }
+      ],
+      "fullScroll": true,
+      "file": "33-edit-profile.png",
+      "width": 390,
+      "height": 896,
+      "sha256": "75674075a9a859fd1686c6bf7a9a2aaa4005e74d5eca75c19c25d19d652e00f8",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "34-premium",
+      "label": "Premium",
+      "url": "http://127.0.0.1:8492/premium",
+      "capturedAtUtc": "2026-10-24T23:35:00.461Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 736,
+        "scrollTop": 30,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "34-premium-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "34-premium-part-1.jpg",
+          "scrollTop": 30
+        }
+      ],
+      "fullScroll": true,
+      "file": "34-premium.png",
+      "width": 390,
+      "height": 874,
+      "sha256": "e50e8807ec397711f46130afc9d168d547f814cdf683bea67fdede2b130add0e",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "35-photo-access",
+      "label": "Tilgang til private bilder",
+      "url": "http://127.0.0.1:8492/photo-access",
+      "capturedAtUtc": "2026-10-24T23:35:02.371Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "35-photo-access-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "35-photo-access.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "76997f23fecc816f95b39c0ec79ed46d6dffffd62279e2b7313e3cbd72390079",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "36-subscription",
+      "label": "Abonnement",
+      "url": "http://127.0.0.1:8492/settings-detail?section=subscription",
+      "capturedAtUtc": "2026-10-24T23:36:14.397Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "36-subscription-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "36-subscription.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "80267ece7e079ec3a5e194840d1cd40fb4f7c995aef1ed510cfcbf472895db22",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "37-verification",
+      "label": "Verifisering",
+      "url": "http://127.0.0.1:8492/settings-detail?section=verification",
+      "capturedAtUtc": "2026-10-24T23:36:16.935Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "37-verification-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "37-verification.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "43494d42dec8cb386a731ae04f86f8e36f43ffe9405546b0a256bbe11b2fcbe8",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "38-notification-settings",
+      "label": "Varselinnstillinger",
+      "url": "http://127.0.0.1:8492/settings-detail?section=notifications",
+      "capturedAtUtc": "2026-10-24T23:36:19.607Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "38-notification-settings-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "38-notification-settings.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "65177926285d4dae8db027266a27403759da0e77f5f0cf8879e1ce5293b6a0f2",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "39-language",
+      "label": "Språk",
+      "url": "http://127.0.0.1:8492/settings-detail?section=language",
+      "capturedAtUtc": "2026-10-24T23:36:22.597Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "39-language-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "39-language.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a30f95e1d23c0cd76bcbea3d016fd52f45ba5049860539bc99d6d87e033be734",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "40-location",
+      "label": "Sted",
+      "url": "http://127.0.0.1:8492/settings-detail?section=location",
+      "capturedAtUtc": "2026-10-24T23:36:25.492Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "40-location-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "40-location.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "0246e5d77da13a8cac90fbcd5bf6ac66f55eee5e83f93f713a62c4714ea3f037",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "41-dating-settings",
+      "label": "Datinginnstillinger",
+      "url": "http://127.0.0.1:8492/settings-detail?section=dating",
+      "capturedAtUtc": "2026-10-24T23:36:28.965Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 897,
+        "scrollTop": 190.6666717529297,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "41-dating-settings-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "41-dating-settings-part-1.jpg",
+          "scrollTop": 190.6666717529297
+        }
+      ],
+      "fullScroll": true,
+      "file": "41-dating-settings.png",
+      "width": 390,
+      "height": 1035,
+      "sha256": "3e050e9816cef5b45a25472538efaf5c4b80ae071a2111b3a82c9cc17b20f763",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "42-display",
+      "label": "Utseende",
+      "url": "http://127.0.0.1:8492/settings-detail?section=display",
+      "capturedAtUtc": "2026-10-24T23:36:32.199Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "42-display-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "42-display.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "f6caab06a1cd7bbd8bc672296b81e861e83b41197e873adebac2d89841e54bb1",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "43-safety-settings",
+      "label": "Personvern og sikkerhet",
+      "url": "http://127.0.0.1:8492/settings-detail?section=safety",
+      "capturedAtUtc": "2026-10-24T23:38:07.060Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 1398,
+        "scrollTop": 692,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "43-safety-settings-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "43-safety-settings-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "43-safety-settings-part-2.jpg",
+          "scrollTop": 692
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "43-safety-settings.png",
+      "width": 390,
+      "height": 1536,
+      "sha256": "b6085e6f2d59ed27e440e109b766f49c3e2d8c00e1eb2e238e2c0c3e4c1cbf29",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "44-blocked",
+      "label": "Blokkerte brukere",
+      "url": "http://127.0.0.1:8492/settings-detail?section=blocked",
+      "capturedAtUtc": "2026-10-24T23:38:10.906Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "44-blocked-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "44-blocked.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "99d0f524cfb868f04c835589c35b8f969ba3702c8bbbc0c578051b47cf4b4fef",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "45-safety-center",
+      "label": "Sikkerhetssenter",
+      "url": "http://127.0.0.1:8492/settings-detail?section=safety-center",
+      "capturedAtUtc": "2026-10-24T23:38:15.091Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "45-safety-center-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "45-safety-center.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "ce23e98561abe731fdb7d9c2095faf8481bedfde3c9746e89483f14361507e97",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "46-data",
+      "label": "Data og tilgang",
+      "url": "http://127.0.0.1:8492/settings-detail?section=data",
+      "capturedAtUtc": "2026-10-24T23:38:19.048Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "46-data-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "46-data.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "fb4bcd670689b1ad61cb0d0067f8269479c3d734caf5a8d7a1aeffce5404a149",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "47-legal",
+      "label": "Juridisk oversikt",
+      "url": "http://127.0.0.1:8492/settings-detail?section=legal",
+      "capturedAtUtc": "2026-10-24T23:38:21.146Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "47-legal-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "47-legal.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "89a271ce19489edb571317fd00b2ad19e16e2296f0fabe87d6760bf8fb0a5f64",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "48-privacy",
+      "label": "Personvernerklæring",
+      "url": "http://127.0.0.1:8492/settings-detail?section=privacy",
+      "capturedAtUtc": "2026-10-24T23:38:23.434Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "48-privacy-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "48-privacy.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "cb32dafaf1eff60371d622da7d0ddd565f365c1a243b80b2a1e6f6da3cb4103c",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "49-terms",
+      "label": "Brukervilkår",
+      "url": "http://127.0.0.1:8492/settings-detail?section=terms",
+      "capturedAtUtc": "2026-10-24T23:38:25.593Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "49-terms-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "49-terms.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "973f3d24e76c30892e57ff51019d433c200d3cc185384e76c072d8a266ba475d",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "50-delete-account",
+      "label": "Slett konto – informasjon",
+      "url": "http://127.0.0.1:8492/settings-detail?section=delete-account",
+      "capturedAtUtc": "2026-10-24T23:38:28.255Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 1049,
+        "scrollTop": 342.6666564941406,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "50-delete-account-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "50-delete-account-part-1.jpg",
+          "scrollTop": 342.6666564941406
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "50-delete-account.png",
+      "width": 390,
+      "height": 1187,
+      "sha256": "bc8105bc70c8002cd6e8d048744c69182a70a2288c7cf6cb01cbfad549bf84ef",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "51-help",
+      "label": "Hjelpesenter",
+      "url": "http://127.0.0.1:8492/settings/help",
+      "capturedAtUtc": "2026-10-24T23:39:28.385Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 842,
+        "scrollTop": 136,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "51-help-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "51-help-part-1.jpg",
+          "scrollTop": 136
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "51-help.png",
+      "width": 390,
+      "height": 980,
+      "sha256": "44eb93c20fffe97a69dbf64691296b96802d4febef402ebebcd4d5c1ed0b9501",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "52-guidelines",
+      "label": "Retningslinjer for fellesskapet",
+      "url": "http://127.0.0.1:8492/settings/guidelines",
+      "capturedAtUtc": "2026-10-24T23:39:30.221Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "52-guidelines-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "52-guidelines.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "c200c8feb587a33f7e6ee2467c252822b415791b332800406b408dc6e5dff0fb",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "53-safety-hub",
+      "label": "Trygghet og støtte",
+      "url": "http://127.0.0.1:8492/safety",
+      "capturedAtUtc": "2026-10-24T23:39:32.654Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 1604,
+        "scrollTop": 824,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "53-safety-hub-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "53-safety-hub-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "53-safety-hub-part-2.jpg",
+          "scrollTop": 824
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "53-safety-hub.png",
+      "width": 390,
+      "height": 1668,
+      "sha256": "c6a211f2539975465a8b9d6599a7b6d803d4d916bdcc31bf8cd2e57e7f2f781c",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "54-report",
+      "label": "Rapporter innhold",
+      "url": "http://127.0.0.1:8492/report?type=post&id=p1",
+      "capturedAtUtc": "2026-10-24T23:39:34.752Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 853,
+        "scrollTop": 73.33333587646484,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "54-report-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "54-report-part-1.jpg",
+          "scrollTop": 73.33333587646484
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "54-report.png",
+      "width": 390,
+      "height": 917,
+      "sha256": "b8dcc83e034a9ccd266eefc9d3408f4c733e5ceba7a4e16b448dd6ae161e3115",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "55-modal",
+      "label": "Premium – oppgraderingsvindu",
+      "url": "http://127.0.0.1:8492/modal",
+      "capturedAtUtc": "2026-10-24T23:39:36.362Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "55-modal-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "55-modal.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "60277195aa7bdfaccbf91e6d35e7ded969eba3f8b2cef21e5ab73e5574270077",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "56-admin-boundary",
+      "label": "Administrasjon – appens inngang",
+      "url": "http://127.0.0.1:8492/admin-dashboard",
+      "capturedAtUtc": "2026-10-24T23:40:02.011Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "56-admin-boundary-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "56-admin-boundary.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "a7f6ee6d769b65efd5844ff48ad4de142116925a293de0325e92c560d78720a3",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "57-not-found",
+      "label": "Side ikke funnet",
+      "url": "http://127.0.0.1:8492/__ui-review-not-found",
+      "capturedAtUtc": "2026-10-24T23:40:13.561Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "57-not-found-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "57-not-found.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "f6d93986b5f2418ba58d6daeee801d1de9239032ebcbced5c2ac6710cd6a693b",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "58-legal-consent",
+      "label": "Samtykke og policygjennomgang",
+      "url": "http://127.0.0.1:8492/legal-consent",
+      "capturedAtUtc": "2026-10-24T23:40:44.087Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 844,
+        "scrollHeight": 1192,
+        "scrollTop": 348,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "58-legal-consent-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "58-legal-consent-part-1.jpg",
+          "scrollTop": 348
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "58-legal-consent.png",
+      "width": 390,
+      "height": 1192,
+      "sha256": "29d55010f502ec2c0ddc6d8a2ad99b8b1b7e76aea27d73aded742eb8988f9ec0",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "59-onboarding-unavailable",
+      "label": "Profiloppsett – krever innlogget testkonto",
+      "url": "http://127.0.0.1:8492/onboarding-profile",
+      "capturedAtUtc": "2026-10-24T23:41:35.453Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "59-onboarding-unavailable-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "59-onboarding-unavailable.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "97a3787c4f346b21f4053ab7ec26f4d5ddb56f7cabc1640bd9e73d0b00a4d7dd",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "60-story",
+      "label": "Storyvisning",
+      "url": "http://127.0.0.1:8492/story-viewer?storyId=s1",
+      "capturedAtUtc": "2026-10-24T23:44:57.022Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "60-story-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "file": "60-story.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "edfb4e22ed1b099f9fff4028ce163a37f3a485fb9cd51ca357040e27dd00dfcc",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "61-edit-about",
+      "label": "Rediger profil – om meg",
+      "url": "http://127.0.0.1:8492/edit-profile",
+      "capturedAtUtc": "2026-10-24T23:42:16.799Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 2437,
+        "scrollTop": 1657.3333740234375,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "61-edit-about-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "61-edit-about-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "61-edit-about-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "61-edit-about-part-3.jpg",
+          "scrollTop": 1519.3333740234375
+        },
+        {
+          "file": "61-edit-about-part-4.jpg",
+          "scrollTop": 1657.3333740234375
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "61-edit-about.png",
+      "width": 390,
+      "height": 2501,
+      "sha256": "67c17197c54355e26e6132d3cc8a560382587dff747494dae69dd1783c6a6149",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "62-edit-kurdish",
+      "label": "Rediger profil – kurdisk identitet",
+      "url": "http://127.0.0.1:8492/edit-profile",
+      "capturedAtUtc": "2026-10-24T23:42:22.814Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 2424,
+        "scrollTop": 1644,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "62-edit-kurdish-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "62-edit-kurdish-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "62-edit-kurdish-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "62-edit-kurdish-part-3.jpg",
+          "scrollTop": 1519.3333740234375
+        },
+        {
+          "file": "62-edit-kurdish-part-4.jpg",
+          "scrollTop": 1644
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "62-edit-kurdish.png",
+      "width": 390,
+      "height": 2488,
+      "sha256": "e91254e0dc2c6fdb3c0be76e4864b6073ccede641a965dddeba550f9fee5281c",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "63-edit-dating",
+      "label": "Rediger profil – dating",
+      "url": "http://127.0.0.1:8492/edit-profile",
+      "capturedAtUtc": "2026-10-24T23:42:27.949Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 1500,
+        "scrollTop": 720,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "63-edit-dating-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "63-edit-dating-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "63-edit-dating-part-2.jpg",
+          "scrollTop": 720
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "63-edit-dating.png",
+      "width": 390,
+      "height": 1564,
+      "sha256": "9d719e4a06cea6a484406c7a4a714d07004566ef6975745cdb62a6a251bcade1",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "64-edit-interests",
+      "label": "Rediger profil – interesser",
+      "url": "http://127.0.0.1:8492/edit-profile",
+      "capturedAtUtc": "2026-10-24T23:42:32.753Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 1346,
+        "scrollTop": 566,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "64-edit-interests-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "64-edit-interests-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "64-edit-interests-part-2.jpg",
+          "scrollTop": 566
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "64-edit-interests.png",
+      "width": 390,
+      "height": 1410,
+      "sha256": "f50f3af49b908d26ca445200b39132a9cff66ee40385ff36c8f41a9fc343d6b3",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "65-edit-controls",
+      "label": "Rediger profil – profilkontroller",
+      "url": "http://127.0.0.1:8492/edit-profile",
+      "capturedAtUtc": "2026-10-24T23:42:37.224Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 780,
+        "scrollHeight": 849,
+        "scrollTop": 69.33333587646484,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "65-edit-controls-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "65-edit-controls-part-1.jpg",
+          "scrollTop": 69.33333587646484
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "65-edit-controls.png",
+      "width": 390,
+      "height": 913,
+      "sha256": "5f6d37ba55eeec7ada595dfc200efa4a56a3e1cbe71fd11b5bea261a3b7483fb",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "66-profile-saved",
+      "label": "Egen profil – lagret innhold",
+      "url": "http://127.0.0.1:8492/profile",
+      "capturedAtUtc": "2026-10-24T23:45:44.496Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 708,
+        "scrollHeight": 2440,
+        "scrollTop": 1732,
+        "width": 390,
+        "x": 0,
+        "y": 62
+      },
+      "panels": [
+        {
+          "file": "66-profile-saved-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "66-profile-saved-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "66-profile-saved-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "66-profile-saved-part-3.jpg",
+          "scrollTop": 1519.3333740234375
+        },
+        {
+          "file": "66-profile-saved-part-4.jpg",
+          "scrollTop": 1732
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "66-profile-saved.png",
+      "width": 390,
+      "height": 2576,
+      "sha256": "dadb9e7b78e9c3b86d34e669fa4fc065474e3bc87791447abc53e45665b96bfe",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "67-profile-liked",
+      "label": "Egen profil – likt innhold",
+      "url": "http://127.0.0.1:8492/profile",
+      "capturedAtUtc": "2026-10-24T23:45:49.395Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 708,
+        "scrollHeight": 2256,
+        "scrollTop": 1548,
+        "width": 390,
+        "x": 0,
+        "y": 62
+      },
+      "panels": [
+        {
+          "file": "67-profile-liked-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "67-profile-liked-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "67-profile-liked-part-2.jpg",
+          "scrollTop": 1012.6666870117188
+        },
+        {
+          "file": "67-profile-liked-part-3.jpg",
+          "scrollTop": 1519.3333740234375
+        },
+        {
+          "file": "67-profile-liked-part-4.jpg",
+          "scrollTop": 1548
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "67-profile-liked.png",
+      "width": 390,
+      "height": 2392,
+      "sha256": "60eeec35265067b1b5d0371a5b51ad5f2c5124d10d041bf9efd3a464de34b867",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "68-user-culture",
+      "label": "Brukerprofil – kurdisk kultur",
+      "url": "http://127.0.0.1:8492/user-profile?userId=1",
+      "capturedAtUtc": "2026-10-24T23:45:53.019Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 844,
+        "scrollHeight": 1278,
+        "scrollTop": 434,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "68-user-culture-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "68-user-culture-part-1.jpg",
+          "scrollTop": 434
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "68-user-culture.png",
+      "width": 390,
+      "height": 1278,
+      "sha256": "666e72ca866554e4949da047a013ea0c4d64700dfc40a0cf8c9e804174d3aad6",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "69-user-photos",
+      "label": "Brukerprofil – bilder",
+      "url": "http://127.0.0.1:8492/user-profile?userId=1",
+      "capturedAtUtc": "2026-10-24T23:45:56.441Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 844,
+        "scrollHeight": 875,
+        "scrollTop": 31.33333396911621,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "69-user-photos-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "69-user-photos-part-1.jpg",
+          "scrollTop": 31.33333396911621
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "69-user-photos.png",
+      "width": 390,
+      "height": 875,
+      "sha256": "147dc983031af68669faadfb88bf5a8ea694c5f1556f2f1a65a2b7f50e4e89ee",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "70-create-service-offerings",
+      "label": "Opprett tjeneste – tilbud",
+      "url": "http://127.0.0.1:8492/create-service-profile",
+      "capturedAtUtc": "2026-10-24T23:50:47.529Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 770,
+        "scrollHeight": 1041,
+        "scrollTop": 271.3333435058594,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "70-create-service-offerings-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "70-create-service-offerings-part-1.jpg",
+          "scrollTop": 271.3333435058594
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "70-create-service-offerings.png",
+      "width": 390,
+      "height": 1115,
+      "sha256": "860ff6975481dbc7ef7c5762f5e45f1a83ec36e4283820646b7bce9d6526c12a",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "71-create-service-category",
+      "label": "Opprett tjeneste – kategori",
+      "url": "http://127.0.0.1:8492/create-service-profile",
+      "capturedAtUtc": "2026-10-24T23:47:12.147Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 770,
+        "scrollHeight": 1194,
+        "scrollTop": 424,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "71-create-service-category-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "71-create-service-category-part-1.jpg",
+          "scrollTop": 424
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "71-create-service-category.png",
+      "width": 390,
+      "height": 1268,
+      "sha256": "26118652d8bdb8a75589cb32126a68cb14804c6d8cf3a867272ca930b502e16e",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "72-create-service-listing",
+      "label": "Opprett tjeneste – synlighet",
+      "url": "http://127.0.0.1:8492/create-service-profile",
+      "capturedAtUtc": "2026-10-24T23:47:28.950Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 770,
+        "scrollHeight": 1141,
+        "scrollTop": 370.6666564941406,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "72-create-service-listing-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "72-create-service-listing-part-1.jpg",
+          "scrollTop": 370.6666564941406
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "72-create-service-listing.png",
+      "width": 390,
+      "height": 1215,
+      "sha256": "7606efbcf19997b95019b81bbcba7bfd0780662e7ad8b7a22e5ba1a289950f1c",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "73-create-service-images",
+      "label": "Opprett tjeneste – bilder",
+      "url": "http://127.0.0.1:8492/create-service-profile",
+      "capturedAtUtc": "2026-10-24T23:47:30.233Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 770,
+        "scrollHeight": 797,
+        "scrollTop": 26.66666603088379,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "73-create-service-images-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "73-create-service-images-part-1.jpg",
+          "scrollTop": 26.66666603088379
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "73-create-service-images.png",
+      "width": 390,
+      "height": 871,
+      "sha256": "9f19c733d77c18f8afc30c2854fe6cdbf2f5294f437d7e7061c48143bf4b5dcf",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "74-create-service-review",
+      "label": "Opprett tjeneste – forhåndsvisning",
+      "url": "http://127.0.0.1:8492/create-service-profile",
+      "capturedAtUtc": "2026-10-24T23:47:31.527Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 770,
+        "scrollHeight": 895,
+        "scrollTop": 125.33333587646484,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "74-create-service-review-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "74-create-service-review-part-1.jpg",
+          "scrollTop": 125.33333587646484
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "74-create-service-review.png",
+      "width": 390,
+      "height": 969,
+      "sha256": "97dce0524a855a9081251095ffbc605da55db54747ee57589086e45a08c51e93",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "75-comments",
+      "label": "Kommentarer i feeden",
+      "url": "http://127.0.0.1:8492/",
+      "capturedAtUtc": "2026-10-24T23:49:18.317Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 704,
+        "scrollHeight": 1371,
+        "scrollTop": 667.3333129882812,
+        "width": 390,
+        "x": 0,
+        "y": 66
+      },
+      "panels": [
+        {
+          "file": "75-comments-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "75-comments-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "75-comments-part-2.jpg",
+          "scrollTop": 667.3333129882812
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "75-comments.png",
+      "width": 390,
+      "height": 1511,
+      "sha256": "e288b0f7160237adb6238ff4cb2195b6b98b48e4786a83859074675170d9aefb",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "76-dating-profile",
+      "label": "Full profil fra dating",
+      "url": "http://127.0.0.1:8492/user-profile?userId=1&source=swipe",
+      "capturedAtUtc": "2026-10-24T23:51:33.622Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 750,
+        "scrollHeight": 1407,
+        "scrollTop": 657.3333129882812,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "76-dating-profile-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "76-dating-profile-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "76-dating-profile-part-2.jpg",
+          "scrollTop": 657.3333129882812
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "76-dating-profile.png",
+      "width": 390,
+      "height": 1501,
+      "sha256": "1ca9b804a8c89d9ba0c1cbcba709b35b315cc4d8f096a62fe162e1dad148caad",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "77-new-chat-search",
+      "label": "Finn person for ny samtale",
+      "url": "http://127.0.0.1:8492/search?filter=accounts",
+      "capturedAtUtc": "2026-10-24T23:52:14.928Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 706,
+        "scrollHeight": 803,
+        "scrollTop": 96.66666412353516,
+        "width": 390,
+        "x": 0,
+        "y": 64
+      },
+      "panels": [
+        {
+          "file": "77-new-chat-search-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "77-new-chat-search-part-1.jpg",
+          "scrollTop": 96.66666412353516
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "77-new-chat-search.png",
+      "width": 390,
+      "height": 941,
+      "sha256": "3ba3b6a8e4b0edbcffcd3843282ef4863adda9cb21735390c550d6aadca59504",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "78-chat-tools",
+      "label": "Samtale – vedlegg og verktøy",
+      "url": "http://127.0.0.1:8492/messages/chat?userId=1",
+      "capturedAtUtc": "2026-10-24T23:52:29.186Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "78-chat-tools-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "78-chat-tools.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "368056b968a779fdbd967b8acb0dd8f0de8e0d81050afe875640231a6925f554",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "79-chat-menu",
+      "label": "Samtale – meny",
+      "url": "http://127.0.0.1:8492/messages/chat?userId=1",
+      "capturedAtUtc": "2026-10-24T23:52:45.382Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "79-chat-menu-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "79-chat-menu.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "8a4999cabb2e58deb532eca4cd454aeccc29aff82caaf79a6462bca057806a21",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "80-message-drafts",
+      "label": "Lagrede meldingsutkast",
+      "url": "http://127.0.0.1:8492/messages",
+      "capturedAtUtc": "2026-10-24T23:53:01.954Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "80-message-drafts-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "80-message-drafts.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "e15314ee12fe5496b952a73ba41f4f096e25a1661c16d695edd35c8a052dcd9e",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "81-profile-dating-info",
+      "label": "Brukerprofil – datinginformasjon",
+      "url": "http://127.0.0.1:8492/user-profile?userId=1&source=swipe",
+      "capturedAtUtc": "2026-10-24T23:55:23.749Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": {
+        "height": 750,
+        "scrollHeight": 1756,
+        "scrollTop": 1006.6666870117188,
+        "width": 390,
+        "x": 0,
+        "y": 0
+      },
+      "panels": [
+        {
+          "file": "81-profile-dating-info-part-0.jpg",
+          "scrollTop": 0
+        },
+        {
+          "file": "81-profile-dating-info-part-1.jpg",
+          "scrollTop": 506.6666564941406
+        },
+        {
+          "file": "81-profile-dating-info-part-2.jpg",
+          "scrollTop": 1006.6666870117188
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "81-profile-dating-info.png",
+      "width": 390,
+      "height": 1851,
+      "sha256": "ee849592ea06818ad615fa405732fc05b5c83349c2a3aec5fcac8846a9d12475",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "82-match",
+      "label": "Matchvindu – lokal testmatch",
+      "url": "http://127.0.0.1:8492/swipe",
+      "capturedAtUtc": "2026-10-24T23:56:19.847Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "82-match-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": 774.6666870117188,
+      "file": "82-match.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "531558085a8dde8d0ca78c93f3f7fb96ed63fa7ea2751ed415b450c53a1a44c4",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "83-registration-identity",
+      "label": "Registrering – identitet (lokalt skjemautkast)",
+      "url": "http://127.0.0.1:8492/auth",
+      "capturedAtUtc": "2026-10-24T23:57:39.389Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "83-registration-identity-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "83-registration-identity.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "e5cd11cc010321341648bd7031af82d79c3f92cd3952214fc81fabd8fc7344eb",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "84-registration-birthday",
+      "label": "Registrering – fødselsdato",
+      "url": "http://127.0.0.1:8492/auth",
+      "capturedAtUtc": "2026-10-24T23:58:20.157Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "84-registration-birthday-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "84-registration-birthday.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "c7430f486146ee8e3b6f17309dacc27f4d2a59a6be601214641c3c6c4166e004",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "85-registration-account",
+      "label": "Registrering – e-post og passord, uten innsending",
+      "url": "http://127.0.0.1:8492/auth",
+      "capturedAtUtc": "2026-10-24T23:59:30.752Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "85-registration-account-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "85-registration-account.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "6b02458edb778b85dbfc29bdbb50f129bf08423b491e77a492d4b405ffe5a396",
+      "dataMode": "isolated local QA fixture"
+    },
+    {
+      "id": "86-birthday-picker",
+      "label": "Registrering – datovelger",
+      "url": "http://127.0.0.1:8492/auth",
+      "capturedAtUtc": "2026-10-24T23:59:10.931Z",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "region": null,
+      "panels": [
+        {
+          "file": "86-birthday-picker-part-0.jpg",
+          "scrollTop": 0
+        }
+      ],
+      "fullScroll": true,
+      "fixedFooterTop": null,
+      "file": "86-birthday-picker.png",
+      "width": 390,
+      "height": 844,
+      "sha256": "5c09b26832c546ba0780d66d1657dcfffbb52a8d89f313ae3416a929fe4bbe39",
+      "dataMode": "isolated local QA fixture"
+    }
+  ]
+}

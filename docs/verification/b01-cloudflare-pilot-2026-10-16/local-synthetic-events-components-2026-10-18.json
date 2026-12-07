@@ -1,0 +1,766 @@
+{
+  "recordedAt": "2026-10-18T03:22:35.377Z",
+  "taskId": "B01",
+  "status": "LOCAL_SYNTHETIC_EVENTS_COMPONENTS_PASS",
+  "passedChecks": 115,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Shipping bundle starts no auth, canonical source or translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "No consent means no private source resolution or translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Consent resolves ten exact fields across seven surfaces without sending translation text",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "All consumers use raw UUID and title/description references only, with no content or metadata in requests",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "AI disclosure, location/time/price/organizer, media and nonnested 48px controls survive EN/Sorani layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "RSVP remains independent and original ai-prefixed IDs survive all open actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Original display, saved and shared projections restore without replacing stored data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after owner",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after focus",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after background",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after scope",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after unmount",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after title",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late provider response discarded after account",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "sourceDenied fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "sourceHidden fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "shareMismatch fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Outdated saved/shared projections keep their original text without translating a different title",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Late canonical source responses cannot restore a closed access scope",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Unapproved translation output never replaces an original field",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Revocation removes translated output and source controls immediately",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Unmount releases lifecycle and auth listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Shipping bundle starts no auth, canonical source or translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "No consent means no private source resolution or translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Consent resolves ten exact fields across seven surfaces without sending translation text",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "All consumers use raw UUID and title/description references only, with no content or metadata in requests",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "AI disclosure, location/time/price/organizer, media and nonnested 48px controls survive EN/Sorani layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "RSVP remains independent and original ai-prefixed IDs survive all open actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Original display, saved and shared projections restore without replacing stored data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after owner",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after focus",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after background",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after scope",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after unmount",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after title",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late provider response discarded after account",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "sourceDenied fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "sourceHidden fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "shareMismatch fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Outdated saved/shared projections keep their original text without translating a different title",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Late canonical source responses cannot restore a closed access scope",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Unapproved translation output never replaces an original field",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Revocation removes translated output and source controls immediately",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Unmount releases lifecycle and auth listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Shipping bundle starts no auth, canonical source or translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "No consent means no private source resolution or translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Consent resolves ten exact fields across seven surfaces without sending translation text",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "All consumers use raw UUID and title/description references only, with no content or metadata in requests",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "AI disclosure, location/time/price/organizer, media and nonnested 48px controls survive EN/Sorani layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "RSVP remains independent and original ai-prefixed IDs survive all open actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Original display, saved and shared projections restore without replacing stored data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after owner",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after focus",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after background",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after scope",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after unmount",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after title",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late provider response discarded after account",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "sourceDenied fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "sourceHidden fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "shareMismatch fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Outdated saved/shared projections keep their original text without translating a different title",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Late canonical source responses cannot restore a closed access scope",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Unapproved translation output never replaces an original field",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Revocation removes translated output and source controls immediately",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Unmount releases lifecycle and auth listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Shipping bundle starts no auth, canonical source or translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "No consent means no private source resolution or translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Consent resolves ten exact fields across seven surfaces without sending translation text",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "All consumers use raw UUID and title/description references only, with no content or metadata in requests",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "AI disclosure, location/time/price/organizer, media and nonnested 48px controls survive EN/Sorani layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "RSVP remains independent and original ai-prefixed IDs survive all open actions",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Original display, saved and shared projections restore without replacing stored data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after access",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after owner",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after focus",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after background",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after scope",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after unmount",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after title",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late provider response discarded after account",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "sourceDenied fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "sourceHidden fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "shareMismatch fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Outdated saved/shared projections keep their original text without translating a different title",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Late canonical source responses cannot restore a closed access scope",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Unapproved translation output never replaces an original field",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Revocation removes translated output and source controls immediately",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Unmount releases lifecycle and auth listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Shipping bundle starts no auth, canonical source or translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "No consent means no private source resolution or translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Consent resolves ten exact fields across seven surfaces without sending translation text",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "All consumers use raw UUID and title/description references only, with no content or metadata in requests",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "AI disclosure, location/time/price/organizer, media and nonnested 48px controls survive EN/Sorani layouts",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "RSVP remains independent and original ai-prefixed IDs survive all open actions",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Original display, saved and shared projections restore without replacing stored data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after access",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after owner",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after focus",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after background",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after scope",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after unmount",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after title",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late provider response discarded after account",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "sourceDenied fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "sourceHidden fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "shareMismatch fails closed without provider dispatch",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Outdated saved/shared projections keep their original text without translating a different title",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Late canonical source responses cannot restore a closed access scope",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Unapproved translation output never replaces an original field",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Revocation removes translated output and source controls immediately",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Unmount releases lifecycle and auth listeners",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-synthetic-events.tsx",
+      "sha256": "f28fa8ede81ac84bcf9b7fc6ec287045e205c609a2af3aa8667046a2790d8411"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-synthetic-events-ports.tsx",
+      "sha256": "cd4a9b5820b1d77b7bcfe628964b2ee1f9024166f88ee8734adc7dff57f46bf1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-lists-ports.tsx",
+      "sha256": "f2e7a746eb56a513e63841c36db8f234b2794011d015b03188120fd23ede8455"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-previews-ports.tsx",
+      "sha256": "f96ce8d61c5014e797ba035da7766f97e23cbc7a67828d7e35fd7cc2c7682eb7"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/events.tsx",
+      "sha256": "6317064c9d4609d1a0598b6be48163487a96e9c6a8adcf7cedc6fc80c3e5f7d4"
+    },
+    {
+      "path": "rork-2026-main/expo/app/event-detail.tsx",
+      "sha256": "fdea90af2130d28536deb1b52d19eb770e6ccc7330c462973052a2014b11fe42"
+    },
+    {
+      "path": "rork-2026-main/expo/app/search.tsx",
+      "sha256": "60223c0dd9f60ca4a436784587b8bae4faa997444cd8b15921b2c745f7e92ec4"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "fe873af186c25fcaeb0eb2173a53a65bf068ba0c1639ca87b1dfe988fa4aeebd"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "6c87e43e8dfe2d1f71df2c4224ece560b2800287e0d16845d73f08d01855a730"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticEventTranslation.tsx",
+      "sha256": "c25eabcd07d88206ed209feecbef0bacd50e047548843159f8f50319d7781230"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticEventTranslationSource.ts",
+      "sha256": "a607f1f4d8380a6b91d7410da20c9a5c97a05edf9bdf729f5ab7ac5df4435ec1"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "a8c213e7663bb2bb477a26be29580d292ab72336f79046cc8700753adf73289e"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "5d7d7069d264f9486a001fd741715d2dab00a29d8e3e6dc1f4480b171bc9cc1a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "568615042e7183f8b20f2b21e8e4bcfba34f6b3e389ce6f1e2a154655e080452"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "1e2b00c8816614fb827fc62c87809198600a3cb5def30981f4e67ea2ef337d2e",
+  "screenshots": [
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-ckb-dark-restored.png",
+      "sha256": "92adae4123cea5e3aae605cf6ce96da1933e4fa7fb02649acd81c4b9ed03074d"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-ckb-dark-revoked.png",
+      "sha256": "de1a1ef857ad59b9a1fe1ff122a65969c4ab3c8b9d1e86691ab464bf04424ac7"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-ckb-dark-shipping-off.png",
+      "sha256": "de1a1ef857ad59b9a1fe1ff122a65969c4ab3c8b9d1e86691ab464bf04424ac7"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "6a6bcbbc532bb7241531da9706039f73554af8fe6b50155602c660e3275ed70d"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-en-light-restored.png",
+      "sha256": "db9ff61189a2d1806318dda32c9be144006a7b71b09ac739eabc379ffcc79089"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-en-light-revoked.png",
+      "sha256": "0586008f0ba3a323f93e0061663a930743b832e2f136917ee6fbdc32f02bb698"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-en-light-shipping-off.png",
+      "sha256": "0586008f0ba3a323f93e0061663a930743b832e2f136917ee6fbdc32f02bb698"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "da6c3aa9640088272ba0e2668efa3a166195c46bc3b5d4253bde2ecbab15109c"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-412-ckb-dark-restored.png",
+      "sha256": "1fad2ca691ddbf0d1844533a6d76c6eef6aab0f50d5f7b6e6e91f34c0ceafb9a"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-412-ckb-dark-revoked.png",
+      "sha256": "46caab104c9c3c8ca2df6584192ae7b50a66d9b3c985b1dbc08d6a7c916b6e1b"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-412-ckb-dark-shipping-off.png",
+      "sha256": "46caab104c9c3c8ca2df6584192ae7b50a66d9b3c985b1dbc08d6a7c916b6e1b"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "4e4a0b7c8e1d6378096f8fbd70d2b7d6d6e80e23620cf95ad4c6fdaabcd70ba2"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-ckb-dark-restored.png",
+      "sha256": "2c422177226289ba7ee27f8a7ebb3d1a128dc9cd1838a8ae4442f91e4adba646"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-ckb-dark-revoked.png",
+      "sha256": "cedb97362253734d63a3dae134953833a9d69b71a0db7893265e72e3c1b569be"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-ckb-dark-shipping-off.png",
+      "sha256": "cedb97362253734d63a3dae134953833a9d69b71a0db7893265e72e3c1b569be"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "da86a5262558a516faad6ba7c90a2f2e7165a811ad7e3acd49d6b2c6950417e5"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-en-light-restored.png",
+      "sha256": "a98678628efcfbc24036691e37401698b9cba1b940926c9884a136a9af6cfded"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-en-light-revoked.png",
+      "sha256": "9926acdae791fe61c08c01e3d2e53697696e15eb4b08c0a2140e5d2b0433e2ed"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-en-light-shipping-off.png",
+      "sha256": "9926acdae791fe61c08c01e3d2e53697696e15eb4b08c0a2140e5d2b0433e2ed"
+    },
+    {
+      "path": "tmp/b01-synthetic-events-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "d27b611b31650f2be59ed1e66b8f60bb125906134b3edef1ebeeabb7a30530c2"
+    }
+  ],
+  "externalRequests": [],
+  "pageErrors": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "serverClosed": true,
+  "limits": [
+    "Seven actual component renderers and styles, including extracted detail fields, in five synthetic React Native Web Chromium/WebKit viewports.",
+    "API/account/provider ports are synthetic; not full authenticated routes, physical devices or hosted/native acceptance. Shipping flags stay false."
+  ]
+}

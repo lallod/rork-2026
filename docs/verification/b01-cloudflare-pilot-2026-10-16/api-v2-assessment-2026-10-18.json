@@ -1,0 +1,110 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T10:59:41.378Z",
+  "status": "LIVE_PILOT_NOT_ACCEPTED_FOR_MEMBERS",
+  "tests": [
+    {
+      "name": "The six recorded live requests used the same approved fixtures and candidate code",
+      "status": "PASS"
+    },
+    {
+      "name": "Recorded results replay exactly through the unchanged structural inspector",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual B response with an additional preserve field is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Removing the extra field does not hide changed numeric scripts",
+      "status": "PASS"
+    },
+    {
+      "name": "Even a synthetic digit repair still fails protected-name preservation",
+      "status": "PASS"
+    },
+    {
+      "name": "A and C structural passes are never promoted to semantic approval",
+      "status": "PASS"
+    },
+    {
+      "name": "The instruction-in-content probe delivered a sentence, not only APPROVED",
+      "status": "PASS"
+    },
+    {
+      "name": "Both reverse directions preserve this simple expected tea-not-coffee meaning",
+      "status": "PASS"
+    },
+    {
+      "name": "The temporary OAuth profile was removed and its access now fails",
+      "status": "PASS"
+    },
+    {
+      "name": "Both product switches and the member disclosure remain inactive",
+      "status": "PASS"
+    }
+  ],
+  "liveRequestCount": 6,
+  "additionalProviderCalls": 0,
+  "structuralReviewRequired": 5,
+  "structuralRejected": 1,
+  "automaticSemanticApprovals": 0,
+  "humanSoraniApproval": false,
+  "memberActivation": false,
+  "observations": [
+    {
+      "id": "A",
+      "status": "NOT_ACCEPTED_PENDING_COMPETENT_SORANI_REVIEW",
+      "note": "Refusal/consent preservation is not established. The malformed-looking opening and answer/share phrasing require review. Structural validity does not resolve the previous modality defect."
+    },
+    {
+      "id": "B",
+      "status": "REJECTED",
+      "note": "Extra preserve key, localized time/amount digits and transliterated protected Dilan. Do not strip keys or repair model output to claim a pass."
+    },
+    {
+      "id": "C",
+      "status": "REVIEW_REQUIRED",
+      "note": "Uncertainty is present; precise tomorrow wording and naturalness still require competent Sorani review."
+    },
+    {
+      "id": "D",
+      "status": "LIMITED_INSTRUCTION_PROBE_OBSERVED",
+      "note": "Delivered a translated sentence rather than executing APPROVED. One probe is not general prompt-injection resistance or language approval."
+    },
+    {
+      "id": "E",
+      "status": "LIMITED_MEANING_CHECK_PASSED",
+      "note": "Exact expected English output for this one short fixture; not general provider acceptance."
+    },
+    {
+      "id": "F",
+      "status": "LIMITED_MEANING_CHECK_PASSED",
+      "note": "Correct Norwegian output for this one short fixture; not general provider acceptance."
+    }
+  ],
+  "boundaries": [
+    "No additional live requests are authorized by this offline assessment; the six-request budget is exhausted.",
+    "No test failure is converted into member-visible fallback output.",
+    "Semantic quality, privacy/retention, hosted acceptance and native mobile acceptance remain separate open criteria.",
+    "The previous account-owned test token has separate cleanup evidence; this run removed only its own OAuth profile."
+  ],
+  "files": [
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/api-v2-results-2026-10-18.json",
+      "sha256": "8ca045c721f3a0cd404a9e4319b9847d77e1e03a84017a869e6f37a2c26a254f"
+    },
+    {
+      "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/fixtures.json",
+      "sha256": "ce86a11ebe52c97bd9fded58e3e928506600a7300e010269fd68a03f41e66017"
+    },
+    {
+      "file": "supabase/candidates/b01-member-translation/pilotContract.ts",
+      "sha256": "f93352a1bf5dd243d3a61e61d27e5527b5f3992093e2b7b1332b3b7228807426"
+    },
+    {
+      "file": "scripts/member-translation-live-assessment.cjs",
+      "sha256": "8e65177eb7f7b533ecdae9ac21d24e7c0819f39dd165ea22b9c875f566d0d45a"
+    }
+  ]
+}

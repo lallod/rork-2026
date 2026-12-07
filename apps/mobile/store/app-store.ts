@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { currentUser, getEventById, getPersonById, getPostById, getQuestionById, getServiceById, interests, peopleCards } from "@/constants/mock-data";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { isNotificationEnabled } from "@/lib/user-preferences";
 import { create, createJSONStorage, persist } from "@/lib/zustand-runtime";
 import type {
@@ -31,11 +32,26 @@ function createLocalNotification(input: Omit<AppNotification, "id" | "createdAt"
   };
 }
 
+function getScenarioEventDate(daysFromNow: number) {
+  const date = new Date();
+  date.setDate(date.getDate() + daysFromNow);
+  date.setHours(18, 0, 0, 0);
+  return {
+    dateLabel: date.toLocaleDateString("en-GB", { day: "2-digit", month: "long" }),
+    dayLabel: date.toLocaleDateString("en-GB", { day: "2-digit" }),
+    monthLabel: date.toLocaleDateString("en-GB", { month: "short" }).toUpperCase()
+  };
+}
+
 function appendLocalNotification(
   localNotifications: AppNotification[],
   notificationPreferences: NotificationPreferences,
   notification: Omit<AppNotification, "id" | "createdAt" | "read">
 ) {
+  if (!ALLOW_LOCAL_DATA_FALLBACK) {
+    return localNotifications;
+  }
+
   const previewNotification: AppNotification = {
     ...notification,
     id: "preview",
@@ -863,9 +879,7 @@ export const useAppStore = create<AppState>()(
                 description: "An intimate dinner and conversation night for Kurdish women organizers and builders.",
                 city: "Oslo",
                 country: "Norway",
-                dateLabel: "12 April",
-                dayLabel: "12",
-                monthLabel: "APR",
+                ...getScenarioEventDate(10),
                 attendees: 42,
                 coverImage: getEventById("e1")?.coverImage ?? "",
                 category: "Community"
@@ -876,9 +890,7 @@ export const useAppStore = create<AppState>()(
                 description: "Food, games, and relaxed conversation for Kurdish families by the water.",
                 city: "Oslo",
                 country: "Norway",
-                dateLabel: "20 April",
-                dayLabel: "20",
-                monthLabel: "APR",
+                ...getScenarioEventDate(17),
                 attendees: 73,
                 coverImage: getEventById("e1")?.coverImage ?? "",
                 category: "Family"

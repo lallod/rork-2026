@@ -1,4 +1,5 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { initialDemoStore, type DemoStore } from "./mock-data.js";
 
@@ -99,6 +100,20 @@ export function mutateDemoStore<T>(updater: (store: DemoStore) => T) {
   const result = updater(store);
   saveDemoStore();
   return result;
+}
+
+export function mutateDemoStoreAtomically<T>(updater: (store: DemoStore) => T) {
+  const next = cloneStore(getDemoStore());
+  const result = updater(next);
+  const temporaryPath = `${dataFilePath}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temporaryPath, JSON.stringify(next, null, 2), { encoding: "utf8", flag: "wx", flush: true });
+    renameSync(temporaryPath, dataFilePath);
+    inMemoryStore = next;
+    return result;
+  } finally {
+    rmSync(temporaryPath, { force: true });
+  }
 }
 
 export function resetDemoStore() {

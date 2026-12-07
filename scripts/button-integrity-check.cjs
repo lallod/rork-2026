@@ -1,9 +1,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
+const { linkedActionOffsets } = require("./lib/jsx-link-action.cjs");
+const { buttonFacts } = require("./lib/jsx-button-facts.cjs");
 
-const roots = ["apps/mobile", "rork-2026-main/expo"];
+const activeAppOnly = process.argv.includes("--active-app");
+const roots = activeAppOnly
+  ? ["rork-2026-main/expo"]
+  : ["apps/mobile", "rork-2026-main/expo"];
 const extensions = new Set([".ts", ".tsx"]);
-const ignoredDirectories = new Set([".expo", ".next", "dist", "node_modules"]);
+const ignoredDirectories = new Set([".expo", ".next", ".next-admin-live", "dist", "node_modules"]);
 const pressableTags = [
   "TouchableOpacity",
   "Pressable",
@@ -150,6 +155,8 @@ for (const root of roots) {
 
   for (const file of walk(root)) {
     const source = fs.readFileSync(file, "utf8");
+    const linkedActions = source.includes("asChild") ? linkedActionOffsets(source, file) : new Set();
+    const facts = buttonFacts(source, file, root);
 
     for (const tag of pressableTags) {
       const matcher = new RegExp(`<${tag}\\b`, "g");
@@ -162,6 +169,7 @@ for (const root of roots) {
         }
 
         const openingTag = source.slice(match.index, tagEnd + 1);
+        const actual = facts.get(match.index);
         if (hasEmptyAction(openingTag)) {
           failures.push({
             file,
@@ -172,7 +180,7 @@ for (const root of roots) {
           continue;
         }
 
-        if (hasOptionalAction(openingTag)) {
+        if (hasOptionalAction(openingTag) && !actual?.guaranteedAction) {
           failures.push({
             file,
             line: lineNumberForIndex(source, match.index),
@@ -192,7 +200,7 @@ for (const root of roots) {
           continue;
         }
 
-        if (hasDisabledWithoutState(openingTag, tag)) {
+        if (hasDisabledWithoutState(openingTag, tag) && !actual?.disabledStateFromRuntime) {
           failures.push({
             file,
             line: lineNumberForIndex(source, match.index),
@@ -202,7 +210,7 @@ for (const root of roots) {
           continue;
         }
 
-        if (hasAction(openingTag, tag) || isIntentionallyDisabled(openingTag)) {
+        if (hasAction(openingTag, tag) || linkedActions.has(match.index) || actual?.alwaysDisabled || isIntentionallyDisabled(openingTag)) {
           continue;
         }
 

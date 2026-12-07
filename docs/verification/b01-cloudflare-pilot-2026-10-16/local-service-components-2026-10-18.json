@@ -1,0 +1,525 @@
+{
+  "recordedAt": "2026-10-17T23:30:23.647Z",
+  "taskId": "B01",
+  "status": "LOCAL_FIELD_COMPONENTS_PASS",
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Shipping-disabled field returns unchanged original markup and action, no consent or Auth effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Settings has no grant path without approved disclosure; original fields never translate automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ten exact reference-only manual requests include provider bio, offering name and service title; controls do not nest or invoke original actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Actual service-row styles keep text/actions separated on mobile; prices and Ask remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Show original restores the route display transform while stored source stays intact",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Original comment long-press handler remains separate from the translation action",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Review-only provider response never appears as translated member content",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "edit cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "delete cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Service parent changes cancel the old field and reject the late reply despite unchanged text and row ID",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Local or synthetic eligibility changes remove all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Language changes replace displayed translations and bind the next manual request to the current target",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Even a separately granted new account cannot translate stale previous-account route fields",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Settings withdrawal uses the same runtime as every field, without an unapproved re-grant",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Unmount clears actual runtime listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Custom API data cannot be routed into the Supabase translation transport",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Shipping-disabled field returns unchanged original markup and action, no consent or Auth effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Settings has no grant path without approved disclosure; original fields never translate automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ten exact reference-only manual requests include provider bio, offering name and service title; controls do not nest or invoke original actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Actual service-row styles keep text/actions separated on mobile; prices and Ask remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Show original restores the route display transform while stored source stays intact",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Original comment long-press handler remains separate from the translation action",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Review-only provider response never appears as translated member content",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "edit cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "delete cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Service parent changes cancel the old field and reject the late reply despite unchanged text and row ID",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Local or synthetic eligibility changes remove all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Language changes replace displayed translations and bind the next manual request to the current target",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Even a separately granted new account cannot translate stale previous-account route fields",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Settings withdrawal uses the same runtime as every field, without an unapproved re-grant",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Unmount clears actual runtime listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Custom API data cannot be routed into the Supabase translation transport",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Shipping-disabled field returns unchanged original markup and action, no consent or Auth effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Settings has no grant path without approved disclosure; original fields never translate automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ten exact reference-only manual requests include provider bio, offering name and service title; controls do not nest or invoke original actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Actual service-row styles keep text/actions separated on mobile; prices and Ask remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Show original restores the route display transform while stored source stays intact",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Original comment long-press handler remains separate from the translation action",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Review-only provider response never appears as translated member content",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "edit cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "delete cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Service parent changes cancel the old field and reject the late reply despite unchanged text and row ID",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Local or synthetic eligibility changes remove all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Language changes replace displayed translations and bind the next manual request to the current target",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Even a separately granted new account cannot translate stale previous-account route fields",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Settings withdrawal uses the same runtime as every field, without an unapproved re-grant",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Unmount clears actual runtime listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Custom API data cannot be routed into the Supabase translation transport",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Shipping-disabled field returns unchanged original markup and action, no consent or Auth effects",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Settings has no grant path without approved disclosure; original fields never translate automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ten exact reference-only manual requests include provider bio, offering name and service title; controls do not nest or invoke original actions",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Actual service-row styles keep text/actions separated on mobile; prices and Ask remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Show original restores the route display transform while stored source stays intact",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Original comment long-press handler remains separate from the translation action",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Review-only provider response never appears as translated member content",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "edit cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "delete cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Service parent changes cancel the old field and reject the late reply despite unchanged text and row ID",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Local or synthetic eligibility changes remove all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Language changes replace displayed translations and bind the next manual request to the current target",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Even a separately granted new account cannot translate stale previous-account route fields",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Settings withdrawal uses the same runtime as every field, without an unapproved re-grant",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Unmount clears actual runtime listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Custom API data cannot be routed into the Supabase translation transport",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Shipping-disabled field returns unchanged original markup and action, no consent or Auth effects",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Settings has no grant path without approved disclosure; original fields never translate automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ten exact reference-only manual requests include provider bio, offering name and service title; controls do not nest or invoke original actions",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Actual service-row styles keep text/actions separated on mobile; prices and Ask remain unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Show original restores the route display transform while stored source stays intact",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Original comment long-press handler remains separate from the translation action",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Review-only provider response never appears as translated member content",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "edit cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "delete cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus cancels the old field request; late bound reply cannot replace current original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Service parent changes cancel the old field and reject the late reply despite unchanged text and row ID",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Local or synthetic eligibility changes remove all translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Language changes replace displayed translations and bind the next manual request to the current target",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Even a separately granted new account cannot translate stale previous-account route fields",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Settings withdrawal uses the same runtime as every field, without an unapproved re-grant",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Unmount clears actual runtime listeners",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Custom API data cannot be routed into the Supabase translation transport",
+      "status": "PASS"
+    }
+  ],
+  "passedChecks": 90,
+  "pageErrors": [],
+  "externalRequests": [],
+  "snapshotsDirectory": "tmp/b01-service-fields-2026-10-18",
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-fields.tsx",
+      "sha256": "1a4a78e9579bdb754640209d555079bd77f4ac49e9e4867bb95ebdd17b3f9124"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "4cb1b90342de4b4aef9a0272e2519898ea2eab97d30de0d5123bc921f4eef2c9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "aab473193fbd6435d9e4dbeb50ab84d98e1cc779cdf8ed55edde2b9e3125e82e"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "579ec97d7c35babb722b1d8a945c4e738dac5c9210fd99f57b24f1c51989f460"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "82edac612e44a6d03fdbb390d951a2c72b8ca3bad6ad669c2763d8684dcdc1ef"
+    },
+    {
+      "path": "rork-2026-main/expo/components/LocalizedText.tsx",
+      "sha256": "94b256a385a22ba85144f81c3a953e20f1457d2b9b6b53af17343f98e5425441"
+    },
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "048f08f47f6ab4a1112d1e796493e4e44f403dd9957e6062064c4d4fcb58c2c1"
+    }
+  ],
+  "testSha256": "4a246097da1bc6f4d0f2da0ee86ed94c38eecf1035e621efb71f6766a616ad15",
+  "serverClosed": true,
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual RN-web field/settings/controls and runtime plus extracted service-row styles, mobile Chromium/WebKit, synthetic Auth/AppState/navigation/server ports. Not full mounted routes or physical devices.",
+    "The fixture grants a clearly synthetic notice outside Settings and supplies a hypothetical approved envelope. The actual gateway still returns no translated member text.",
+    "No product flag change, provider request, real account/data, final privacy notice, hosted acceptance or activation."
+  ]
+}

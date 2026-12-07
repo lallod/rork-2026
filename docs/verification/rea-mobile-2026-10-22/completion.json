@@ -1,0 +1,188 @@
+{
+  "date": "2026-10-22",
+  "taskIds": ["A01", "B01", "B02", "B03", "B04", "B06", "C04"],
+  "scope": "Owner-requested REA review, package 2: active mobile JavaScript/TypeScript source mapping and candidate triage",
+  "status": "STATIC_PASS_DELIVERED_WITH_EXPLICIT_LIMITS",
+  "plan": "PLAN.md#rea-review",
+  "sourceEvidence": "docs/verification/rea-mobile-2026-10-22/source.json",
+  "analysisEvidence": "docs/verification/rea-mobile-2026-10-22/analysis.json",
+  "routeEvidence": "docs/verification/rea-mobile-2026-10-22/route-map.json",
+  "sourceIdentity": {
+    "selectedFiles": 404,
+    "parsedCodeFiles": 401,
+    "sourceFingerprint": "4ff7b51ff78404b46484a0eeb8ad7f05ce4c49cab23a68d949e13688f0b28530",
+    "previousCandidateSourceCount": 475,
+    "previousCandidateChangedFiles": [],
+    "previousCandidateMissingFiles": [],
+    "analysisInputChangedFilesAfterReview": [],
+    "candidateRebuilt": false,
+    "publishedBetaChanged": false,
+    "android35Changed": false
+  },
+  "toolExecution": {
+    "version": "rea-agents 6.7.0",
+    "nodeVersion": "24.19.0",
+    "exitCode": 0,
+    "parseFailures": 0,
+    "skippedJavaScriptFiles": 0,
+    "extractedFacts": 8745,
+    "factsAreNotDefects": true,
+    "graphNodes": 6963,
+    "graphEdges": 8925,
+    "semanticStatus": "partial",
+    "semanticTruncated": true,
+    "semanticNodeLimit": 100000,
+    "semanticUnknownLimit": 10000,
+    "semanticNodeLimitPerFile": 5000,
+    "semanticUnknownLimitPerFile": 500,
+    "rawOutputPath": ".local/state/analysis-tools/mobile-20261022/rea.json",
+    "rawOutputBytes": 202220116,
+    "rawOutputSha256": "194b306a720ef8a664c1d88459ec2ea83616d9e323f0d78da4c7e11909d296fa",
+    "limits": [
+      "REA does not resolve the Expo @/ alias as an application-local module. The TypeScript AST supplement resolves it separately.",
+      "Deep call/data-flow coverage is partial. Retained unknowns and omitted occurrence counts remain in the analysis evidence; they are neither automatically defects nor accepted flows.",
+      "No claim that all 616 handler attributes have been traced through state, API, server authorization and rendered result.",
+      "The generic electron-main classification of a package entry is not evidence that the mobile application is an Electron application."
+    ]
+  },
+  "staticCoverage": {
+    "routeEntries": 55,
+    "normalBrowserRouteEntries": 53,
+    "frameworkSpecialRoutes": ["/+native-intent", "/+not-found"],
+    "sideGroups": 22,
+    "unmappedRoutes": 0,
+    "importReferences": 2711,
+    "unresolvedLocalImportCandidates": 0,
+    "controlHandlerAttributes": 616,
+    "navigationReferences": 203,
+    "staticNavigationTargetsFound": 190,
+    "dynamicNavigationCandidatesReviewed": 13,
+    "backendMethodLiteralMatches": 309,
+    "backendMethodCountIsNotEndpointCount": true,
+    "emptyHandlerCandidates": 1,
+    "boundary": "Module-level reachability and source-level target review, not per-control runtime acceptance. Platform candidates are not proof of platform selection. Existing S01-S22 runtime evidence retains its original limits."
+  },
+  "confirmedFinding": {
+    "taskIds": ["A01", "B01"],
+    "severity": "test-coverage-gap",
+    "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+    "description": "The delivered /incoming-likes route was absent from the active browser smoke inventory.",
+    "before": {
+      "command": "node scripts/route-integrity-check.cjs --active-app",
+      "exitCode": 1,
+      "message": "active route /incoming-likes is missing from the browser smoke inventory"
+    },
+    "fix": "Added /incoming-likes after /swipe-filters in the existing smoke inventory. No runtime application code was changed.",
+    "preExistingChangePreserved": "The existing body.innerText change in the same file was not reverted or attributed to this review.",
+    "after": {
+      "command": "node scripts/route-integrity-check.cjs --active-app",
+      "exitCode": 0,
+      "staticRouteReferences": 180,
+      "browserInventoryEntries": 53,
+      "browserInteractionsExecuted": false
+    },
+    "resultingTestFileSha256": "ff344888b4d7c98b2d3b01ba723cb388363990917be0bdd808159cde59d12921",
+    "affectedPriorEvidence": "Only the smoke inventory completeness claim was incomplete after the 20 October incoming-likes addition. Existing member-flow, candidate and Android evidence is not invalidated."
+  },
+  "dynamicNavigationTriage": [
+    {
+      "file": "app/(tabs)/messages/chat.tsx",
+      "line": 878,
+      "result": "Source target confirmed: chatDraftRoute validates the stored scope and uses buildChatRoute with the fixed /messages/chat destination. Existing account/draft guards remain."
+    },
+    {
+      "file": "app/auth.tsx",
+      "line": 218,
+      "result": "Source alternatives are existing /legal-consent, / and /onboarding-profile routes."
+    },
+    {
+      "file": "app/chat-detail.tsx",
+      "line": 29,
+      "result": "Compatibility redirect normalizes the incoming parameters and uses buildChatRoute. Not an unused duplicate."
+    },
+    {
+      "file": "app/legal-consent.tsx",
+      "line": 54,
+      "result": "Source alternatives are existing / and /onboarding-profile routes."
+    },
+    {
+      "file": "app/service-profile.tsx",
+      "line": 572,
+      "result": "mapPath uses the fixed /service-map path with an encoded providerId and source=profile. The web branch uses the same in-app path."
+    },
+    {
+      "file": "app/settings-detail.tsx",
+      "line": 2159,
+      "result": "The policy link uses the fixed public-document map and validated HTTPS origin helper. Remote availability was not retested."
+    },
+    {
+      "file": "components/AppBottomNav.tsx",
+      "line": 151,
+      "result": "NAV_ITEMS supplies five existing destinations: /, /swipe, /messages, /notifications and /profile."
+    },
+    {
+      "file": "components/ChatDraftLibrary.tsx",
+      "line": 50,
+      "result": "chatDraftNavigation validates stored scope and recipient binding before returning the fixed chat route; current-account checks remain."
+    },
+    {
+      "file": "components/NativeReleaseNotice.tsx",
+      "line": 101,
+      "result": "accountDestination is one of /auth, /legal-consent and /profile/settings."
+    },
+    {
+      "file": "components/PublicDocumentLinks.tsx",
+      "line": 34,
+      "result": "getPublicDocumentUrl uses the fixed public-document map and validated HTTPS origin. Remote availability was not retested."
+    },
+    {
+      "file": "lib/routing/chat.ts",
+      "lines": [12, 15],
+      "result": "Both push and replace receive buildChatRoute output. Parameters are URL encoded and cannot replace the fixed /messages/chat pathname."
+    },
+    {
+      "file": "lib/routing/navigation.ts",
+      "line": 5,
+      "result": "Fallback defaults to /. Current direct callers, HeaderBackButton fallback props and profile source mapping use existing named routes."
+    }
+  ],
+  "emptyHandlerTriage": {
+    "file": "app/onboarding-profile.tsx",
+    "line": 1077,
+    "event": "onChangeText",
+    "result": "The field is explicitly disabled because display name is locked. The empty handler is intentional, not a non-working editable field."
+  },
+  "verification": [
+    {
+      "check": "Active app TypeScript no-emit check with incremental disabled",
+      "exitCode": 0
+    },
+    {
+      "check": "Both analysis helper syntax checks",
+      "exitCode": 0
+    },
+    {
+      "check": "14 allowlist cases plus compact-coverage count, omission, immutability and idempotence assertions",
+      "exitCode": 0
+    },
+    {
+      "check": "All 404 selected source hashes and all 475 previous-candidate source hashes remain unchanged",
+      "result": "PASS"
+    },
+    {
+      "check": "Active route-integrity check after the inventory correction",
+      "exitCode": 0
+    }
+  ],
+  "notPerformed": [
+    "New screenshots or a full browser smoke run: runtime product sources are unchanged and no new visual defect was reproduced.",
+    "Execution of every control, dynamic call, modal, empty/error state or full UI-to-server chain.",
+    "APK/native binary analysis or physical iPhone/Android acceptance.",
+    "Server/RLS authorization, fresh dependency or comprehensive secrets review: subsequent packages in the same plan.",
+    "Admin or database analysis, account access, staging data mutation, file/data deletion or production changes.",
+    "Commit, push, publishing, purchases, new accounts or provider security changes."
+  ],
+  "next": "REA package 3: targeted security and data-boundary review under the existing A02-A06/B04-B06/C04 criteria. Preserve delivered evidence and the existing B01 physical/network/cache limitations.",
+  "milestoneAchieved": false,
+  "wholeApplicationAccepted": false
+}

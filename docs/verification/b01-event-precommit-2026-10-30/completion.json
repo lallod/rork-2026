@@ -1,0 +1,230 @@
+{
+  "at": "2026-10-30T22:20:03.578Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_PRECOMMIT_WARM_RETRY",
+  "androidBuild": 74,
+  "environment": "Existing Android API 36 emulator and existing ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "fe03f63ba234a4724384641b6c7e88844e91ece12adf40665a5655a262f6a2aa",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [],
+  "nativeChecks": [
+    {
+      "name": "Actual native insert observed at one bounded member FK gate and only that request cancelled before commit",
+      "result": "PASS",
+      "evidence": [
+        "precommit-cut.json"
+      ]
+    },
+    {
+      "name": "No event, media asset or storage object persists after interruption",
+      "result": "PASS",
+      "evidence": [
+        "database-after-cut.json"
+      ]
+    },
+    {
+      "name": "Warm form retains title, description, city, category, date, time and capacity with an honest uncertain-result alert",
+      "result": "PASS",
+      "evidence": [
+        "ui/interrupted-alert.json",
+        "ui/draft-fields-before.json",
+        "draft-fields-after.json",
+        "draft-schedule-after.json",
+        "screenshots/draft-fields-after.png"
+      ]
+    },
+    {
+      "name": "Restored network does not automatically resubmit during the measured observation window",
+      "result": "PASS",
+      "evidence": [
+        "database-restored-no-auto.json",
+        "precommit-retry.json"
+      ]
+    },
+    {
+      "name": "One explicit native retry creates exactly one pending event with all retained values",
+      "result": "PASS",
+      "evidence": [
+        "precommit-retry.json",
+        "database-created.json",
+        "ui/created-detail.json"
+      ]
+    },
+    {
+      "name": "Owner list reopens the same event; ordinary app removal leaves no active test listing",
+      "result": "PASS",
+      "evidence": [
+        "ui/own-events.json",
+        "reopened-detail.json",
+        "ui/after-removal.json",
+        "database-after.json"
+      ]
+    },
+    {
+      "name": "Installed APK, app sources, member session, scoped unrelated data and device/network settings are preserved",
+      "result": "PASS",
+      "evidence": [
+        "baseline.json",
+        "final-device.json",
+        "relay-final.json",
+        "database-after.json",
+        "screenshots/final-feed.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-30T22:05:14.058Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/74-before.png",
+      "sha256": "2160326085bb1d01b8ea098b898cb84704cff7f68042c1a17bdd98d609e0d07e"
+    },
+    {
+      "at": "2026-10-30T22:17:01.570Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/after-removal.png",
+      "sha256": "ea586ccc78b12a0d12ab92a2a480291e4302c9bf8c307096d0af80b4438c0126"
+    },
+    {
+      "at": "2026-10-30T22:13:44.413Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/created-detail.png",
+      "sha256": "99886c531a27111da7716afeadf4fd2e4ed6fb43d0463e4173407573ae8878eb"
+    },
+    {
+      "at": "2026-10-30T22:12:25.246Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/draft-fields-after.png",
+      "sha256": "0fb12e142de5baea906044aa49166156ad1f5a2a6ece2c0edb50d095fee3c28d"
+    },
+    {
+      "at": "2026-10-30T22:08:37.879Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/draft-fields-before.png",
+      "sha256": "6cd6fca20f4628a89c69e6c4d5f214474404a8efeae07823ba20cdf0328012c9"
+    },
+    {
+      "at": "2026-10-30T22:12:09.314Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/draft-schedule-after.png",
+      "sha256": "c491a178752fe9073d792159835a8b8f495b10792771f291f4f1a3053c655a31"
+    },
+    {
+      "at": "2026-10-30T22:10:43.595Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/draft-schedule-before.png",
+      "sha256": "d9d73356b666ce0d872a6d4b08bc025223a58bdf17b675c29be5daf6841a92a3"
+    },
+    {
+      "at": "2026-10-30T22:17:33.076Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/final-feed.png",
+      "sha256": "9d5e38e0e0fc8a6adb2cf129ec55a5e69a9b86c35f9d2891888e8f5cb820dcc6"
+    },
+    {
+      "at": "2026-10-30T22:06:44.051Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/form-initial.png",
+      "sha256": "8dc18517c69ad4f70bd303c881d0b787bc4e336a3889217700dc0c120f5507c0"
+    },
+    {
+      "at": "2026-10-30T22:11:22.498Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/interrupted-alert.png",
+      "sha256": "7a05a8cee8fac164b6808eae17d2d92688ccc9ad307a4ae01a275c6e9662ca74"
+    },
+    {
+      "at": "2026-10-30T22:14:50.884Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/own-events.png",
+      "sha256": "b1a5bd4b06dc38e451c85f204dc50f178b2b00b3b960246ee0e43e98a0b0fba2"
+    },
+    {
+      "at": "2026-10-30T22:15:23.800Z",
+      "screenshot": "docs/verification/b01-event-precommit-2026-10-30/screenshots/reopened-detail.png",
+      "sha256": "01f7b7b7a59da628dc250bce81cf08ae4f3636e8859ac39fe2a800f0f8776337"
+    }
+  ],
+  "eventId": "f336e2ba-1499-47d8-b1b7-851a6656d1fb",
+  "fault": {
+    "actualNativeWrite": true,
+    "cancelledBeforeCommit": true,
+    "cancelledRequestPid": 1652761,
+    "oneExistingProfileRowGate": true,
+    "rowLockRolledBack": true,
+    "noApplicationTableWritesByTestHarness": true,
+    "encryptedConnectionsInterrupted": true,
+    "tlsTerminated": false,
+    "payloadsLogged": false,
+    "loopbackOnly": true,
+    "stagingAuthorityOnly": true,
+    "method": "Bounded FOR UPDATE on only member A profile; observe its blocked native event insert, cancel exactly that blocked request, interrupt TLS relay and always roll back the gate transaction. This is controlled precommit cancellation, not proof of every network race."
+  },
+  "restoredWithoutAutomaticWriteSeconds": 60.484,
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "createdEvents": 1,
+    "softDeletedEvents": 1,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 0,
+    "newStorageObjects": 0,
+    "retainedHistory": "One clearly marked pending soft-deleted event. Never approved or publicly released."
+  },
+  "preservation": {
+    "otherEventsUnchanged": 10,
+    "scopedOtherDataFingerprintsUnchanged": true,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "policiesAndTriggersUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "appCodeChanged": false,
+    "backendOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "previousLocalChecks": {
+    "evidence": "docs/verification/b01-event-capacity-2026-10-30/checks/results.json",
+    "distinctChecks": 373,
+    "typecheck": true,
+    "rerunThisTurn": false,
+    "basis": "All 482 app source files and installed Android 74 APK match the already verified candidate."
+  },
+  "visualReview": {
+    "retainedCategorySelected": "Cultural nights",
+    "finalFeedShowsMemberSessionAndLoadedContent": true
+  },
+  "limits": [
+    "Warm form recovery only; app process was not stopped while this draft was pending.",
+    "Durable live draft recovery and same-ID retry from a new form after process death remain unproven.",
+    "No image was selected; interrupted media upload is not covered.",
+    "Approved real attendee/host workflows, unsupported persisted host check-in/waitlist, simultaneous native clients and remaining S14 criteria are not closed.",
+    "No physical iOS/Android test, production release or whole-app readiness claim."
+  ],
+  "finalDevice": {
+    "at": "2026-10-30T22:20:01.364Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-30T22:20:01.861Z",
+      "pid": "10654",
+      "focus": [
+        "  mCurrentFocus=Window{6dea512 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "proxy": "null",
+    "proxyHost": "",
+    "proxyPort": "0",
+    "reverse": "",
+    "emulatorLeftOpen": true
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

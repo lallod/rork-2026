@@ -1,9 +1,14 @@
 const { spawnSync } = require("node:child_process");
+const { mkdirSync } = require("node:fs");
+const { join } = require("node:path");
 
 const maxAttempts = 3;
-const retryExitCodes = new Set([134, 2147483651]);
+const retryExitCodes = new Set([134, 2147483651, 3221226505]);
 const defaultHeapOption = "--max-old-space-size=4096";
 const defaultSemiSpaceOption = "--max-semi-space-size=128";
+const localTmpDir = join(__dirname, "..", ".tmp");
+const localMetroCacheDir = join(localTmpDir, "metro-cache");
+mkdirSync(localMetroCacheDir, { recursive: true });
 
 function withExpoMemoryOptions(value) {
   const existing = value?.trim() ?? "";
@@ -23,8 +28,13 @@ function withExpoMemoryOptions(value) {
 for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
   const env = {
     ...process.env,
-    EXPO_PUBLIC_ALLOW_DEMO_ACCESS: "true",
+    EXPO_PUBLIC_ALLOW_DEMO_ACCESS: process.env.RORK_WEB_SMOKE_ALLOW_DEMO_ACCESS ?? "false",
+    EXPO_PUBLIC_ENABLE_E2E_AUTH: process.env.RORK_WEB_SMOKE_ENABLE_E2E_AUTH ?? "false",
+    ...(process.env.RORK_WEB_SMOKE_REQUIRE_AUTH ? { EXPO_PUBLIC_REQUIRE_AUTH: process.env.RORK_WEB_SMOKE_REQUIRE_AUTH } : {}),
     NODE_OPTIONS: withExpoMemoryOptions(process.env.NODE_OPTIONS),
+    TEMP: localTmpDir,
+    TMP: localTmpDir,
+    METRO_CACHE: localMetroCacheDir,
   };
   const args = ["expo", "export", "--platform", "web", "--max-workers", "1"];
   if (attempt === 1) {

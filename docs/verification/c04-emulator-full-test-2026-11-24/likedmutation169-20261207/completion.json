@@ -1,0 +1,138 @@
+{
+  "at": "2026-12-07T12:56:50.682Z",
+  "status": "PASS_SCOPED_N160_LIKED_LATE_MUTATION",
+  "caseId": "N160",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 169,
+  "candidateAfter": 170,
+  "scope": "Uncovered late Liked page mutation. Prepare21 own private approved liked posts; open initial page20 in native app, then reject exact first post remotely. Its cached preview must disappear and subsequent paging must reach all remaining20 including original item21 without duplicates. EN/light; last detail/return, exact cleanup and protected-state comparison.",
+  "diagnosis": {
+    "caseId": "N160",
+    "at": "2026-12-07T12:47:36.785Z",
+    "result": "REPRODUCED",
+    "candidate": 169,
+    "cause": "The profile continues from cached row count after an earlier visible row disappears; visible-offset paging skips the old boundary row and reports end with19 of20 eligible posts.",
+    "affectedEvidence": "N159 initially filtered pages remain correct; N157/N158 shared profile pagination callback needs targeted regression checks for prefix replacement and retry. Cached access removal remains intact.",
+    "productFiles": [
+      "app/(tabs)/profile/index.tsx"
+    ],
+    "correctionStartedAt": "2026-12-07T12:47:36.786Z",
+    "correctionLimitMinutes": 35,
+    "approach": "Request the currently visible prefix plus one page from offset0 and replace it atomically after success. Preserve failure/retry and account/attempt guards; do not merge stale rows back in.",
+    "nativeFailure": "before169-walk.json",
+    "readback": "failed-readback.json"
+  },
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N160",
+    "candidateBefore": 169,
+    "candidateAfter": 170,
+    "language": "en",
+    "theme": "light",
+    "reproducedSkippedBoundaryPost": true,
+    "lateRejectedPostHidden": true,
+    "remainingEligibleRowsReachedExactlyOnce": 20,
+    "correctEnd": true,
+    "lastItemDetailAndReturn": true,
+    "sameProcessDuringLateMutation": true,
+    "originalSessionPreserved": true,
+    "remainingFixtureRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "counting": "One case, two native executions:169 skipped eligible item21;170 aftertest retrieves all20 remaining eligible posts. Warm page, remote mutation, hiding, pagination, detail and cleanup are subphases. Not full simultaneous two-client, language/theme or S07 acceptance."
+  },
+  "resultAnalysis": "Android169 correctly hid a newly rejected first post but skipped eligible item21 at the subsequent page boundary, falsely reporting all loaded with19 of20 remaining posts. One profile file now refreshes the expanded prefix from offset0 and replaces successful results coherently; failure retains current progress and existing explicit retry/account/attempt guards remain.42 targeted checks, typecheck and lint pass. Signed Android170 preserves original A data/session. The same native EN/light late-mutation sequence loads the first page before exact remote rejection, hides the first row, reaches all20 remaining rows exactly once in order and shows the correct end. Last full detail/return pass.21 private posts/likes are removed; final restart shows empty Liked and own grid. All120 protected tables and all auth-field fingerprints are identical.",
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx"
+  ],
+  "tests": {
+    "at": "2026-12-07T12:49:08.725Z",
+    "result": "PASS_SCOPED",
+    "integratedLateMutation": 7,
+    "profilePagingAndRetry": 17,
+    "filteredDataPaging": 8,
+    "existingLikedFeed": 10,
+    "total": 42,
+    "typecheck": {
+      "command": "pnpm exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "pnpm exec eslint app/(tabs)/profile/index.tsx",
+      "exitCode": 0
+    },
+    "productFiles": [
+      "app/(tabs)/profile/index.tsx"
+    ],
+    "boundary": "Targeted source/integrated callback-data tests, not native or full two-client acceptance. Former offset-specific callback assertions updated for coherent prefix refresh; seven actual late-mutation scenarios fail before and pass after."
+  },
+  "fixture": {
+    "privatePostCount": 21,
+    "ordinaryLikeCount": 21,
+    "lateRejectedPostCount": 1,
+    "remainingEligiblePostCount": 20,
+    "remainingFixtureRows": 0,
+    "memberBVisibleRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One case with two native executions:169 reproduced skipped boundary and170 aftertest. Warm page, remote mutation, hiding, pagination, detail and cleanup are subphases, not extra cases or whole variants.",
+    "21 own private neutral posts/likes use the existing fixture procedure. The exact first post is rejected only after the native initial page is visible; restored before170 setup and rejected again after its warm page. No publication/moderator UI or simultaneous two-client acceptance. No public content, messages, new accounts/admins, provider/security changes, auth rewrite or deployment.",
+    "N157 stable ordinary pagination, N158 error/retry and N159 initially filtered windows retain their earlier bounded native evidence. The shared profile callback changes only paging reconciliation; affected retry, duplicate handling, account departure/deferred updates and integrated late-mutation scenarios receive targeted checks. Seven new integrated cases fail on169 source and pass after correction.",
+    "Source tests also cover late deletion/unlike/denial, a new leading like, removal of all likes and retry with changed source. They are not native acceptance of those additional remote actions. Other AI availability/racing mutations/account switching/member types/languages/themes/assistive criteria remain open.",
+    "A successful expanded-prefix read replaces stale rows; failure retains the previous prefix. Existing API batching/access filters are unchanged. No large-dataset/physical-performance or database snapshot-isolation acceptance is claimed.",
+    "The aftertest collector allows two additional read-only snapshots for a newly fetched private row to receive its access lease before declaring missing coverage. It does not restart, change tabs, refresh or mutate data. Earlier failed169 walk is preserved separately.",
+    "N26 and N07/N38/N43 retain their prerequisites. Fulltest/M1/M2/M3/publication remain incomplete."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/source-binding.json",
+    "before": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/before169-walk.json",
+    "beforeReadback": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/failed-readback.json",
+    "beforeHiding": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/hidden169.json",
+    "afterHiding": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/hidden170.json",
+    "aftertest": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/after170-walk.json",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/recovered-readback.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/final.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/visual-review.json",
+    "bundle": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/android170/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/likedmutation169-20261207/android170/installation.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T12:43:58.278Z",
+    "endedAt": "2026-12-07T12:56:50.682Z",
+    "activeMinutes": 15,
+    "preparationReviewMinutes": 2,
+    "totalBefore": 634,
+    "totalAfter": 649,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T12:47:36.786Z",
+    "correctionMinutes": 10,
+    "correctionLimitMinutes": 35,
+    "method": "Elapsed fixture/test/fix/build/evidence work plus two initial plan/source review minutes. One case with169 failure and170 aftertest."
+  },
+  "planCheck": {
+    "at": "2026-12-07T12:57:03.554Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1553,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

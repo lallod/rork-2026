@@ -1,0 +1,292 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-25T23:15:21.885Z",
+  "localDate": "2026-10-26",
+  "milestone": "M1",
+  "wholeTaskComplete": false,
+  "result": "PASS_NATIVE_VOICE_INTERRUPTION_RECOVERY_AND_LAYOUT",
+  "stagingProject": "jajzwkfwuoxkvisvznet",
+  "reproducedDefects": [
+    {
+      "candidate": 44,
+      "issue": "The audio file and media metadata were committed, but the interrupted recording had not yet entered the encrypted outbox. Actual UI Retry produced no message.",
+      "evidence": [
+        "before44/voice-metadata-loss.json",
+        "before44/observation-1.json",
+        "before44-source-replay.json"
+      ]
+    },
+    {
+      "candidate": 45,
+      "issue": "The flex voice label collapsed in a shrink-wrapped row, producing a tall bubble with hidden duration.",
+      "evidence": [
+        "screenshots/after45-send-retry-settled.png",
+        "r2/before45-source-replay.json"
+      ]
+    }
+  ],
+  "delivered": [
+    "Create and persist the stable audio/file identity in the existing encrypted outbox before upload.",
+    "Reuse the same private object and media asset when actual native Retry follows metadata-commit/network loss.",
+    "Recover the same attachment after a native send RPC reached staging and the emulator disconnected before message commit.",
+    "Retain foreground/account guards and serialize recorder, picker, send and outbox recovery.",
+    "Render both recovered voice rows with visible labels and durations in Android 46; no transport changes from Android 45.",
+    "Preserve the ordinary member session and exact message/file identities across the data-preserving upgrade and conversation reentry."
+  ],
+  "nativeEvidence": [
+    "after45/voice-metadata-loss.json",
+    "after45/voice-metadata-retry.json",
+    "after45/voice-send-loss.json",
+    "after45/voice-send-interruption-retry.json",
+    "after45/observation-2.json"
+  ],
+  "sendCutInterpretation": "The native RPC was observed at the pair gate, but the second message was not committed during the offline period. This is a real send interruption, not evidence of a lost acknowledgement after message commit.",
+  "actualNativeMessages": [
+    {
+      "id": "fa570346-2f83-408b-8d72-fd8c5e86d1b0",
+      "client_message_id": "e8daeae2-88a3-44e1-ba33-7e8e4caade2a",
+      "message_type": "voice",
+      "media_asset_id": "5ac316f1-1431-4d4f-87e0-42951689009e",
+      "created_at": "2026-10-25T22:43:14.168Z"
+    },
+    {
+      "id": "34aa8f20-8fbe-4737-bbeb-53941dfdf794",
+      "client_message_id": "aebb2743-54cf-4333-a42e-86fbbc35d0f1",
+      "message_type": "voice",
+      "media_asset_id": "7f16b1d4-d137-47f6-b302-eec549f96ef8",
+      "created_at": "2026-10-25T22:55:20.950Z"
+    }
+  ],
+  "actualAudioAssets": [
+    {
+      "id": "5ac316f1-1431-4d4f-87e0-42951689009e",
+      "storage_path": "c2741ba3-9008-4a59-8e74-8c493faf8521/outbox-voice-5ac316f1-1431-4d4f-87e0-42951689009e.m4a",
+      "byte_size": "243946",
+      "created_at": "2026-10-25T22:40:51.932Z"
+    },
+    {
+      "id": "7f16b1d4-d137-47f6-b302-eec549f96ef8",
+      "storage_path": "c2741ba3-9008-4a59-8e74-8c493faf8521/outbox-voice-7f16b1d4-d137-47f6-b302-eec549f96ef8.m4a",
+      "byte_size": "300203",
+      "created_at": "2026-10-25T22:49:58.313Z"
+    }
+  ],
+  "actualStorageObjects": [
+    {
+      "id": "5688695f-43a1-4b20-971f-02b616a25345",
+      "name": "c2741ba3-9008-4a59-8e74-8c493faf8521/outbox-voice-5ac316f1-1431-4d4f-87e0-42951689009e.m4a",
+      "created_at": "2026-10-25T22:40:51.477Z"
+    },
+    {
+      "id": "f1d34b62-788a-47e4-8b6a-a8a7f811b7f7",
+      "name": "c2741ba3-9008-4a59-8e74-8c493faf8521/outbox-voice-7f16b1d4-d137-47f6-b302-eec549f96ef8.m4a",
+      "created_at": "2026-10-25T22:49:58.153Z"
+    }
+  ],
+  "localChecks": {
+    "transportGroups": [
+      {
+        "name": "chat-image-account-safety",
+        "exitCode": 0,
+        "passed": 61,
+        "checks": 61
+      },
+      {
+        "name": "native-media-lifecycle",
+        "exitCode": 0,
+        "passed": 75,
+        "checks": 75
+      },
+      {
+        "name": "chat-voice-text-safety",
+        "exitCode": 0,
+        "passed": 43,
+        "checks": 43
+      },
+      {
+        "name": "message-send-acknowledgement",
+        "exitCode": 0,
+        "passed": 157,
+        "checks": 157
+      },
+      {
+        "name": "message-send-foreground",
+        "exitCode": 0,
+        "passed": 46,
+        "checks": 46
+      },
+      {
+        "name": "chat-send-finalization",
+        "exitCode": 0,
+        "passed": 29,
+        "checks": 29
+      },
+      {
+        "name": "chat-outbox-draft-recovery",
+        "exitCode": 0,
+        "passed": 36,
+        "checks": 36
+      },
+      {
+        "name": "chat-share-context-recovery",
+        "exitCode": 0,
+        "passed": 36,
+        "checks": 36
+      },
+      {
+        "name": "chat-access-recovery",
+        "exitCode": 0,
+        "passed": 17
+      },
+      {
+        "name": "message-outbox-recovery",
+        "exitCode": 0
+      },
+      {
+        "name": "composer-image-upload-recovery",
+        "exitCode": 0,
+        "passed": 55,
+        "checks": 55
+      },
+      {
+        "name": "message-voice-upload-recovery",
+        "exitCode": 0,
+        "passed": 60,
+        "checks": 60
+      },
+      {
+        "name": "message-image-upload-recovery",
+        "exitCode": 0,
+        "passed": 47,
+        "checks": 47
+      },
+      {
+        "name": "implementation-integrity",
+        "exitCode": 0
+      },
+      {
+        "name": "types",
+        "exitCode": 0
+      },
+      {
+        "name": "lint",
+        "exitCode": 0
+      }
+    ],
+    "finalLayoutGroups": [
+      {
+        "name": "message-voice-upload-recovery",
+        "exitCode": 0,
+        "passed": 61,
+        "checks": 61
+      },
+      {
+        "name": "message-image-upload-recovery",
+        "exitCode": 0,
+        "passed": 47,
+        "checks": 47
+      },
+      {
+        "name": "chat-voice-text-safety",
+        "exitCode": 0,
+        "passed": 43,
+        "checks": 43
+      },
+      {
+        "name": "implementation-integrity",
+        "exitCode": 0
+      },
+      {
+        "name": "types",
+        "exitCode": 0
+      },
+      {
+        "name": "lint",
+        "exitCode": 0
+      }
+    ],
+    "nativeIsNotProvenByUnitTests": true
+  },
+  "visualInspection": {
+    "platform": "Android API 36 emulator",
+    "installedVersion": 46,
+    "screenshot": "docs/verification/b01-native-voice-2026-10-25/screenshots/after46-voice-layout.png",
+    "observed": [
+      "Both voice labels and durations are legible.",
+      "No giant vertical voice bubble.",
+      "Both sent rows fit above the composer without overlap."
+    ],
+    "transportSourceUnchangedFrom45": true,
+    "onlyStylePropertiesAdded": [
+      "voiceAttachment.width=240",
+      "voiceLabel.minWidth=0"
+    ],
+    "screenshots": [
+      {
+        "path": "docs/verification/b01-native-voice-2026-10-25/screenshots/after45-send-retry-settled.png",
+        "sha256": "b1b06ddac3168f3d8fec51a721ed1d90fad06c514c492a00320c8eceea4adce0",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "path": "docs/verification/b01-native-voice-2026-10-25/screenshots/after46-feed.png",
+        "sha256": "0d1f23977ff107df961cd0bac4a3d8137d81e7f22d6f195bb8a34a98634fc292",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "path": "docs/verification/b01-native-voice-2026-10-25/screenshots/after46-messages.png",
+        "sha256": "6b0ba57a558f147ac54fd5f9cf3b91f5351c5b1b9b6012bd888a52a72ce948ed",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "path": "docs/verification/b01-native-voice-2026-10-25/screenshots/after46-voice-layout.png",
+        "sha256": "db0bc79f143b6164dc20c3a198b024e2df1b4c3f7f7048681f316664104ff180",
+        "width": 1080,
+        "height": 2400
+      },
+      {
+        "path": "docs/verification/b01-native-voice-2026-10-25/screenshots/after46-final-feed.png",
+        "sha256": "7afaccba38a9ad2c67a52e1afc59320741a4e097d6a6a6824f64b7e242c41bf7",
+        "width": 1080,
+        "height": 2400
+      }
+    ]
+  },
+  "finalCandidate": {
+    "apk": "tmp/b01-voice46-20261025.apk",
+    "sha256": "a67db85567ae1261ea5eab5db5f4e6517f370d5508f79774053d9bc286bf8308",
+    "version": 46,
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "sourceFiles": 476,
+    "dataPreservingUpgrade": true
+  },
+  "cleanup": {
+    "before44": "before44/final.json",
+    "after45And46": "after45/final.json",
+    "restoredTables": 117,
+    "changedTables": [],
+    "adminCount": 1,
+    "profilesAndSecurityPreserved": true,
+    "matchEndedAgain": true,
+    "neutralRecordingsRemoved": 2
+  },
+  "boundaries": {
+    "hostMicrophoneDisabled": true,
+    "cameraDisabled": true,
+    "silentRecordingsOnly": true,
+    "productionChanged": false,
+    "providerSecurityChanged": false,
+    "emailsSent": false,
+    "purchases": false,
+    "published": false,
+    "emulatorLeftOpenAndSignedIn": true
+  },
+  "remainingAcceptance": [
+    "Native lost acknowledgement after voice message commit was not demonstrated in this run.",
+    "Interruption during recording or during the byte transfer is not covered by the metadata/send boundary tests.",
+    "Physical microphone/audio quality, iOS, and remaining B01 auth/cache/map/member flows remain open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

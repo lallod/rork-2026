@@ -1,0 +1,117 @@
+{
+  "format": 1,
+  "taskIds": [
+    "C04"
+  ],
+  "startedAt": "2026-11-23T01:36:15.596Z",
+  "completedAt": "2026-11-23T01:37:47.112Z",
+  "result": "PASS_ACCOUNT_B_HOSTED_GOOGLE_RETURN_PROFILE_RELOAD_AND_NORMAL_LOGOUT",
+  "preview": "https://8710d567.kurdlove-beta.pages.dev",
+  "baseCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "deliveryOverlay": "Declared favicon Content-Type-only _headers correction",
+  "existingAccount": "B",
+  "ordinaryGoogleAccountSelected": "peshawa.halabjayi@gmail.com",
+  "visibleProfile": {
+    "username": "halabjayi.peshawa",
+    "name": "Halabjayi Peshawa",
+    "label": "STAGING TEST B. Fictional adult profile for app testing only."
+  },
+  "checks": [
+    {
+      "name": "google-return",
+      "passed": true
+    },
+    {
+      "name": "own-profile-account-separation",
+      "passed": true
+    },
+    {
+      "name": "authenticated-reload",
+      "passed": true
+    },
+    {
+      "name": "normal-logout",
+      "passed": true
+    },
+    {
+      "name": "post-logout-profile-guard",
+      "passed": true
+    }
+  ],
+  "viewport": {
+    "height": 1021,
+    "horizontalOverflow": false,
+    "scrollWidth": 337,
+    "width": 337
+  },
+  "viewportSetup": "Observed browser viewport; no device emulation or explicit viewport override configured.",
+  "consoleErrorCount": 0,
+  "consoleErrorWindow": "Captured error-level messages timestamped from test start through the final route guard; no network/server error absence claimed.",
+  "normalGoogleAttempts": 1,
+  "selectedAdmin": false,
+  "newAccountCreated": false,
+  "memberContentWritten": false,
+  "providerSettingsChanged": false,
+  "codeChanged": false,
+  "finalState": "Signed out; direct profile navigation returned to welcome without the member profile.",
+  "sessionCleanup": "Normal UI logout observed; no server-side total-session count claimed.",
+  "acceptanceBoundary": "Existing account B only in the supported browser, following the separately delivered A logout; observed own-profile separation, not two simultaneous clients or backend isolation audit.",
+  "notAccepted": [
+    "native or physical mobile",
+    "Apple or recovery flows",
+    "session expiry",
+    "server runtime/backend/language parity",
+    "full C04 or M1"
+  ],
+  "screenshots": [
+    "member-b-profile.jpg",
+    "member-b-profile-after-reload.jpg",
+    "member-b-logged-out-profile-guard.jpg"
+  ],
+  "evidenceFiles": [
+    {
+      "name": "member-b-profile.jpg",
+      "bytes": 39992,
+      "sha256": "5847d12e787b40de7680e85d48d5b21597b524ebc50dbb27759261484e45fed5"
+    },
+    {
+      "name": "member-b-profile-after-reload.jpg",
+      "bytes": 40121,
+      "sha256": "b9c18145efdc0dad3992d2ad9d73a9522256c66e9268ee4d8ebdc486e6866bc8"
+    },
+    {
+      "name": "member-b-logged-out-profile-guard.jpg",
+      "bytes": 51695,
+      "sha256": "87de2c6e0670f0d74cd15b7fbefa7a642cbd2bae3785dcac22b036032e519f36"
+    }
+  ],
+  "profileScreenshotVisuallyInspected": true,
+  "codingBudget": {
+    "correctionsUsed": 0,
+    "correctionLimit": 3,
+    "activeCodingMinutesUsed": 0,
+    "activeCodingMinuteLimit": 360,
+    "newCodeDefectIdentified": false
+  },
+  "browserFlowElapsedSeconds": 92,
+  "continuation": {
+    "applicationCode": "No eligible code correction identified in this acceptance group.",
+    "knownCodeDependency": "B01/H07 still requires a listing-specific product and authorized sandbox/receipt-provider configuration; membership pricing does not establish service payment readiness.",
+    "existingDependencyEvidence": "docs/verification/b01-package1-profile-rebuild-2026-11-09/service-payment-dependency.json",
+    "native": "Still owner-parked; no fresh attempt.",
+    "scheduledReadBoundary": "The already agreed profile-image expiry is no earlier than 2026-11-23 17:20 Europe/Oslo; not reached when this group ended. No sleep loop or scheduled action created.",
+    "remainingC04": "Only other named uncovered live runtime/backend/language/provider/native requirements and existing rights/iOS/physical gates; no C04/M1 closure claimed."
+  },
+  "planPreservation": {
+    "at": "2026-11-23T01:40:18.515Z",
+    "stableTaskIds": 32,
+    "statusesPreserved": true,
+    "deliveredColumnsPreserved": true,
+    "otherRemaindersPreserved": true,
+    "lockedScopeUnchanged": true,
+    "lockedScopeCanonicalSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "beforePlanSha256": "560e9b89c1470bfd23aa853f1c39e0ba6f13c1beebcf5d2a83180d90b4a390cc",
+    "afterPlanSha256": "4021f7333a5db105c789f136b1363909a2e0f9c1037988c8dbbab10be469ef0f",
+    "governanceOutput": "plan-check.txt"
+  }
+}

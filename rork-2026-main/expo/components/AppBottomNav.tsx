@@ -1,84 +1,48 @@
-import React, { useEffect, useMemo, useRef } from "react";
-import { View, Text, StyleSheet, TouchableOpacity, Animated, Platform } from "react-native";
-import { BlurView } from "expo-blur";
+import React, { useMemo } from "react";
+import { View, StyleSheet, Platform } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
+
 import { router } from "expo-router";
 import { useQuery } from "@tanstack/react-query";
-import Svg, { Path } from "react-native-svg";
-import { Bell, Heart, Home, MessageCircle, User, Sparkles } from "lucide-react-native";
+import { Bell, Heart, Home, MessageCircle, User } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useMobileLayout } from "@/contexts/MobileLayoutContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
-import { mockEvents } from "@/mocks/events";
-import { mockPosts } from "@/mocks/posts";
-import { mockQuestions } from "@/mocks/questions";
 import { fetchLiveMessageRequests } from "@/lib/api/social";
 import { fetchLiveNotifications } from "@/lib/api/notifications";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalEvents } from "@/lib/events/localEvents";
-import { fetchLocalEventAdminState } from "@/lib/events/localEventAdminState";
-import { applyLocalEventAdminState } from "@/lib/events/publicEventVisibility";
+import { fetchLocalEventVisibilityState } from "@/lib/events/localEventVisibilityState";
+import { applyLocalEventVisibilityState } from "@/lib/events/publicEventVisibility";
 import { fetchLocalMessageRequests } from "@/lib/messages/localRequests";
 import { fetchLocalNotifications } from "@/lib/notifications/localNotifications";
 import { isNotificationVisible } from "@/lib/notifications/visibility";
 import { fetchLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { fetchLocalUserPreferences } from "@/lib/settings/localPreferences";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
-import { platformShadow } from "@/lib/ui/shadows";
+import { isProfileHiddenOrBlocked } from "@/lib/safety/profileVisibility";
 
 type NavKey = "feed" | "dating" | "chat" | "alerts" | "profile";
 
-const NAV_ITEMS: { key: NavKey; label: string; route: string; icon: typeof Home; hasDot?: boolean; isPrimary?: boolean }[] = [
+const NAV_ITEMS: { key: NavKey; label: string; route: string; icon: typeof Home; hasDot?: boolean }[] = [
   { key: "feed", label: "Feed", route: "/", icon: Home },
-  { key: "dating", label: "Dating", route: "/swipe", icon: Heart, isPrimary: true },
+  { key: "dating", label: "Dating", route: "/swipe", icon: Heart },
   { key: "chat", label: "Chat", route: "/messages", icon: MessageCircle, hasDot: true },
   { key: "alerts", label: "Alerts", route: "/notifications", icon: Bell, hasDot: true },
   { key: "profile", label: "Profile", route: "/profile", icon: User },
 ];
 
-const USE_NATIVE_DRIVER = Platform.OS !== "web";
-
-function ArtisticAccentLine({ colors, index }: { colors: ReturnType<typeof useTheme>["colors"]; index: number }) {
-  const accentColor = index % 3 === 0 ? colors.accent : index % 3 === 1 ? colors.primary : colors.gold;
-  const paths = [
-    "M 15 12 Q 25 8, 35 12",
-    "M 20 14 Q 30 10, 40 14",
-    "M 10 10 Q 22 5, 35 10",
-    "M 18 13 Q 28 7, 38 13",
-    "M 12 11 Q 24 8, 33 11",
-  ];
-  return (
-    <Svg width={55} height={18} viewBox="0 0 55 18" style={styles.accentLine}>
-      <Path
-        d={paths[index % paths.length]}
-        stroke={accentColor}
-        strokeWidth={1.2}
-        strokeOpacity={0.35}
-        fill="none"
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
-
 export default function AppBottomNav({ active = "feed", floating = true }: { active?: NavKey; floating?: boolean }) {
   const { colors } = useTheme();
+  const { t } = useLanguage();
+  const { bottomInset, bottomNavHeight, keyboardVisible } = useMobileLayout();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, profiles, isCurrentUserLoading } = useAppData();
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
-
-  const glowPos = useRef(new Animated.Value(0)).current;
-  const activeIndex = NAV_ITEMS.findIndex((item) => item.key === active);
-
-  useEffect(() => {
-    Animated.spring(glowPos, {
-      toValue: activeIndex,
-      speed: 16,
-      bounciness: 6,
-      useNativeDriver: USE_NATIVE_DRIVER,
-    }).start();
-  }, [activeIndex, glowPos]);
 
   const liveMessageRequestsQuery = useQuery({
     queryKey: queryKeys.messages.requests(liveCurrentUserId),
@@ -110,9 +74,9 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
     enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
     staleTime: 10_000,
   });
-  const localEventAdminStateQuery = useQuery({
-    queryKey: queryKeys.events.localAdminState,
-    queryFn: fetchLocalEventAdminState,
+  const localEventVisibilityStateQuery = useQuery({
+    queryKey: queryKeys.events.localVisibilityState,
+    queryFn: fetchLocalEventVisibilityState,
     enabled: !isLiveMode,
     refetchOnMount: "always",
     staleTime: 0,
@@ -124,19 +88,22 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
     initialData: [],
     refetchOnMount: "always",
   });
-  const localEventsWithAdminState = useMemo(
-    () => applyLocalEventAdminState([...(localEventsQuery.data ?? []), ...mockEvents], localEventAdminStateQuery.data),
-    [localEventAdminStateQuery.data, localEventsQuery.data],
+  const localEventsWithVisibilityState = useMemo(
+    () => applyLocalEventVisibilityState(localEventsQuery.data ?? [], localEventVisibilityStateQuery.data),
+    [localEventVisibilityStateQuery.data, localEventsQuery.data],
   );
   const chatUnreadCount = useMemo(() => {
+    const hiddenProfileIds = preferencesQuery.data?.hiddenProfileIds ?? [];
+    const blockedProfileIds = preferencesQuery.data?.blockedProfileIds ?? [];
     const canShowRequester = (requesterId: string) => {
       if (isSameLiveUserId(requesterId, currentUser.id) || isSameLiveUserId(requesterId, liveCurrentUserId)) return true;
+      if (isLiveMode) return !isProfileHiddenOrBlocked(requesterId, hiddenProfileIds, blockedProfileIds);
       const profile = profiles.find((item) => isSameLiveUserId(item.id, requesterId));
-      return !profile || isPublicProfile(profile);
+      return Boolean(profile && isPublicProfile(profile));
     };
     if (isLiveMode) return (liveMessageRequestsQuery.data ?? []).filter((request) => canShowRequester(request.userId)).length;
     return (localMessageRequestsQuery.data ?? []).filter((request) => canShowRequester(request.requesterId)).length;
-  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveMessageRequestsQuery.data, localMessageRequestsQuery.data, profiles]);
+  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveMessageRequestsQuery.data, localMessageRequestsQuery.data, preferencesQuery.data?.blockedProfileIds, preferencesQuery.data?.hiddenProfileIds, profiles]);
   const alertsUnreadCount = useMemo(() => {
     const notifications = isLiveMode ? (liveNotificationsQuery.data ?? []) : (localNotificationsQuery.data ?? []);
     const hiddenProfileIds = preferencesQuery.data?.hiddenProfileIds ?? [];
@@ -148,64 +115,21 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
         currentUserId: currentUser.id,
         liveCurrentUserId,
         profiles,
-        posts: isLiveMode ? [] : mockPosts,
-        questions: isLiveMode ? [] : mockQuestions,
-        events: isLiveMode ? [] : localEventsWithAdminState,
+        posts: [],
+        questions: [],
+        events: isLiveMode ? [] : localEventsWithVisibilityState,
         hiddenProfileIds,
         blockedProfileIds,
         isLiveMode,
-        isLocalEventAdminStateLoading: localEventAdminStateQuery.isLoading,
+        isLocalEventVisibilityStateLoading: localEventVisibilityStateQuery.isLoading,
       })
     )).length;
-  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveNotificationsQuery.data, localEventAdminStateQuery.isLoading, localEventsWithAdminState, localNotificationsQuery.data, preferencesQuery.data?.blockedProfileIds, preferencesQuery.data?.hiddenProfileIds, profiles]);
-
-  const glowTranslateX = glowPos.interpolate({
-    inputRange: NAV_ITEMS.map((_, i) => i),
-    outputRange: NAV_ITEMS.map((_, i) => i * 68),
-  });
-
-  const pulseAnim = useRef(new Animated.Value(0)).current;
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, { toValue: 1, duration: 2800, useNativeDriver: USE_NATIVE_DRIVER }),
-        Animated.timing(pulseAnim, { toValue: 0, duration: 2800, useNativeDriver: USE_NATIVE_DRIVER }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [pulseAnim]);
+  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveNotificationsQuery.data, localEventVisibilityStateQuery.isLoading, localEventsWithVisibilityState, localNotificationsQuery.data, preferencesQuery.data?.blockedProfileIds, preferencesQuery.data?.hiddenProfileIds, profiles]);
 
   const content = (
     <View style={styles.navShell}>
-      <View style={styles.artAccents}>
-        {NAV_ITEMS.map((_, i) => (
-          <ArtisticAccentLine key={`accent-${i}`} colors={colors} index={i} />
-        ))}
-      </View>
-
-      <Animated.View
-        style={[
-          styles.flowingGlow,
-          {
-            backgroundColor: colors.accent + "18",
-            transform: [{ translateX: glowTranslateX }],
-          },
-        ]}
-      />
-
-      <Animated.View
-        style={[
-          styles.flowingGlowInner,
-          {
-            backgroundColor: colors.accent + "0A",
-            transform: [{ translateX: glowTranslateX }],
-          },
-        ]}
-      />
-
-      <View style={styles.navRow}>
-        {NAV_ITEMS.map((item, index) => {
+      <View accessibilityRole="tablist" accessibilityLabel={t("Primary navigation")} style={styles.navRow}>
+        {NAV_ITEMS.map((item) => {
           const focused = active === item.key;
           const unreadCount = item.key === "chat" ? chatUnreadCount : item.key === "alerts" ? alertsUnreadCount : 0;
           const Icon = item.icon;
@@ -218,100 +142,40 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
               accessibilityLabel={item.label}
               accessibilityState={{ selected: focused }}
               aria-selected={focused}
-              style={[
-                styles.navItem,
-                item.isPrimary && styles.navItemPrimary,
-              ]}
+              style={styles.navItem}
               activeOpacity={0.7}
               onPress={() => router.replace(item.route as never)}
             >
-              {item.isPrimary ? (
-                <View
-                  style={[
-                    styles.primaryActionPill,
-                    {
-                      backgroundColor: focused ? colors.primary : colors.primary + "E0",
-                    },
-                    platformShadow({
-                      color: colors.primary,
-                      offsetY: 3,
-                      radius: 12,
-                      opacity: focused ? 0.35 : 0.2,
-                      elevation: focused ? 6 : 3,
-                    }),
-                  ]}
-                >
-                  {focused && (
-                    <Animated.View
-                      style={[
-                        styles.primaryGlow,
-                        {
-                          backgroundColor: colors.accent,
-                          opacity: pulseAnim.interpolate({
-                            inputRange: [0, 0.5, 1],
-                            outputRange: [0.06, 0.14, 0.06],
-                          }),
-                        },
-                      ]}
-                    />
-                  )}
-                  <Sparkles
-                    size={13}
-                    color={colors.primaryButtonText}
-                    style={styles.primarySparkle}
-                  />
-                  <Icon
-                    size={20}
-                    color={colors.primaryButtonText}
-                    strokeWidth={2.2}
-                  />
-                </View>
-              ) : (
-                <View style={styles.iconWrap}>
-                  {focused && (
-                    <Animated.View
-                      style={[
-                        styles.activeGlow,
-                        {
-                          backgroundColor: colors.accent + "14",
-                          opacity: pulseAnim.interpolate({
-                            inputRange: [0, 0.5, 1],
-                            outputRange: [0.7, 1, 0.7],
-                          }),
-                        },
-                      ]}
-                    />
-                  )}
-                  <Icon
-                    size={21}
-                    color={focused ? colors.primary : colors.tabInactive}
-                    strokeWidth={focused ? 2.4 : 1.7}
-                  />
-                  {item.hasDot && unreadCount > 0 && (
-                    <View
-                      testID={`bottom-nav-${item.key}-unread-dot`}
-                      style={[styles.unreadBadge, { backgroundColor: colors.accent }]}
-                    >
-                      <Text style={styles.unreadBadgeText}>
-                        {unreadCount > 9 ? "9+" : unreadCount}
-                      </Text>
-                    </View>
-                  )}
-                </View>
-              )}
-              {!item.isPrimary && (
-                <Text
-                  style={[
-                    styles.navLabel,
-                    {
-                      color: focused ? colors.primary : colors.tabInactive,
-                      fontWeight: focused ? "800" as const : "600" as const,
-                    },
-                  ]}
-                >
-                  {item.label}
-                </Text>
-              )}
+              <View style={styles.iconWrap}>
+                <Icon
+                  size={21}
+                  color={focused ? colors.primary : colors.tabInactive}
+                  strokeWidth={2}
+                />
+                {item.hasDot && unreadCount > 0 && (
+                  <View
+                    testID={`bottom-nav-${item.key}-unread-dot`}
+                    style={[styles.unreadBadge, { backgroundColor: colors.accent }]}
+                  >
+                    <Text style={styles.unreadBadgeText}>
+                      {unreadCount > 9 ? "9+" : unreadCount}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <Text
+                numberOfLines={2}
+                maxFontSizeMultiplier={2}
+                style={[
+                  styles.navLabel,
+                  {
+                    color: focused ? colors.primary : colors.tabInactive,
+                    fontWeight: focused ? "800" as const : "600" as const,
+                  },
+                ]}
+              >
+                {item.label}
+              </Text>
             </TouchableOpacity>
           );
         })}
@@ -319,40 +183,35 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
     </View>
   );
 
-  return Platform.OS === "web" ? (
+  if (keyboardVisible) return null;
+
+  return (
     <View
+      testID="bottom-nav"
       style={[
         styles.container,
         floating && styles.floatingContainer,
         { backgroundColor: colors.background, borderTopColor: colors.glassBorder },
+        Platform.OS === "web"
+          ? { height: "auto", minHeight: bottomNavHeight }
+          : { height: bottomNavHeight, paddingBottom: bottomInset },
       ]}
     >
       {content}
     </View>
-  ) : (
-    <BlurView
-      tint={colors.blurTint}
-      intensity={80}
-      style={[
-        styles.container,
-        floating && styles.floatingContainer,
-        { borderTopColor: colors.glassBorder },
-      ]}
-    >
-      {content}
-    </BlurView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
+    alignSelf: "stretch",
     zIndex: 10,
     elevation: 10,
     height: 74,
     flexShrink: 0,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
+    borderTopLeftRadius: 8,
+    borderTopRightRadius: 8,
     overflow: "hidden",
     paddingTop: 4,
   },
@@ -366,38 +225,9 @@ const styles = StyleSheet.create({
     flex: 1,
     position: "relative",
   },
-  artAccents: {
-    position: "absolute",
-    top: -3,
-    left: 0,
-    right: 0,
-    flexDirection: "row",
-    justifyContent: "space-around",
-    paddingHorizontal: 12,
-    zIndex: 0,
-  },
-  accentLine: {
-    opacity: 0.55,
-  },
-  flowingGlow: {
-    position: "absolute",
-    top: 3,
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    zIndex: 0,
-  },
-  flowingGlowInner: {
-    position: "absolute",
-    top: -4,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    zIndex: 0,
-  },
   navRow: {
     flexDirection: "row",
-    alignItems: "flex-end",
+    alignItems: "stretch",
     justifyContent: "space-around",
     paddingHorizontal: 4,
     flex: 1,
@@ -405,27 +235,19 @@ const styles = StyleSheet.create({
   },
   navItem: {
     flex: 1,
+    minWidth: 0,
+    minHeight: 48,
     alignItems: "center",
-    justifyContent: "flex-end",
+    justifyContent: "flex-start",
     paddingBottom: 4,
     zIndex: 2,
   },
-  navItemPrimary: {
-    paddingBottom: 0,
-  },
   iconWrap: {
-    height: 32,
+    height: 28,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
     marginBottom: 1,
-  },
-  activeGlow: {
-    position: "absolute",
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    top: -3,
   },
   unreadBadge: {
     position: "absolute",
@@ -444,30 +266,14 @@ const styles = StyleSheet.create({
     fontWeight: "800" as const,
   },
   navLabel: {
-    fontSize: 9.5,
-    marginTop: 2,
-    letterSpacing: 0.2,
-  },
-  primaryActionPill: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 2,
-    position: "relative",
+    width: "100%",
+    paddingHorizontal: 4,
     overflow: "hidden",
-  },
-  primarySparkle: {
-    position: "absolute",
-    top: 6,
-    right: 8,
-    opacity: 0.7,
-  },
-  primaryGlow: {
-    position: "absolute",
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    textAlign: "center",
+    minHeight: 32,
+    fontSize: 9.5,
+    lineHeight: 16,
+    marginTop: 2,
+    letterSpacing: 0,
   },
 });

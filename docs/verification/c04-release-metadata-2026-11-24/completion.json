@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-24",
+  "recordedAt": "2026-11-24T19:55:54.147Z",
+  "status": "EXISTING_FROZEN_SOURCE_AND_ANDROID149_RECORDED_AND_READ_BACK_IN_STAGING_DRAFT",
+  "trigger": "Two documented candidate fields were empty in the ordinary release draft; this is a narrow configuration-identity remainder, not a reopened artifact or application test.",
+  "destination": {
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "project": "jajzwkfwuoxkvisvznet",
+    "screen": "Release Settings",
+    "databaseRowLabel": "production",
+    "actualEnvironment": "staging",
+    "releaseStage": "draft",
+    "existingSuperAdminSession": true
+  },
+  "changes": [
+    {
+      "field": "release_commit_sha",
+      "before": null,
+      "after": "8072c9e2bebadc14652feae7eac475df9fbb8830"
+    },
+    {
+      "field": "android_version_code",
+      "before": null,
+      "after": 149
+    },
+    {
+      "field": "notes",
+      "before": "",
+      "after": "C04 draft reference, 2026-11-24: frozen source 8072c9e2bebadc14652feae7eac475df9fbb8830, passed CI run 44446918114. Existing local signed Android 149: tmp/c04-ci149-20261119.apk; SHA256 ab781ac2095f86279eccdf717bc5cd1b4f4bdb6846e9a130d18130794a1947bf. Not installed or native-accepted. No EAS/Play build ID is verified; store build status remains not_started. iOS and M1 remain open. Later hosted/backend/configuration differences remain separate; see docs/verification/c04-rounds-reconciliation-2026-11-23/current-status.json. This record does not approve or publish a release."
+    }
+  ],
+  "verification": {
+    "method": "Ordinary Save audited settings followed by one Refresh from Supabase; values persisted, save button disabled.",
+    "saveCount": 1,
+    "refreshCount": 1,
+    "saveConfirmation": "Release settings saved and written to the admin audit log.",
+    "databaseUpdatedDisplay": "11/24/2026, 8:54:07 PM",
+    "appVersion": "1.0.0",
+    "androidPackage": "com.kurdlove.app",
+    "iosBundle": "com.kurdlove.app",
+    "iosBuildNumber": null,
+    "iosBuildId": null,
+    "iosBuildStatus": "not_started",
+    "androidBuildId": null,
+    "androidBuildStatus": "not_started",
+    "publicOrigin": null,
+    "releaseStage": "draft",
+    "operatorRevision": 3
+  },
+  "affectedRound": {
+    "round": "B",
+    "portion": "Administrative registration of two already evidenced candidate identity values",
+    "result": "RECORDED_AND_READ_BACK",
+    "broaderCriterion": "Remaining live runtime/backend/language identity",
+    "broaderCriterionStatus": "BLOCKED",
+    "allRoundResults": {
+      "A": "BLOCKED",
+      "B": "BLOCKED",
+      "C": "BLOCKED"
+    },
+    "M1Achieved": false,
+    "priorAcceptancesPreserved": true
+  },
+  "limits": [
+    "No EAS/Play ID invented; local APK is not a verified store build.",
+    "No existing candidate proof reassigned to later working-copy, hosted or backend changes.",
+    "No installation, native acceptance, iOS acceptance, whole C04 pass or launch approval."
+  ],
+  "boundaries": {
+    "productSourceChanges": 0,
+    "builds": 0,
+    "ciStarts": 0,
+    "installs": 0,
+    "sourceUploads": 0,
+    "deployments": 0,
+    "publication": 0,
+    "credentialsRead": 0,
+    "newAdmins": 0,
+    "featureFlagChanges": 0,
+    "providerAccountChanges": 0,
+    "deletions": 0,
+    "emails": 0,
+    "purchases": 0
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "statusesAndDeliveredColumnsPreserved": true,
+    "changedRemainders": [
+      "C04"
+    ],
+    "lockedScopeBytesPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "11310840d2cf43c3353cbf0e13e019c86055e29d1932fc92cb6f7cfd72ad9c01",
+    "planAfterSha256": "16b8c68bae4d272325f40ac4de1b38ab44c5a99ae1bf3dc72de0359a53e22229",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40,
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "checkScope": "Plan governance, not app readiness."
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+      "sha256": "57d4bb8d864f2c270a6f342019a0d15d4613fa0b28dffed26f4bb260059ea416"
+    },
+    {
+      "file": "docs/verification/c04-rounds-reconciliation-2026-11-23/current-status.json",
+      "sha256": "9532a1a02792c1db8c6c2cdfc414c73cc8a5be2dee2e82e5965058c3b72b17f4"
+    },
+    {
+      "file": "docs/verification/c04-release-metadata-2026-11-24/readback.txt",
+      "sha256": "383cc2a7304547356cb00454749e79727597a7590f997fdc0f8117433f76b079"
+    },
+    {
+      "file": "docs/verification/c04-release-metadata-2026-11-24/saved-identity.jpg",
+      "sha256": "a8ba6a4c974cf06dd2f21cbd04b374bdf30444403a81994079251cfd7388f0c2"
+    }
+  ]
+}

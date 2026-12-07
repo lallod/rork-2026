@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-06T05:29:06.881Z",
+  "status": "PREPARED_NOT_ACCEPTED",
+  "taskId": "B01",
+  "server": {
+    "ready": false,
+    "serverNow": "2026-11-06T05:29:02.249Z",
+    "earliestCheckAt": "2026-11-07T03:29:44.093Z",
+    "storyId": "eead8b12-62c7-4211-94b7-114225659065"
+  },
+  "data": {
+    "tables": 119,
+    "pendingRowsUnchanged": true,
+    "securityUnchanged": true,
+    "visibility": [
+      {
+        "user": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "liveQueryRows": 1
+      },
+      {
+        "user": "40684b8a-e94a-4bfc-94c1-9501d48b98c3",
+        "liveQueryRows": 1
+      }
+    ]
+  },
+  "sourceFilesUnchanged": 517,
+  "preservedBuildFilesUnchanged": 517,
+  "databaseWrites": false,
+  "deviceActions": false,
+  "expiryAcceptance": false,
+  "cleanupExecuted": false,
+  "helperSha256": "2840265c03f5844a7b8c14251f381f13456c20162f757673ea447a5ac6f9e10b"
+}

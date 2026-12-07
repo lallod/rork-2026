@@ -1,0 +1,221 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T08:28:04.892Z",
+  "status": "REPRODUCED_CROSS_PROFILE_MEDIA_SWEEP",
+  "affected": {
+    "media_assets": [
+      {
+        "id": "1842de4c-8d69-4674-96be-7a1952660550",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T21:19:35.681Z"
+      },
+      {
+        "id": "6b8818b8-f820-4bcb-924e-579cc3702214",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T17:41:19.522Z"
+      },
+      {
+        "id": "727ccd78-eaa4-4559-9f40-cedb5a6401a2",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T20:30:26.249Z"
+      },
+      {
+        "id": "7e15b720-1f78-4a33-a211-c9a8d2613aac",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T17:38:31.350Z"
+      },
+      {
+        "id": "87546ced-fbe0-4438-b9b0-7493062a953c",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T20:30:06.433Z"
+      },
+      {
+        "id": "acb39371-f45d-48d8-94bf-ec3f2ec3fdeb",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T16:13:31.827Z"
+      },
+      {
+        "id": "b9341124-e5a7-4221-acbf-ec1ebcf7f334",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T21:09:33.807Z"
+      },
+      {
+        "id": "cd9a9a77-ce2e-49c3-a2ba-1ca09f7fe538",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T21:13:16.069Z"
+      },
+      {
+        "id": "ee9c791b-fd57-4f9c-9a01-26679b4e8859",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T17:34:56.917Z"
+      },
+      {
+        "id": "f05e8654-88c0-40aa-ab80-84f8eb432ad8",
+        "owner_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "status": "hidden",
+        "deleted_at": "2026-10-20T08:14:08.273Z",
+        "created_at": "2026-10-11T20:30:16.634Z"
+      }
+    ],
+    "media_deletion_queue": [
+      {
+        "id": "e93303ef-d948-443a-931a-1c1c0766648c",
+        "media_asset_id": "acb39371-f45d-48d8-94bf-ec3f2ec3fdeb",
+        "requested_by": null,
+        "reason": "profile_photo_replaced",
+        "status": "pending",
+        "not_before": "2026-11-03T08:14:08.273Z",
+        "attempt_count": 0,
+        "created_at": "2026-10-20T08:14:08.273Z",
+        "updated_at": "2026-10-20T08:14:08.273Z"
+      }
+    ],
+    "post_media": [
+      {
+        "id": "131333fd-57ee-5fd3-a866-c850f1852224",
+        "post_id": "3915fa38-84e0-48e9-a2e9-9c0d07bcb3f8",
+        "media_asset_id": "24550511-c83d-4fc9-ab7a-e541f1659599",
+        "deleted_at": "2026-10-20T08:14:08.273Z"
+      },
+      {
+        "id": "b6d5b1e2-be2e-525c-adcd-f3c3895dc47b",
+        "post_id": "43a5e365-aae5-41e1-8318-62da1cfc7c63",
+        "media_asset_id": "a7f5e70c-8e6d-4809-bcb2-cfb796c41db7",
+        "deleted_at": "2026-10-20T08:14:08.273Z"
+      }
+    ],
+    "profile_photos": [
+      {
+        "id": "caf7b356-f63e-4b43-901b-e6b3fc8ab21c",
+        "user_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+        "media_asset_id": "acb39371-f45d-48d8-94bf-ec3f2ec3fdeb",
+        "status": "hidden",
+        "is_primary": false,
+        "deleted_at": "2026-10-20T08:14:08.273Z"
+      }
+    ]
+  },
+  "ownerState": [
+    {
+      "user_id": "3a48e171-1793-4429-8fa8-b344c835b3f0",
+      "role": "member",
+      "status": "active",
+      "profile_visibility": "none",
+      "is_synthetic_user": false,
+      "is_internal_test_account": true,
+      "deleted_at": null,
+      "completed": true,
+      "completion_score": 85,
+      "active": false,
+      "available": true
+    }
+  ],
+  "posts": [
+    {
+      "id": "3915fa38-84e0-48e9-a2e9-9c0d07bcb3f8",
+      "author_id": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+      "status": "approved",
+      "deleted_at": "2026-10-12T00:07:41.462Z",
+      "author_active": true
+    },
+    {
+      "id": "43a5e365-aae5-41e1-8318-62da1cfc7c63",
+      "author_id": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+      "status": "approved",
+      "deleted_at": "2026-10-11T22:40:01.714Z",
+      "author_active": true
+    }
+  ],
+  "functions": [
+    {
+      "name": "cleanup_orphan_media_visibility_dependents",
+      "body": "\nbegin\n  update public.media_assets ma\n  set deleted_at = coalesce(ma.deleted_at, now()),\n      status = 'hidden'\n  where ma.deleted_at is null\n    and ma.status in ('pending', 'approved')\n    and not public.is_real_active_profile(ma.owner_id);\n\n  update public.profile_photos pp\n  set deleted_at = coalesce(pp.deleted_at, now()),\n      status = 'hidden',\n      is_primary = false\n  where pp.deleted_at is null\n    and pp.status in ('pending', 'approved')\n    and (\n      not public.is_real_active_profile(pp.user_id)\n      or (\n        pp.media_asset_id is not null\n        and not exists (\n          select 1\n          from public.media_assets ma\n          where ma.id = pp.media_asset_id\n            and ma.deleted_at is null\n            and ma.owner_id = pp.user_id\n        )\n      )\n    );\n\n  update public.profile_verifications pv\n  set deleted_at = coalesce(pv.deleted_at, now()),\n      status = 'hidden'\n  where pv.deleted_at is null\n    and pv.status in ('pending', 'approved')\n    and (\n      not public.is_real_active_profile(pv.user_id)\n      or (\n        pv.selfie_media_asset_id is not null\n        and not exists (\n          select 1\n          from public.media_assets ma\n          where ma.id = pv.selfie_media_asset_id\n            and ma.deleted_at is null\n            and ma.owner_id = pv.user_id\n        )\n      )\n    );\n\n  update public.post_media pm\n  set deleted_at = coalesce(pm.deleted_at, now())\n  where pm.deleted_at is null\n    and (\n      not exists (\n        select 1\n        from public.posts p\n        where p.id = pm.post_id\n          and p.deleted_at is null\n          and p.status = 'approved'\n          and public.is_real_active_profile(p.author_id)\n      )\n      or (\n        pm.media_asset_id is not null\n        and not exists (\n          select 1\n          from public.media_assets ma\n          where ma.id = pm.media_asset_id\n            and ma.deleted_at is null\n            and public.is_real_active_profile(ma.owner_id)\n        )\n      )\n    );\n\n  delete from public.service_gallery sg\n  where not public.is_visible_saved_item('service', sg.service_id)\n     or (\n       sg.media_asset_id is not null\n       and not exists (\n         select 1\n         from public.media_assets ma\n         where ma.id = sg.media_asset_id\n           and ma.deleted_at is null\n           and public.is_real_active_profile(ma.owner_id)\n       )\n     );\nend;\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.cleanup_orphan_media_visibility_dependents()\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nbegin\n  update public.media_assets ma\n  set deleted_at = coalesce(ma.deleted_at, now()),\n      status = 'hidden'\n  where ma.deleted_at is null\n    and ma.status in ('pending', 'approved')\n    and not public.is_real_active_profile(ma.owner_id);\n\n  update public.profile_photos pp\n  set deleted_at = coalesce(pp.deleted_at, now()),\n      status = 'hidden',\n      is_primary = false\n  where pp.deleted_at is null\n    and pp.status in ('pending', 'approved')\n    and (\n      not public.is_real_active_profile(pp.user_id)\n      or (\n        pp.media_asset_id is not null\n        and not exists (\n          select 1\n          from public.media_assets ma\n          where ma.id = pp.media_asset_id\n            and ma.deleted_at is null\n            and ma.owner_id = pp.user_id\n        )\n      )\n    );\n\n  update public.profile_verifications pv\n  set deleted_at = coalesce(pv.deleted_at, now()),\n      status = 'hidden'\n  where pv.deleted_at is null\n    and pv.status in ('pending', 'approved')\n    and (\n      not public.is_real_active_profile(pv.user_id)\n      or (\n        pv.selfie_media_asset_id is not null\n        and not exists (\n          select 1\n          from public.media_assets ma\n          where ma.id = pv.selfie_media_asset_id\n            and ma.deleted_at is null\n            and ma.owner_id = pv.user_id\n        )\n      )\n    );\n\n  update public.post_media pm\n  set deleted_at = coalesce(pm.deleted_at, now())\n  where pm.deleted_at is null\n    and (\n      not exists (\n        select 1\n        from public.posts p\n        where p.id = pm.post_id\n          and p.deleted_at is null\n          and p.status = 'approved'\n          and public.is_real_active_profile(p.author_id)\n      )\n      or (\n        pm.media_asset_id is not null\n        and not exists (\n          select 1\n          from public.media_assets ma\n          where ma.id = pm.media_asset_id\n            and ma.deleted_at is null\n            and public.is_real_active_profile(ma.owner_id)\n        )\n      )\n    );\n\n  delete from public.service_gallery sg\n  where not public.is_visible_saved_item('service', sg.service_id)\n     or (\n       sg.media_asset_id is not null\n       and not exists (\n         select 1\n         from public.media_assets ma\n         where ma.id = sg.media_asset_id\n           and ma.deleted_at is null\n           and public.is_real_active_profile(ma.owner_id)\n       )\n     );\nend;\n$function$\n",
+      "security_definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "name": "cleanup_profile_media_dependents",
+      "body": "\nbegin\n  if not public.is_unavailable_public_profile(profile_user_id) then\n    return;\n  end if;\n\n  update public.profile_photos\n  set deleted_at = coalesce(deleted_at, now()),\n      status = 'hidden',\n      is_primary = false\n  where deleted_at is null\n    and user_id = profile_user_id;\n\n  update public.profile_verifications\n  set deleted_at = coalesce(deleted_at, now()),\n      status = 'hidden'\n  where deleted_at is null\n    and user_id = profile_user_id;\n\n  update public.post_media pm\n  set deleted_at = coalesce(pm.deleted_at, now())\n  where pm.deleted_at is null\n    and (\n      exists (\n        select 1\n        from public.posts p\n        where p.id = pm.post_id\n          and p.author_id = profile_user_id\n      )\n      or exists (\n        select 1\n        from public.media_assets ma\n        where ma.id = pm.media_asset_id\n          and ma.owner_id = profile_user_id\n      )\n    );\n\n  delete from public.service_gallery sg\n  where exists (\n    select 1\n    from public.services s\n    join public.service_providers sp on sp.id = s.provider_id\n    where s.id = sg.service_id\n      and sp.owner_id = profile_user_id\n  )\n  or exists (\n    select 1\n    from public.media_assets ma\n    where ma.id = sg.media_asset_id\n      and ma.owner_id = profile_user_id\n  );\n\n  update public.media_assets\n  set deleted_at = coalesce(deleted_at, now()),\n      status = 'hidden'\n  where deleted_at is null\n    and owner_id = profile_user_id;\nend;\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.cleanup_profile_media_dependents(profile_user_id uuid)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nbegin\n  if not public.is_unavailable_public_profile(profile_user_id) then\n    return;\n  end if;\n\n  update public.profile_photos\n  set deleted_at = coalesce(deleted_at, now()),\n      status = 'hidden',\n      is_primary = false\n  where deleted_at is null\n    and user_id = profile_user_id;\n\n  update public.profile_verifications\n  set deleted_at = coalesce(deleted_at, now()),\n      status = 'hidden'\n  where deleted_at is null\n    and user_id = profile_user_id;\n\n  update public.post_media pm\n  set deleted_at = coalesce(pm.deleted_at, now())\n  where pm.deleted_at is null\n    and (\n      exists (\n        select 1\n        from public.posts p\n        where p.id = pm.post_id\n          and p.author_id = profile_user_id\n      )\n      or exists (\n        select 1\n        from public.media_assets ma\n        where ma.id = pm.media_asset_id\n          and ma.owner_id = profile_user_id\n      )\n    );\n\n  delete from public.service_gallery sg\n  where exists (\n    select 1\n    from public.services s\n    join public.service_providers sp on sp.id = s.provider_id\n    where s.id = sg.service_id\n      and sp.owner_id = profile_user_id\n  )\n  or exists (\n    select 1\n    from public.media_assets ma\n    where ma.id = sg.media_asset_id\n      and ma.owner_id = profile_user_id\n  );\n\n  update public.media_assets\n  set deleted_at = coalesce(deleted_at, now()),\n      status = 'hidden'\n  where deleted_at is null\n    and owner_id = profile_user_id;\nend;\n$function$\n",
+      "security_definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "name": "cleanup_profile_media_dependents_trigger",
+      "body": "\nbegin\n  perform public.cleanup_profile_media_dependents(new.user_id);\n  perform public.cleanup_orphan_media_visibility_dependents();\n  return new;\nend;\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.cleanup_profile_media_dependents_trigger()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nbegin\n  perform public.cleanup_profile_media_dependents(new.user_id);\n  perform public.cleanup_orphan_media_visibility_dependents();\n  return new;\nend;\n$function$\n",
+      "security_definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "name": "cleanup_profile_secondary_dependents_trigger",
+      "body": "\nbegin\n  perform public.cleanup_account_state_for_unavailable_profile(new.user_id);\n  perform public.cleanup_public_content_for_unavailable_profile(new.user_id);\n  perform public.cleanup_profile_media_dependents(new.user_id);\n  perform public.cleanup_privacy_edges_for_unavailable_profile(new.user_id);\n  perform public.cleanup_billing_membership_for_unavailable_profile(new.user_id);\n  perform public.cleanup_secondary_activity_dependents();\n  perform public.cleanup_saved_items_and_moderation_targets();\n  perform public.cleanup_orphan_media_visibility_dependents();\n  perform public.cleanup_orphan_privacy_edges();\n  perform public.cleanup_orphan_billing_membership_dependents();\n  return new;\nend;\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.cleanup_profile_secondary_dependents_trigger()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\nbegin\n  perform public.cleanup_account_state_for_unavailable_profile(new.user_id);\n  perform public.cleanup_public_content_for_unavailable_profile(new.user_id);\n  perform public.cleanup_profile_media_dependents(new.user_id);\n  perform public.cleanup_privacy_edges_for_unavailable_profile(new.user_id);\n  perform public.cleanup_billing_membership_for_unavailable_profile(new.user_id);\n  perform public.cleanup_secondary_activity_dependents();\n  perform public.cleanup_saved_items_and_moderation_targets();\n  perform public.cleanup_orphan_media_visibility_dependents();\n  perform public.cleanup_orphan_privacy_edges();\n  perform public.cleanup_orphan_billing_membership_dependents();\n  return new;\nend;\n$function$\n",
+      "security_definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "name": "is_real_active_profile",
+      "body": "\n  select exists (\n    select 1\n    from public.profiles profile\n    where profile.user_id = profile_user_id\n      and profile.deleted_at is null\n      and profile.status = 'active'\n      and profile.profile_completed_at is not null\n      and coalesce(profile.completion_score, 0) >= 70\n      and coalesce(profile.is_synthetic_user, false) = false\n      and coalesce(profile.is_internal_test_account, false) = false\n  )\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_real_active_profile(profile_user_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select exists (\n    select 1\n    from public.profiles profile\n    where profile.user_id = profile_user_id\n      and profile.deleted_at is null\n      and profile.status = 'active'\n      and profile.profile_completed_at is not null\n      and coalesce(profile.completion_score, 0) >= 70\n      and coalesce(profile.is_synthetic_user, false) = false\n      and coalesce(profile.is_internal_test_account, false) = false\n  )\n$function$\n",
+      "security_definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}"
+    },
+    {
+      "name": "is_unavailable_public_profile",
+      "body": "\n  select exists (\n    select 1\n    from public.profiles p\n    where p.user_id = profile_user_id\n      and (\n        p.deleted_at is not null\n        or p.status in ('deleted', 'hidden', 'suspended')\n        or coalesce(p.is_synthetic_user, false) = true\n      )\n  )\n",
+      "definition": "CREATE OR REPLACE FUNCTION public.is_unavailable_public_profile(profile_user_id uuid)\n RETURNS boolean\n LANGUAGE sql\n STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select exists (\n    select 1\n    from public.profiles p\n    where p.user_id = profile_user_id\n      and (\n        p.deleted_at is not null\n        or p.status in ('deleted', 'hidden', 'suspended')\n        or coalesce(p.is_synthetic_user, false) = true\n      )\n  )\n$function$\n",
+      "security_definer": true,
+      "config": [
+        "search_path=public"
+      ],
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}"
+    }
+  ],
+  "observations": [
+    "Queue, post_media and profile_photos changes already appear in fixture-state before the hosted worker invocation.",
+    "Affected media deleted_at and new queue created_at share the profile-hiding transaction timestamp.",
+    "Two existing profile lifecycle trigger functions invoke the unscoped orphan-media maintenance function.",
+    "All original Auth users, profiles and storage.objects match the preparation fingerprints after the fixture was removed.",
+    "Additional media queue entry remains pending; media cleanup flag is still false. No unrelated file deletion occurred."
+  ],
+  "limits": [
+    "Prior per-row values were not saved; do not restore guessed status/primary flags.",
+    "This is a failed full preservation test, despite successful one-job processing and heartbeat.",
+    "No function, role, flag, schedule or existing row was modified by the investigation."
+  ]
+}

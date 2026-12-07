@@ -1,0 +1,42 @@
+{
+  "taskId": "B01",
+  "recordedAt": "2026-10-18T11:08:31Z",
+  "status": "OLD_ACCOUNT_TEST_TOKEN_DELETED",
+  "supersedes": {
+    "file": "live-access-v2-2026-10-18.json",
+    "portion": "olderAccountToken provider cleanup only; prior trial and OAuth cleanup evidence remain valid"
+  },
+  "authorization": {
+    "specificActionAsked": "Permanently delete only KurdLove B01 synthetic translation pilot; preserve app, production and existing build login.",
+    "ownerReply": "Neste",
+    "replyMeaning": "Owner previously explicitly defined Neste as approval of a concrete pending question. This reply followed the named token deletion question."
+  },
+  "target": {
+    "accountId": "2366ab70fd9511d448eebb775fd7997d",
+    "name": "KurdLove B01 synthetic translation pilot",
+    "id": "87e9d90df2c53d255c2c823df2fac514",
+    "permissions": ["Workers AI Write", "Workers AI Read"],
+    "dashboard": "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/api-tokens"
+  },
+  "observedProviderUi": {
+    "method": "Supported in-app browser UI",
+    "exactTargetVerifiedBeforeAction": true,
+    "deleteConfirmationButtonClicked": true,
+    "afterCompletionHeading": "Account API tokens",
+    "afterCompletionEmptyState": "Create your first API token",
+    "namedTokenNoLongerListed": true,
+    "providerDeletionVerified": true,
+    "localProtectedTokenFileAlreadyRemoved": true
+  },
+  "boundaries": {
+    "providerInferenceCalls": 0,
+    "newCredentialsCreated": false,
+    "otherTokensOrDefaultBuildProfileChanged": false,
+    "providerMfaChanged": false,
+    "memberDataSent": false,
+    "appOrProductionActivated": false,
+    "deployment": false,
+    "purchaseOrPaymentCard": false,
+    "translationQualityAccepted": false
+  }
+}

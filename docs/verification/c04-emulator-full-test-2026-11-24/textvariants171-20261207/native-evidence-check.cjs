@@ -1,0 +1,21 @@
+const fs=require('fs'),assert=require('assert/strict'),crypto=require('crypto');
+const dir='docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/';const read=n=>JSON.parse(fs.readFileSync(dir+n+'.json','utf8'));
+const decode=s=>s.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n));
+const nodes=n=>[...fs.readFileSync(dir+n+'.xml','utf8').matchAll(/<node\b[^>]*>/g)].map(([t])=>Object.fromEntries([...t.matchAll(/([\w-]+)="([^"]*)"/g)].map(([,k,v])=>[k,decode(v)])));
+const bounds=n=>{assert(n);return n.bounds.match(/-?\d+/g).map(Number)};
+function verifyVariant(key){const i=read('intent'),body=i.body.replace(/\s+/g,' ').trim(),walk=read(key+'-walk');assert.equal(walk.result,'PASS_NATIVE_INTERACTIONS_PENDING_VISUAL_REVIEW');assert.equal(walk.beforePid,walk.afterPid);const tabs=[];
+ for(const tab of ['saved','liked']){const row='profile-'+(tab==='saved'?'saved-item-post-':'liked-post-')+i.postId,entry=nodes(key+'-'+tab),ret=nodes(key+'-'+tab+'-return'),top=nodes(key+'-'+tab+'-detail-top'),end=nodes(key+'-'+tab+'-detail-bottom');
+  const b=bounds(entry.find(n=>n['resource-id']===row));assert(b[0]>=0&&b[2]<=900&&b[1]>=254&&b[3]<=1317&&b[3]-b[1]>=185);assert.equal(entry.find(n=>n['resource-id']==='profile-tab-'+tab)?.selected,'true');assert.equal(ret.find(n=>n['resource-id']==='profile-tab-'+tab)?.selected,'true');assert(ret.some(n=>n['resource-id']===row));
+  assert(top.some(n=>n.text===body));assert(end.some(n=>n.text===body));const back=bounds(top.find(n=>n['resource-id']==='post-detail-back'));assert(back[1]>=91&&back[3]<300);const sc=end.filter(n=>n.class==='android.widget.ScrollView'&&n.scrollable==='true');assert.equal(sc.length,1);assert.equal(bounds(sc[0])[1],91);const textBounds=bounds(end.find(n=>n.text===body));assert(textBounds[1]>=91&&textBounds[3]<1317);
+  const expected=key.startsWith('en')?'Post':'بابەت';assert(top.some(n=>n.text===expected));assert(entry.some(n=>n.text==='lallo.d'));tabs.push({tab,rowBounds:b,backBounds:back,textBounds,normalizedBodyLength:body.length,correctDetailAndReturn:true,evidence:[key+'-'+tab,key+'-'+tab+'-detail-top',key+'-'+tab+'-detail-bottom',key+'-'+tab+'-return'].map(n=>dir+n+'.xml')});
+ }
+ return {key,language:key.split('-')[0],theme:key.split('-')[1],candidate:171,result:'PASS_SCOPED',tabs,pid:walk.afterPid};
+}
+function verify(){const variants=read('intent').variants.map(verifyVariant),f=read('final'),before=read('language-before'),after=read('language-restored');assert.equal(f.result,'PASS_SCOPED_RESTORATION');assert.equal(f.remainingFixtureRows,0);assert.equal(f.protectedTablesCompared,120);assert(f.changedTables.every(k=>['auth.users','public.user_settings'].includes(k)));assert.equal(read('language-ckb').own.app_language,'ckb');assert.equal(after.own.app_language,'en');const settingsChanges=Object.keys(after.own).filter(k=>JSON.stringify(before.own[k])!==JSON.stringify(after.own[k]));assert(settingsChanges.every(k=>k==='updated_at'));
+ const restored=read('device-restored');assert.equal(restored.after.size,'Physical size: 1080x2400');assert.equal(restored.after.fontScale,'1.0');assert.equal(restored.after.density,read('device-baseline').after.density);
+ for(const tab of ['saved','liked','grid']){const n=nodes('cleanup-'+tab);assert(n.some(x=>x.text==='lallo.d'));assert.equal(n.find(x=>x['resource-id']==='profile-tab-'+tab)?.selected,'true');assert(!n.some(x=>(x['resource-id']||'').includes(read('intent').postId)));assert(n.some(x=>x.text===({saved:'No saved items yet',liked:'Liked Posts',grid:'No posts yet'})[tab]));}
+ for(const [file,h]of Object.entries(read('source-binding').sourceControls))assert.equal(crypto.createHash('sha256').update(fs.readFileSync('rork-2026-main/expo/'+file)).digest('hex'),h,file);
+ const theme=nodes('theme-restored').find(x=>x['content-desc']==='Theme: KurdLove');assert(theme&&theme.checked==='true','Original light theme selected');
+ return {at:new Date().toISOString(),result:'PASS_SCOPED',variants,settingsChanges,settingsRestored:true,fixtureRemoved:true,sourceUnchanged:true};
+}
+module.exports={dir,read,nodes,bounds,verifyVariant,verify};if(require.main===module)console.log(JSON.stringify(process.argv[2]?verifyVariant(process.argv[2]):verify(),null,2));

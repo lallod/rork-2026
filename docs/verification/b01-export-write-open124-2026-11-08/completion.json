@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-08T22:19:19.463Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_SCOPED_NATIVE_EXPORT_POST_CREATE_WRITE_OPEN_FAILURE",
+  "stimulus": {
+    "normalMemberExportButtonPresses": 1,
+    "onlyNewEmptyExportFileWriteBitsRemoved": true,
+    "originalFileMode": "600",
+    "temporaryFileMode": "400",
+    "cacheDirectoryModeNeverChanged": true,
+    "noExistingExportFiles": true,
+    "watchdogSeconds": 150,
+    "watchdogExpired": false
+  },
+  "assertions": {
+    "creationObserved": true,
+    "zeroBytesAtRestriction": true,
+    "noModifyEventObserved": true,
+    "applicationDeletedUnsharedFile": true,
+    "probeDeletedExports": false,
+    "independentCacheAfterCount": 0,
+    "safeBoundaryText": "Could not create your data export.",
+    "localeActuallyObserved": "en",
+    "actionEnabledAgain": true,
+    "noPrivatePathOrPayloadInUi": true,
+    "noChooserOpened": true,
+    "oneExpectedServerExportAuditRetained": true,
+    "noAutomaticDuplicateThroughPostflight": true
+  },
+  "preservation": {
+    "unchangedOtherTables": 118,
+    "allPreviousExportAuditRowsUnchanged": true,
+    "originalMemberSessionPreserved": true,
+    "appApkAnd517SourceFilesUnchanged": true,
+    "identityAndSecurityUnchanged": true,
+    "settingsTimezoneNetworkModesAndScopeLockUnchanged": true,
+    "nativeProbeAndSignedApkRemoved": true,
+    "privateSigningFileRemoved": true,
+    "noManualCacheOrAppDataClear": true
+  },
+  "limitations": [
+    "Native permission-denied write-open after creation, not bytes-partially-written, mid-write interruption or storage-full",
+    "One attempt under a file observer; success requires both UI evidence and zero-byte restriction followed by app deletion, not just the generic error",
+    "Instrumentation restarts the target process; this is not process-continuity evidence",
+    "Remaining receivers, account/session boundaries, unavailable sharing, iOS and physical device acceptance stay open"
+  ],
+  "appOrBackendCodeChanged": false,
+  "testHelperReadExportPayload": false,
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noRootClockSecurityEmailPurchasePublicationProductionOrAccountDeletionChange": true
+}

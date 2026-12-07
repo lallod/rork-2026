@@ -1,0 +1,53 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "LOCAL_TRANSPORT_AND_INDEPENDENT_POSTGRES_COMPLETE",
+  "delivered": {
+    "candidate": "supabase/candidates/c05-operational-alert/dispatch.cjs",
+    "transportChecks": 55,
+    "independentPostgresChecks": 19,
+    "observedLockWaits": 11,
+    "concurrentDispatcherSessions": 8,
+    "simulatedProviderCallsInBurst": 1,
+    "postgresVersion": "16.13",
+    "committedReservationVisibleBeforeSimulatedSend": true,
+    "uncertainAndUnacknowledgedAttemptsBlockAutomaticResend": true,
+    "providerAcceptanceDoesNotClaimEmailReceipt": true
+  },
+  "evidence": [
+    "docs/verification/c05-operational-alert-2026-10-20/transport-local-checks.json",
+    "docs/verification/c05-operational-alert-2026-10-20/transport-postgres-checks-v2.json",
+    "docs/verification/c05-operational-alert-2026-10-20/transport-postgres-checks-v2.json.cleanup.json"
+  ],
+  "firstAttempt": {
+    "result": "Windows sandbox prevented initdb restricted-token creation, error 87, before PostgreSQL started.",
+    "cleanupEvidence": "docs/verification/c05-operational-alert-2026-10-20/transport-postgres-checks.json.cleanup.json",
+    "testDatabaseRemoved": true,
+    "retry": "Same bounded synthetic local suite ran with approved sandbox escalation and a new evidence path."
+  },
+  "preserved": {
+    "deliverySqlSha256": "9915006f9ac218b21740a6a88e97c0fa4e0cf4f64bc0a563063140306c7426c9",
+    "evaluatorSha256": "75d7d38c19012ed3b91939efbb16d7dad438179a8a207382d5c4137d91fd076d",
+    "oneTimeProbeNotChangedOrRepeated": true,
+    "existingSentryRulesNotChanged": true,
+    "priorEvidenceNotOverwritten": true
+  },
+  "boundaries": {
+    "externalProviderCalls": 0,
+    "stagingDatabaseConnections": 0,
+    "liveBackendInstalled": false,
+    "scheduleCreated": false,
+    "credentialsCreated": false,
+    "gmailRead": false,
+    "productionChanged": false,
+    "mobileAppChanged": false,
+    "paymentMade": false
+  },
+  "remaining": [
+    "Actual inbox receipt confirmation for the already-triggered KURDLOVE-ADMIN-4 event; generic next is not evidence of receipt.",
+    "Scoped staging installation and committed durable-state acceptance with existing role/target guards.",
+    "Hosted observation and transport integration, without repeating the completed account-deletion test.",
+    "Operational ownership and retention decisions before any schedule.",
+    "Existing C05/H08 protection, real isolated restore and recovery-custody remainder."
+  ]
+}

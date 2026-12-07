@@ -1,0 +1,200 @@
+{
+  "at": "2026-10-27T18:05:10.160Z",
+  "taskId": "B01",
+  "screenId": "S13",
+  "result": "PASS_SCOPED_SORANI_REPORT_SETTINGS_AND_QUESTION_INPUT",
+  "fullTaskComplete": false,
+  "fullS13Complete": false,
+  "milestoneAchieved": false,
+  "scope": "Only the three observed remainders in b01-question-sorani-2026-10-27/completion.json. Android69 additionally reproduced a keyboard obstruction within the same creation-form criterion; Android70 reuses the existing composer-scroll hook to fix it. No new task or full rescan.",
+  "repairs": [
+    {
+      "issue": "Five backend-provided report reasons remained English",
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "labels": [
+        "Scam or money request",
+        "Fake profile or impersonation",
+        "Other safety concern",
+        "Harassment or hate",
+        "Underage user"
+      ],
+      "nativeEvidence": "screenshots/69-report-sorani-130-loaded.png",
+      "reportPayloadAndReasonIdsUnchanged": true
+    },
+    {
+      "issue": "Read-receipts row overflowed in large Sorani text",
+      "file": "rork-2026-main/expo/app/settings-detail.tsx",
+      "fix": "Flex/min-width label plus logical trailing padding in the existing toggle row",
+      "nativeEvidence": "screenshots/69-display-sorani-130-ready.png",
+      "privacyHandlerUnchanged": true
+    },
+    {
+      "issue": "Question-details placeholder clipped and focused input/footer obscured by keyboard",
+      "file": "rork-2026-main/expo/app/create-question.tsx",
+      "fix": "Multiline minimum height and existing useCommentComposerScroll focus/keyboard inset integration for three inputs",
+      "nativeEvidence": [
+        "screenshots/70-details-focused-above-keyboard.png",
+        "screenshots/70-details-two-lines-above-keyboard.png",
+        "screenshots/70-city-focused-keyboard.png",
+        "screenshots/70-submit-reachable-keyboard.png"
+      ],
+      "manualScrollNeededToRevealFocusedDetails": false,
+      "formCanScrollToDisabledSubmitWithKeyboardOpen": true,
+      "validationAndSaveHandlersUnchanged": true
+    }
+  ],
+  "checks": {
+    "distinctFocusedChecks": 233,
+    "firstBatch": "checks/results.json",
+    "keyboardBatch": "keyboard-checks/02/results.json",
+    "repeatedChecksInSecondBatch": 18,
+    "typecheck": true,
+    "preFixFailures": [
+      "checks/before.json",
+      "keyboard-checks/02/question-form-keyboard-check-before.json"
+    ]
+  },
+  "native": {
+    "version": "70",
+    "uid": "10217",
+    "firstInstall": "2026-10-14 23:15:18",
+    "apk": "tmp/b01-sorani-controls70-20261027.apk",
+    "apkSha256": "4be2f9c0e9d2e943628a0ad5c72b7aadfe5a84fc4481955be9a02e6e8fd06977",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "dataPreservingUpgrade": true,
+    "ordinaryMemberSessionPreserved": true,
+    "localBuild": true,
+    "debuggable": false,
+    "permissionsUnchanged": true,
+    "backupGuardsPreserved": true,
+    "privateSigningMaterialRemoved": true,
+    "sourceLock": "native70/source-lock.json",
+    "bundleAudit": "native70/bundle-audit.json",
+    "installationEvidence": "native70/install/installed.json"
+  },
+  "nativeObservations": [
+    "Sorani/dark/130-percent: all seven report options are readable in Sorani; choosing a reason and cancelling preserves the unsent-draft guard. No report submitted.",
+    "The read-receipts label wraps inside the row; the switch remains visible. No privacy switch was changed.",
+    "Question details automatically scroll fully above the keyboard before manual scrolling; the 50-character two-line draft and city focus remain visible. The disabled submit button is reachable with the keyboard open.",
+    "The unsent question draft was discarded through its confirmation dialog. A fresh English/light/100-percent form is empty and its details placeholder fully visible."
+  ],
+  "metadata": {
+    "evidence": "metadata-review.json",
+    "oldCatalogRowsPreserved": 4478,
+    "missingReportTranslationsAdded": 5,
+    "alreadyBundledAnswerErrorReconciled": 1,
+    "stalePackReconciled": true,
+    "noNewMfaBehavior": true,
+    "liveLanguageRelease": false
+  },
+  "restoration": {
+    "evidence": "restoration.json",
+    "language": "en",
+    "theme": "light",
+    "fontScale": "1.0",
+    "preferencesAndDataMatchBefore": true,
+    "databaseEvidence": [
+      "database-before.json",
+      "database-after.json"
+    ],
+    "emulatorLeftOpen": true
+  },
+  "admin": {
+    "moderationVerified": false,
+    "retriedThisStep": false,
+    "priorEvidence": "../b01-question-sorani-2026-10-27/admin-access.json",
+    "reason": "Previously rejected ordinary admin login remains blocked; no new basis to retry."
+  },
+  "screenshots": [
+    {
+      "at": "2026-10-27T17:32:09.723Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/69-report-sorani-130-loaded.png",
+      "sha256": "1f8940ab124661337c471e43144935960282ec91065a22b17bcabe6fce0067a8"
+    },
+    {
+      "at": "2026-10-27T17:32:38.852Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/69-report-reason-selected.png",
+      "sha256": "85dfacb53eb5d97a0da073883c0ef9a5a1a2b74cc5b0f41a07e358013ba9583b"
+    },
+    {
+      "at": "2026-10-27T17:32:41.432Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/69-report-cancel-check.png",
+      "sha256": "084d209fe10676b082f1ec3080ba123ff6ba77534758bf0792ac2bfa1e7a7cec"
+    },
+    {
+      "at": "2026-10-27T17:29:58.826Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/69-display-sorani-130-ready.png",
+      "sha256": "3cfd220149ada3845bd969acd0bcc226e97ee3b86d5ff41b3d8b45ac269b5fb1"
+    },
+    {
+      "at": "2026-10-27T17:33:25.214Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/69-create-sorani-130-top.png",
+      "sha256": "99eec0c8738fbf7dade7d50edd0f87871843e7cd085e68ef4c261b570d981805"
+    },
+    {
+      "at": "2026-10-27T17:34:16.941Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/69-create-body-keyboard-text.png",
+      "sha256": "ded055797d9d622d2ff573974d9f31b49d624d0598cdbc83308dc6d7b34179a0"
+    },
+    {
+      "at": "2026-10-27T17:36:46.845Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/69-create-footer-keyboard.png",
+      "sha256": "a87d43b711e2ad520900cac7096d25d66f74a841571b057de2c0dfa3008506a4"
+    },
+    {
+      "at": "2026-10-27T17:56:40.808Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/70-create-sorani-130-loaded.png",
+      "sha256": "5dfc8fe1666189a18315a8ef498eb8d299ccc8a6782f67a4870842608abde4d1"
+    },
+    {
+      "at": "2026-10-27T17:57:08.449Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/70-details-focused-above-keyboard.png",
+      "sha256": "d3c131eb5552d4c2cff78e89e043955b608dd9f8cded33233c2e8c717e16c999"
+    },
+    {
+      "at": "2026-10-27T17:57:25.208Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/70-details-two-lines-above-keyboard.png",
+      "sha256": "0a3c878860e3fb402672d94ed7405780c47fb9e517c5694859a08de6767cbd2b"
+    },
+    {
+      "at": "2026-10-27T17:58:30.835Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/70-city-focused-keyboard.png",
+      "sha256": "4c9ecea6773d519e28c4dbc481caf6a1ab6da5e50a4b90bf076efd62240890ae"
+    },
+    {
+      "at": "2026-10-27T17:58:36.512Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/70-submit-reachable-keyboard.png",
+      "sha256": "4422a464ea5e4f2030e078f61911f8177a7fbc983f25b34db8f02e05d34c52ad"
+    },
+    {
+      "at": "2026-10-27T17:59:23.621Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/70-unsent-draft-discard-dialog.png",
+      "sha256": "1d0d00c407019718578b799152779cef10c1c86858cb6b50f36f7f6134beeade"
+    },
+    {
+      "at": "2026-10-27T18:01:36.189Z",
+      "screenshot": "docs/verification/b01-sorani-controls-2026-10-27/screenshots/70-create-english-light-restored.png",
+      "sha256": "1de7789115acbedeecb1054390d1e4e93a63aa7606f331a7b025dd2e0a1faba3"
+    }
+  ],
+  "limits": [
+    "Not full B01 or S13 acceptance",
+    "Not iOS, physical-device, screen-reader or human linguistic acceptance",
+    "Approved question moderation and anonymous public view remain open",
+    "Loading/transient captures are retained as process evidence, not UI acceptance",
+    "The first keyboard-check invocation failed to start in restricted execution; the recorded executed pre-fix test and successful rerun supersede it"
+  ],
+  "boundary": {
+    "backendChange": false,
+    "memberContentSubmitted": false,
+    "databaseMutation": false,
+    "productionChange": false,
+    "newAdmin": false,
+    "securityChange": false,
+    "email": false,
+    "purchase": false,
+    "cloudBuild": false,
+    "storeOrOtaPublication": false,
+    "commitOrPush": false
+  }
+}

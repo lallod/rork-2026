@@ -1,0 +1,373 @@
+{
+  "taskId": "H07",
+  "checkedAt": "2026-10-18T17:53:00.731Z",
+  "status": "LOCAL_PREMIUM_MONTHLY_ANNUAL_PREPARATION_PASSED_NOT_STORE_ACCEPTANCE",
+  "ownerDecision": "owner-decision.json#subsequentProductDecision",
+  "behavior": [
+    "Premium only for new sales; monthly and annual are separate explicit selections.",
+    "Both distinct platform-specific product IDs, matching ISO periods and complete unambiguous offering required.",
+    "Quoted product, package, offering, price amount, localized price label and currency rechecked before opening the store sheet.",
+    "No legacy tier ID fallback, no DB price fallback, no newly configured IDs or prices.",
+    "Gold sale path hidden and rejected; historical Gold restore still waits for the matching server entitlement.",
+    "Feature/provider/native/account gates and server-authoritative membership remain enforced.",
+    "Admin build export keeps enable flags false and leaves new product IDs blank instead of reinterpreting saved legacy tier IDs."
+  ],
+  "tests": {
+    "membershipAccountAndCatalog": {
+      "status": "PASS",
+      "count": 65,
+      "checks": [
+        {
+          "name": "fetchLiveMembership rejects a stale account before querying",
+          "status": "PASS"
+        },
+        {
+          "name": "fetchLiveMembership discards a response after an account switch",
+          "status": "PASS"
+        },
+        {
+          "name": "fetchLivePaymentReceipts rejects a stale account before querying",
+          "status": "PASS"
+        },
+        {
+          "name": "fetchLivePaymentReceipts discards a response after an account switch",
+          "status": "PASS"
+        },
+        {
+          "name": "An auth lookup resolving for the previous session cannot open checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "Account switches during offerings prevent opening a purchase sheet",
+          "status": "PASS"
+        },
+        {
+          "name": "Purchases and account reconfiguration never overlap",
+          "status": "PASS"
+        },
+        {
+          "name": "Disconnect invalidates pending and queued purchases before native checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "Disconnect waits for an open native purchase before changing SDK identity",
+          "status": "PASS"
+        },
+        {
+          "name": "Concurrent catalog loads configure the native SDK only once",
+          "status": "PASS"
+        },
+        {
+          "name": "A failed offering request does not poison later native operations",
+          "status": "PASS"
+        },
+        {
+          "name": "An unexpected SDK identity after login cannot purchase or restore",
+          "status": "PASS"
+        },
+        {
+          "name": "A completed store action cannot activate the next signed-in account",
+          "status": "PASS"
+        },
+        {
+          "name": "Successful checkout still waits for the server membership",
+          "status": "PASS"
+        },
+        {
+          "name": "New actions are rejected while disconnect is waiting for a store sheet",
+          "status": "PASS"
+        },
+        {
+          "name": "Restore uses existing entitlements without sale products or offerings",
+          "status": "PASS"
+        },
+        {
+          "name": "checkoutMutation ignores results and errors belonging to another screen account",
+          "status": "PASS"
+        },
+        {
+          "name": "restoreMutation ignores results and errors belonging to another screen account",
+          "status": "PASS"
+        },
+        {
+          "name": "Restore control stays usable when the sale catalog is unavailable",
+          "status": "PASS"
+        },
+        {
+          "name": "Cancelling checkout does not claim that the subscription was cancelled",
+          "status": "PASS"
+        },
+        {
+          "name": "Both payment controls remain disabled by feature and provider gates",
+          "status": "PASS"
+        },
+        {
+          "name": "An account switch cannot configure a stale RevenueCat account",
+          "status": "PASS"
+        },
+        {
+          "name": "An account switch cannot log into a stale RevenueCat account",
+          "status": "PASS"
+        },
+        {
+          "name": "Checkout waiting on authentication is invalidated by disconnect",
+          "status": "PASS"
+        },
+        {
+          "name": "Deletion cleanup never disconnects a different native purchase identity",
+          "status": "PASS"
+        },
+        {
+          "name": "Deletion cleanup rechecks account scope after waiting for the purchase queue",
+          "status": "PASS"
+        },
+        {
+          "name": "ios: both Premium periods use store prices and buy the exact selected package",
+          "status": "PASS"
+        },
+        {
+          "name": "android: both Premium periods use store prices and buy the exact selected package",
+          "status": "PASS"
+        },
+        {
+          "name": "Platform product IDs never fall back to another platform or legacy tier IDs",
+          "status": "PASS"
+        },
+        {
+          "name": "Android exact base-plan identifiers stay attached to their billing periods",
+          "status": "PASS"
+        },
+        {
+          "name": "Incomplete or overlapping sale configuration fails closed: EXPO_PUBLIC_REVENUECAT_IOS_PREMIUM_ANNUAL_PRODUCT_ID=",
+          "status": "PASS"
+        },
+        {
+          "name": "Incomplete or overlapping sale configuration fails closed: EXPO_PUBLIC_REVENUECAT_IOS_PREMIUM_ANNUAL_PRODUCT_ID=premium-monthly",
+          "status": "PASS"
+        },
+        {
+          "name": "Incomplete or overlapping sale configuration fails closed: EXPO_PUBLIC_REVENUECAT_IOS_API_KEY=",
+          "status": "PASS"
+        },
+        {
+          "name": "Gold sale configuration and offering entries cannot enable Gold checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: missing annual",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: duplicate product",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: duplicate package ID",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: wrong monthly period",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: wrong annual period",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: missing period",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: non-subscription",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: missing localized price",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: negative price",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: nonfinite price",
+          "status": "PASS"
+        },
+        {
+          "name": "Invalid store catalog cannot display or purchase: invalid currency",
+          "status": "PASS"
+        },
+        {
+          "name": "ISO twelve-month annual periods and localized currency labels are preserved",
+          "status": "PASS"
+        },
+        {
+          "name": "Named offering does not silently fall back to the current offering",
+          "status": "PASS"
+        },
+        {
+          "name": "Named offering is preserved through checkout even with another current offering",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected plan cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected billingPeriod cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected productId cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected packageId cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected offeringId cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected priceLabel cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected priceAmount cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "A stale or altered selected currencyCode cannot open a different checkout",
+          "status": "PASS"
+        },
+        {
+          "name": "Store price changes between display and checkout require a refreshed selection",
+          "status": "PASS"
+        },
+        {
+          "name": "Direct API checkout cannot bypass EXPO_PUBLIC_PAYMENTS_ENABLED",
+          "status": "PASS"
+        },
+        {
+          "name": "Direct API checkout cannot bypass EXPO_PUBLIC_PAYMENT_PROVIDER",
+          "status": "PASS"
+        },
+        {
+          "name": "Web cannot open native checkout or infer a paid tier from a selected period",
+          "status": "PASS"
+        },
+        {
+          "name": "A store entitlement alone never replaces pending server verification",
+          "status": "PASS"
+        },
+        {
+          "name": "Store cancellation remains cancellation, with no membership read or activation",
+          "status": "PASS"
+        },
+        {
+          "name": "No chosen product, loading, error or missing period can enable the purchase control",
+          "status": "PASS"
+        },
+        {
+          "name": "Historical Gold restore still waits for the matching server entitlement",
+          "status": "PASS"
+        },
+        {
+          "name": "All new billing labels and accessibility names have bundled Sorani translations",
+          "status": "PASS"
+        }
+      ]
+    },
+    "paymentIntegrity": {
+      "status": "PASS",
+      "includesWebhookGroups": 25
+    },
+    "adminMetadata": {
+      "status": "PASS",
+      "groups": 35
+    },
+    "expoTypeScript": {
+      "command": "pnpm exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "expoLint": {
+      "command": "pnpm exec eslint app/premium.tsx lib/payments/nativePurchases.ts lib/api/membership.ts",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 1,
+      "note": "Existing Array<T> style warning on unchanged membership plan mapping."
+    },
+    "envExamples": {
+      "status": "PASS",
+      "documentedVariables": 71
+    },
+    "browser": {
+      "file": "premium-periods-browser.json",
+      "cases": 11,
+      "viewports": [
+        "320x740",
+        "360x800",
+        "390x844",
+        "430x932"
+      ],
+      "languages": [
+        "en",
+        "ckb"
+      ],
+      "nativeAcceptance": false
+    }
+  },
+  "unresolvedLanguageGate": {
+    "taskId": "B02",
+    "aggregateCommand": "pnpm i18n:check",
+    "exitCode": 1,
+    "memberTextChecks": {
+      "passed": 16,
+      "failed": 13,
+      "reason": "Old direct-Text selector expectations no longer match member-content translation wrapper call sites outside this H07 edit."
+    },
+    "coverageCommand": "node scripts/i18n-active-app-coverage-test.cjs",
+    "coverageExitCode": 1,
+    "isolatedValidatorGroupsPassed": 14,
+    "reason": "Accepted inventory differs in ten CSV outputs after source changes; no inventory file, accepted fingerprint or review state was rewritten.",
+    "affectedEarlierEvidence": "docs/verification/b02-inventory-2026-10-15/readback.json",
+    "action": "Align only changed source/test expectations and review the explicit inventory delta in existing B02; do not reset whole-app language acceptance.",
+    "h07Labels": "All eight added billing/accessibility/error labels are translated and included in the 65 passing checks."
+  },
+  "safety": {
+    "externalApiCalls": false,
+    "providerOrStoreSetup": false,
+    "realCharges": false,
+    "publish": false,
+    "backendDeployment": false,
+    "liveDatabaseWrites": false,
+    "featureActivation": false,
+    "temporaryFixtureServerStopped": true,
+    "temporaryBrowserViewportReset": true
+  },
+  "remaining": [
+    "RevenueCat owner signup/terms and actual provider/store configuration",
+    "Final approved prices, exact store IDs and benefits contract",
+    "Actual Apple/Google sandbox lifecycle, server webhook integration and physical T17 acceptance",
+    "B02 language/test inventory reconciliation described above"
+  ],
+  "sourceSha256": {
+    "rork-2026-main/expo/app/premium.tsx": "ac5a9afaa94f795b3dbb84808cd98f1fa7f04f4320957193a952f4b0c0aadd2e",
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+    "rork-2026-main/expo/lib/api/membership.ts": "5bd05c55a897f310309e32dc1f1e49bbb67e788b0915b2c7e1ee4a3725c28b5e",
+    "rork-2026-main/expo/lib/payments/config.ts": "cf399bad5279d37ae86957dfdd506c0ee68672430311516ce691113bb84fc76e",
+    "rork-2026-main/expo/lib/i18n/soraniManual.ts": "e0d9826fd70a07fc132833cd074df56f44b2c405a897f9144c04f98c919bac27",
+    "rork-2026-main/expo/.env.example": "d0d8496d0a476b0cf53cdb4698c1f702069c752dc0db0e95a3859c0eed239bbe",
+    ".env.example": "111e88683b7f1c271aa91a85526ab0dc4e2161d5733de041613a54c7032d92df",
+    "docs/production-env-template.md": "3ea4319504738c863ff752b8ee80c6702c8b0052642b9047fa804b222c6dad18",
+    "apps/web/app/admin/providerMetadata.ts": "84f87fe03a24be5b5887edd28ba61abd0fb626261988c3419cc7b2e43dc1fe57",
+    "scripts/membership-account-safety-check.cjs": "a7ebe483584775a24a5567dbb3d40fb7b7425e8f651fe377f34846cfd9702e2c",
+    "scripts/active-app-payment-integrity-check.cjs": "6c7b53b4a48845949c3c1877a555ba671dc511f01f768cca60eab1a2eaf6252f",
+    "scripts/premium-catalog-ui-fixture.cjs": "442b43b4dacbe39855d648973f228314b56a7241b678f9f10383362fc5097ab7",
+    "scripts/member-text-localization-check.cjs": "09e3ea3ad3c3e14a56156bc854cdf28d88783e9a5b9a5f192a13dcae7dfd3a02",
+    "scripts/admin-integration-metadata-check.cjs": "34eb0cd5fb01c5479ba521f26f59b7aeca0fd7c809b2741c19cd5df9f972ab0b",
+    "scripts/eas-production-environment-scan.cjs": "845363841f4689df9ba860f87be409c73307b33e4a5d44d66c444860febe2780",
+    "rork-2026-main/expo/scripts/web-interaction-smoke.cjs": "5167e5315670b601b2105abe884de840bd77a1d95a631a8e1d3d2b6241126a1d"
+  }
+}

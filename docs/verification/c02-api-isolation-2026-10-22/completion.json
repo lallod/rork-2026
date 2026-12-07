@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "status": "PROVIDER_LIMIT_CONFIRMED_LOCAL_RPC_BOUNDARY_VERIFIED_PRODUCT_INTEGRATION_OPEN",
+  "trigger": "Newly checked official provider guidance changes the assumption that a project-specific pg_net grant exception is a supported route. This is the existing C02 least-privilege remainder, not a new product feature or a new plan.",
+  "sources": [
+    {
+      "url": "https://supabase.com/kb/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect",
+      "observedDate": "2026-10-22",
+      "searchResultLastEdited": "2026-10-21",
+      "finding": "Supabase documents project-specific pg_net grant changes as unsupported. NOLOGIN roles behind an API that does not expose net have a different access boundary from direct database credentials."
+    },
+    {
+      "url": "https://supabase.com/docs/guides/database/functions",
+      "observedDate": "2026-10-22",
+      "finding": "Database functions are callable through RPC. Function grants and execution identity must be explicitly restricted."
+    },
+    {
+      "url": "https://docs.postgrest.org/en/stable/references/transactions.html",
+      "observedDate": "2026-10-22",
+      "finding": "Each HTTP request has its own transaction. Separate requests cannot stand in for the existing transaction callback."
+    }
+  ],
+  "preservedHostedObservation": "docs/verification/c02-current-export-2026-10-20/connection-readback-2026-10-22.json",
+  "hostedMetadataRepeated": false,
+  "localEvidence": {
+    "failedAttempt": "docs/verification/c02-api-isolation-2026-10-22/attempt-1.json",
+    "failedAttemptDisposition": "Setup stopped before checks because the real pg_net extension requires preloading. Not a KurdLove defect. Containers were removed and the failed result is retained.",
+    "acceptedAttempt": "docs/verification/c02-api-isolation-2026-10-22/attempt-2.json",
+    "checksPassed": 20,
+    "engine": "PostgreSQL 17.6 with real pg_net 0.20.4 and pinned PostgREST",
+    "data": "Synthetic policy, head, audit and receipt tables only; no real user, account or administrator created.",
+    "authentication": "Locally signed, synthetic, short-lived fixture JWTs. Not hosted GoTrue or actual Supabase Auth acceptance.",
+    "proven": [
+      "The test API role has NOLOGIN and cannot open a direct database session, even while pg_net PUBLIC grants remain present.",
+      "Fixed RPC operations work; anonymous, wrong-actor, expired and invalid-signature calls are rejected.",
+      "net and private schemas are rejected by the exposed-schema boundary; no generic SQL endpoint is provided.",
+      "Head, audit and receipt changes commit together; a mid-command constraint failure rolls back all three.",
+      "Identical replay creates no duplicate writes; changed reuse and stale sequence are rejected.",
+      "Two independently launched HTTP requests for one next revision produce one success and one conflict.",
+      "Database-side authorization revocation also rejects reads and old receipt replay."
+    ],
+    "limitations": [
+      "The existing product repository/producer was not executed through this RPC fixture.",
+      "Fixture object ownership is not the hosted provider ownership model. Hosted ACLs were neither changed nor re-accepted.",
+      "Two concurrent client requests were tested, without a forced database lock-arrival barrier or full production race matrix.",
+      "SQL-looking content round-tripped literally and an empty request queue was observed; no claim of measured network-event history is made.",
+      "The fixture demonstrates API reachability isolation, not removal of underlying PUBLIC privileges or a guarantee against future unsafe functions or schema exposure."
+    ]
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/candidates/c02-language-release/repository.ts",
+      "sha256": "701ce02a89207243ac7f1019799732e228d8ddb3a3c36998cb0c362331c0b2c6"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/pool.ts",
+      "sha256": "d5af32e5a452c1c864ab4cba7ff4e188c146b262e24d5a95a047b86be7f1bb5c"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/connections-disabled.sql",
+      "sha256": "b3f9d36f0c1b3091fd73e7a1cc853f24cf96d53428221989f5dd1048505c6806"
+    },
+    {
+      "file": "scripts/admin-language-connection-preflight.cjs",
+      "sha256": "a8b117690acffe82fd2004498b90144ca5a1fabd4828a690ea5986d72d7348ab"
+    }
+  ],
+  "designDisposition": {
+    "selectedForFurtherLocalReview": "Fixed, narrowly typed RPC commands with NOLOGIN service roles, no direct database credential, and net/private schemas not exposed.",
+    "genericSqlTunnelRejected": true,
+    "ownerOrServiceConnectionFallbackRejected": true,
+    "projectJwtSigningKeyInApplicationRejected": true,
+    "unreviewedExtensionDropRejected": true,
+    "publicPrivilegeGuardBypassRejected": true,
+    "directConnectionPreflightUnchanged": true,
+    "actualProductAdapterImplemented": false,
+    "requiredBeforeProductAcceptance": [
+      "Preserve verified real Auth identity, current sole-admin authorization and database-side revocation; synthetic JWT signing is not a production credential design.",
+      "Keep source/catalog/build/evidence byte binding and trusted producer validation. An authenticated client must not be able to submit an arbitrary prebuilt artifact directly.",
+      "Revalidate the exact source revision, approval evidence and release head in the final atomic command; do not split the callback across requests and claim its locks survive.",
+      "Preserve actor/request-bound idempotency, conflicting reuse rejection, audit and receipt atomicity, and no automatic retry after an uncertain commit.",
+      "Keep release and delivery capabilities separated, scopes disabled, public delivery restricted to accepted immutable artifacts, and rollback/offline semantics unchanged.",
+      "Pass actual candidate multi-connection, API, source-drift, revocation, direct-RPC bypass and deployment rollback tests before any separately scoped staging activation."
+    ]
+  },
+  "cleanup": {
+    "allLabelledProbeContainersRemoved": true,
+    "newlyDownloadedPostgrestImageRemoved": true,
+    "preExistingPostgresImageRetained": true,
+    "ownedDockerProcessPid": 5,
+    "ownedWindowsWslProcessPid": 15728,
+    "dockerAndContainerdAbsentAfterStop": true,
+    "ownedWindowsProcessAbsentAfterStop": true,
+    "previouslyStoppedDistributionTerminated": true,
+    "hostPortsPublished": 0,
+    "windowsFilesMounted": 0,
+    "privateDataRead": false
+  },
+  "acceptance": {
+    "existingPlanAndScopePreserved": true,
+    "productCodeChanged": false,
+    "hostedDatabaseChanged": false,
+    "providerMfaChanged": false,
+    "newCredentialsOrAccounts": false,
+    "languageActivated": false,
+    "excelRoundtripAccepted": false,
+    "leastPrivilegeProductConnectionAccepted": false,
+    "C02Complete": false,
+    "milestoneAchieved": false,
+    "nextWork": "Continue C02 with actual-product RPC boundary design/review. Preserve all delivered client editing, source and language evidence; no unchanged support polling, workbook upload/edit, or broad rescan."
+  }
+}

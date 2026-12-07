@@ -1,0 +1,118 @@
+{
+  "task": "C01",
+  "relatedTask": "H02",
+  "date": "2026-11-17",
+  "result": "LOCAL_IMPLEMENTATION_VERIFIED_NOT_DEPLOYED",
+  "scope": "Private integration account and URL register within the existing superadmin provider screen.",
+  "delivered": [
+    "Multiple account records per provider; account email/username, project, responsibility, dated evidence, expiry and typed URLs.",
+    "Search/status filtering and saved provider portal links. Metadata editing does not transfer provider ownership or credentials.",
+    "Separate private read/write contract restricted to the existing active nonsynthetic superadmin at the unchanged AAL1 policy.",
+    "Environment binding, optimistic revision, atomic history, operation-id replay and bounded paginated reads.",
+    "Client timeout/session cleanup, retained conflicting drafts, and identical retry after lost acknowledgement.",
+    "Reversible access-disable candidate preserving new account records and existing assurance history."
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/c01-account-register-2026-11-17/local-contract.json",
+      "result": "PASS",
+      "checkGroups": 12,
+      "engine": "Isolated PGlite PostgreSQL"
+    },
+    {
+      "path": "docs/verification/c01-account-register-2026-11-17/local-editor.json",
+      "result": "PASS",
+      "checkGroups": 7,
+      "engine": "Controlled RPC fixtures"
+    },
+    {
+      "path": "docs/verification/c01-account-register-2026-11-17/local-ui.json",
+      "result": "PASS",
+      "checkGroups": 9,
+      "engine": "Playwright real component with neutral local RPC fixtures",
+      "pageErrors": 0
+    },
+    {
+      "command": "pnpm --filter @kurdlove/web exec tsc --noEmit --incremental false",
+      "result": "PASS",
+      "exitCode": 0
+    }
+  ],
+  "visualReview": {
+    "observed": "Desktop plus mobile, dark and RTL captures; a narrow mobile caption was reproduced, corrected and covered by an explicit width assertion.",
+    "viewportWidths": [
+      1440,
+      390,
+      320
+    ],
+    "automated": "No horizontal overflow; form/button heights at least 44px; caption width at least 250px.",
+    "screenshots": [
+      "docs/verification/c01-account-register-2026-11-17/accounts-desktop.png",
+      "docs/verification/c01-account-register-2026-11-17/accounts-mobile.png",
+      "docs/verification/c01-account-register-2026-11-17/accounts-narrow.png",
+      "docs/verification/c01-account-register-2026-11-17/accounts-dark.png",
+      "docs/verification/c01-account-register-2026-11-17/accounts-rtl.png"
+    ],
+    "limitation": "Isolated admin component only, not the hosted admin shell or native app acceptance."
+  },
+  "preservation": {
+    "legacyAssuranceNineRecords": "Unchanged in isolated SQL checks",
+    "existingGuides": "Reused; no repeated hosted guide acceptance",
+    "adminAccountsCreated": 0,
+    "liveProviderChanges": 0,
+    "deployments": 0,
+    "realAccountEmailsSeeded": false,
+    "existingAppAcceptanceTestsRepeated": false,
+    "sourceNote": "Only the new import/render insertion in ProviderIntegrations.tsx belongs to this change; its other pre-existing worktree edits are retained."
+  },
+  "notClaimed": [
+    "Hosted staging schema or admin deployment",
+    "Real account inventory populated or fully verified",
+    "Provider ownership transfer",
+    "C01 package acceptance or M1 readiness",
+    "Physical mobile acceptance"
+  ],
+  "nextAuthority": "PLAN.md#integration-account-register; only the current C01 remainder is active.",
+  "sourceFiles": [
+    {
+      "path": "apps/web/app/admin/IntegrationAccounts.tsx",
+      "sha256": "7a6495620c9e9ddbf1d261ad3790ac9c2ab6fc7391e32bd20a6234d6af59b4da"
+    },
+    {
+      "path": "apps/web/app/admin/IntegrationAccounts.module.css",
+      "sha256": "b5ca1d82870bafb49cae3bf6a2bbf9a288ec8b504123e08efaf8f2b372c65539"
+    },
+    {
+      "path": "apps/web/app/admin/integrationAccountsEditor.ts",
+      "sha256": "2e756f396cbe89360c439f7adbe39f4e47783cb66a9c9f70d36fa0c0dafecc95"
+    },
+    {
+      "path": "apps/web/app/admin/ProviderIntegrations.tsx",
+      "sha256": "35872930f680137d2d27744f469d78f3243d28a918b3ac81a12ecbfa291cc4d6"
+    },
+    {
+      "path": "packages/shared/src/integrationAccounts.ts",
+      "sha256": "c2677fad31c5bf45d1859b822e1ad84eea49983d0300d0ec2d62e931f31c5f04"
+    },
+    {
+      "path": "supabase/candidates/c01-integration-assurance/accounts.sql",
+      "sha256": "7333185b928e8adae264f43c3f27b641bc6f5b8e09548bf65e4896c5ab52b829"
+    },
+    {
+      "path": "supabase/candidates/c01-integration-assurance/accounts-disable.sql",
+      "sha256": "f07dc02ec6474ad64d4b4f971cbb40a3adb88c6aeaf6d6721d8f3790a050fb25"
+    },
+    {
+      "path": "scripts/integration-accounts-check.cjs",
+      "sha256": "ad7093e301158f901eb0356cc8a51f0c30d4b4648b8fac3faa0f654857d37533"
+    },
+    {
+      "path": "scripts/integration-accounts-editor-check.cjs",
+      "sha256": "402db0ffac7c970c8b6d23f41a17569041869b5acc4a062b033b03b4fb8c5dae"
+    },
+    {
+      "path": "scripts/integration-accounts-ui-check.cjs",
+      "sha256": "ac323a196f2bdc2423a53a47bade86bb5f85bc8b8441f4a804c2f6b7564c833d"
+    }
+  ]
+}

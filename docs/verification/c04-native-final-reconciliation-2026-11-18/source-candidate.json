@@ -1,0 +1,169 @@
+{
+  "format": "kurdlove.c04-final-notice-source-binding.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T18:10:45.409Z",
+  "result": "LOCAL_SINGLE_NOTICE_FILE_DELTA_BOUND_NOT_BUILD_OR_RELEASE_ACCEPTANCE",
+  "candidate": {
+    "directory": "tmp/c04-native-notices-source-20261118/source",
+    "branch": "local-c04-native-notices-20261118",
+    "commit": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+    "parent": "8cf7e6ece363b97a7e207c7980c89b1877bc4240",
+    "tree": "506499692421f38fe30bd8fed7a19fad389ad110",
+    "files": 3164,
+    "inheritedTrackedBlobs": 3163,
+    "changes": [
+      {
+        "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+        "change": "M",
+        "beforeSha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149",
+        "sha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d",
+        "bytes": 636902
+      }
+    ],
+    "manifest": {
+      "file": "tmp/c04-native-notices-source-20261118/manifest.json",
+      "sha256": "f8deeca3544f7711a8327995e86d4e7e5b18f897eb11e744c01f876ee342c2d0"
+    }
+  },
+  "noticeData": {
+    "before": {
+      "components": 403,
+      "documents": 75
+    },
+    "after": {
+      "components": 404,
+      "documents": 129
+    },
+    "originalDocumentsPreserved": true,
+    "existingComponentMetadataPreserved": true,
+    "addedComponent": "Already shipped Android NDK libc++ runtime, not a new dependency"
+  },
+  "verification": {
+    "exactOneFileDelta": true,
+    "otherBlobsAndModesInherited": true,
+    "cleanCommittedTree": true,
+    "noRemote": true,
+    "gitConnectivityPass": true,
+    "noNewPrivacyFindings": true,
+    "sourceDataTestsReused": 8,
+    "appTestsRepeated": 0
+  },
+  "privacyDelta": {
+    "patternFindings": [
+      "personal-account-address-review"
+    ],
+    "disposition": "Reuse the eight byte-identical public author copyright occurrences already dispositioned in the Android147 source binding. No new account addresses and none outside license text.",
+    "priorEvidence": {
+      "file": "docs/verification/c04-notices147-2026-11-18/source-candidate.json",
+      "sha256": "0b2405b56673b6ddbde1bf054877ca3600fe329964f20aacc28253999f9cb241"
+    },
+    "inheritedAuthors": [
+      {
+        "documentSha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+        "occurrences": 1
+      },
+      {
+        "documentSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "occurrences": 1
+      },
+      {
+        "documentSha256": "693866fc419c6f61c8570438ec00659d156ec2b4d4a4d04091711f5f11a365d4",
+        "occurrences": 1
+      },
+      {
+        "documentSha256": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+        "occurrences": 1
+      },
+      {
+        "documentSha256": "846c2349412e40c3c33095b2903f6a311ef4b30ccd26c214044a2cdc24fdc5cc",
+        "occurrences": 1
+      },
+      {
+        "documentSha256": "8984783ab2478bbee455f0eb6c375b5b62c57c86d4a55f6bf96dfd08e8d48a10",
+        "occurrences": 1
+      },
+      {
+        "documentSha256": "e6fdf7ac2af533b4436d99aa75df32aa78690510f7d68a3e73e8576967298d2f",
+        "occurrences": 1
+      },
+      {
+        "documentSha256": "ed7a9a0f74e43951b2520efe1a4349cb9ed5f3dff0b0f268e2e51a4d38df7ea4",
+        "occurrences": 1
+      }
+    ],
+    "generalSecretFreeClaim": false
+  },
+  "preservation": {
+    "originalGitStateUnchanged": true,
+    "parentCandidateUnchanged": true,
+    "parentManifestUnchanged": true,
+    "previousArtifactsNotModified": true
+  },
+  "artifactBoundary": {
+    "previousAndroid147StillContains75Documents": true,
+    "previousWebStillContains75Documents": true,
+    "newNoticeDataPackagedYet": false,
+    "runtimeSourceUnchanged": true,
+    "requiredNext": "One bounded build/package confirmation of the new notice bytes; reuse unchanged functional acceptance, do not present old artifacts as this candidate."
+  },
+  "configurationBoundary": {
+    "planAndAdminSnapshotInherited": true,
+    "newVerificationSourcesIncluded": false,
+    "note": "Historical prepared PLAN/admin bytes are preserved. This local candidate does not include the current workspace status or review evidence."
+  },
+  "transferBoundary": {
+    "newExactCommitUploadApproved": false,
+    "priorExactShaApprovalTransferred": false,
+    "costBasisStillUnverified": true,
+    "destinationIfLaterApproved": "Private lallod/rork-2026, staging-c04-20261117 only; not main, PR or local-c04-*"
+  },
+  "remaining": [
+    "Package the consolidated notice data once and bind artifact hashes to this local candidate.",
+    "Existing license/rights, actual free CI basis and exact submission authorization.",
+    "Required hosted/native/iOS acceptance already listed in PLAN.md."
+  ],
+  "actions": {
+    "originalWorkspaceGitWrites": false,
+    "appRuntimeChange": false,
+    "dependencyInstall": false,
+    "appBuild": false,
+    "appStart": false,
+    "mobileInstall": false,
+    "providerAccess": false,
+    "credentialsRead": false,
+    "networkFetch": false,
+    "localGitObjectFetchOnly": true,
+    "push": false,
+    "ci": false,
+    "purchase": false,
+    "email": false,
+    "production": false,
+    "publication": false,
+    "newUserJourneysApproved": []
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-web-notices-2026-11-18/source-candidate.json",
+      "sha256": "a2f284c52c03efc596fad077c3a72f2444156a49500f8f4ecaf85d6f636f54f7"
+    },
+    {
+      "file": "tmp/c04-web-notices-source-20261118/manifest.json",
+      "sha256": "7f87905b752c2e95c0468ee5c1afd8b72bbe86128aaf2cf8d3514846540e7ce3"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/source-candidate.json",
+      "sha256": "0b2405b56673b6ddbde1bf054877ca3600fe329964f20aacc28253999f9cb241"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/completion.json",
+      "sha256": "69bd903c6550285266c56b574f2aeb796a599dae4446bccbcece742f684b16fd"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/prepare-source-candidate.cjs",
+      "sha256": "2b53f3001628db326c9a22a0b72d9a5294b74418bceccc1703fff27188884e49"
+    }
+  ]
+}

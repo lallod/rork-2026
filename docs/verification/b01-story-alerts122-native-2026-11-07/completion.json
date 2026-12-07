@@ -1,0 +1,81 @@
+{
+  "at": "2026-11-07T11:36:24.090Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S05"
+  ],
+  "status": "PASS_SCOPED_EN_CKB_NATIVE_ALERTS",
+  "milestoneAchieved": false,
+  "versionCode": 122,
+  "apkSha256": "e25ab43bbb2e1a60adfacfdf1e8186330570e18b837e5ffb986f49502ffcaf52",
+  "delivered": {
+    "nativeFailureAndSuccessBothLanguages": true,
+    "resultDialogCount": 4,
+    "localizedAcknowledgements": true,
+    "soraniFontScale": "1.3",
+    "failureKeptStories": true,
+    "reconnectDidNotAutomaticallyDelete": true,
+    "explicitOnlineRetriesDeletedExactFixtures": true
+  },
+  "fixturePreparation": {
+    "twoNeutralTextOnlyOwnStories": true,
+    "existingOrdinaryMemberOnly": true,
+    "nativePublicationClaimed": false
+  },
+  "cleanup": {
+    "at": "2026-11-07T11:33:59.964Z",
+    "status": "PASS",
+    "fixturesRemoved": 2,
+    "viewsRemoved": 0,
+    "syntheticViewsRemoved": 10,
+    "syntheticViewTimesRestored": 0,
+    "all119TablesRestored": true,
+    "schemaAndSecurityUnchanged": true
+  },
+  "postflight": {
+    "at": "2026-11-07T11:35:34.663Z",
+    "status": "PASS",
+    "versionCode": 122,
+    "apkSha256": "e25ab43bbb2e1a60adfacfdf1e8186330570e18b837e5ffb986f49502ffcaf52",
+    "workspaceFiles": 517,
+    "candidateFiles": 517,
+    "all119TablesRestored": true,
+    "schemaSecurityAndPermissionsUnchanged": true,
+    "settingsTimezoneNetworkModesRestored": true,
+    "noDataClearOrSessionInjection": true,
+    "productionChanged": false,
+    "appPublished": false
+  },
+  "restoredFeed": {
+    "date": "2026-11-07",
+    "status": "PASS",
+    "image": "restored-feed.png",
+    "englishFeedLoaded": true,
+    "bothFixtureThumbnailsAbsent": true,
+    "existingOrdinaryTestLoginRetained": true,
+    "normalTextSizeRestored": true,
+    "emulatorLeftRunning": true,
+    "loadingFrameAccepted": false
+  },
+  "methodLimits": [
+    "Early repeated deep-link and UI-idle attempts did not reliably target the requested story. Accepted actions used the visible own-story entry in the feed and fresh reviewed screen coordinates.",
+    "The two defensive non-owner/local-preview guard branches were not forced through security or mode changes; existing local tests remain their evidence."
+  ],
+  "notClaimed": [
+    "full B01 or M1",
+    "successful manual city lookup or GPS",
+    "Sorani location-flow acceptance",
+    "iOS, physical devices or screen-reader acceptance"
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendCodeChanged": false,
+    "securityRulesChanged": false,
+    "productionChanged": false,
+    "adminOrMfaChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "appPublished": false,
+    "newBuild": false
+  }
+}

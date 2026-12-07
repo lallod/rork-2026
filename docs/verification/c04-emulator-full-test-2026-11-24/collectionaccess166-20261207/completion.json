@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-07T11:46:45.262Z",
+  "status": "PASS_SCOPED_N155_COLLECTION_ACCESS_REVOKED",
+  "caseId": "N155",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 166,
+  "candidateAfter": 167,
+  "scope": "Uncovered Saved/Liked recipient access revocation. Existing staging A views a controlled followers-only text post by B with two prepared collection interactions. While Saved remains active, the controlled A-to-B follow is remotely revoked. Cached caption/row must disappear within the existing30-second post access bound; Liked must also hide it, and access restoration must recover eligible content. Same native session, EN/light. Exact fixture cleanup and120-table/auth comparison.",
+  "diagnosis": {
+    "at": "2026-12-07T11:38:02.352Z",
+    "correctionStartedAt": "2026-12-07T11:37:07.262Z",
+    "caseId": "N155",
+    "candidate": 166,
+    "result": "REPRODUCED",
+    "failure": "Saved retained the protected text preview at34.549 seconds after controlled remote follow revocation; ordinary member-role read returned zero rows. Liked correctly hid the same post.",
+    "cause": "canShowSavedItem unconditionally returns true in live mode. Saved posts do not subscribe to the existing account-bound post access lease, unlike Liked and other protected post surfaces.",
+    "affectedEvidence": "N154 accepts successful ordinary post/profile collections and cleanup, not access loss. Retain it and N118 detail/chat access evidence; only Saved post preview eligibility is reopened.",
+    "correction": "One profile file subscribes ordinary saved post IDs to existing usePostAccessIds and requires a current allow result. Synthetic entities, other saved types and local/non-Supabase paths keep their existing behavior.",
+    "maxDiagnosisMinutes": 20,
+    "maxCorrectionMinutes": 35,
+    "evidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/timed-revoke166.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/revoked-saved166.xml",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/denied166.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/revoked-liked166.xml",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/access-before.json"
+    ]
+  },
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N155",
+    "candidateBefore": 166,
+    "candidateAfter": 167,
+    "language": "en",
+    "theme": "light",
+    "originalFailureRetained": true,
+    "savedRevocationUpperBoundMs": 24608,
+    "savedCaptionAbsentAfterRevocation": true,
+    "likedAbsentAfterRevocation": true,
+    "regrantRestoresBoth": true,
+    "correctSavedDetailAndReturn": true,
+    "fixtureRemoved": true,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "counting": "One composite case,166 failing execution plus167 successful aftertest. Setup and cleanup subphases are not extra cases. Liked absence checked after the timed Saved sequence; no independent Liked latency claim."
+  },
+  "resultAnalysis": "Android166 kept a saved followers-only post preview visible at34.549 seconds after controlled remote follow revocation, while member-role reads denied the post and Liked hid it. One profile file now requires the existing account-bound post access lease for ordinary saved post previews. Six targeted tests (five failed before) and49 existing checks, typecheck, lint and Android167 build pass. Native167 Saved hides the caption and row within 24608ms including capture overhead; Liked is also empty after that sequence. Controlled regrant restores both collections in the same process; Saved opens the correct full detail and returns. Exact fixture cleanup removes the post, two interactions, follow and any attributable notifications; cleanup restart retains original A with empty collections. All120 protected tables and every auth-field fingerprint are identical.",
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx"
+  ],
+  "tests": {
+    "at": "2026-12-07T11:39:05.476Z",
+    "result": "PASS",
+    "total": 55,
+    "newAccessChecks": 6,
+    "beforeFailed": 5,
+    "collectionReadState": 14,
+    "profileTranslationPaging": 20,
+    "existingAccessLeaseDeadline": 15,
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "boundary": "Targeted source/behavior checks, not native acceptance."
+  },
+  "fixture": {
+    "postId": "15516600-0000-4000-8000-202612070001",
+    "authorAlias": "B",
+    "viewerAlias": "A",
+    "visibility": "followers",
+    "setupOnly": true,
+    "cleanup": "Exact fixture IDs with owner/body checks; no broad deletion or auth/timestamp restoration.",
+    "remainingFixtureRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/final.json"
+  },
+  "preservation": {
+    "originalAStillSignedIn": true,
+    "newAccount": false,
+    "newAdmin": false,
+    "providerSecurityChanged": false,
+    "externalCommunication": false,
+    "storeOrProductionPublication": false,
+    "priorEvidence": [
+      "N145-N154 delivered collection/grid scopes",
+      "N118 detail/chat/image access boundaries"
+    ]
+  },
+  "boundaries": [
+    "One composite EN/light case with two executions:166 reproduced failure and167 aftertest. Subphases and cleanup are not extra cases. This covers collection preview revocation for one ordinary followers-only post; N118 detail/chat/image access acceptance and N154 successful save/like actions are preserved.",
+    "The post, follow and collection actions were prepared through the existing authenticated member-role fixture procedure. Remote follow revoke/restore was controlled staging setup, not two-native-client or author/moderator UI acceptance. An initial audience-change attempt was rejected and rolled back by the immutable-audience guard; the guard was preserved, and only the existing follow-revocation mechanism was used.",
+    "The30-second bound is assessed for Saved with screenshots at24 and34 seconds including capture overhead, not exact disappearance time. Liked absence is checked after this timed sequence, not given an independent latency measurement. Initial startup attempt preceded navigation readiness, had no input or product failure, and is retained separately.",
+    "Ordinary member question/event/service collections, remaining access transitions and offline/account/concurrency/pagination/language/theme/assistive states remain open. No full S07/fulltest/M1/M2/M3 or publication acceptance. No provider/MFA/admin changes, external messages, new accounts or public content."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/source-binding.json",
+    "checks": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/checks.json",
+    "before": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/timed-revoke166.json",
+    "after": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/timed-revoke167.json",
+    "databaseDenied": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/denied167.json",
+    "recovered": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/recovered167.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/visual-review.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/native-assertions.json",
+    "bundleBinding": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/android167/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/collectionaccess166-20261207/android167/installation.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T11:33:33.241Z",
+    "endedAt": "2026-12-07T11:46:45.262Z",
+    "activeMinutes": 18,
+    "preparationReviewMinutes": 4,
+    "totalBefore": 555,
+    "totalAfter": 573,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T11:37:07.262Z",
+    "correctionMinutes": 10,
+    "correctionLimitMinutes": 35,
+    "method": "Elapsed test/fix/build/evidence work plus four initial remainder/source-review minutes. One case with original failure and successful aftertest."
+  },
+  "planCheck": {
+    "at": "2026-12-07T11:47:07.174Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1538,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

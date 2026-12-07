@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C01",
+    "H02"
+  ],
+  "date": "2026-11-24",
+  "status": "CONFIRMED_OWNER_METADATA_RECONCILED_IN_THREE_EXISTING_INTEGRATION_SLOTS",
+  "trigger": "The live Supabase Integration records field was visibly blank although the owner confirmation already exists. C01 current remainder permits reconciliation of concrete missing or conflicting facts.",
+  "authority": {
+    "source": "docs/verification/c01-account-register-2026-11-17/operational-owner-confirmation.json",
+    "sourceSha256": "812b48ceeab2bdc654a0713c4c9edb5f6930382b5b48cf87ef04578e5f6fc64a",
+    "ownerResponse": "Ja, Lallo Darsim er ansvarlig for alle tre",
+    "confirmedOn": "2026-11-17",
+    "scopeUsed": [
+      "Supabase operations",
+      "Expo operations",
+      "Cloudflare operations"
+    ],
+    "newResponsibilityInferred": false
+  },
+  "destination": {
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "environment": "staging",
+    "location": "Release Settings > Integration records"
+  },
+  "records": [
+    {
+      "integration": "Supabase",
+      "before": {
+        "revision": 2,
+        "ownerName": null,
+        "expiryState": "unknown"
+      },
+      "after": {
+        "revision": 3,
+        "ownerName": "Lallo Darsim",
+        "expiryState": "unknown",
+        "recordedAt": "2026-11-24T19:44:23Z"
+      },
+      "previousHistoryRevisionsRetained": [
+        2,
+        1
+      ],
+      "saveActions": 1,
+      "manualRecordReloads": 1
+    },
+    {
+      "integration": "Expo and signed builds",
+      "before": {
+        "revision": 0,
+        "ownerName": null,
+        "expiryState": "unknown"
+      },
+      "after": {
+        "revision": 1,
+        "ownerName": "Lallo Darsim",
+        "expiryState": "unknown",
+        "recordedAt": "2026-11-24T19:45:23Z"
+      },
+      "firstMetadataEntryInExistingIntegrationSlot": true,
+      "saveActions": 1,
+      "manualRecordReloads": 1
+    },
+    {
+      "integration": "Public website and DNS",
+      "provider": "Cloudflare",
+      "mapping": {
+        "source": "apps/web/app/admin/integrationCatalog.ts",
+        "integrationId": "hosting",
+        "portal": "https://dash.cloudflare.com/",
+        "scope": "Existing Cloudflare hosting operations; no custom-domain ownership inferred."
+      },
+      "before": {
+        "revision": 0,
+        "ownerName": null,
+        "expiryState": "unknown"
+      },
+      "after": {
+        "revision": 1,
+        "ownerName": "Lallo Darsim",
+        "expiryState": "unknown",
+        "recordedAt": "2026-11-24T19:48:39Z"
+      },
+      "firstMetadataEntryInExistingIntegrationSlot": true,
+      "saveActions": 1,
+      "manualRecordReloads": 1
+    }
+  ],
+  "verification": {
+    "savedRevisionAndNameVisibleAfterReload": true,
+    "expiryUnchanged": true,
+    "recordedHistoryVisible": true,
+    "saveButtonDisabledAfterReload": true,
+    "screenshotsVisuallyInspected": true,
+    "prior19AccountAcceptanceRepeated": false
+  },
+  "boundaries": {
+    "providerAccountOwnershipChanged": false,
+    "providerPermissionsChanged": false,
+    "credentialsRead": 0,
+    "credentialExpiryInferred": false,
+    "providerActivations": 0,
+    "providerConnectionTests": 0,
+    "testReferencesRecorded": 0,
+    "existingAccountRegisterModified": false,
+    "newProviderAccounts": 0,
+    "sourceCodeChanges": 0,
+    "builds": 0,
+    "deployments": 0,
+    "emails": 0,
+    "purchases": 0,
+    "deletions": 0,
+    "H01OperatorFieldsModified": false,
+    "C01Complete": false,
+    "H02Complete": false,
+    "M1Achieved": false
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "statusesAndDeliveredColumnsPreserved": true,
+    "changedRemainders": [
+      "C01",
+      "H02"
+    ],
+    "lockedScopeBytesPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "d11ae95d370db73f3f22280394e0301c2244d4dfd99520846beb390783696d83",
+    "planAfterSha256": "689729b9dc3bd0deea9d6770dc3b0d072cd98ee52a17206040d9d4c94c9b099b",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40,
+    "activity": "Routine entry and verification of previously confirmed operating metadata; no product diagnosis or code change."
+  },
+  "screenshots": [
+    {
+      "file": "supabase-owner.jpg",
+      "sha256": "bd2d21cc38fbf215d2dc18f537abf26eb384675093f3beb08dfae7233837c330"
+    },
+    {
+      "file": "expo-owner.jpg",
+      "sha256": "ce3b8d6b9a79067e98967dfb0ce8358573dfa2dfbfa4ccb3b6f9ad873a8d4170"
+    },
+    {
+      "file": "cloudflare-owner.jpg",
+      "sha256": "bac33696ba8634a39eb338a2e9f479c63e9ea1ac0183338e6882ad6e2a4e460c"
+    }
+  ],
+  "cloudflareCompletion": {
+    "date": "2026-11-24",
+    "beforeEvidenceSha256": "501f8d92eee916df9a5c6f5aa2b0fbf1c751c09fa6cbc5af4f71515046ceab86",
+    "catalogSha256": "5645e1a83765ca5dd97345183ab9deea9fd0b25c10635a9d5c4cb08abb65e7fa",
+    "observedAfterManualReload": true,
+    "screenshotVisuallyInspected": true,
+    "earlierSupabaseExpoWritesRepeated": false,
+    "domainOwnershipOrRenewalConfirmed": false,
+    "mailSenderConfigured": false,
+    "planBeforeSha256": "689729b9dc3bd0deea9d6770dc3b0d072cd98ee52a17206040d9d4c94c9b099b",
+    "planAfterSha256": "11310840d2cf43c3353cbf0e13e019c86055e29d1932fc92cb6f7cfd72ad9c01",
+    "statusesAndDeliveredColumnsPreserved": true,
+    "lockedScopeBytesPreserved": true,
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40
+  }
+}

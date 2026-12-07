@@ -1,0 +1,184 @@
+{
+  "taskId": "C02",
+  "recordedAt": "2026-10-20T21:28:20.520Z",
+  "status": "CURRENT_EXPORT_PREFLIGHT_PASS_CLIENT_ACCEPTANCE_OPEN",
+  "relevantChange": "Existing app updates made the historical 4415-row export and the 4467-row generated catalog stale. Only generated artifacts were refreshed.",
+  "workbook": {
+    "file": "docs/verification/c02-current-export-2026-10-20/export/kurdlove-language-ckb-v3-75d1e4007592.xlsx",
+    "fileSha256": "bce4d23ffcc4933c679fa16d712120b9717fc6b6bfa180a56a47114b5c15de04",
+    "bytes": 1429898,
+    "sourceIdentity": "75d1e40075923d35853aef4ca6968fdb46ca2c3954ffabe9a5fc8dcb2ac81e49",
+    "dictionaryRows": 4478,
+    "sheets": [
+      {
+        "name": "Guide",
+        "rows": 38,
+        "columns": 2
+      },
+      {
+        "name": "Translations",
+        "rows": 4479,
+        "columns": 13
+      },
+      {
+        "name": "Contexts",
+        "rows": 4780,
+        "columns": 10
+      },
+      {
+        "name": "Dynamic review",
+        "rows": 412,
+        "columns": 11
+      },
+      {
+        "name": "Resources",
+        "rows": 68,
+        "columns": 11
+      },
+      {
+        "name": "Glossary",
+        "rows": 58,
+        "columns": 3
+      },
+      {
+        "name": "Field register",
+        "rows": 457,
+        "columns": 5
+      },
+      {
+        "name": "Validation",
+        "rows": 22,
+        "columns": 4
+      },
+      {
+        "name": "Current sources",
+        "rows": 5601,
+        "columns": 8
+      }
+    ]
+  },
+  "preservation": {
+    "controls": 459,
+    "allUnchanged": true,
+    "generatedRowsPreserved": 4467,
+    "originalFileSha256": "febe8e72d7011124f158c08a1d3e2b9896848eb66e69f464c3582add9b44a622",
+    "historicalWorkbooksAndEvidenceUnchanged": true
+  },
+  "exportRegression": {
+    "passed": 16,
+    "status": "PASS"
+  },
+  "finalLocalChecks": {
+    "planCheck": "PASS: one locked plan, 32 tasks, 948 evidence links",
+    "sourceInventoryCheck": "PASS: reviewed fingerprint, 953 files, 207810 occurrences; 10 historical CSV inputs unchanged",
+    "inventoryReview": "docs/verification/c02-current-export-2026-10-20/inventory-review.json",
+    "scopedDiffCheck": "PASS",
+    "readinessBoundary": "Plan governance and local export consistency only. Not Excel client, physical mobile or launch acceptance."
+  },
+  "currentImport": {
+    "valid": true,
+    "changes": 0,
+    "issueCount": 0
+  },
+  "historicalImport": {
+    "valid": false,
+    "issueCount": 14,
+    "issues": [
+      {
+        "sheet": "Guide",
+        "row": 9,
+        "field": "Value / instructions",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Guide",
+        "row": 10,
+        "field": "Value / instructions",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Guide",
+        "row": 25,
+        "field": "Value / instructions",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Guide",
+        "row": 34,
+        "field": "Value / instructions",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Translations",
+        "row": 0,
+        "field": "Structure",
+        "message": "Rows or columns were added or removed. Use the complete current export."
+      },
+      {
+        "sheet": "Contexts",
+        "row": 0,
+        "field": "Structure",
+        "message": "Rows or columns were added or removed. Use the complete current export."
+      },
+      {
+        "sheet": "Validation",
+        "row": 2,
+        "field": "Count",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Validation",
+        "row": 3,
+        "field": "Count",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Validation",
+        "row": 4,
+        "field": "Count",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Validation",
+        "row": 16,
+        "field": "Count",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Validation",
+        "row": 18,
+        "field": "Count",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Validation",
+        "row": 21,
+        "field": "Count",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Validation",
+        "row": 22,
+        "field": "Count",
+        "message": "Protected source, locale, hash or reference data changed. Download a fresh export."
+      },
+      {
+        "sheet": "Current sources",
+        "row": 0,
+        "field": "Structure",
+        "message": "Rows or columns were added or removed. Use the complete current export."
+      }
+    ]
+  },
+  "boundary": {
+    "appTranslationsEdited": false,
+    "workbookClientCellsEdited": false,
+    "uploaded": false,
+    "liveImportOrActivation": false,
+    "publication": false,
+    "clientSaveReopenAccepted": false,
+    "humanSoraniApproval": false,
+    "wholeC02Accepted": false
+  },
+  "next": "Use a private isolated copy of this current export for the real edited Excel save/reopen acceptance. Excel web sign-in/upload requires explicit destination approval; native host blocker remains."
+}

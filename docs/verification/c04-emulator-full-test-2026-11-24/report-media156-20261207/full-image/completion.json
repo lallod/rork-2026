@@ -1,0 +1,96 @@
+{
+  "at": "2026-12-07T01:06:14.617Z",
+  "status": "PASS_SCOPED_N141_IMAGE_PROPORTIONS",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "relatedTask": "C03 only reproduced report-image layout portion; all other delivered C03 work preserved",
+  "caseId": "N141",
+  "issue": {
+    "resultBefore": "REPRODUCED_CROPPED_EVIDENCE",
+    "affectedEvidence": "../admin-image-visible.jpg",
+    "cause": "4:3 aspect ratio and object-fit:cover cut away top/bottom of the portrait image; the card had no full-image control.",
+    "priorN141SubmissionPrivacyAndAdminPreviewPassPreserved": true
+  },
+  "fix": {
+    "file": "apps/web/app/globals.css",
+    "linesAdded": 6,
+    "scope": "Natural image aspect ratio, automatic height and contain fit only on report evidence images.",
+    "sourceCheck": "source-check.json",
+    "placeholderAndAuthorizationUnchanged": true
+  },
+  "validation": {
+    "productionBuild": "PASS",
+    "typecheck": "PASS",
+    "newUnitTests": 0,
+    "whyNoNewUnitTests": "Low-impact CSS-only fix verified with the actual hosted image and DOM geometry.",
+    "stagingExactHtmlCssChecks": 4,
+    "hostedImage": "PASS",
+    "naturalSize": [
+      900,
+      1100
+    ],
+    "renderedSize": [
+      254.6666717529297,
+      311.25
+    ],
+    "viewportWidth": 324,
+    "viewportOverride": false,
+    "adminSignedOut": true
+  },
+  "deployment": {
+    "id": "5c7cac24-98cd-445c-8b30-923bea89ace4",
+    "url": "https://5c7cac24.kurdlove-admin-staging.pages.dev",
+    "alias": "https://kurdlove-admin-staging.pages.dev",
+    "binding": "admin-final-binding.json"
+  },
+  "preservation": {
+    "at": "2026-12-07T01:05:08.255Z",
+    "status": "PASS_EXACT_REPORT_ASSET_AUDIT_UNCHANGED",
+    "readOnly": true,
+    "reportId": "98a9b46d-d2ae-4be0-b658-dacecef6ed17",
+    "assetId": "e2bc1240-5a6f-4bf1-840f-cb48e025a127",
+    "administratorCount": 1,
+    "originalRejectedReportAndAuditPreserved": true,
+    "noNewReportOrUpload": true
+  },
+  "evidence": [
+    "intent.json",
+    "css-before.txt",
+    "source-check.json",
+    "admin-final-build.json",
+    "admin-final-binding.json",
+    "upload.txt",
+    "deployed.txt",
+    "deployment-identity.json",
+    "deployment-check.json",
+    "hosted-acceptance.json",
+    "admin-report.txt",
+    "whole-image-narrow.jpg",
+    "admin-signed-out.txt",
+    "data-preservation.json"
+  ],
+  "boundaries": [
+    "One existing portrait attachment in English/light at the current324px admin viewport. No zoom/fullscreen, other format, dark theme or whole module acceptance.",
+    "No new native submission, report, image upload or moderation action; retained marked rejected report and neutral private image unchanged.",
+    "No broader privacy, signed-URL expiry/revocation, two-client, full S19/fulltest/M1 or publication acceptance.",
+    "Android156, provider-account MFA, C02 language gate and locked scope unchanged."
+  ],
+  "harnessNotes": [
+    "Cloudflare prior tab was closed; opened same existing project in the same browser and reused ordinary authenticated session.",
+    "Project list retained cached pre-upload deployment until one normal reload; only one upload.",
+    "Optional viewport documentation lookup referenced an undefined local browser binding after screenshot save; actual saved JPEG verified. Recovered selected browser handle, read capability, and kept default viewport unchanged."
+  ],
+  "accounting": {
+    "startedAt": "2026-12-07T00:58:00Z",
+    "endedAt": "2026-12-07T01:06:14.617Z",
+    "activeMinutes": 9,
+    "totalBefore": 303,
+    "totalAfter": 312,
+    "n118MinutesUnchanged": 233,
+    "maximumFixMinutes": 35,
+    "method": "Conservative active minutes rounded for bounded diagnosis, CSS edit, build, staging, visual aftertest and documentation."
+  },
+  "planCheck": "PASS"
+}

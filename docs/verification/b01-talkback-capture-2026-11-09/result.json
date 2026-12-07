@@ -1,0 +1,58 @@
+{
+  "dateLocal": "2026-11-09",
+  "timezone": "Europe/Oslo",
+  "taskId": "B01",
+  "screenId": "S21",
+  "result": "BLOCKED_WINDOWS_CAPTURE_NO_NEW_NATIVE_ACCEPTANCE",
+  "scope": "Capability check for the existing unverified TalkBack remainder, not a new scan or repeated export test.",
+  "priorEvidence": "docs/verification/b01-native-data-access-accessibility-2026-11-01/completion.json",
+  "newAttemptBasis": "The current computer-use runtime exposed the running emulator window; capture was checked before attempting any TalkBack interaction.",
+  "window": {
+    "title": "Android Emulator - B01Google36:5570",
+    "id": 1574274,
+    "selectedFromReturnedInventory": true
+  },
+  "captureAttempts": [
+    {
+      "method": "sky.get_window_state after unique returned-window selection and activation",
+      "error": "FrameArrived timed out: timed out waiting on channel"
+    },
+    {
+      "method": "sky.list_windows, fresh unique selection and one capture retry",
+      "error": "window capture timed out: timed out waiting on channel"
+    }
+  ],
+  "outcome": {
+    "newNativeTestsPassed": 0,
+    "talkbackEnabled": false,
+    "emulatorInputIssued": false,
+    "windowActivationOnly": true,
+    "appOrBackendCodeChanged": false,
+    "credentialsReadOrWritten": false,
+    "sessionInjectedOrAccountSwitched": false,
+    "appDataOrCacheCleared": false,
+    "newExportRequested": false,
+    "emailPurchaseProductionOrPublication": false,
+    "wholeB01Accepted": false,
+    "milestoneAchieved": false
+  },
+  "limitations": [
+    "Window title is not fresh APK, native UI or logged-in account evidence.",
+    "No new database, private-cache, account-session or source-identity verification was performed in this capability check.",
+    "No TalkBack focus-order, announcement, Sorani speech or activation acceptance.",
+    "The failure is in the capture path; it does not reproduce an application defect.",
+    "Do not repeat this same capture or earlier unsuccessful injected-gesture path without new capability or a relevant change."
+  ],
+  "preservedDeliveriesReviewed": [
+    "docs/verification/b01-native-export-visual-2026-11-01/completion.json",
+    "docs/verification/b01-camera-interruption-2026-11-04/completion.json",
+    "docs/verification/b01-export-threshold124-2026-11-09/completion.json"
+  ],
+  "executionConsequence": "Retain the existing B01 remainder and acceptance criteria. Prefer the already-named two-native-member journey when the second normal native login is available; preserve member A. Further variants of delivered export tests do not close that journey. Other named prerequisites remain open, not passed or removed.",
+  "planBefore": {
+    "sha256": "77ef6cd5f5f3c269f26fc71ccb23039fdc54ce420d5fc9cbf95b3de71860fdce",
+    "taskRowsSha256": "f37306c8ed8f58e7854113f079aba36dcaaeb2411523b90a5326ee8bfba833d7",
+    "lockedBlockSha256": "3907f1dc45849dbd9002ff49e7bfb737d3454ea45c21983d1df1e6b5e184e8ff",
+    "lockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+  }
+}

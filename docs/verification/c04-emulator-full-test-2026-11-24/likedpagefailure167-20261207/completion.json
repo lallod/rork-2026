@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-07T12:26:32.497Z",
+  "status": "PASS_SCOPED_N158_LIKED_PAGE_RETRY",
+  "caseId": "N158",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 167,
+  "candidateAfter": 168,
+  "scope": "Uncovered Liked next-page network failure/retry. Existing disclosed AI post plus20 private own posts, with21 prepared likes, create a mixed20+1 list. Lose emulator network before scrolling beyond first page. Require a visible failed-page message and explicit retry, retain current eligible rows, and recover the final post exactly once after network restoration. EN/light; exact fixture cleanup and120-table/auth comparison.",
+  "diagnosis": {
+    "at": "2026-12-07T12:12:57.950Z",
+    "correctionStartedAt": "2026-12-07T12:12:57.951Z",
+    "caseId": "N158",
+    "candidate": 167,
+    "result": "REPRODUCED",
+    "failure": "After a next-page request during confirmed network loss, Liked shows Scroll for more liked posts with neither error nor Retry. The21st eligible item is absent. Server still holds all21 likes; network restored.",
+    "cause": "loadMoreLikedPosts discards rejection with catch(() => undefined); no failed-page state or manual retry exists.",
+    "affectedEvidence": "N157 successful pagination is retained. Only the affected next-page callback/footer receive targeted source tests and the mixed20+1 native error/retry aftertest; N151/N152 first-read and N155/N156 access rules are retained.",
+    "plannedProductFiles": [
+      "rork-2026-main/expo/app/(tabs)/profile/index.tsx"
+    ],
+    "correction": "Track a scoped next-page error, stop automatic retry after failure, display existing localized error and explicit Retry, preserve rows/offset, and clear error on a new first page. Render the failure even if protected cached rows expire.",
+    "maxDiagnosisMinutes": 20,
+    "maxCorrectionMinutes": 35,
+    "evidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/offline167.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/failed-page167.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/prepared-readback.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/pagination-before-corrected-harness.json"
+    ],
+    "harnessNotes": "First fixture transaction rolled back after an unauthorized member-role inspection of the synthetic interaction table; fixed by using the existing readback role after the authorized member RPC. Initial isolated test compared cross-realm arrays directly; corrected to Array.from, retaining the initial artifact. Two behavioral tests fail before product correction."
+  },
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N158",
+    "candidateBefore": 167,
+    "candidateAfter": 168,
+    "language": "en",
+    "theme": "light",
+    "visiblePageFailure": true,
+    "unsuccessfulExplicitRetryPreservesError": true,
+    "networkRecoveryRequiresExplicitRetry": true,
+    "mixedRowsRecoveredExactlyOnce": 21,
+    "lastItemDetailAndReturn": true,
+    "sameProcessAfterNetworkRecovery": true,
+    "originalSessionPreserved": true,
+    "remainingFixtureRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "counting": "One case, two native executions:167 reproduced failure and168 aftertest. Mixed first page, failed retry, recovery, detail and cleanup are subphases; no all-language/theme/fulltest acceptance."
+  },
+  "resultAnalysis": "Android167 hid a failed Liked next-page request behind Scroll for more liked posts, without an error or Retry. One profile file now records the failure, suppresses automatic retries, preserves loaded progress and exposes explicit retry with the existing localized error. The error/loading footer also remains visible if protected cached rows expire.50 targeted/existing checks, typecheck and lint pass. Signed Android168 preserves the installed app data and original A session. Native EN/light aftertest shows the page error, keeps it after one unsuccessful offline retry, and retains it after network restoration until a deliberate retry. Recovery reaches the existing disclosed AI post and all20 ordinary private own posts exactly once, with correct last detail/return and same process. Exact cleanup removes20 private posts/likes and the sole AI like; final cache restart shows empty Liked and own grid. All120 protected tables and all auth-field fingerprints are identical.",
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx"
+  ],
+  "tests": {
+    "at": "2026-12-07T12:14:00.170Z",
+    "result": "PASS",
+    "targetedBehavior": 17,
+    "collectionPresentation": 17,
+    "existingLikedFeed": 10,
+    "existingSavedAccess": 6,
+    "total": 50,
+    "typecheck": {
+      "command": "pnpm exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "pnpm exec eslint app/(tabs)/profile/index.tsx",
+      "exitCode": 0
+    },
+    "productFiles": [
+      "rork-2026-main/expo/app/(tabs)/profile/index.tsx"
+    ],
+    "boundary": "Targeted source/behavior checks, not native acceptance."
+  },
+  "fixture": {
+    "privatePostCount": 20,
+    "ordinaryLikeCount": 20,
+    "existingAiLikeCount": 1,
+    "remainingFixtureRows": 0,
+    "memberBVisibleRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One case with two native executions:167 reproduced failure and168 aftertest. Mixed20+1 pagination, offline retry, recovery, detail and cleanup are subphases, not extra cases or full variants.",
+    "Controlled fixtures use20 private own neutral posts and one existing disclosed AI post. Likes are prepared through the existing member-role procedure and AI interaction RPC, not native like/publication acceptance. No new public content, message, account/admin, provider/security change, auth rewrite or deployment.",
+    "N157 successful ordinary pagination and N151/N152 first-read recovery remain retained; N155/N156 access rules are unchanged. The same callback is retested only for affected failure/retry and mixed20+1 success. Unit tests cover account departure, concurrent retry taps and late response guards; these do not claim native two-client acceptance.",
+    "No raw network-request-count assertion. Source tests prove scroll suppression; native evidence shows no last item before explicit recovery and a unique complete sequence afterwards. Other filtered/mixed page windows, concurrent mutation/account switching, ordinary member types, languages/themes and assistive criteria remain open.",
+    "Fixture setup first rolled back because its readback used the restricted member role for a non-public table; the existing readback role fixed the procedure. The original test-harness cross-realm array assertion was corrected and both before artifacts retained. Whole S07/fulltest/M1/M2/M3/publication remain incomplete."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/source-binding.json",
+    "failure": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/offline167.json",
+    "aftertest": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/offline168.json",
+    "recovery": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/recovery-walk.json",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/recovered-readback.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/final.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/visual-review.json",
+    "bundle": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/android168/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/likedpagefailure167-20261207/android168/installation.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T12:08:58.967Z",
+    "endedAt": "2026-12-07T12:26:32.497Z",
+    "activeMinutes": 21,
+    "preparationReviewMinutes": 3,
+    "totalBefore": 596,
+    "totalAfter": 617,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T12:12:57.951Z",
+    "correctionMinutes": 14,
+    "correctionLimitMinutes": 35,
+    "method": "Elapsed fixture/test/fix/build/evidence work plus three initial plan/source review minutes. One case with reproduced167 failure and168 aftertest."
+  },
+  "planCheck": {
+    "at": "2026-12-07T12:26:43.630Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1547,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

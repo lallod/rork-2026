@@ -1,0 +1,500 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-10-22T01:27:11.689Z",
+  "taskIds": [
+    "A01",
+    "A04",
+    "A05",
+    "B06"
+  ],
+  "bolk": 5,
+  "result": "bounded-cleanup-and-performance-review-delivered-not-full-runtime-or-launch-acceptance",
+  "evidence": [
+    "inventory.json",
+    "removal-preflight.json",
+    "dependency-review.json",
+    "verification.json"
+  ],
+  "summary": {
+    "inventoriedFiles": 2122,
+    "parsedModules": 401,
+    "duplicateGroupsReviewed": 14,
+    "unreachableCandidatesReviewed": 8,
+    "removedFiles": 4,
+    "removedSourceBytes": 1675685,
+    "otherSnapshottedFilesByteIdentical": 2118,
+    "changedDependencies": 0,
+    "removedDatabaseRows": 0,
+    "removedUserFiles": 0
+  },
+  "candidateDecisions": [
+    {
+      "file": "rork-2026-main/expo/components/AnimatedPressable.tsx",
+      "sha256": "6145f24c6513855c57dae20798200322a80698088261b2b4d0163d63b2a9a288",
+      "decision": "retain",
+      "reason": "Retain: button-integrity-check.cjs explicitly checks this shared control; removing it would also change the established regression surface."
+    },
+    {
+      "file": "rork-2026-main/expo/components/SkeletonLoader.tsx",
+      "sha256": "24e288ced4a5643a0cc536d678d38ba8dc2261699f336cfc741852a93a023e5e",
+      "decision": "retain",
+      "reason": "Retain: reduced-motion-check.cjs exercises its animation cleanup; static app unreachability does not erase that test contract."
+    },
+    {
+      "file": "rork-2026-main/expo/constants/designSystem.ts",
+      "sha256": "87eca4236c2efcdc6a4c13af901a8cd1c4ad86bfed0afe6a5486d06a2a5183fa",
+      "decision": "removed-with-recovery-copy",
+      "reason": "No static import, route, config or verification reference found; unchanged committed original and independent byte-exact archive preserved."
+    },
+    {
+      "file": "rork-2026-main/expo/constants/profile-health.ts",
+      "sha256": "4caaf65c720b3b7412e78c2f8033fec365955ba479952d0df7c8f2da3509784e",
+      "decision": "retain",
+      "reason": "Retain: language-export.generated.json and language-source.generated.json still identify this source in the preserved language review metadata. It is not imported by current app routes."
+    },
+    {
+      "file": "rork-2026-main/expo/lib/supabase/eventMedia.ts",
+      "sha256": "f7b024a631f1f9b34cf04c58dd9352ba36da62b8c66d6da096a730563914d002",
+      "decision": "retain",
+      "reason": "Retain: shared media-writer/compensation regression contract in active-app-media-upload-integrity-check.cjs and implementation-integrity-check.cjs. Current composer uses composerImageUpload.ts."
+    },
+    {
+      "file": "rork-2026-main/expo/lib/supabase/postMedia.ts",
+      "sha256": "3f936579d2fab69827634e245814338e36421c2eb5af41d2319984625aca4d9b",
+      "decision": "retain",
+      "reason": "Retain: legacy upload safety and signed-media regression contract; the current composer uses composerImageUpload.ts. Other postMedia substring hits are not module imports."
+    },
+    {
+      "file": "rork-2026-main/expo/lib/supabase/serviceMedia.ts",
+      "sha256": "f22751d244156f51795f0ed5ab2a6c5181ca9fd05ce81ad530a3c3871d4bc02c",
+      "decision": "retain",
+      "reason": "Retain: shared media-writer/compensation regression contract; the current service composer uses composerImageUpload.ts."
+    },
+    {
+      "file": "rork-2026-main/expo/lib/supabase/storyMedia.ts",
+      "sha256": "6b2ef2d3e77198b968bd9956ea70f4ee0b2112982ca3821ae3248e00e5cbf363",
+      "decision": "retain",
+      "reason": "Retain: shared media-writer/compensation regression contract; the current composer uses composerImageUpload.ts. Other storyMedia substring hits are not module imports."
+    }
+  ],
+  "duplicateDecisions": [
+    {
+      "sha256": "9c935f8394a4a28de4ec944f086a4ee25b89e18d2b1365efeac580b6305a199c",
+      "files": [
+        "apps/mobile/assets/images/icon.png",
+        "rork-2026-main/expo/assets/images/icon.png",
+        "rork-2026-main/expo/public/apple-touch-icon.png",
+        "rork-2026-main/expo/public/icon-512.png"
+      ],
+      "bytesEach": 177556,
+      "decision": "retain-all-copies",
+      "reason": "Native icons, legacy-workspace resources and web/PWA icon URLs are distinct manifest/build targets, not interchangeable filesystem aliases."
+    },
+    {
+      "sha256": "4c6cc5ba3ffc975d2c80eb545fc1b5eb2267951d3cb2c0b3ea4d61c411ce655c",
+      "files": [
+        "apps/web/public/fonts/NotoSansArabic-Bold.ttf",
+        "rork-2026-main/expo/assets/fonts/NotoSansArabic-Bold.ttf"
+      ],
+      "bytesEach": 194520,
+      "decision": "retain-all-copies",
+      "reason": "Separate native app and admin/web builds need their own font/license resources; Rudaw bold is retained for the font regression fixture."
+    },
+    {
+      "sha256": "01f625e2d94d4ea0ba82d13c7d72252e9cfa019757ac600948c260498c842b82",
+      "files": [
+        "apps/mobile/assets/images/adaptive-icon.png",
+        "rork-2026-main/expo/assets/images/adaptive-icon.png"
+      ],
+      "bytesEach": 190648,
+      "decision": "retain-all-copies",
+      "reason": "Native icons, legacy-workspace resources and web/PWA icon URLs are distinct manifest/build targets, not interchangeable filesystem aliases."
+    },
+    {
+      "sha256": "987ea6a68f06631078e893d8cbe04cdf6230982391a4ee52c9544689ce401fd4",
+      "files": [
+        "apps/web/public/fonts/Rudaw-Regular.ttf",
+        "rork-2026-main/expo/assets/fonts/Rudaw-Regular.ttf"
+      ],
+      "bytesEach": 57316,
+      "decision": "retain-all-copies",
+      "reason": "Separate native app and admin/web builds need their own font/license resources; Rudaw bold is retained for the font regression fixture."
+    },
+    {
+      "sha256": "4ee65b7d8f5ff9d920bb6e67e6a6515d3929b6c3d2af72938f42f5827ed9a816",
+      "files": [
+        "apps/mobile/assets/images/splash-icon.png",
+        "rork-2026-main/expo/assets/images/splash-icon.png"
+      ],
+      "bytesEach": 53949,
+      "decision": "retain-all-copies",
+      "reason": "Native icons, legacy-workspace resources and web/PWA icon URLs are distinct manifest/build targets, not interchangeable filesystem aliases."
+    },
+    {
+      "sha256": "44bfd1f2a10f3cdcc04972b0a0094e1cffea186f6c314d921ee9f74a48066286",
+      "files": [
+        "apps/web/public/fonts/Rudaw-Bold.ttf",
+        "rork-2026-main/expo/assets/fonts/Rudaw-Bold.ttf"
+      ],
+      "bytesEach": 36624,
+      "decision": "retain-all-copies",
+      "reason": "Separate native app and admin/web builds need their own font/license resources; Rudaw bold is retained for the font regression fixture."
+    },
+    {
+      "sha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+      "files": [
+        "supabase/candidates/c05-worker-scope/process-account-deletions/index.ts",
+        "supabase/functions/process-account-deletions/index.ts"
+      ],
+      "bytesEach": 7018,
+      "decision": "retain-all-copies",
+      "reason": "Isolated deployment/rollback candidate and active server source have distinct operational roles."
+    },
+    {
+      "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+      "files": [
+        "supabase/candidates/c05-worker-scope/process-media-deletions/index.ts",
+        "supabase/functions/process-media-deletions/index.ts"
+      ],
+      "bytesEach": 6302,
+      "decision": "retain-all-copies",
+      "reason": "Isolated deployment/rollback candidate and active server source have distinct operational roles."
+    },
+    {
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "files": [
+        "apps/web/public/fonts/NotoSansArabic-OFL.txt",
+        "rork-2026-main/expo/assets/fonts/NotoSansArabic-OFL.txt"
+      ],
+      "bytesEach": 4382,
+      "decision": "retain-all-copies",
+      "reason": "Separate native app and admin/web builds need their own font/license resources; Rudaw bold is retained for the font regression fixture."
+    },
+    {
+      "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+      "files": [
+        "supabase/candidates/c05-worker-scope/_shared/workerScope.ts",
+        "supabase/functions/_shared/workerScope.ts"
+      ],
+      "bytesEach": 1408,
+      "decision": "retain-all-copies",
+      "reason": "Isolated deployment/rollback candidate and active server source have distinct operational roles."
+    },
+    {
+      "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+      "files": [
+        "rork-2026-main/expo/lib/i18n/format-data/intl-datetimeformat-LICENSE.txt",
+        "rork-2026-main/expo/lib/i18n/format-data/intl-numberformat-LICENSE.txt"
+      ],
+      "bytesEach": 1065,
+      "decision": "retain-all-copies",
+      "reason": "Each bundled FormatJS package retains its own license notice even when the notice bytes are identical."
+    },
+    {
+      "sha256": "b3bc97ad5158fd4e5e25f7f8b4ddb4c8bb4ba2238162caf08448077fafa0fec3",
+      "files": [
+        "apps/web/sentry.edge.config.ts",
+        "apps/web/sentry.server.config.ts"
+      ],
+      "bytesEach": 583,
+      "decision": "retain-all-copies",
+      "reason": "Next.js discovers server and edge Sentry entry points separately."
+    },
+    {
+      "sha256": "54dffe25b93fb443f832e978cd3fcddf0545b97db22cacae887bc17d25ca5be1",
+      "files": [
+        "apps/mobile/assets/images/favicon.png",
+        "rork-2026-main/expo/assets/images/favicon.png"
+      ],
+      "bytesEach": 451,
+      "decision": "retain-all-copies",
+      "reason": "Native icons, legacy-workspace resources and web/PWA icon URLs are distinct manifest/build targets, not interchangeable filesystem aliases."
+    },
+    {
+      "sha256": "56883fe0de3fc5341df75e248a0c947d9f845b2934a184c5ad8068e7432dbf78",
+      "files": [
+        "apps/mobile/services/auth-session-events.ts",
+        "rork-2026-main/expo/lib/api/authSessionEvents.ts"
+      ],
+      "bytesEach": 436,
+      "decision": "retain-all-copies",
+      "reason": "The separately configured legacy workspace and current app have distinct auth-event modules; legacy workspace retirement is not established."
+    }
+  ],
+  "assets": [
+    {
+      "file": "rork-2026-main/expo/assets/fonts/NotoSansArabic-Bold.ttf",
+      "sha256": "4c6cc5ba3ffc975d2c80eb545fc1b5eb2267951d3cb2c0b3ea4d61c411ce655c",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/fonts/NotoSansArabic-OFL.txt",
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/fonts/README.md",
+      "sha256": "5612a74be396dbb26c7d699f82e13be7b2e680889124ca60a70c5844d081a295",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/fonts/Rudaw-Bold.ttf",
+      "sha256": "44bfd1f2a10f3cdcc04972b0a0094e1cffea186f6c314d921ee9f74a48066286",
+      "decision": "retain",
+      "reason": "Kept for explicit font-shaping regression/reference fixtures."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/fonts/Rudaw-Regular.ttf",
+      "sha256": "987ea6a68f06631078e893d8cbe04cdf6230982391a4ee52c9544689ce401fd4",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/adaptive-icon.png",
+      "sha256": "01f625e2d94d4ea0ba82d13c7d72252e9cfa019757ac600948c260498c842b82",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/favicon.png",
+      "sha256": "54dffe25b93fb443f832e978cd3fcddf0545b97db22cacae887bc17d25ca5be1",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/icon.png",
+      "sha256": "9c935f8394a4a28de4ec944f086a4ee25b89e18d2b1365efeac580b6305a199c",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/splash-icon.png",
+      "sha256": "4ee65b7d8f5ff9d920bb6e67e6a6515d3929b6c3d2af72938f42f5827ed9a816",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-chat-function.png",
+      "sha256": "5ff7a62534998001a8493f34b05b2a8e202c626d0925bc649a48c1b7f0e9098e",
+      "decision": "removed-with-recovery-copy",
+      "reason": "No route/import/config/fixture reference; known committed design asset, not user content."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-community-card.png",
+      "sha256": "38501b47f6969c770f37ef7c43ae1640c160b3dbd8c2b908df3b30ec106868ee",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-event-card.png",
+      "sha256": "d60048be9314104ed27b69d1635037557dc95e9c929973db7b78a993ec103849",
+      "decision": "retain",
+      "reason": "Used by browser/visual event fixtures, not a live route import."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-kurdish-bg-edge.png",
+      "sha256": "b72e0ab25c9fcd4338cbce0a13f389a26f3606a0ea24fa88a0c2d9311b5adfae",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-kurdish-concert-function.png",
+      "sha256": "99b9ceff01c009a7a97e75f4dd5867963a9426eac315f656ea423cc66191c7bd",
+      "decision": "removed-with-recovery-copy",
+      "reason": "No route/import/config/fixture reference; known committed design asset, not user content."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-kurdish-dance-concert-function.png",
+      "sha256": "af0be81203305978355095545edc9ecadf87403c7b376c56e1b50079db57ef21",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-kurdish-hero.png",
+      "sha256": "2652b6f93f83308d3b4b97ee50a1e2046cca7fe2438e86e6661d320db734e2c3",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-kurdish-party-function.png",
+      "sha256": "1a5efa24d06a6dd6d62fd48e2c0d1080a6e97a9f545cdcb5802515e6a544ff52",
+      "decision": "removed-with-recovery-copy",
+      "reason": "No route/import/config/fixture reference; known committed design asset, not user content."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-kurdistan-map-hero.png",
+      "sha256": "f9f7f616f3baa32a64d8359f02f1025f24a94da369aa32ecbf83143532247bce",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-match-card.png",
+      "sha256": "a331605c17695566d02100c0c1126f26789c65af5ddd1554fd72b11b746e455e",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-premium-function.png",
+      "sha256": "5e8a787485492956e9bade78d848e260067078d9a0749e03ad6d5f24dd223daf",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-search-function.png",
+      "sha256": "a91c7ba36d305b4b24420485af036994c639a8c35439c4ebe99103ec30b06600",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-services-function.png",
+      "sha256": "a443e53c935bb8295ad4a7ae000d6024c9ce2095462a94189ce55408770a611d",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-services-market-function.png",
+      "sha256": "671e4393d3aeac80092c784edccb80ecbb1a3dd9f0fc12ed055cbcc142e0f577",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-user-community-music.png",
+      "sha256": "7ce15b95c8d6c98089427ae88760ec8cf37f2972b3c56bbcec9c6d154e1231c1",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-user-food-love.png",
+      "sha256": "fa0cb8226d7c6ad1f72a817ecb94ad386ca83031cb27b31cb6a8cd6f0a9b8207",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-user-love-event.png",
+      "sha256": "ab4ecf29f3c6a9f62d50292ee9124b009d16f5f1bbdd629682843d349ae944d9",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    },
+    {
+      "file": "rork-2026-main/expo/assets/images/welcome-user-love-mountain.png",
+      "sha256": "a2c79f863152a1a8dfdacec28f86211986a4830edee9d7d11e2453f9523f7942",
+      "decision": "retain",
+      "reason": "Active route, native/web build configuration, test fixture, or required font/license documentation."
+    }
+  ],
+  "dynamicImportReview": {
+    "file": "rork-2026-main/expo/metro-image-size-guard.cjs",
+    "line": 2,
+    "result": "require argument is require.resolve(image-size), a fixed dependency build-security wrapper, not dynamic loading of removed app files."
+  },
+  "priorCandidateEvidence": {
+    "sourceMap": "docs/verification/b01-profile-deadline-web-2026-10-22/attempt-2/source-map-check.json",
+    "package": "docs/verification/b01-profile-deadline-web-2026-10-22/attempt-2/candidate.json",
+    "absence": [
+      {
+        "file": "rork-2026-main/expo/constants/designSystem.ts",
+        "sourceMapContainsPath": false,
+        "packageContainsResourceHash": false
+      },
+      {
+        "file": "rork-2026-main/expo/assets/images/welcome-chat-function.png",
+        "sourceMapContainsPath": false,
+        "packageContainsResourceHash": false
+      },
+      {
+        "file": "rork-2026-main/expo/assets/images/welcome-kurdish-concert-function.png",
+        "sourceMapContainsPath": false,
+        "packageContainsResourceHash": false
+      },
+      {
+        "file": "rork-2026-main/expo/assets/images/welcome-kurdish-party-function.png",
+        "sourceMapContainsPath": false,
+        "packageContainsResourceHash": false
+      }
+    ],
+    "reusedNotRerun": true,
+    "limit": "The removed files were absent from this existing web artifact. No new native build or browser acceptance is claimed; previous recovery-copy changes are still unpublished."
+  },
+  "performanceReview": [
+    {
+      "file": "rork-2026-main/expo/lib/ui/listPerformance.ts",
+      "result": "Long lists start with six rows, batches of eight and window size seven; compact lists use eight/ten/five. Native clipping is enabled, web clipping is not. Configuration/source review, not frame-rate measurement.",
+      "sha256": "ea0adc5b40eb3f2c8346b9ac14ae7c6a39e062fa401c4bb9b422e7e97b25ffe0"
+    },
+    {
+      "file": "rork-2026-main/expo/contexts/AppDataContext.tsx",
+      "result": "Existing query keys, 30-second stale window, one retry and auth/consent/public-route guards are retained. No new duplicate-request defect reproduced.",
+      "sha256": "8f6456038e4b86961e50383e82b98b8d86f203095159530e9227ae4e7b494569"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/profiles.ts",
+      "result": "Existing batched profile hydration and list cap checked by active-app-performance-integrity-check.cjs; no per-profile Promise.all request chain found by that guard.",
+      "sha256": "b9b4a3eb461751b0e06dbe89e49d4552191a82f87f755dcc5328b337d4eefcfa"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/messages/useMessageTimeZone.ts",
+      "result": "60-second timer runs only while active/focused; timer, AppState listeners and web focus listener are disposed. Source review only.",
+      "sha256": "a2c09e8724d09937a030970aaece46e245293bc830ff4e5b614e878ba982e008"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/languagePackRuntime.ts",
+      "result": "Stop path cancels loader and startup/refresh/expiry timers; subscribe returns listener cleanup. Source review only.",
+      "sha256": "19a2678d38321b5ee5aecac1d5ae757f57c29e9509d4ca7013d04a2e95301a4d"
+    },
+    {
+      "file": "rork-2026-main/expo/app/_layout.tsx",
+      "result": "Media recovery AppState/online listeners are removed on cleanup. No blanket deletion of queued/private media was attempted.",
+      "sha256": "a49882f8ab022968a84804039f4314ea1dbbbf1e6577a5fa907b8c714a6bebc5"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/formatters.ts",
+      "result": "1,359,627-byte time-zone table is a used Sorani Intl fallback input, not dead JSON. Locale data is registered once; device zone is read each call. No speculative locale reduction.",
+      "sha256": "61322aecbe790310b39355107b3ce43301e221a9c456c83c896d1a5b18d78e39"
+    },
+    {
+      "file": "apps/web/app/admin/MasterDataWorkspace.tsx",
+      "result": "LanguageCenter is dynamically loaded after its tab is first visited; large source/export/catalog JSON inputs serve the language workflow, not unused build output.",
+      "sha256": "e302aba57bb72c0ef9798336ac748d64f0dcdf1b7fe746c8ee8487f359c2d591"
+    },
+    {
+      "file": "apps/web/app/admin/overview/UserWorldMap.tsx",
+      "result": "City/world reference JSON is fetched by the map and supplies matching/position data; it is not duplicate member data or a deletion target.",
+      "sha256": "4ae66a0146569db5866b8cbd6cf74a51d4f58b303fd6cdcb6f749fa097dbfdc6"
+    }
+  ],
+  "preserved": [
+    "All 14 duplicate groups with separate build, regression, license or rollback roles.",
+    "Legacy workspaces, migration history, generated language inputs, operational procedures, previous candidate/evidence archives.",
+    "Local private stores, member/profile data, media queues, expired/uncertain attachments and all backups; no retention decision inferred.",
+    "Existing node-forge/braces/http-cache-semantics patches and all lockfiles. Three previously documented advisories remain unresolved.",
+    "The only administrator, accounts, MFA, staging settings/data and production; no commit/push/deployment or purchase."
+  ],
+  "remainingWithinExistingPlan": [
+    {
+      "taskId": "C03",
+      "nextBolk": 6,
+      "work": "Fix the three reproduced legacy editor audit failures atomically with safe same-operation retry; preserve delivered moderation/operator evidence."
+    },
+    {
+      "taskId": "C04",
+      "work": "Candidate-dependent artifact/security/license acceptance at the existing release boundary, not a new general scan."
+    },
+    {
+      "taskId": "B06",
+      "work": "The three documented advisories still need suitable upstream correction or documented handling; no new version or risk acceptance inferred."
+    },
+    {
+      "taskId": "B01",
+      "work": "Previously named controlled network/upload interruption, cleared image cache and native/device acceptance remain open."
+    },
+    {
+      "taskId": "A04",
+      "work": "Native/physical storage, lifecycle and performance proof (T08/T19/T20) remains outside this local source review."
+    }
+  ],
+  "milestoneM1Achieved": false,
+  "noNewQueue": true
+}

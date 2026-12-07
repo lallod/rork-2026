@@ -1,0 +1,162 @@
+{
+  "at": "2026-12-07T00:23:43.851Z",
+  "caseId": "N118",
+  "taskIds": [
+    "B01",
+    "C04",
+    "A03",
+    "A04"
+  ],
+  "status": "PASS_SCOPED_HOSTED_ADMIN",
+  "scope": "Existing administrator private-image list/detail, current access revocation, ordinary sign-out/reload, exact fixture cleanup. No full admin regression or C02 language acceptance.",
+  "login": {
+    "method": "Ordinary existing saved email/password filled by browser; Sign In clicked; authenticated admin dashboard observed",
+    "newAdmin": false,
+    "credentialsLogged": false,
+    "providerMfaChanged": false,
+    "c02MfaChanged": false
+  },
+  "reproducedDefect": {
+    "evidence": "admin-row-defect.json",
+    "cause": "Post asset IDs were omitted from the dashboard media_assets lookup.",
+    "productFile": "apps/web/app/admin/page.tsx",
+    "sourceSha256": "fdfddb43c732d2c61bf75c42fab7055ca64f92c0543a1f908b58cfbb917eda71",
+    "beforeSourceSha256": "75d096002c5c1e387443dbf0cd7e9007749a3b2a04883bbc8f89fa087a98ac7e",
+    "fixed": true
+  },
+  "validation": {
+    "privacySuite": 9,
+    "privacySuitePassed": 9,
+    "additionalRegressionScenarios": 4,
+    "buildAndTypecheck": "PASS",
+    "lint": "No standalone lint pass claimed: root ESLint dependency unavailable; production build completed.",
+    "packageFiles": 74,
+    "sourceAndHeadersChecks": 4,
+    "evidence": [
+      "admin-row-checks.json",
+      "admin-rowfix-build.json",
+      "admin-rowfix-binding.json",
+      "admin-rowfix-deployment.json"
+    ]
+  },
+  "deployment": {
+    "id": "850b0d08-5878-4f41-bc52-f790ef7201d3",
+    "url": "https://850b0d08.kurdlove-admin-staging.pages.dev",
+    "alias": "https://kurdlove-admin-staging.pages.dev",
+    "previous": "f5293b0d-4aaf-4e54-8c04-50586a7294b5",
+    "exactHtmlAndJsOnBothHosts": true
+  },
+  "checks": [
+    {
+      "name": "Actual private post detail renders controlled640x480 image with authenticated blob delivery",
+      "status": "PASS",
+      "evidence": [
+        "admin-private-image.json",
+        "admin-private-image.jpg",
+        "admin-rowfix-preview.json",
+        "admin-rowfix-detail.jpg"
+      ]
+    },
+    {
+      "name": "Reproduced missing Posts thumbnail fixed in hosted package; actual list thumbnail renders same protected blob",
+      "status": "PASS",
+      "evidence": [
+        "admin-row-fixed.jpg",
+        "admin-rowfix-preview.json"
+      ]
+    },
+    {
+      "name": "Open list and detail both hide media on removed exact post_media reference, without navigation/refresh",
+      "status": "PASS",
+      "upperBoundMs": 12681,
+      "reportedUpperBoundSeconds": 13,
+      "evidence": [
+        "admin-unlink-rowfix.json",
+        "admin-rowfix-revoked.json",
+        "admin-rowfix-revoked.jpg"
+      ],
+      "boundary": "Controlled fixture-media withdrawal; administrator role was not revoked or weakened. Caption remains available to the still-authorized moderator."
+    },
+    {
+      "name": "Restored test reference can be reopened through ordinary section navigation",
+      "status": "PASS",
+      "evidence": [
+        "admin-restore-rowfix.json",
+        "admin-logout.json"
+      ]
+    },
+    {
+      "name": "Ordinary sign-out removes protected thumbnail and all fixture text; reloading admin stays at login",
+      "status": "PASS",
+      "evidence": [
+        "admin-logout.json",
+        "admin-logout.jpg",
+        "admin-logout-reload.json"
+      ]
+    },
+    {
+      "name": "Exact disposable post/media/storage cleanup and sole administrator unchanged",
+      "status": "PASS",
+      "evidence": [
+        "admin-fixture.json",
+        "admin-cleanup.json"
+      ]
+    }
+  ],
+  "cleanup": {
+    "deletedPosts": 1,
+    "deletedMediaReferences": 1,
+    "deletedAssets": 1,
+    "deletedStorageObjects": 1,
+    "status": "COMMITTED_AND_VERIFIED",
+    "soleAdministratorPreserved": true,
+    "matchFollowMessageChanges": false
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T00:09:00Z",
+    "endedAt": "2026-12-07T00:23:43.851Z",
+    "activeMinutes": 15,
+    "publicationBefore": 253,
+    "publicationAfter": 268,
+    "n118Before": 218,
+    "n118After": 233,
+    "method": "Conservative start rounded down to00:09UTC; all fixture, diagnosis, focused fix, builds, uploads, UI tests and documentation included. No external waiting charged."
+  },
+  "limitations": [
+    "This is scoped N118 admin media acceptance, not full admin authorization/moderation coverage.",
+    "Remote media withdrawal is a controlled server fixture action, not an admin role-change test.",
+    "Existing native/publication/security evidence is preserved and reused; no complete matrix rerun."
+  ],
+  "proofFiles": [
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/admin-row-fixed.jpg",
+      "bytes": 64519,
+      "sha256": "21b1289aeded3abe88da4a01ba089981ee979cff0a5ace7fdf510b8611e84859"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/admin-rowfix-detail.jpg",
+      "bytes": 39373,
+      "sha256": "cabf1032c65d380f43c75b3e81e61a8eb4b264768b7f87311ad0952291994bd1"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/admin-rowfix-revoked.jpg",
+      "bytes": 65301,
+      "sha256": "be50afc1db80d01fea3aa8393cba0a8ab9463806f442c7e480944c14103bd2a3"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/admin-logout.jpg",
+      "bytes": 35474,
+      "sha256": "debdf9c9578dc7494046fcebc6b1c448cb9004eb032f7e4243d31f08bf51ef80"
+    }
+  ],
+  "planGovernance": {
+    "status": "PASS",
+    "lockedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "evidenceLinks": 1483,
+    "appReadiness": false
+  },
+  "appPublicationReady": false
+}

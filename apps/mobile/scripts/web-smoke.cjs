@@ -24,6 +24,8 @@ for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
   const env = {
     ...process.env,
     NODE_OPTIONS: withExpoMemoryOptions(process.env.NODE_OPTIONS),
+    EXPO_PUBLIC_API_URL: "",
+    EXPO_PUBLIC_REQUIRE_AUTH: "false",
     EXPO_PUBLIC_ENABLE_DEMO_TOOLS: "true",
     EXPO_PUBLIC_ENABLE_E2E_AUTH: "true"
   };

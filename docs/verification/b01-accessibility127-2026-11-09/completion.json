@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-09",
+  "taskId": "B01",
+  "criterion": "T07",
+  "status": "INCOMPLETE_TALKBACK_SEQUENTIAL_NAVIGATION_NOT_VERIFIED",
+  "nativeAccessibilityAccepted": false,
+  "applicationCodeChanged": false,
+  "androidBuild": 127,
+  "scope": "Logged-out English authentication screen on client 2 only. A bounded new observation capability, not a repeat of Windows capture or completed app tests.",
+  "newCapability": {
+    "helperPackage": "com.kurdlove.qa.accessibilityobserve",
+    "instrumentationTargetsItself": true,
+    "networkPermission": false,
+    "permissionsRequested": [],
+    "developmentSigningKeyOnly": true,
+    "privateAppFilesRead": false,
+    "method": "Instrumentation UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES, followed by AccessibilityNodeInfo.findFocus(FOCUS_ACCESSIBILITY).",
+    "serviceKeptActiveDuringObservation": true,
+    "nativeTreeReadableWithTalkBack": true,
+    "actualFocusReadable": true,
+    "focusAssignedByHelper": false
+  },
+  "observations": [
+    "Before activation the public app tree was readable and had no accessibility focus.",
+    "Preinstalled TalkBack was temporarily enabled with client 2 Wi-Fi and mobile data disabled. The notification prompt was declined; no notification permission was granted.",
+    "With TalkBack active and touch exploration enabled, actual accessibility focus was observed on auth-back-welcome: Go to start page, android.widget.Button, enabled and clickable.",
+    "Six bounded injected right-swipe gestures all left the same node focused. The observer received no accessibility-focus-change event during those gestures.",
+    "This proves observation capability, but not working gesture control, sequential navigation, an app focus defect, spoken output or full T07 acceptance. No further swipe, keyboard or Windows capture retry was made."
+  ],
+  "restoration": {
+    "originalAccessibilityKeysRestored": true,
+    "originalNetworkRestored": true,
+    "helperUninstalled": true,
+    "emptyEnglishLoginRestored": true,
+    "talkbackNotificationsGranted": false,
+    "firstClientIdentityProcessSettingsAndNetworkPreserved": true,
+    "secondClientApplicationIdentityPreserved": true,
+    "sourceHashControlsMatched": 517,
+    "ordinaryTestAccountAndSessionMetadataUnchanged": true,
+    "emulatorsLeftOpen": true
+  },
+  "evidence": {
+    "baseline": "before.json",
+    "build": "build.json",
+    "installed": "installed.json",
+    "beforeTalkBack": "before-talkback.json",
+    "activation": "enabled.json",
+    "systemNotificationPrompt": "talkback-snapshot.png",
+    "publicTreeWithTalkBack": "notification-choice.json",
+    "focusAndBoundedGestures": "talkback-walk.json",
+    "focusScreenshot": "talkback-walk.png",
+    "restoration": "restored.json",
+    "finalState": "final-state.json",
+    "restoredScreen": "restored-login.png"
+  },
+  "priorEvidencePreserved": [
+    "docs/verification/b01-native-data-access-accessibility-2026-11-01/completion.json",
+    "docs/verification/b01-talkback-capture-2026-11-09/result.json",
+    "docs/verification/b01-public-documents127-2026-11-09/completion.json",
+    "docs/verification/b01-native-signin-denial127-2026-11-09/completion.json"
+  ],
+  "remaining": [
+    "Actual TalkBack traversal, activation and announcements require a controllable native screen-reader input path or the physical Android pass. Do not repeat the six-swipe method without new input capability.",
+    "Sorani speech, error announcements, logged-in surfaces, VoiceOver and physical-device acceptance remain open under the existing criteria.",
+    "Normal client B login, two-member native flows and all other named B01 remainders are unchanged. No new task or scope expansion."
+  ],
+  "officialMethodReferences": [
+    "https://developer.android.com/reference/android/app/UiAutomation#FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES",
+    "https://developer.android.com/reference/android/view/accessibility/AccessibilityNodeInfo#findFocus(int)"
+  ],
+  "safety": {
+    "emailSent": false,
+    "purchase": false,
+    "productionChanged": false,
+    "backendWritten": false,
+    "adminChanged": false,
+    "passwordOrAccountChanged": false,
+    "publication": false
+  }
+}

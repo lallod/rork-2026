@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-17",
+  "taskId": "B01",
+  "status": "PREREQUISITE_RECONCILIATION_NO_NEW_NATIVE_ACCEPTANCE",
+  "basis": "Continue independent existing remainder while C01/H04 waits for ordinary Supabase dashboard access.",
+  "browserGate": {
+    "previous": "Supported browser control reported disabled on 16 November.",
+    "supersededBy": "Actual supported browser reading and ordinary Cloudflare sign-in on 17 November.",
+    "evidence": "../c01-cloudflare-session-2026-11-17/completion.json",
+    "noNewBrowserCheckPerformedHere": true
+  },
+  "nativeBoundary": {
+    "source": "../../../rork-2026-main/expo/lib/auth/googleNativeSignIn.native.ts",
+    "observedCode": [
+      "GoogleOneTapSignIn loaded from react-native-nitro-google-signin",
+      "checkPlayServices(false)",
+      "presentExplicitSignIn()",
+      "nonce-bound ID token returned to the app"
+    ],
+    "implication": "Browser OAuth access alone does not establish the second Android client's native member session. This source review does not prove current device state or a successful login.",
+    "priorSecondClientEvidence": "../b01-second-native124-2026-11-09/completion.json",
+    "priorProviderPromptEvidence": "../b01-two-native-2026-11-04/completion.json",
+    "priorProviderPrompt": "Google first-use carrier/device-information prompt reached and cancelled; no credentials or account selected.",
+    "nextPrerequisite": "A normal login of the existing approved ordinary test account B on its independent native test client, followed by observed identity separation before the remaining two-client or account/export test."
+  },
+  "preservation": {
+    "newAcceptanceTests": 0,
+    "completedTestsRepeated": 0,
+    "newLoginAttempts": 0,
+    "providerOrDeviceConsentSubmitted": false,
+    "windowsAuthenticationDialogAutomated": false,
+    "sessionsCopied": false,
+    "credentialsRead": false,
+    "exportsCreated": 0,
+    "buildsOrInstallations": 0,
+    "productCodeChanged": false,
+    "providerOrSecuritySettingsChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "scopeChanged": false
+  },
+  "reviewedFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/auth/googleNativeSignIn.native.ts",
+      "sha256": "6f5da70737fdae76f86ef1a1969d52efe3f31ce828c17185bf9cf6053a4d8381"
+    },
+    {
+      "path": "docs/verification/b01-second-native124-2026-11-09/completion.json",
+      "sha256": "f1f50e130963dfc2de6b08bc851f4344efa4c3b9a0f91b4b83684bafcba13c52"
+    },
+    {
+      "path": "docs/verification/b01-two-native-2026-11-04/completion.json",
+      "sha256": "dd4b9672b6ab42623617088dc17df13bce879d1531e73664e07893a4704b0292"
+    },
+    {
+      "path": "docs/verification/c01-cloudflare-session-2026-11-17/completion.json",
+      "sha256": "3fd9b0543b2a0d8edae0362052f815bbeb605f3f82ff08ccf241534d3fb7f6be"
+    }
+  ],
+  "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "remainingClass": "B acceptance tests with C normal-member-login and existing native test-environment prerequisites",
+  "notClaimed": [
+    "Current second-device login state",
+    "Two native members accepted",
+    "Export partial-write or low-storage acceptance",
+    "Any native app test passed",
+    "Package 1 or M1 complete",
+    "All independent tasks impossible"
+  ],
+  "stopBoundary": "Do not repeat browser activation checks. Do not repeat unchanged native provider setup, copy sessions or treat a web login as native acceptance."
+}

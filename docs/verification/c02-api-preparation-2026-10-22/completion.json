@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "status": "LOCAL_PRODUCT_PREPARATION_VERIFIED_ATOMIC_RPC_INTEGRATION_OPEN",
+  "precedingEvidence": "docs/verification/c02-api-isolation-2026-10-22/completion.json",
+  "scope": "Existing C02 least-privilege release-boundary remainder. No new feature, task, roadmap or plan-scope change.",
+  "delivered": {
+    "candidate": "supabase/candidates/c02-language-release/apiPreparation.ts",
+    "disposition": "Read-only server-side preparation for fixed operations. Uses the unchanged product service and producer; it neither persists nor activates a language.",
+    "observedBindings": [
+      "Verified actor identity and expiry matched against the existing database authorization guard.",
+      "Exact build, command intent, observed head and actor/request-bound receipt.",
+      "Full saved draft and catalog observations, computed snapshot digest, retained evidence hash and byte count.",
+      "Observed prior artifact and its approved source when constructing an offline fallback or rollback.",
+      "Proposed artifact, audit, head and receipt, collected in memory rather than delegated to mutation methods."
+    ],
+    "compatibilityCallback": "The service-shaped transact callback is an in-memory preparation boundary, not a database transaction or a promise that locks survive HTTP requests.",
+    "dataBoundary": "Proposal observations are private server data, not a browser wire response. Raw retained document bytes are consumed and hashed but not included in the proposal or public language package.",
+    "noSuccessClaim": "The status is prepared. A replay also remains an observation until a fresh authorized commit/read RPC confirms it. The actual gateway rejects this shape as a commit result with a minimal 503 response.",
+    "producerProof": "A proposal is not an authorization proof. No signer, key, generic SQL bridge, owner connection or project JWT-signing credential is introduced."
+  },
+  "verification": {
+    "command": "node scripts/language-release-api-preparation-check.cjs --out docs/verification/c02-api-preparation-2026-10-22/attempt-3",
+    "acceptedAttempt": "docs/verification/c02-api-preparation-2026-10-22/attempt-3/checks.json",
+    "checksPassed": 24,
+    "checksFailed": 0,
+    "engine": "PGlite with actual draft, read and release-storage candidate SQL; existing product client, repository, service, producer and gateway.",
+    "fixture": "One synthetic in-memory administrator and synthetic review data only. No account exists outside the isolated fixture and no real administrator was created.",
+    "comparisons": "First activation, replacement activation, replay, replay with newer head, rollback and bundled fallback proposals match the existing atomic SQL adapter's persisted values.",
+    "refusals": "Malformed authority/command, mismatched or expired actor, disabled scope, removed role, invalid approval, altered cells, stale mapping/catalog, missing/corrupt/oversized evidence, invalid hashes, changed idempotency intent and stale release sequence.",
+    "noWriteEvidence": "Fingerprints of every draft/release table remain identical around preparation and rejected preparation calls; deliberately supplied throwing write methods are never called.",
+    "failedAttempt": "docs/verification/c02-api-preparation-2026-10-22/attempt-1/checks.json",
+    "failedAttemptDisposition": "A test incorrectly required APPROVAL_REQUIRED for a contradictory draft/revision fixture; the existing SQL repository correctly masked the lower-level contract error as RELEASE_UNAVAILABLE. The test now asserts rejection without weakening any product guard. Failure retained.",
+    "intermediateAttempt": "docs/verification/c02-api-preparation-2026-10-22/attempt-2/checks.json",
+    "intermediateDisposition": "23 checks passed. Final attempt additionally checks that the real gateway refuses preparation as an authoritative commit response.",
+    "typecheck": {
+      "command": "pnpm exec tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --allowImportingTsExtensions --skipLibCheck --strict supabase/candidates/c02-language-release/apiPreparation.ts",
+      "status": "PASS"
+    }
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d"
+    },
+    {
+      "file": "scripts/language-release-api-preparation-check.cjs",
+      "sha256": "6c19731f3e5253de2cf7131d76604bdb496e3356e024471df133e4173ef001b8"
+    },
+    {
+      "file": "docs/verification/c02-api-preparation-2026-10-22/attempt-3/checks.json",
+      "sha256": "f1a7b0c504b4a271c2939bae0c2cb1251280da76a53553f72ba26cff14af2a74"
+    }
+  ],
+  "preservedSourceBindings": [
+    {
+      "file": "supabase/candidates/c02-language-release/repository.ts",
+      "sha256": "701ce02a89207243ac7f1019799732e228d8ddb3a3c36998cb0c362331c0b2c6",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/pool.ts",
+      "sha256": "d5af32e5a452c1c864ab4cba7ff4e188c146b262e24d5a95a047b86be7f1bb5c",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/connections-disabled.sql",
+      "sha256": "b3f9d36f0c1b3091fd73e7a1cc853f24cf96d53428221989f5dd1048505c6806",
+      "unchanged": true
+    },
+    {
+      "file": "scripts/admin-language-connection-preflight.cjs",
+      "sha256": "a8b117690acffe82fd2004498b90144ca5a1fabd4828a690ea5986d72d7348ab",
+      "unchanged": true
+    }
+  ],
+  "notProven": [
+    "No fixed snapshot/commit RPC implementation or server-only producer-authentication proof is installed.",
+    "Observations do not lock database rows. The eventual one-transaction commit must reauthorize the actor and revalidate build, source, approval, retained bytes, head and receipt before all-or-nothing writes.",
+    "No new hosted Auth, PostgREST, multi-connection race, direct-RPC bypass, deployment or rollback acceptance is claimed by these tests.",
+    "The existing direct-connection privilege guard remains intact. The prior local NOLOGIN/pg_net experiment is evidence only, not live Supabase ACL acceptance.",
+    "Evidence upload and public delivery still require the complete reviewed API boundary; existing paths are not silently switched.",
+    "Excel client download/diff/import, human Sorani/font acceptance and the other named milestone gates remain open."
+  ],
+  "acceptance": {
+    "existingPlanPreserved": true,
+    "currentTask": "C02",
+    "candidateOnly": true,
+    "activeRuntimeWired": false,
+    "existingProductSourcesUnchanged": true,
+    "hostedDatabaseChanged": false,
+    "providerMfaChanged": false,
+    "newRealAccounts": false,
+    "newCredentials": false,
+    "languageActivated": false,
+    "excelRoundtripAccepted": false,
+    "C02Complete": false,
+    "milestoneAchieved": false
+  }
+}

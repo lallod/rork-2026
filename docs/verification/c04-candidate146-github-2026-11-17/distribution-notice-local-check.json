@@ -1,0 +1,115 @@
+{
+  "format": "kurdlove.c04-distribution-notice-local-check.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "checkedAt": "2026-11-17T23:18:45.443Z",
+  "result": "PASS_SCOPED_NOTICE_GENERATION_AND_ANDROID_ASSET_MOD",
+  "summary": {
+    "passed": 12,
+    "failed": 0,
+    "components": 403,
+    "documents": 75,
+    "assetBytes": 282348
+  },
+  "reproducedGap": "Frozen app.json gives expo-asset no explicit bundled notices. Preserved Android 146 lacks assets/third_party_notices.json. This is not a claim that every other notice or copyright is absent.",
+  "affectedPriorEvidence": [
+    "reviewed-candidate-completion.json",
+    "native-license-inventory.json"
+  ],
+  "preservation": "Prior candidate and APK acceptance remain historical and unchanged. This narrow working-tree fix is not in candidate 26ae97c or installed Android 146.",
+  "changedProductFiles": [
+    "rork-2026-main/expo/app.json",
+    "rork-2026-main/expo/assets/legal/third_party_notices.json"
+  ],
+  "artifacts": [
+    {
+      "file": "rork-2026-main/expo/app.json",
+      "sha256": "b6c367b850e7917730eea50e121ed684abe4a40704dba8aad854802f8c7a7752"
+    },
+    {
+      "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+      "sha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149"
+    },
+    {
+      "file": "tmp/c04-notice-plugin-DqqDU1/android/app/src/main/assets/third_party_notices.json",
+      "sha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149"
+    }
+  ],
+  "setupCorrections": [
+    "The test harness initially used a non-exported plugin path, then omitted the exported default member. Both setup failures preceded an asset copy; the documented public plugin entry/default is used in this run."
+  ],
+  "results": [
+    {
+      "name": "Reproduce the old configuration omission without changing the frozen candidate",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing Android 146 has no named combined notice asset",
+      "status": "PASS"
+    },
+    {
+      "name": "Only the existing expo-asset configuration changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Payload is reproducible from existing bound notices without network access",
+      "status": "PASS"
+    },
+    {
+      "name": "Every notice reference resolves and original text hashes remain exact",
+      "status": "PASS"
+    },
+    {
+      "name": "Evidence paths and report metadata are not shipped in the public payload",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing standard-navigation text gap stays explicit instead of fabricating a license",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing EAS upload rules include the generated asset",
+      "status": "PASS"
+    },
+    {
+      "name": "Installed official Expo plugin registers native asset mods",
+      "status": "PASS"
+    },
+    {
+      "name": "Real Android asset mod copies identical bytes to the isolated generated project",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeating the packaging mod is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "Only the local fixture is written by the packaging test",
+      "status": "PASS"
+    }
+  ],
+  "fixture": "tmp/c04-notice-plugin-DqqDU1",
+  "limits": [
+    "Actual next APK/IPA inclusion requires the next approved candidate build, not this local copy test.",
+    "iOS resource mod registration is checked; no Xcode compilation or iOS runtime acceptance.",
+    "Web packaging is not covered by the native expo-asset plugin.",
+    "No blanket distribution rights, complete vendored notices, H05 font clearance or M1 completion."
+  ],
+  "boundaries": {
+    "appJourneysRepeated": 0,
+    "newMobileAcceptance": false,
+    "dependencyChange": false,
+    "candidateRepacked": false,
+    "backendChange": false,
+    "signing": false,
+    "deployment": false,
+    "email": false,
+    "purchase": false
+  },
+  "procedure": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/check-distribution-notices.cjs",
+    "sha256": "11f60371a34ea78b5c2d8c6adf642af67b557837d12c2a51c9bdde9bc236e85e"
+  }
+}

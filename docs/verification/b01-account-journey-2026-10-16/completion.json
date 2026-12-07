@@ -1,0 +1,84 @@
+{
+  "at": "2026-10-16T15:38:42.256Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PASS_MEMBER_EXPORT_ENTRY_AND_BROWSER_JOURNEY",
+  "reproducedDefect": {
+    "file": "app/(tabs)/profile/settings.tsx",
+    "symptom": "Data & Access page had no settings entry; export was unreachable through normal settings navigation",
+    "beforeCandidate": "2b21d0950c40",
+    "browserEvidence": "settings-before.json",
+    "sourceTestBefore": "settings-data-access-check failed: expected one entry, actual zero",
+    "fixed": "Added one existing-style Download navigation row and route mapping; existing translation strings reused"
+  },
+  "sourceCount": 440,
+  "productChanges": [
+    "app/(tabs)/profile/settings.tsx"
+  ],
+  "candidate": {
+    "file": "tmp/b01-account-journey-web-test-20261016.zip",
+    "bytes": 10938334,
+    "sha256": "087af749e44b41ea3eab3cccc765745a445c93bbc43b937a3b4e6e136764b827"
+  },
+  "mappedSources": 335,
+  "verification": {
+    "newSourceAssertions": 3,
+    "exportRegressionCases": 26,
+    "typecheck": true,
+    "changedScreenLint": true,
+    "staticAssetResponses": 48,
+    "staticRouteResponses": 9,
+    "realMemberGoogleLogin": true,
+    "normalUiExport": true,
+    "actualDownloadedFileValidated": true,
+    "completedOwnExportAuditRows": 1,
+    "cooldownUi": true,
+    "english390": true,
+    "sorani320": true,
+    "signedOutRouteDenied": true
+  },
+  "recovery": {
+    "missingCredentialsRejected": true,
+    "constructedExpiredErrorRejected": true,
+    "passwordEntered": false,
+    "receivedEmailTested": false,
+    "naturalAuthTokenExpiryTested": false,
+    "usedEmailLinkTested": false
+  },
+  "preservation": {
+    "profiles": 3,
+    "adminCount": 1,
+    "messages": 6,
+    "matchStillEnded": true,
+    "blocks": 0,
+    "authSessions": 0,
+    "backendCodeChanged": false,
+    "policiesChanged": false,
+    "migrationsChanged": false,
+    "adminAccountChanged": false,
+    "passwordsChanged": false,
+    "accountDeleted": false,
+    "englishRestoredViaUi": true,
+    "exportAuditHistoryRetained": true,
+    "downloadPayloadKeptOnlyInOwnerDownloads": true
+  },
+  "cleanup": {
+    "testTabClosed": true,
+    "viewportReset": true,
+    "testServerExited": true
+  },
+  "toolingNotes": [
+    "The browser download event observer timed out; the concrete downloaded JSON and matching completed audit row independently verify delivery.",
+    "A short UI wait for cooldown timed out before response; subsequent DOM showed exact expected notice. No repeated export was issued after that wait.",
+    "Initial verification helper could not resolve ESLint package subpath; fixed to use its installed package directory before tests ran."
+  ],
+  "boundaries": [
+    "Mobile-width web is not native or physical-device acceptance.",
+    "Existing Android 27 package is preserved and does not yet include the new settings entry.",
+    "No hosted deployment, new account, paid service or production changes.",
+    "Recovery screen refusal is not real received-email or password-change acceptance.",
+    "Existing lifecycle service tests are preserved; actual member deletion was not invoked."
+  ]
+}

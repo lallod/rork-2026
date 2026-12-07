@@ -1,0 +1,36 @@
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+let source = fs.readFileSync(path.join(__dirname, 'b01-postinsert-sign145-20261115.cjs'), 'utf8');
+source = source.replaceAll('b01-postinsert-sign145-2026-11-15', 'b01-postinsert-sign145-recovered-2026-11-15');
+source = source.replaceAll('KurdLove-B01-Sign145-20261115', 'KurdLove-B01-SignRecover145-20261115');
+const anchor = 'module._compile(source, __filename);';
+assert(source.includes(anchor));
+const input = `const q = loaded.exports;
+const originalUi = q.h.ui;
+q.h.ui = async function(action = 'inspect', target, text) {
+  if (action !== 'fill') return originalUi(action, target, text);
+  assert(['edit-profile-bio', 'edit-profile-about-me'].includes(target));
+  assert(/^[A-Za-z0-9 .-]+$/.test(text));
+  const nodes = await originalUi();
+  const matches = nodes.filter(n => n.id === target);
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].class, 'android.widget.EditText');
+  await q.h.tapNode(matches[0]);
+  await q.h.delay(400);
+  await q.h.device('shell', 'input', 'keycombination', 'KEYCODE_CTRL_LEFT', 'KEYCODE_A');
+  await q.h.device('shell', 'input', 'keyevent', 'KEYCODE_DEL');
+  const cleared = await originalUi();
+  const field = cleared.find(n => n.id === target);
+  assert.equal(field?.focused, 'true');
+  assert.equal(field?.text, '', 'Observe an empty field before entering neutral text');
+  await q.h.device('shell', 'input', 'text', text.replaceAll(' ', '%s'));
+  const typed = await originalUi();
+  assert.equal(typed.find(n => n.id === target)?.text, text, 'Whole text must match before leaving the field');
+  await q.h.device('shell', 'input', 'keyevent', 'KEYCODE_BACK');
+  const dismissed = await originalUi();
+  assert.equal(dismissed.find(n => n.id === target)?.text, text, 'Whole text must match after keyboard dismissal');
+  q.save(target === 'edit-profile-bio' ? 'input-bio-verified' : 'input-about-verified', {at:new Date().toISOString(),target,emptyObserved:true,oneTextCommand:true,beforeDismissalMatched:true,afterDismissalMatched:true,neutralText:text});
+  return {action, target};
+};`;
+source = source.replace(anchor, 'replace(\'const q = loaded.exports;\', ' + JSON.stringify(input) + ');\n' + anchor);
+module._compile(source, __filename);
+

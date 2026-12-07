@@ -1,0 +1,18 @@
+const fs=require('fs'),assert=require('assert/strict'),cp=require('child_process'),crypto=require('crypto');
+const dir='docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/',read=n=>JSON.parse(fs.readFileSync(dir+n+'.json','utf8').replace(/^\uFEFF/,'')),xml=n=>fs.readFileSync(dir+n+'.xml','utf8');
+function verify(){
+ const row='profile-saved-item-event-ai:eb302989-953a-4f9e-9405-7fb8f3bd073c';
+ assert(xml('available-after-setup-restore').includes(row));assert(xml('hidden-after-cache-window').includes(row));assert(read('failure172').secondsSinceMutation>30);assert.equal(read('hidden-server-observed').visibleSaved.length,0);assert(xml('hidden-detail-ready').includes('Event not found'));assert(!xml('hidden-detail-ready').includes('resource-id="event-save"'));
+ const labels=['after173-available','after173-hidden','after173-restored','after173-cleanup'];
+ for(const label of labels){const r=read(label);assert.equal(r.result,'PASS');assert(xml(label).includes('text="lallo.d"'));assert(r.elapsedMs<60000);assert.equal(r.pid,read(labels[0]).pid);}
+ for(const label of [labels[0],labels[2]])assert(xml(label).includes(row));for(const label of [labels[1],labels[3]]){assert(!xml(label).includes(row));assert(xml(label).includes('No saved items yet'));}
+ const detail=xml('after173-detail-ready');assert(detail.includes('Kurdish Culture Evening · AI test'));assert(detail.includes('resource-id="event-save"'));assert(detail.includes('content-desc="Remove saved event"'));assert(!detail.includes('Event not found'));assert(xml('after173-return').includes(row));
+ assert.equal(read('hidden-server173').visibleSaved.length,0);assert.equal(read('hidden-server173').visibleDetail.length,0);assert.equal(read('restored-server173').visibleSaved.length,1);
+ const final=read('final');assert.equal(final.result,'PASS_SCOPED_RESTORATION');assert.deepEqual(final.mine,[]);assert.deepEqual(final.target,read('baseline').target);assert.equal(final.protectedTablesCompared,120);
+ const before=read('device-before'),after=read('device-after');for(const k of ['size','density','font','wifi'])assert.equal(after[k],before[k]);assert.equal(after.versionCode,173);
+ const installation=read('android173/installation');assert.equal(installation.before.versionCode,172);assert.equal(installation.after.versionCode,173);assert.equal(installation.dataPreservingUpgrade,true);assert.equal(installation.clearData,false);
+ const candidate=read('android173/candidate'),hash=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');for(const [f,h]of Object.entries(candidate.sourceControls))assert.equal(hash('rork-2026-main/expo/'+f),h,f);
+ const hiddenLatency=(Date.parse(read('after173-hidden').completedAt)-Date.parse(read('hide173').finishedAt))/1000,restoredLatency=(Date.parse(read('after173-restored').completedAt)-Date.parse(read('restore173').finishedAt))/1000;
+ return{result:'PASS_SCOPED',caseId:'N164',candidate:173,language:'en',theme:'light',beforeCandidate:172,beforeStaleSeconds:read('failure172').secondsSinceMutation,hiddenObservedWithinSeconds:hiddenLatency,restoredObservedWithinSeconds:restoredLatency,sameProcessAfter173:read(labels[0]).pid,correctRestoredDetailAndReturn:true,emptyAfterCleanup:true,protectedTablesCompared:120,changedTables:final.changedTables,changedAuthFields:final.changedAuthFields,counting:'One composite case, one172 before-fix execution and one173 corrected execution. Setup/loading/detail/cleanup captures are subphases; no extra full-test claims.',timingBoundary:'Observed upper bounds include tool/readback/capture overhead. Not a network latency benchmark or hard maximum refresh SLA.'};
+}
+if(require.main===module)console.log(JSON.stringify(verify()));module.exports={dir,read,xml,verify};

@@ -1,0 +1,360 @@
+{
+  "task": "B04",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "runId": "6300d673-65e1-4ff4-bccd-96e0e8f9f862",
+  "startedAt": "2026-09-30T15:33:36.358Z",
+  "checks": [
+    {
+      "name": "Push gate remains disabled before probe",
+      "status": "PASS"
+    },
+    {
+      "name": "Four expected active function definitions found",
+      "status": "PASS"
+    },
+    {
+      "name": "No external trigger invocation in tested entry points",
+      "status": "PASS"
+    },
+    {
+      "name": "Fixture is ordinary and active: 0",
+      "status": "PASS"
+    },
+    {
+      "name": "Fixture is ordinary and active: 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Anonymous cannot call register_push_device",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Anonymous cannot call disable_push_device",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Owner registration returns one receipt without full token",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner registration persists exact account/token/installation",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeated registration is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "Own-row read isolation: 0",
+      "status": "PASS"
+    },
+    {
+      "name": "Own-row read isolation: 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Direct insert denied: 0",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Direct update denied: 0",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Direct delete denied: 0",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Direct insert denied: 1",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Direct update denied: 1",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Direct delete denied: 1",
+      "status": "PASS",
+      "detail": {
+        "code": "42501"
+      }
+    },
+    {
+      "name": "Foreign token disable returns false",
+      "status": "PASS"
+    },
+    {
+      "name": "Foreign installation disable returns false",
+      "status": "PASS"
+    },
+    {
+      "name": "Foreign disable leaves owner device active",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty disable does not disable all devices",
+      "status": "PASS"
+    },
+    {
+      "name": "Token rotation disables old token",
+      "status": "PASS"
+    },
+    {
+      "name": "Token rotation keeps exactly one active installation",
+      "status": "PASS"
+    },
+    {
+      "name": "Second installation remains independent",
+      "status": "PASS"
+    },
+    {
+      "name": "Own installation disable succeeds",
+      "status": "PASS"
+    },
+    {
+      "name": "Own disable preserves other installation",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeated disable is false without error",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit re-enable reuses token row",
+      "status": "PASS"
+    },
+    {
+      "name": "Same-device account transfer has one new owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Previous account cannot remove transferred device",
+      "status": "PASS"
+    },
+    {
+      "name": "New owner retains transferred active device",
+      "status": "PASS"
+    },
+    {
+      "name": "Old owner no longer reads transferred token",
+      "status": "PASS"
+    },
+    {
+      "name": "Account plus token rotation disables former device row",
+      "status": "PASS"
+    },
+    {
+      "name": "Account plus token rotation installs only new token",
+      "status": "PASS"
+    },
+    {
+      "name": "empty token rejected",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "empty token does not alter stored devices",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid token rejected",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "invalid token does not alter stored devices",
+      "status": "PASS"
+    },
+    {
+      "name": "empty installation rejected",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "empty installation does not alter stored devices",
+      "status": "PASS"
+    },
+    {
+      "name": "oversized installation rejected",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "oversized installation does not alter stored devices",
+      "status": "PASS"
+    },
+    {
+      "name": "hidden profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "hidden creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "suspended profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "suspended creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "deleted status profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "deleted status creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "soft deleted profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "soft deleted creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "incomplete synthetic profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "incomplete synthetic creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "internal test profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "internal test creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "incomplete profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "incomplete creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "low completion profile cannot register",
+      "status": "PASS",
+      "detail": {
+        "code": "P0001"
+      }
+    },
+    {
+      "name": "low completion creates no device",
+      "status": "PASS"
+    },
+    {
+      "name": "Successful fixture operations did not enqueue deliveries",
+      "status": "PASS"
+    },
+    {
+      "name": "New owner can disable its remaining device",
+      "status": "PASS"
+    },
+    {
+      "name": "Separate observer: existing data/functions/policies/flags unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Disposable accounts and devices absent after rollback",
+      "status": "PASS",
+      "detail": {
+        "users": 0,
+        "devices": 0
+      }
+    }
+  ],
+  "sourceSha256": "42ef7d1ac8cbc692e755dfbd5a20fc27cf2a68374074763a8c5e1a9c4f005f3a",
+  "limits": [
+    "Actual staging database functions, ordinary roles and RLS inside one rolled-back transaction; not real Auth/HTTP JWT validation.",
+    "No Expo/APNs/FCM requests, notification insertion, worker call, provider flags, admin/MFA or production changes.",
+    "A supplied token/installation remains a client assertion, not attestation of physical device possession; no legacy provenance is inferred.",
+    "Sequential rotation/account-transfer tests do not establish multi-session concurrency or physical delivery."
+  ],
+  "beforeFingerprint": "6f946a205c1b357cca7a63704f3d2e46291d256a9b0d83ea9f43219d5b81f05f",
+  "activeFunctionHashes": [
+    {
+      "name": "disable_push_device",
+      "sha256": "8756fbf7b2e4ea95ac9b9669059ae5e24d44c067683ccf91b965d13d0947c1ea",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "name": "guard_push_device_active_profile",
+      "sha256": "b4f88e3fe784f4d94ac92498c137486958d3962fba0058553e02986036f867ed",
+      "acl": "{postgres=X/postgres,service_role=X/postgres}"
+    },
+    {
+      "name": "is_real_active_profile",
+      "sha256": "1c40bdec882519cb4aa86e11de2b135f26926b6042c3c5c50aa2f44583ab7187",
+      "acl": "{postgres=X/postgres,service_role=X/postgres,authenticated=X/postgres}"
+    },
+    {
+      "name": "register_push_device",
+      "sha256": "31bafb153db368ab2ed6cba97ac6cb970bd2c6f4028345a8b283342cdc3624cd",
+      "acl": "{postgres=X/postgres,authenticated=X/postgres,service_role=X/postgres}"
+    }
+  ],
+  "migrations": 193,
+  "rolledBack": true,
+  "afterFingerprint": "6f946a205c1b357cca7a63704f3d2e46291d256a9b0d83ea9f43219d5b81f05f",
+  "finishedAt": "2026-09-30T15:33:50.475Z",
+  "passed": 63,
+  "failed": 0
+}

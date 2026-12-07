@@ -1,0 +1,131 @@
+{
+  "at": "2026-11-09T11:32:24.171Z",
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "status": "PASS_BOUNDED_NATIVE_BIO_SAVE_AND_UNSAVED_GUARDS",
+  "androidBuild": 131,
+  "environment": "Existing Android 36 emulator, ordinary adult staging member A; English/light/default font and screen.",
+  "delivered": [
+    {
+      "case": "short-bio",
+      "result": "Five-character bio disables Save and shows the minimum length requirement; profile rows stay unchanged."
+    },
+    {
+      "case": "cancel-leave",
+      "result": "Back opens the discard confirmation. Cancel preserves the exact neutral draft and unchanged backend."
+    },
+    {
+      "case": "normal-save",
+      "result": "One normal Save returns to profile. Neutral bio is visible and persisted in staging. Only profiles.bio differs across all five inspected profile tables."
+    },
+    {
+      "case": "reopen",
+      "result": "Opening the native editor again shows the exact saved bio."
+    },
+    {
+      "case": "discard-leave",
+      "result": "A new invalid short draft is discarded through the native confirmation. Previously saved bio remains in backend and reopened editor."
+    },
+    {
+      "case": "normal-restore",
+      "result": "Original bio is entered and saved through the app. All five complete inspected profile-table rowsets match their before-state."
+    }
+  ],
+  "checks": {
+    "databaseTablesUnchangedAfterRestoration": 119,
+    "sessionMetadataUnchanged": true,
+    "productSourcesUnchanged": 517,
+    "appIdentityPreserved": true,
+    "secondClientPreserved": true,
+    "systemSettingsAndNetworkUnchanged": true,
+    "emulatorsLeftOpen": true
+  },
+  "limitations": [
+    "This accepts the bio text save chain and native unsaved-change guards, not all profile choices, photos, visibility, account deletion, interrupted saving or two-user/iOS/physical flows.",
+    "Initial bulk ADB text injection lost characters and was not submitted. Existing paced character input produced an exact readback before any save; this is a harness correction, not a product defect claim.",
+    "No cold-start durability or screen-reader acceptance claimed."
+  ],
+  "reviewedScreenshots": [
+    "02-short-bio.png",
+    "04-save-result.png",
+    "05-discard-confirmation.png",
+    "07-restore-result.png",
+    "08-final-profile.png"
+  ],
+  "captures": [
+    {
+      "file": "01-editor.png",
+      "sha256": "346fc27e9b47f7ef8b5ed4e3851f2997b752b47d8f736eec7f6df8fdde889874"
+    },
+    {
+      "file": "02-short-bio.png",
+      "sha256": "c5563024a506adb2d2b0fb8e7cf09984e44ff9a847c47397e46067b50b3bdf57"
+    },
+    {
+      "file": "03-cancel-retains-draft.png",
+      "sha256": "0e96c28b2e523fc76035678005182e19cb59d214eef79dd5f8f4e768d2527c88"
+    },
+    {
+      "file": "03-input-attempt-observed.png",
+      "sha256": "d3c2a7d40e7ff580707acd5a46319c5f80d2407d83f70e17a97308a0fc3a3460"
+    },
+    {
+      "file": "03-leave-confirmation.png",
+      "sha256": "e0ef7cc1876b89917e37643ff4f095b1ef99456370ddf3a5908dc38ceb78651f"
+    },
+    {
+      "file": "03-valid-bio.png",
+      "sha256": "7892323749913688bff190cd7fd4ee509be53be228deb5577b2160cd8826cff2"
+    },
+    {
+      "file": "04-save-result.png",
+      "sha256": "e50c5faaf231b5d07760bff88fb66072bd0d4592781c51735e819daf99ab50df"
+    },
+    {
+      "file": "05-discard-confirmation.png",
+      "sha256": "c888dc2578f3c26f2b7e7d1697934521995c23966c8845ee8a2921bccd31758b"
+    },
+    {
+      "file": "05-discarded-profile.png",
+      "sha256": "ea70932f372d8e1f1d68e3845cfbb927d533305016b5ce36237c8378b855bb57"
+    },
+    {
+      "file": "05-discarded-reopened.png",
+      "sha256": "c7ff8ef799b89c756c2c9668ce44d01a84fcd527c4795f629007b88e5f4b96ce"
+    },
+    {
+      "file": "05-reopened-editor.png",
+      "sha256": "5366220cffc4f1957bab0c64e1f562c920d3e7fe0c4e35df4674cbeff6bcd242"
+    },
+    {
+      "file": "05-unsaved-draft.png",
+      "sha256": "918d5287d73e5f4e57989085536de2b4c7a29b6ce926ef4fda03fa997e87896d"
+    },
+    {
+      "file": "06-original-draft.png",
+      "sha256": "11deeff66ec803141ede372bf03ad631146aa34ee7fc556b30984bcb407fadcb"
+    },
+    {
+      "file": "07-restore-result.png",
+      "sha256": "08c56db2dc4c6ffaf2b5229dd31e6b173ef4b45d430d4bba8e621acc6e828677"
+    },
+    {
+      "file": "08-final-profile.png",
+      "sha256": "16dc71437ea4a2a2797f6cc1210fa608dc709cb7c037655e721b816499587437"
+    }
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendConfigurationChanged": false,
+    "directDatabaseWrites": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

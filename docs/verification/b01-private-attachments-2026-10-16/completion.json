@@ -1,0 +1,100 @@
+{
+  "at": "2026-10-16T11:31:19.809Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PASS_SCOPED_PRIVATE_IMAGES_AND_REVERSIBLE_BLOCKING",
+  "candidate": {
+    "file": "tmp/b01-member-return-web-test-20261016-retry1.zip",
+    "bytes": 10937280,
+    "sha256": "3b1969ee457b9ec9e48b9e3f61760435f54fa1252680f635cdbf5835285d6227"
+  },
+  "productCodeChanged": false,
+  "published": false,
+  "productionChanged": false,
+  "browser": {
+    "origin": "http://127.0.0.1:61555",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "authBypass": false,
+    "normalGoogleAccountSequence": [
+      "A",
+      "B",
+      "A",
+      "B",
+      "A"
+    ],
+    "observations": [
+      "A uploaded neutral private-a.png once through Attach image. Sender rendered PRIVATE TEST A.",
+      "B signed in normally and received PRIVATE TEST A, then uploaded neutral private-b.png once.",
+      "A signed in normally again and received PRIVATE TEST B. Both images rendered at 900x1100 natural dimensions.",
+      "DOM image inspection showed two loaded signed message-media images and no public image URL.",
+      "A blocked B using chat options. Chat became User blocked with no composer or message images.",
+      "B signed in while blocked. Loaded chat list showed zero matches and No conversations yet.",
+      "A signed in, opened Privacy & Safety, and removed only the test block. No blocked profiles was shown.",
+      "The original conversation returned; both images loaded again and all four messages remained.",
+      "Normal final logout reached Welcome. Temporary viewport reset and agent-created tab closed."
+    ],
+    "screenshotsVisuallyInspected": true,
+    "newConsoleErrorsObserved": 0,
+    "physicalOrNativeTest": false
+  },
+  "database": {
+    "onlyReadOnlyProbeTransactions": true,
+    "allRolledBack": true,
+    "privateBucket": true,
+    "exactlyTwoImageMessages": true,
+    "bothRecipientReceipts": true,
+    "noDuplicateImageRows": true,
+    "senderOwnedAssetAndAttachmentBindings": true,
+    "rawMediaUrlsAbsent": true,
+    "bothParticipantsReadTwoBeforeAndAfterBlock": true,
+    "blockedParticipantsReadZeroMessagesOrAttachments": true,
+    "blockedParticipantsRetainOnlyOwnMedia": true,
+    "anonymousDenied": true,
+    "unregisteredSubjectSimulationReadsZero": true,
+    "activeBlockCountAfterCleanup": 0,
+    "guardPoliciesUnchanged": true
+  },
+  "http": {
+    "anonymousPublicAndUnsignedRequestsDenied": true,
+    "imageBytesReturned": false,
+    "evidence": "readback.json"
+  },
+  "cleanup": {
+    "bothTestAccountsLoggedOut": true,
+    "allThreeSessionCounts": [
+      0,
+      0,
+      0
+    ],
+    "allThreeProfilesIdenticalToPreviousFinalReadback": true,
+    "currentConsentsPreserved": true,
+    "soleAdminUnchanged": true,
+    "administratorCount": 1,
+    "testServerStopped": true,
+    "temporaryBrowserTabClosed": true,
+    "originalMatchConversationTextsAndTwoLabelledImagesRetained": true,
+    "noTemporaryCityOriginReopened": true,
+    "noSecretsOrSignedUrlsStoredInEvidence": true
+  },
+  "evidence": [
+    "readback.json",
+    "blocked.json",
+    "restored.json",
+    "accounts-final.json"
+  ],
+  "limitations": [
+    "This is local web acceptance against staging, not published web, Android, iOS or physical-device acceptance.",
+    "Unregistered-subject RLS simulation is not a third real-account UI test.",
+    "Issued signed links may remain usable until expiry. Expiry/revocation timing, unmatch, offline interruption and retry were not tested here.",
+    "Read-only RLS probes do not prove every write or malformed-reference denial; prior guard evidence is retained.",
+    "Android 25 still lacks the last two-file member-return correction; no Android build or publication in this step."
+  ],
+  "accountReadbackNote": "ordinaryAccountUnchanged in accounts-final.json compares the older pre-onboarding baseline. This completion instead compares all three accounts and profiles with the immediately preceding final readback and confirms they are identical.",
+  "milestoneAchieved": false,
+  "scopeExpanded": false
+}

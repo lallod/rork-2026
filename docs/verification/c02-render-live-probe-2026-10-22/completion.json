@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C02"
+  ],
+  "date": "2026-10-22",
+  "status": "FIRST_PROBE_LAUNCH_FAILED_BEFORE_DIAGNOSTIC_SERVICE_SUSPENDED_CORRECTIVE_RETRY_PENDING",
+  "previousEvidence": "docs/verification/c02-render-host-probe-2026-10-22/completion.json",
+  "purpose": "Execute the specifically approved credential-free Free/Frankfurt probe, preserve actual result and stop the disposable service.",
+  "authorization": {
+    "firstDeployment": "The user's continue response immediately followed the exact question approving creation of kurdlove-c02-host-probe on Free ($0), Frankfurt, with the reviewed synthetic diagnostic and suspension after inspection. This submitted the first deployment.",
+    "correctiveMutation": "The browser reviewer rejected the subsequent navigation/edit attempt as insufficiently scoped for a corrective redeployment. No corrective setting was entered or submitted after that rejection. A fresh exact approval for correcting command format and at most two attempts on this same service was requested.",
+    "cleanup": "Suspension was included in the approved test and completed through the provider's reversible suspend flow."
+  },
+  "service": {
+    "provider": "Render",
+    "name": "kurdlove-c02-host-probe",
+    "id": "srv-dbd20iom7kps73daageg",
+    "projectId": "prj-dbd20ics728c738k51v0",
+    "environmentId": "evm-dbd20ics728c738k51vg",
+    "providerDefaultEnvironmentLabel": "Production",
+    "environmentLabelMeaning": "Automatically created empty Render project/environment for this isolated diagnostic, not KurdLove's existing production app or backend.",
+    "plan": "Free",
+    "displayedCost": "$0 / month",
+    "displayedCpu": "0.1 CPU",
+    "displayedRam": "512 MB RAM",
+    "region": "Frankfurt (EU Central)",
+    "image": "docker.io/library/node@sha256:ea11b74b986d520137cdef9a5346e447a00f275ecc4abc0055b7151226231e09",
+    "url": "https://kurdlove-c02-host-probe.onrender.com",
+    "registryCredentials": "No credentials",
+    "healthPath": "/healthz",
+    "environmentValuesAdded": false,
+    "secretFilesAdded": false,
+    "privateRepositoryConnected": false,
+    "paymentCardAdded": false,
+    "purchaseMade": false
+  },
+  "firstAttempt": {
+    "deploymentId": "dep-dbd20jgm7kps73daaib0",
+    "deployedAt": "2026-10-22T14:40:14Z",
+    "providerDurationSeconds": 7.8,
+    "providerStatus": "Deploy failed",
+    "exitCode": 127,
+    "diagnosticRan": false,
+    "diagnosticReportProduced": false,
+    "observedError": "/bin/sh: 1: <quoted full command>: File name too long",
+    "observedCommandHandling": "The additional quoted shell wrapper was treated as one executable name before Node could run. This is a launch-format defect in the temporary test setup, not a product-code or host-control finding.",
+    "commandFile": "docs/verification/c02-render-host-probe-2026-10-22/diagnostic-command-2.txt",
+    "commandSha256": "944a43dcc8ce2201c97573896cdbff6c1cb5c63ebb66edff0dbcbad43814cadb",
+    "publicEndpointCheckPerformed": false,
+    "providerStartErrorsObserved": 2,
+    "providerRetryNote": "The first failed deployment displayed the same shell error at 14:40:23 and 14:40:25 UTC; no manual second deployment was submitted."
+  },
+  "correctiveCandidate": {
+    "preparedLocally": true,
+    "changedOnly": "Removed redundant outer shell wrapping from the diagnostic command generator; diagnostic source and public responses unchanged.",
+    "sourceFile": "scripts/fixtures/c02-render-host-probe.cjs",
+    "sourceSha256": "09beb22240e7fb4b18346448887de839025875233b92921baf78c494b02e0131",
+    "generatorFile": "scripts/language-release-host-probe-check.cjs",
+    "generatorSha256": "71975ab1de6b45c936c3b5191783399b89300fe543bfdf27460eacebacb92bf8",
+    "commandFile": "docs/verification/c02-render-host-probe-2026-10-22/diagnostic-command-3.txt",
+    "commandSha256": "ff4f467d029f52d6bf05a0dbad09e36b63199805f0ad2506076eba740c9ca09e",
+    "commandBytes": 3712,
+    "verification": "docs/verification/c02-render-host-probe-2026-10-22/local-check-3.json",
+    "isolatedVmChecksPassed": 10,
+    "limitation": "The VM checks cover diagnostic behavior in original and compact source; they do not prove Render command parsing or actual host controls.",
+    "providerSettingChanged": false,
+    "newAttemptSubmitted": false
+  },
+  "cleanup": {
+    "state": "SUSPENDED",
+    "confirmedAt": "2026-10-22T14:46:35Z",
+    "visibleStatus": "Suspended by you",
+    "visibleBillingNotice": "You are not billed for suspended services.",
+    "visibleAction": "Resume Web Service",
+    "permanentlyDeleted": false,
+    "serviceResumed": false
+  },
+  "currentRemainder": "After the pending exact corrective approval, update only command format, resume the same Free service and make at most two bounded retries; inspect actual report and suspend again. Do not recreate account/service, use any real key, connect repo, purchase or weaken hosting requirements. Other C02 gates remain unchanged.",
+  "notEstablished": [
+    "Effective OS memory bound",
+    "Swap prohibition",
+    "Core limit",
+    "Actual UID/groups/capabilities",
+    "Immutable package/configuration",
+    "Private key channel",
+    "Internal transport acceptance",
+    "Destination egress restrictions",
+    "Provider logging confidentiality",
+    "Controlled rollout overlap"
+  ],
+  "boundaries": {
+    "realKeysUsed": false,
+    "memberDataUsed": false,
+    "privateAppCodeTransferred": false,
+    "productRuntimeChanged": false,
+    "stagingDatabaseChanged": false,
+    "kurdLoveProductionChanged": false,
+    "adminOrMfaChanged": false,
+    "languageDeliveryEnabled": false,
+    "hostAcceptedForCredentials": false,
+    "milestoneM1Achieved": false
+  },
+  "evidenceSource": {
+    "method": "Read-only browser accessibility states of deploy result and service settings, plus local diagnostic checks.",
+    "deployPage": "https://dashboard.render.com/web/srv-dbd20iom7kps73daageg/deploys/dep-dbd20jgm7kps73daaib0",
+    "settingsPage": "https://dashboard.render.com/web/srv-dbd20iom7kps73daageg/settings",
+    "privateDeployHookRead": false,
+    "providerAuthUrlsStored": false
+  },
+  "documentationConsulted": [
+    "https://render.com/docs/deploying-an-image",
+    "https://render.com/docs/blueprint-spec",
+    "https://render.com/tutorials/when-deploys-go-wrong/boot-and-port-binding"
+  ],
+  "baseline": {
+    "planSha256": "97faa86a6c3741da85139d13aa0e628041e4df0ae457ace2264adbf840ffcdcb",
+    "adminSnapshotSha256": "c5024b8743b55eaf6d480522f3050cb867bfe052f6aa36558e4385f53b8c9022",
+    "inventoryEvidence": "docs/verification/c02-render-host-probe-2026-10-22/inventory-review.json"
+  },
+  "validationEvidence": "docs/verification/c02-render-live-probe-2026-10-22/validation.json"
+}

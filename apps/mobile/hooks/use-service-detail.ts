@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
 import { handleToggleSavedEntry } from "@/services/actions";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { showAppAlert } from "@/lib/ui-alerts";
 import { createServiceReview, fetchServiceDetail, fetchServiceReviews } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
@@ -45,7 +46,8 @@ export function useServiceDetail() {
     }
   });
 
-  const service = id ? draftedServices.find((item) => item.id === id) ?? serviceQuery.data : undefined;
+  const localDraftService = ALLOW_LOCAL_DATA_FALLBACK && id ? draftedServices.find((item) => item.id === id) : undefined;
+  const service = localDraftService ?? serviceQuery.data;
   const reviews = reviewsQuery.data ?? [];
   const canSubmitReview = !!service && reviewBody.trim().length >= 6 && !reviewMutation.isPending;
   const savedServiceIds = visibleSavedItems?.filter((item) => item.entityType === "service").map((item) => item.entityId) ?? [];
@@ -55,7 +57,7 @@ export function useServiceDetail() {
         city,
         country,
         savedServiceIds,
-        draftedServiceIds: draftedServices.map((item) => item.id)
+        draftedServiceIds: ALLOW_LOCAL_DATA_FALLBACK ? draftedServices.map((item) => item.id) : []
       })
     : [];
 
@@ -81,13 +83,15 @@ export function useServiceDetail() {
       return;
     }
 
-    pushLocalNotification({
-      type: "service",
-      entityType: "service",
-      entityId: service.id,
-      title: `Message started: ${service.name}`,
-      body: `Your conversation with ${service.name} is ready in messages.`
-    });
+    if (ALLOW_LOCAL_DATA_FALLBACK) {
+      pushLocalNotification({
+        type: "service",
+        entityType: "service",
+        entityId: service.id,
+        title: `Message started: ${service.name}`,
+        body: `Your conversation with ${service.name} is ready in messages.`
+      });
+    }
     router.push({ pathname: "/messages/service-contact", params: { serviceId: service.id } });
   }
 

@@ -1,0 +1,90 @@
+{
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "date": "2026-11-09",
+  "status": "PASS_BOUNDED_SEVEN_PROFILE_FIELDS",
+  "canonicalReceipts": [
+    "draft-readback.json",
+    "save-readback.json",
+    "reopened-readback.json",
+    "restore-readback-final.json",
+    "postflight.json",
+    "completion.json"
+  ],
+  "verified": {
+    "androidBuilds": [
+      133,
+      129
+    ],
+    "testedDevice": "emulator-5570",
+    "otherDeviceUntouched": "emulator-5572",
+    "profileRowsetsExactlyRestored": 5,
+    "databaseTableControlsPreserved": 119,
+    "productSourceHashesUnchanged": 517,
+    "imageHashesVerified": 20,
+    "imageDimensions": [
+      1080,
+      2400
+    ],
+    "sessionMetadataPreserved": true,
+    "settingsAndNetworkPreserved": true,
+    "emulatorsLeftOpen": true
+  },
+  "delivered": [
+    "Selected seven reversible fields in the existing fictional adult staging profile: Kurdish level, other languages, looking for, children, height, love language and ideal date.",
+    "Selected English and Norwegian, then removed English while Norwegian remained selected. Selected Quality time and Words of affirmation, then removed Words of affirmation independently.",
+    "No automatic database write occurred while drafting. One ordinary native Save persisted precisely the expected fields, including relationship_intent, height_cm/height_label and the existing completion-score change from 81 to 85.",
+    "Reopening the native editor displayed all seven saved fields and preserved unselected alternatives.",
+    "Ordinary native controls and Save restored all five original profile rowsets exactly, including empty arrays/strings, null numeric height and completion score 81."
+  ],
+  "visuallyReviewed": [
+    "02-two-languages.png",
+    "04-two-love-languages.png",
+    "05-dating-draft.png",
+    "06-saved-profile.png",
+    "07-reopened-language.png",
+    "08-reopened-dating.png",
+    "09-reopened-date.png",
+    "10-original-languages-final.png",
+    "11-original-dating-final.png",
+    "12-original-restored-final.png",
+    "13-height-input-observation.png"
+  ],
+  "harnessCorrections": [
+    {
+      "evidence": "live-options-correction.json",
+      "explanation": "The initial helper assumed fallback value basic. Read-only active master options instead exposed conversational; the test was corrected without changing master data or product code."
+    },
+    {
+      "evidence": "navigation-recovery-observation.json",
+      "explanation": "The helper searched in the wrong direction after a section retained its scroll offset. It now collapses the previous section and returns to the section start."
+    },
+    {
+      "evidence": "height-input-correction.json",
+      "explanation": "An extra pre-focus action preceded the text-fill helper. A separate fresh native observation confirmed a single fill correctly entered 175 cm; the redundant pre-tap was removed. This does not establish an app defect or the exact cause of the earlier timeout."
+    },
+    {
+      "evidence": "resumed-attempt-error.json",
+      "explanation": "The failed pre-save attempt was restored before retry. restore-readback.json and captures 10/11/12 without -final document that preliminary cleanup, not successful restoration after the seven-field save. Only restore-readback-final.json is the final saved-state restoration receipt."
+    }
+  ],
+  "limitations": [
+    "Only this ordinary seven-field save/reopen/restore flow is accepted, on English/light/default-font Android 36.",
+    "No new cold-start, interrupted/partial multi-table save, lost acknowledgement, account-switch, new-photo, optional single-choice clearing, full language/theme matrix, screen-reader, physical-device or iOS acceptance is claimed.",
+    "Other B01/M1 remainder stays open; previous completed evidence is not reopened. No general rescan or redesign was performed."
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "schemaOrBackendConfigurationChanged": false,
+    "privilegedDatabaseWrites": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

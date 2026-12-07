@@ -1,0 +1,98 @@
+name: Staging candidate checks
+
+on:
+  # Bootstrap without adding the workflow to main or matching its codex/** trigger.
+  push:
+    branches:
+      - staging-c04-20261117
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: Exact reviewed 40-character source commit
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging-candidate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  staging-candidate:
+    if: >-
+      ${{ github.repository == 'lallod/rork-2026'
+        && github.ref == 'refs/heads/staging-c04-20261117'
+        && github.sha == vars.C04_REVIEWED_SHA
+        && github.event.deleted != true
+        && (github.event_name == 'push'
+          || (github.event_name == 'workflow_dispatch' && inputs.expected_sha == vars.C04_REVIEWED_SHA)) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      C04_EXPECTED_SHA: ${{ vars.C04_REVIEWED_SHA }}
+      C04_DISPATCH_SHA: ${{ inputs.expected_sha }}
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+    steps:
+      - name: Checkout exact source
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 9.12.0
+
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Bind reviewed preview environment
+        run: node scripts/staging-candidate-env.cjs
+
+      # Required evidence must be present through a separately approved private delivery path.
+      - name: Require unchanged plan and evidence gates
+        run: pnpm plan:check
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Rork dependencies
+        working-directory: rork-2026-main/expo
+        run: npm ci
+
+      - name: Test staging candidate guard
+        run: node scripts/staging-candidate-env-check.cjs
+
+      - name: Install Playwright Chromium
+        working-directory: rork-2026-main/expo
+        run: npm exec -- playwright install --with-deps chromium
+
+      - name: Check active app contracts
+        run: pnpm app:check
+
+      - name: Check admin release
+        run: pnpm admin:release-check
+
+      - name: Test public legal pages
+        run: pnpm public:legal-smoke
+
+      - name: Test signed-out app routes
+        run: pnpm rork:web:route-smoke
+
+      - name: Test signed-out app interactions
+        run: pnpm rork:web:interaction-smoke
+
+      - name: Test authenticated app release fixtures
+        run: pnpm rork:web:release-smoke
+
+      - name: Package Cloudflare web beta assets without publishing
+        run: pnpm beta:web:package
+
+      - name: Check release housekeeping
+        run: pnpm release:housekeeping-check

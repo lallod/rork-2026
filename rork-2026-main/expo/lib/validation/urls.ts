@@ -1,9 +1,18 @@
 export function isHttpUrl(value: string) {
-  return /^https?:\/\/\S+$/i.test(value.trim());
+  const normalized = value.trim();
+  if (!/^https?:\/\//i.test(normalized) || /[\s\\\u0000-\u001f\u007f]/.test(normalized)) return false;
+  try {
+    const url = new URL(normalized);
+    return (url.protocol === "http:" || url.protocol === "https:") && Boolean(url.hostname);
+  } catch {
+    return false;
+  }
 }
 
 export function isImageReference(value: string) {
-  return /^(https?:\/\/\S+|file:\/\/\S+|content:\/\/\S+|ph:\/\/\S+|assets-library:\/\/\S+|blob:\S+|data:image\/\S+)/i.test(value.trim());
+  const normalized = value.trim();
+  return isHttpUrl(normalized)
+    || /^(?:file:\/\/\S+|content:\/\/\S+|ph:\/\/\S+|assets-library:\/\/\S+|blob:\S+|data:image\/\S+)$/i.test(normalized);
 }
 
 export function splitUrlLines(value: string) {

@@ -1,0 +1,187 @@
+{
+  "at": "2026-11-07T14:27:21.202Z",
+  "taskId": "B01",
+  "screen": "S15",
+  "status": "PASS_SCOPED_NATIVE_HEIC_DRAFT",
+  "versionCode": 124,
+  "apkSha256": "88ae84119f9ad156761e291d5ae6b0a0a118496df6100ab3cb1b4a9a5ef80eba",
+  "nativeChecks": 7,
+  "checks": [
+    {
+      "name": "Rotated HEIC logo selection and square crop",
+      "evidence": [
+        "08-logo-crop.png",
+        "09-current-after-crop.png",
+        "09-logo-selected.json"
+      ]
+    },
+    {
+      "name": "Cancelled logo replacement preserves selected logo",
+      "evidence": [
+        "10-logo-cancel-preserved.png",
+        "10-logo-cancel-preserved.json"
+      ]
+    },
+    {
+      "name": "12MP tiled HEIC cover decode and 16:9 crop",
+      "evidence": [
+        "14-cover-selected.png",
+        "18-cover-settled-check.png"
+      ]
+    },
+    {
+      "name": "Two HEIC gallery files retain order and orientation",
+      "evidence": [
+        "22-gallery-selected.png",
+        "25-gallery-later.png",
+        "26-gallery-settled.json"
+      ]
+    },
+    {
+      "name": "Removing first gallery image keeps second and renumbers it",
+      "evidence": [
+        "27-gallery-one-removed.json",
+        "29-cancel-kept-images.png"
+      ]
+    },
+    {
+      "name": "Cancelling draft discard keeps selected images",
+      "evidence": [
+        "28-discard-dialog.json",
+        "29-cancel-kept-images.png"
+      ]
+    },
+    {
+      "name": "Confirmed discard reopens empty name and image selections",
+      "evidence": [
+        "31-final-discard-dialog.json",
+        "32-fresh-empty-form.json",
+        "33-fresh-empty-images.png",
+        "draft-check.json"
+      ]
+    }
+  ],
+  "visualsReviewed": [
+    "08-logo-crop.png",
+    "09-current-after-crop.png",
+    "10-logo-cancel-preserved.png",
+    "14-cover-selected.png",
+    "18-cover-settled-check.png",
+    "22-gallery-selected.png",
+    "25-gallery-later.png",
+    "29-cancel-kept-images.png",
+    "33-fresh-empty-images.png",
+    "34-final-feed.png"
+  ],
+  "evidenceHashes": [
+    {
+      "file": "08-logo-crop.png",
+      "sha256": "62dd99bddef2641f16bbb65f1b5a3bd198f22acb322135507b4e72dcb895e61f"
+    },
+    {
+      "file": "09-current-after-crop.png",
+      "sha256": "1db3c0b99432cd9d5f082b57e7e49ccea7a66411267de169f6318d7c9124cb4a"
+    },
+    {
+      "file": "09-logo-selected.json",
+      "sha256": "50e2ac4746b5da7c17ca161a27af5c67ea115ff28a17b80b86c3f6ca89542423"
+    },
+    {
+      "file": "10-logo-cancel-preserved.png",
+      "sha256": "aeea68cd53aeb8c670102911f8448dab2f9a1254b575ddc140708b0bbe2ecaf3"
+    },
+    {
+      "file": "10-logo-cancel-preserved.json",
+      "sha256": "3ef26e54acd08bfb22b8c6fe93c7b91a91e3947e25d9ac01384c766a47651f96"
+    },
+    {
+      "file": "14-cover-selected.png",
+      "sha256": "18026e1a445b84a3d301825da16b5b01bfd2805d797788a2e4ce6728c7e7db87"
+    },
+    {
+      "file": "18-cover-settled-check.png",
+      "sha256": "59e2f85d4980d489ccfef9f082804ec8838f59e462d5c2317150556f731b3d79"
+    },
+    {
+      "file": "22-gallery-selected.png",
+      "sha256": "31a3471af396770a58d3efa4fc5e0111ef89d655b45ffba0fa1a9a7160c9557c"
+    },
+    {
+      "file": "25-gallery-later.png",
+      "sha256": "97a76896050ae851132f0cb845e6f9bb0c606e96407332679c035e4ceb7d96e9"
+    },
+    {
+      "file": "26-gallery-settled.json",
+      "sha256": "39cea7004b3ed49b81b841046dcdcdb5969426b21b33fa8f79417974f3cff3f1"
+    },
+    {
+      "file": "27-gallery-one-removed.json",
+      "sha256": "97ccbdb0500872810fbe3130ae2a014c75c962ae87306ae71b6462ac99557b6d"
+    },
+    {
+      "file": "29-cancel-kept-images.png",
+      "sha256": "a9e5a2cba43230d15df4fd094f2818716377352c58d3b78264db3204d1f4313f"
+    },
+    {
+      "file": "28-discard-dialog.json",
+      "sha256": "b5993bc6da29f45398d31e90988fd4edbbbe3d10f9523317730d18b354488983"
+    },
+    {
+      "file": "31-final-discard-dialog.json",
+      "sha256": "27ff285a3d059633d51ee7771ee24792a9646df937f87bbf61990ed265359bd6"
+    },
+    {
+      "file": "32-fresh-empty-form.json",
+      "sha256": "ab01554a96cae359020f6477eec8cd5fdbc3d34f6e1a36a5920b15525b9fbda9"
+    },
+    {
+      "file": "33-fresh-empty-images.png",
+      "sha256": "42af7eb7e6873c08c9cdf712a431a8636857492727decb3a4bd3aface27e24e3"
+    },
+    {
+      "file": "draft-check.json",
+      "sha256": "d1e30e71ca25000e76acc8b4341ffe46cd95fc8b83c37a14bdd8b091186d8a6f"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "a3a1945a160c9c1a194c49e4e5bff349a32a60f529574e295f6ff09078ee4451"
+    },
+    {
+      "file": "fixture-cleanup.json",
+      "sha256": "752b844c5dafe38ea26c5ed722908e0c2be60ce3d47528e8676d0010cf3a5c2d"
+    },
+    {
+      "file": "34-final-feed.png",
+      "sha256": "a37bfb7e49171e36198a829d909ddc8d9e8474908096d9215ce10e4308937b31"
+    }
+  ],
+  "productCodeChanged": false,
+  "newBuild": false,
+  "testedFiles": [
+    "orientation-6.heic",
+    "grid-12mp-512px-tiles.heic"
+  ],
+  "preparedButNotSelected": [
+    "exif-gps-date.heic"
+  ],
+  "all119TablesUnchanged": true,
+  "existingSessionPreserved": true,
+  "allThreeTestGalleryFilesRemoved": true,
+  "scopeLockUnchanged": true,
+  "noUploadOrPublication": true,
+  "noEmailOrPurchase": true,
+  "milestoneAchieved": false,
+  "observations": [
+    "12MP HEIC decode/crop and gallery preparation took noticeably longer than the smaller chart on this emulator. Early loading screenshots are not accepted as final results. No crash/ANR entry was returned by the bounded Android event read. This is not physical-device performance acceptance."
+  ],
+  "harnessCorrections": [
+    "Feed UI dump could not become idle; the existing session was preserved and the static form was opened normally.",
+    "Transient null-root UI results used one fresh bounded retry or a fresh screenshot, never cached XML.",
+    "The first cover Crop tap occurred while decoding and was not accepted. The loaded crop and final returned cover are separately evidenced."
+  ],
+  "limitations": [
+    "No camera capture, HEIC upload, output metadata sanitization, actual provider publication, physical Android/iPhone, other HEIF variants, screen-reader or linguistic acceptance.",
+    "Empty reopened UI is functional discard evidence, not direct inspection of private app files.",
+    "No existing completed B01 portion was reopened. Only the previously named service HEIC selection/draft surface was exercised."
+  ]
+}

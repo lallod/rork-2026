@@ -1,0 +1,312 @@
+{
+  "at": "2026-10-30T23:29:20.308Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_DURABLE_RESTART_RECOVERY",
+  "androidBuild": 75,
+  "environment": "Existing Android API 36 emulator and existing ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "ab8fe918982409fa65602673f60a53a828ca39011b7cd766214159031e7f4dba",
+  "sourceFilesVerified": 483,
+  "changedAppFiles": [
+    "app/create-event.tsx",
+    "components/LocalEventRecoveryGate.tsx",
+    "lib/api/auth.ts",
+    "lib/api/events.ts",
+    "lib/events/localEventStorageLock.native.ts",
+    "lib/events/localEventStorageLock.ts",
+    "lib/privacy/deviceRecoveryCleanup.ts"
+  ],
+  "addedAppFiles": [
+    "lib/events/liveEventRecovery.ts"
+  ],
+  "nativeChecks": [
+    {
+      "name": "Observed native write cancelled before commit, with no saved event",
+      "result": "PASS",
+      "evidence": [
+        "precommit-cut.json"
+      ]
+    },
+    {
+      "name": "First full process restart preserves account and exposes an explicit saved-attempt choice",
+      "result": "PASS",
+      "evidence": [
+        "process-stop-1.json",
+        "process-start-1.json",
+        "ui/recovery-gate-1.json"
+      ]
+    },
+    {
+      "name": "Recovered values remain fixed to the submitted attempt; no saved event appears before explicit retry",
+      "result": "PASS",
+      "evidence": [
+        "ui/restored-fields-1.json",
+        "ui/before-explicit-retry.json",
+        "database-form-open-no-auto.json"
+      ]
+    },
+    {
+      "name": "Explicit retry creates one pending event while its encrypted response is withheld",
+      "result": "PASS",
+      "evidence": [
+        "precommit-retry.json"
+      ]
+    },
+    {
+      "name": "Second full process restart recovers the same attempt and explicit confirmation opens the same saved event",
+      "result": "PASS",
+      "evidence": [
+        "process-stop-2.json",
+        "process-start-2.json",
+        "ui/recovery-gate-2.json",
+        "restart-confirmation.json",
+        "ui/recovered-detail.json"
+      ]
+    },
+    {
+      "name": "Confirmed attempt is cleared and a new form is empty and editable",
+      "result": "PASS",
+      "evidence": [
+        "ui/cleared-recovery-form.json"
+      ]
+    },
+    {
+      "name": "Same event reopens from owner list and ordinary app removal leaves no active test event",
+      "result": "PASS",
+      "evidence": [
+        "ui/own-events.json",
+        "ui/reopened-detail.json",
+        "ui/after-removal.json",
+        "database-after.json"
+      ]
+    },
+    {
+      "name": "Signed source candidate, identity, scoped unrelated data and restored device/network state match",
+      "result": "PASS",
+      "evidence": [
+        "native75/install/installed.json",
+        "baseline.json",
+        "final-device.json",
+        "relay-final.json",
+        "database-after.json",
+        "screenshots/final-feed.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-30T22:47:12.455Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/74-before.png",
+      "sha256": "2aa564ef15bc5b657d91a85e34effb73e550c8e2d067550da0c59acd2f8e51a7"
+    },
+    {
+      "at": "2026-10-30T23:22:34.802Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/after-removal.png",
+      "sha256": "f867c5bfe54801b10a74be24af70e96a78544da3e9207c41456a64a1d11fbfb8"
+    },
+    {
+      "at": "2026-10-30T23:19:58.871Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/before-confirm-saved.png",
+      "sha256": "de337bec6ee5c1f0b57713a53dd70b712f01628e4499ca6d6e11c6b4eaff8898"
+    },
+    {
+      "at": "2026-10-30T23:17:42.430Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/before-explicit-retry.png",
+      "sha256": "0e251d89c2ca004d008c32bcff28ca204e2da2aa0d282aaa43b776785038fa2c"
+    },
+    {
+      "at": "2026-10-30T23:03:31.015Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/blank-form.png",
+      "sha256": "0240e5a080f5b88a901b619602ae7f49a4437735dd335fc1983dc9602483dc4f"
+    },
+    {
+      "at": "2026-10-30T23:21:23.158Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/cleared-recovery-form.png",
+      "sha256": "fb3df8288c9589ec681bdbce22bd48552a199948fa1b41d8d875ab12d5f8e8ac"
+    },
+    {
+      "at": "2026-10-30T23:04:52.436Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/draft-fields-before.png",
+      "sha256": "2ba81264fc11ea60d78517754e1e6030c6e6bd565831abbe117069e19038a99c"
+    },
+    {
+      "at": "2026-10-30T23:13:01.313Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/draft-schedule-before.png",
+      "sha256": "85e602d3a8d00304e268800e5cedac7cfdf37483d6b572fbf62fcb00b80f05e8"
+    },
+    {
+      "at": "2026-10-30T23:27:04.619Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/final-feed.png",
+      "sha256": "313d7f017caa5e902a75dcda5fcc242f490203264c8e6a694d383584ed3a5f50"
+    },
+    {
+      "at": "2026-10-30T23:18:39.958Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/interrupted-after-commit.png",
+      "sha256": "9c5173be664cc4b3ec87f240f7828c741fadf14da4d6db978c7e459e70ca25ca"
+    },
+    {
+      "at": "2026-10-30T23:15:20.075Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/interrupted-before-commit.png",
+      "sha256": "75d84fff76e0a68585d0e565194fd118b359ec79d9ed1af87f4b39da997d1009"
+    },
+    {
+      "at": "2026-10-30T23:20:53.902Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/own-events.png",
+      "sha256": "0e9b3bfe8572ccefd440c515952bccaf803fbca1ef28150ff22b93b9b86337f6"
+    },
+    {
+      "at": "2026-10-30T23:20:20.037Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/recovered-detail.png",
+      "sha256": "30be00695b15472de37e47825b7033003e3a2d94f4b3a4f3fc904f1ed0b8be47"
+    },
+    {
+      "at": "2026-10-30T23:16:22.087Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/recovery-gate-1.png",
+      "sha256": "e24d7b97cf6e3019b95719666b314b1c30ea936b9ca781f74d76ec13a9a6ad94"
+    },
+    {
+      "at": "2026-10-30T23:19:22.205Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/recovery-gate-2.png",
+      "sha256": "ba09bda18e1aa43bffa57761f4964b3446a5f81b26f2abc297db45519c6dd4f7"
+    },
+    {
+      "at": "2026-10-30T23:22:03.067Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/removal-confirmation.png",
+      "sha256": "77cc5f4fb4f74e8e28b0caa578ab2ad044d6c2e8c5e98e2b67576627ed35af2c"
+    },
+    {
+      "at": "2026-10-30T23:21:38.236Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/reopened-detail.png",
+      "sha256": "508ffd0ebf530d4715824edeb61500aeabe68185e2f7deb2186b56c1fd671143"
+    },
+    {
+      "at": "2026-10-30T23:16:57.049Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/restored-fields-1.png",
+      "sha256": "2b88dddf4e57102f16e6ffdad676d87c0bbd32ef010993911065cc2eda13cda8"
+    },
+    {
+      "at": "2026-10-30T23:19:38.383Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/restored-fields-2.png",
+      "sha256": "18a9ebc7fb49cb7da1c6e568de13f8ab728258e462617f15036a789a6fb0d3a1"
+    },
+    {
+      "at": "2026-10-30T23:17:19.153Z",
+      "screenshot": "docs/verification/b01-event-live-recovery-2026-10-30/screenshots/restored-schedule-1.png",
+      "sha256": "4f4dbf8fc027d65cd23a368ea7c9a5352dde8e1f393ad43e9da7e3c096721013"
+    }
+  ],
+  "eventId": "50d4abc3-cea6-497a-b7d5-0ecdb38cbb40",
+  "restartChecks": [
+    {
+      "restart": 1,
+      "stoppedPid": "13293",
+      "resumedPid": "14905",
+      "dataCleared": false,
+      "secondsFromNetworkRestoreToFirstRead": 62.262,
+      "secondsAfterProcessRestartBeforeExplicitRetry": 109.816,
+      "eventCountBeforeExplicitRetry": 0
+    },
+    {
+      "restart": 2,
+      "stoppedPid": "14905",
+      "resumedPid": "15251",
+      "dataCleared": false,
+      "secondsFromNetworkRestoreToFirstRead": 38.683,
+      "secondsAfterProcessRestartBeforeExplicitRetry": 76.383,
+      "eventCountBeforeExplicitRetry": 1
+    }
+  ],
+  "fault": {
+    "actualNativeWrites": true,
+    "firstWriteCancelledBeforeCommit": true,
+    "cancelledRequestPid": 1657761,
+    "subsequentExplicitWriteCommitted": true,
+    "responseBytesWithheld": 825,
+    "gateTransactionsRolledBack": true,
+    "noApplicationTableWritesByTestHarness": true,
+    "tlsTerminated": false,
+    "payloadsLogged": false,
+    "loopbackOnly": true,
+    "stagingAuthorityOnly": true,
+    "method": "Bounded ordinary-member profile FK lock; exact blocked native insert cancellation, then a second bounded gate withholding the encrypted response before its commit. Both app processes fully stopped. Controlled failures do not represent every network race."
+  },
+  "localChecks": {
+    "evidence": "checks/core-results.json",
+    "suites": 19,
+    "distinctChecks": 1268,
+    "typecheck": true,
+    "physicalAcceptance": false
+  },
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "createdEvents": 1,
+    "softDeletedEvents": 1,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 0,
+    "newStorageObjects": 0,
+    "recoveryAttemptCleared": true,
+    "retainedHistory": "One clearly marked pending soft-deleted event. Never approved or publicly released."
+  },
+  "preservation": {
+    "otherEventsUnchanged": 11,
+    "scopedOtherDataFingerprintsUnchanged": true,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "policiesAndTriggersUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "appCodeChanged": true,
+    "backendOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "visualReview": {
+    "recoveredCategorySelected": "Cultural nights",
+    "explicitRetryFullyVisibleAboveBottomNavigation": true,
+    "finalFeedShowsExistingMemberAndLoadedContent": true,
+    "scope": "Saved attempt gate, retained fields/schedule, explicit retry, pending detail and final feed; not a whole-app design approval."
+  },
+  "limits": [
+    "Only a submitted attempt is persisted; unsent keystroke autosave and interrupted image transfer are not claimed.",
+    "Native no-image event only; the local encrypted-storage/security tests cover additional simulated error cases, not all device races.",
+    "Approved real attendee/host workflows, persisted host check-in/waitlist, simultaneous native clients and remaining S14 criteria stay open.",
+    "No physical iOS/Android acceptance, production release or whole-app readiness claim."
+  ],
+  "finalDevice": {
+    "at": "2026-10-30T23:29:16.953Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-30T23:29:17.847Z",
+      "pid": "15251",
+      "focus": [
+        "  mCurrentFocus=Window{5f517c8 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "proxy": "null",
+    "proxyHost": "",
+    "proxyPort": "0",
+    "reverse": "",
+    "emulatorLeftOpen": true
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

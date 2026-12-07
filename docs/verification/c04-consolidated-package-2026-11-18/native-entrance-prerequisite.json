@@ -1,0 +1,54 @@
+{
+  "format": "kurdlove.c04-native-entrance-prerequisite.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-18T19:32:08Z",
+  "candidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+  "androidArtifactVersion": 148,
+  "result": "BLOCKED_NATIVE_VISUAL_CONTROL_NOT_APP_FAILURE",
+  "purpose": "Check whether the current emulator is available for the still-uncovered normal native candidate entrance. Do not repeat accepted journeys or notice packaging.",
+  "observation": {
+    "emulatorWindowPresent": true,
+    "windowTitle": "Android Emulator - B01Google36:5570",
+    "windowId": 262590,
+    "accessibility": "Only emulator host controls; no app content exposed.",
+    "firstScreenshot": "FrameArrived timed out: timed out waiting on channel",
+    "windowReacquired": true,
+    "secondScreenshot": "Rejected before execution by safety review as repetition without material new information.",
+    "screenshotsReceived": 0,
+    "appStateObserved": false,
+    "installedVersionRead": false
+  },
+  "actions": {
+    "apkInstalled": false,
+    "emulatorInput": false,
+    "emulatorRestarted": false,
+    "login": false,
+    "appCodeChanged": false,
+    "settingsChanged": false,
+    "accountsChanged": false,
+    "email": false,
+    "purchase": false,
+    "production": false,
+    "publication": false
+  },
+  "scopeCorrection": "The newly consolidated notices are assets/third_party_notices.json in the APK and legal/third-party-notices.json in the web package, not a newly implemented in-app page. A new notice-screen test was not justified and was not run. Existing package evidence is reused; no new UI feature is proposed.",
+  "reusedEvidence": [
+    "docs/verification/c04-consolidated-package-2026-11-18/completion.json",
+    "docs/verification/c04-staging-key-proof-2026-11-18/resolution.json",
+    "docs/verification/c04-candidate-binding-2026-11-18/completion.json"
+  ],
+  "acceptance": {
+    "newUserJourneysApproved": [],
+    "noticePackagingReopened": false,
+    "publicKeyBoundaryReopened": false,
+    "nativeFinalEntrance": "NOT_TESTED",
+    "C04": "DELLEVERT"
+  },
+  "stopRule": {
+    "furtherSameCaptureAttempts": false,
+    "resumeRequires": "A materially changed, working authorized native screen-control path. Repeated next messages alone are not new evidence. Do not switch to an indirect capture/input workaround.",
+    "independentWork": "Previously completed package/binding checks were reused, not rerun. CI/free-cost and exact submission, rights and iOS gates remain as already documented in PLAN.md."
+  }
+}

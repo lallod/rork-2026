@@ -1,0 +1,41 @@
+{
+  "at": "2026-11-07T12:48:06.237Z",
+  "taskId": "B01",
+  "status": "SCOPED_NATIVE_LOCATION_ERROR_AFTERTEST_PASS",
+  "versionCode": 123,
+  "apkSha256": "397c294ebce85e98207da80bf4ef3f76de89a0ce06aada81fcdad105b3341449",
+  "sourceCount": 517,
+  "bundledSourceMatches": 412,
+  "productDelta": [
+    "app/onboarding-profile.tsx"
+  ],
+  "reusedLocalChecksByExactHash": 125,
+  "localTypecheckAndLintReused": true,
+  "native": {
+    "englishValidationInline": true,
+    "englishOfflineInline": true,
+    "errorClearedOnEdit": true,
+    "inputRetainedOffline": true,
+    "noAutomaticRetry": true,
+    "explicitRetryResolvesOslo": true,
+    "successClearsErrorAndFallback": true,
+    "soraniValidationAndOfflineInlineAt130Percent": true,
+    "screenshotsVisuallyReviewed": true
+  },
+  "cleanup": {
+    "onlyNewLocalDraftRemoved": true,
+    "all119TablesUnchanged": true,
+    "serverSecurityAndPermissionsUnchanged": true,
+    "settingsTimezoneAndNetworkRestored": true,
+    "finalEnglishFeedVisuallyConfirmed": true,
+    "finalFeedEvidence": "native/final-feed-settled.png",
+    "initialFeedCaptureWasLoading": true
+  },
+  "physicalAcceptance": false,
+  "iosAftertest": false,
+  "spokenScreenReaderTest": false,
+  "productionChanged": false,
+  "backendChanged": false,
+  "otaPublished": false,
+  "milestoneAchieved": false
+}

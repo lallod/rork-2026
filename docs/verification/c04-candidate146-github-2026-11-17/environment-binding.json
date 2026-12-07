@@ -1,0 +1,372 @@
+{
+  "recordedAt": "2026-11-17T13:20:27.388Z",
+  "result": "RECORDED_ANDROID146_ENVIRONMENT_RECONCILED_NOT_FINAL_RELEASE",
+  "method": "Read-only TypeScript AST extraction of literal build options and pinned configuration. Apply only the recorded string substitutions in memory; never load or execute a build helper, environment loader, credential store or app module.",
+  "localBuildEnvironment": [
+    {
+      "name": "EXPO_PUBLIC_AUTH_PROVIDER",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "supabase"
+    },
+    {
+      "name": "EXPO_PUBLIC_SUPABASE_URL",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "https://jajzwkfwuoxkvisvznet.supabase.co"
+    },
+    {
+      "name": "EXPO_PUBLIC_PUBLIC_SITE_URL",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "https://kurdlove-public.pages.dev"
+    },
+    {
+      "name": "EXPO_PUBLIC_SUPABASE_EMAIL_REDIRECT_URL",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "https://kurdlove-beta.pages.dev/auth"
+    },
+    {
+      "name": "EXPO_PUBLIC_REQUIRE_AUTH",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "true"
+    },
+    {
+      "name": "EXPO_PUBLIC_REQUIRE_BETA_INVITE",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "false"
+    },
+    {
+      "name": "EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "true"
+    },
+    {
+      "name": "EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "false"
+    },
+    {
+      "name": "EXPO_PUBLIC_ENABLE_E2E_AUTH",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "false"
+    },
+    {
+      "name": "EXPO_PUBLIC_LAUNCH_QA_MODE",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "true"
+    },
+    {
+      "name": "EXPO_PUBLIC_PAYMENTS_ENABLED",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "false"
+    },
+    {
+      "name": "EXPO_PUBLIC_GOOGLE_NATIVE_SIGN_IN_ENABLED",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "true"
+    },
+    {
+      "name": "EXPO_PUBLIC_APP_RELEASE",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "kurdlove-feed-startup146@2026-11-17"
+    },
+    {
+      "name": "EXPO_PUBLIC_APP_ENV",
+      "state": "UNSET_IN_RECORDED_RECIPE",
+      "value": null
+    },
+    {
+      "name": "EXPO_PUBLIC_SENTRY_DSN",
+      "state": "UNSET_IN_RECORDED_RECIPE",
+      "value": null
+    },
+    {
+      "name": "EXPO_PUBLIC_PAYMENT_PROVIDER",
+      "state": "UNSET_IN_RECORDED_RECIPE",
+      "value": null
+    },
+    {
+      "name": "EXPO_PUBLIC_MEMBERSHIP_CHECKOUT_PROVIDER",
+      "state": "UNSET_IN_RECORDED_RECIPE",
+      "value": null
+    },
+    {
+      "name": "EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY",
+      "state": "UNSET_IN_RECORDED_RECIPE",
+      "value": null
+    },
+    {
+      "name": "EXPO_PUBLIC_REVENUECAT_IOS_API_KEY",
+      "state": "UNSET_IN_RECORDED_RECIPE",
+      "value": null
+    },
+    {
+      "name": "SENTRY_DISABLE_AUTO_UPLOAD",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "true"
+    },
+    {
+      "name": "EXPO_NO_DOTENV",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "1"
+    },
+    {
+      "name": "EXPO_NO_TELEMETRY",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "1"
+    },
+    {
+      "name": "NODE_ENV",
+      "state": "LITERAL_RECORDED_RECIPE",
+      "value": "production"
+    }
+  ],
+  "googleClients": {
+    "WEB": {
+      "configured": true,
+      "valueSha256": "2b7e0fbd4a9825569da9a7b3ab54695fb2ef09f9c325f16c360f4135cbc2f171"
+    },
+    "ANDROID": {
+      "configured": true,
+      "valueSha256": "f2a3a4b980c674aec3804010ea142d31f9aa3886c22b1e816201acc2c6831f88"
+    },
+    "IOS": {
+      "configured": true,
+      "valueSha256": "f66c74435cc3731568c40642f8b93cce6993558ccdb0da404dc1ea9ee0edb85a"
+    }
+  },
+  "publicKey": {
+    "valueRead": false,
+    "source": "Existing build procedure uses Windows credential store; original build asserts staging project. No key was retrieved in this reconciliation."
+  },
+  "city": {
+    "at": "2026-11-07T12:15:25.100Z",
+    "version": "7af49427-9207-42df-bd8e-e91c61a0b868",
+    "bindings": [
+      {
+        "name": "ALLOWED_ORIGINS",
+        "value": "https://kurdlove-beta.pages.dev",
+        "type": "plain_text"
+      },
+      {
+        "name": "ENABLED",
+        "value": "true",
+        "type": "plain_text"
+      },
+      {
+        "name": "PROVIDER_BASE_URL",
+        "value": "https://nominatim.openstreetmap.org/",
+        "type": "plain_text"
+      },
+      {
+        "name": "SUPABASE_URL",
+        "value": "https://jajzwkfwuoxkvisvznet.supabase.co",
+        "type": "plain_text"
+      }
+    ],
+    "liveRead": false
+  },
+  "admin": {
+    "evidence": "docs/verification/c03-data-edit-package-2026-10-22/admin-build.json",
+    "at": "2026-10-22T03:10:00.831Z",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "sourceMaps": false,
+    "credentialsIncluded": false,
+    "publicStagingAnonKeyOnly": true,
+    "monitoringConfigurationPreserved": true,
+    "recordedDeploymentId": "062c3f18-b864-46ce-befb-2ea0d3cbc65b",
+    "liveRead": false
+  },
+  "profileDistinction": {
+    "localBuildUsedEasCloudEnvironment": false,
+    "previewProfileIsNotTheLocalEffectiveEnvironment": true,
+    "productionProfileUsed": false,
+    "productionProfileChanged": false
+  },
+  "parserChecks": {
+    "count": 8,
+    "names": [
+      "literal false is not true",
+      "null is retained",
+      "call is not executed",
+      "object values extracted",
+      "as expression",
+      "duplicate rejected",
+      "spread rejected",
+      "missing rejected"
+    ],
+    "appTests": 0
+  },
+  "sources": [
+    {
+      "file": "docs/verification/b01-feed-startup146-build-2026-11-17/source-lock.json",
+      "sha256": "ab1875863600ac67e6d3ce6367de97f71215e93b1af64b58345af64b84b8ad6d"
+    },
+    {
+      "file": "docs/verification/b01-location-inline123-2026-11-07/source-lock.json",
+      "sha256": "cf528f7d416aaaef3551cd22c46ec25a37d40068ceebca9f977e04f8ba489ccf"
+    },
+    {
+      "file": "tmp/b01-feed-startup146-build-20261117.cjs",
+      "sha256": "911668b47266cc3f55308946c680fead1f601b1689f35fcda70f546cdde36596"
+    },
+    {
+      "file": "tmp/b01-location-inline123-20261107.cjs",
+      "sha256": "dca3c13df007b163b1e82436f510bc93a38cc72264956f4b47efc47145f12255"
+    },
+    {
+      "file": "tmp/google-native-app-20261012.cjs",
+      "sha256": "99a6c52c47ce3634b488c851c4e1f46b549df1fb0eb8b30c011e1103c31ed3fd"
+    },
+    {
+      "file": "rork-2026-main/expo/eas.json",
+      "sha256": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/languagePackRelease.ts",
+      "sha256": "77030d5f55576da15a527e72afca12a079b582cabcfe7b19ddb53d801ce6c8c3"
+    },
+    {
+      "file": "apps/web/app/admin/languageAdminDeployment.ts",
+      "sha256": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/release/nativeReleaseConfig.ts",
+      "sha256": "93b6f641e74fe76fd8ee405f1f620e6b525b647ba51654ff31ede6832d63c7cf"
+    },
+    {
+      "file": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "dd64c3df7811ec503ef260de1ad2169549ce6aed0d2a1a2379200c7430a0ccf6"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/onboarding/cityLookupConfig.ts",
+      "sha256": "6fc11d62058be679fe99af977bfd12db03f99b8d5c5da8547119713678619b2f"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/payments/config.ts",
+      "sha256": "2ae540c6fb11d8a4679c4a37404d2b6cd5e98f1683edf124db11119d722e4c87"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/payments/nativePurchases.ts",
+      "sha256": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/launch/qaMode.ts",
+      "sha256": "898fe5ca6a208d3b564a5e077bc35b089e5bba019e825aa12f99f6ff4cae325d"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/monitoring/sentry.ts",
+      "sha256": "a0e33f0944af2111cfa4c042684133ee618564a8af6b311cb261e8f92d41421c"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/appLanguagePacks.ts",
+      "sha256": "c5cdd9f75fae28f3c86ed05b12cab391f72ec63bc8a8c331e4c7a5349e8f50d2"
+    },
+    {
+      "file": "rork-2026-main/expo/contexts/AppAccessContext.tsx",
+      "sha256": "d199f710a7112105dc7d635504b6839a7c0c404ff28a933fd74301c32aa10924"
+    },
+    {
+      "file": "rork-2026-main/expo/app/_layout.tsx",
+      "sha256": "c8f0900945fa09a9739c8f0efcaa4489c606d1da7b6f69ac6d587ebf57fc2e78"
+    },
+    {
+      "file": "rork-2026-main/expo/app/auth.tsx",
+      "sha256": "462cbabfc5a84919c6a50b160380981b8ff33eb1e6e86775fd08a16ae57e04a7"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/legal/publicDocuments.ts",
+      "sha256": "c942a82ff364279f3fa2b408c92fbf1735c709f23f31ce4258fb55aeae9e4c53"
+    },
+    {
+      "file": "docs/verification/b01-feed-startup146-build-2026-11-17/build-02.json",
+      "sha256": "997486d047dda6b9b1119815a1528e528d30330467e109c268fab6fb24f064d1"
+    },
+    {
+      "file": "docs/verification/b01-feed-startup146-build-2026-11-17/preflight.json",
+      "sha256": "71ab40b77fde5549c0a1a1fbd29a0ddb7b69d62ce4545a01296ecf838694718e"
+    },
+    {
+      "file": "docs/verification/b01-city-lookup-cause-2026-11-07/readback.json",
+      "sha256": "8f3d1c05d1620c912153712a4fbfec1e647199681d636f9442cb75ea229804b3"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-package-2026-10-22/admin-build.json",
+      "sha256": "ab4edbfc813a20318069c032e05b01fd855bab34eeb15d3dcba49d75d3758ebb"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/completion.json",
+      "sha256": "736e305616c5c91360b5b6be41b82017ad15a94dd2fa2a848be834fedc86899d"
+    }
+  ],
+  "limits": [
+    "The 23 named build settings and five source gates are reconstructed from hash-bound procedures and source evidence; no new installed-binary or provider acceptance is claimed.",
+    "APP_ENV and Sentry DSN are not configured in this recorded local recipe; do not label the logical environment staging from backend origin alone. Sentry remains off without a DSN.",
+    "Cloud EAS environment values, complete current database feature flags and auth/provider settings are not read here. A local recipe is not a cloud or final-release configuration.",
+    "App/admin language release pins remain null; member translation is false. Existing language-host acceptance and activation requirements remain.",
+    "Three C03 deployment identities and city readback were previously associated; no new live deployment was made."
+  ],
+  "boundaries": {
+    "networkRequests": 0,
+    "credentialReads": 0,
+    "builds": 0,
+    "emulatorTests": 0,
+    "appTests": 0,
+    "productEdits": 0,
+    "gitWrites": 0,
+    "activation": false,
+    "publishing": false,
+    "email": false,
+    "purchases": false,
+    "finalCandidateApproved": false
+  },
+  "format": "kurdlove.c04-recorded-environment-binding.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "sourceGates": [
+    {
+      "file": "rork-2026-main/expo/lib/i18n/languagePackRelease.ts",
+      "name": "PINNED_LANGUAGE_RELEASE",
+      "value": null,
+      "sha256": "77030d5f55576da15a527e72afca12a079b582cabcfe7b19ddb53d801ce6c8c3"
+    },
+    {
+      "file": "apps/web/app/admin/languageAdminDeployment.ts",
+      "name": "APPROVED_LANGUAGE_ADMIN_DEPLOYMENT",
+      "value": null,
+      "sha256": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/release/nativeReleaseConfig.ts",
+      "name": "NATIVE_RELEASE_CONFIGURATION",
+      "value": null,
+      "sha256": "93b6f641e74fe76fd8ee405f1f620e6b525b647ba51654ff31ede6832d63c7cf"
+    },
+    {
+      "file": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "name": "MEMBER_TRANSLATION_RUNTIME_ENABLED",
+      "value": false,
+      "sha256": "dd64c3df7811ec503ef260de1ad2169549ce6aed0d2a1a2379200c7430a0ccf6"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/onboarding/cityLookupConfig.ts",
+      "name": "CITY_LOOKUP_CONFIGURATION",
+      "value": {
+        "url": "https://kurdlove-city-staging.lalo-peshawa.workers.dev/v1/city",
+        "supabaseUrl": "https://jajzwkfwuoxkvisvznet.supabase.co"
+      },
+      "sha256": "6fc11d62058be679fe99af977bfd12db03f99b8d5c5da8547119713678619b2f"
+    }
+  ],
+  "supersedes": "Closes only the previously unrecorded literal local Android146 environment/source-gate mapping. Full final-release configuration and live provider state are not replaced by this evidence.",
+  "finalCandidateBoundary": {
+    "localTestBuild": true,
+    "qaMode": true,
+    "productionProfileQaMode": false,
+    "needsExplicitFinalBuildEnvironment": true,
+    "reason": "The existing local build is not the EAS production profile. Do not disable/enable features, infer remote settings, or rebuild just to duplicate this evidence.",
+    "languageHostRemainsUnaccepted": true,
+    "stageServerFeatureFlagRowsRead": false,
+    "cloudEnvironmentRead": false,
+    "commitOrCiSubmission": false
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "format": "kurdlove.c04-native-fulltext-completion.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T00:13:26.149Z",
+  "result": "OFFLINE_RECONCILIATION_VERIFIED_NOT_LEGAL_OR_RELEASE_ACCEPTANCE",
+  "summary": {
+    "mavenComponents": 276,
+    "previousComponentsWithSomeNoticeText": 34,
+    "previousComponentsWithoutAnyNoticeText": 242,
+    "componentsWithBoundLicenseBody": 208,
+    "canonicalApacheMappings": 180,
+    "existingArtifactBodiesReused": 1,
+    "exactNpmOwnerBodiesReused": 27,
+    "componentsWithNewVersionBoundRootTexts": 0,
+    "nonOssTermsDispositionsOpen": 20,
+    "unresolvedLicenseBodyBindings": 48,
+    "collectedTextFiles": 1,
+    "publicRequests": 3
+  },
+  "verification": {
+    "uniqueCoordinatesAndDeclarationsMatch": true,
+    "textHashesMatch": true,
+    "ownerAndVersionBindingsMatch": true,
+    "boundPlusTermsPlusUnresolvedEqualsInventory": true,
+    "canonicalApacheAlreadyPresentInThreePayloadDocuments": true,
+    "sourceCandidateAndApkUnchanged": true,
+    "appAcceptanceTestsRepeated": 0
+  },
+  "sourceAccess": {
+    "groupDispositions": [
+      {
+        "group": "fresco",
+        "components": 24,
+        "attemptedRequests": 2,
+        "result": "TWO_REQUEST_FAILURES_NO_HTTP_RESPONSE",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "infer",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "yoga",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "glide",
+        "components": 6,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "protobuf",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "bolts",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "purchases-hybrid",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "purchases-android",
+        "components": 2,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "pika",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "sentry-java",
+        "components": 5,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "sentry-native",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "avif",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      },
+      {
+        "group": "brotli",
+        "components": 1,
+        "attemptedRequests": 0,
+        "result": "NOT_ATTEMPTED_AFTER_HOST_STOP",
+        "licenseOrVersionAbsenceProven": false
+      }
+    ],
+    "sourceBindingGaps": [
+      {
+        "coordinate": "androidx.datastore:datastore-preferences-external-protobuf:1.1.7",
+        "reason": "No already bound license text or exact-source rule in this bounded pass."
+      },
+      {
+        "coordinate": "com.facebook.hermes:hermes-android:250829098.0.17",
+        "reason": "Compiler version matches Maven 250829098.0.17, but the installed RN hermes-v0.17.0 tag alone is not a proven exact native artifact source binding."
+      }
+    ],
+    "actualRequests": [
+      {
+        "url": "https://api.github.com/repos/facebook/fresco/git/ref/tags/v3.6.0",
+        "result": "REQUEST_FAILED",
+        "errorType": "TypeError"
+      },
+      {
+        "url": "https://api.github.com/repos/facebook/fresco/git/ref/tags/3.6.0",
+        "result": "REQUEST_FAILED",
+        "errorType": "TypeError"
+      }
+    ],
+    "exactFailureCause": "Not recorded beyond fetch TypeError; no HTTP status observed. No inference of authentication, rate limit or missing license.",
+    "correction": "For all 13 groups, the original generic failure label means no binding obtained. refsTried is a candidate list: only the two Fresco requests actually ran. This completion clarifies the original receipt without replacing it.",
+    "stop": "Two consecutive public-host request failures. No further request, alternate credential or access-route retry in this pass.",
+    "distinctFromPrivateCiCostBlock": true
+  },
+  "termsReferences": [
+    {
+      "coordinate": "com.amazon.device:amazon-appstore-sdk:3.0.5",
+      "declared": [
+        {
+          "name": "Program Materials License",
+          "url": "https://developer.amazon.com/support/legal/pml"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.android.billingclient:billing:8.3.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.android.installreferrer:installreferrer:2.2",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-ads-identifier:17.0.1",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-auth-api-phone:18.0.2",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-auth-base:18.0.10",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-auth-blockstore:16.4.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-auth:22.0.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-base:18.5.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-basement:18.9.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-cloud-messaging:17.2.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-fido:21.0.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-identity-credentials:16.0.0-alpha08",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-location:21.3.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-maps:19.1.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-stats:17.0.2",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.gms:play-services-tasks:18.2.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.android.libraries.identity.googleid:googleid:1.2.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.firebase:firebase-iid-interop:17.1.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    },
+    {
+      "coordinate": "com.google.firebase:firebase-measurement-connector:19.0.0",
+      "declared": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ]
+    }
+  ],
+  "retainedCandidate": {
+    "commit": "05c6ea0510974e0ab0b81a2f1d3a13903bd23492",
+    "android": {
+      "file": "tmp/c04-notices147-20261118.apk",
+      "sha256": "48312c790bf0e4e1f05ae7ee48bf1a93f274bdc05bff0c96d5b7ef314c06c80f"
+    }
+  },
+  "limitations": [
+    "208 component-to-license-body mappings are not 208 newly retrieved texts or full redistribution acceptance.",
+    "The mappings are evidence only: Android147 still contains its previously verified payload unchanged.",
+    "Vendored copyright, NOTICE, patent and additional license requirements remain subject to existing B06 criteria.",
+    "48 unresolved Maven body bindings, 20 separate provider-terms dispositions, standard-navigation, H05 font rights and other-platform evidence remain open.",
+    "No private CI approval/cost basis, iOS or web distribution acceptance, competent rights acceptance or M1 completion is claimed."
+  ],
+  "boundaries": {
+    "networkDuringVerification": false,
+    "productChanges": false,
+    "candidateChanges": false,
+    "rebuild": false,
+    "mobileTest": false,
+    "privateAccountAccess": false,
+    "termsAccepted": false,
+    "email": false,
+    "purchase": false,
+    "upload": false,
+    "publication": false
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-native-fulltexts-2026-11-18/fulltext-reconciliation.json",
+      "sha256": "2288e7ce806110e5b376745fdefda02a747403c01582ff0bf20ad0ac5594d45f"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/source-candidate.json",
+      "sha256": "0b2405b56673b6ddbde1bf054877ca3600fe329964f20aacc28253999f9cb241"
+    },
+    {
+      "file": "docs/verification/c04-native-fulltexts-2026-11-18/verify-reconciliation.cjs",
+      "sha256": "e9b36b73dcd7de7614c626f9f339b357cef3b621d91246b976721e73db17193b"
+    }
+  ]
+}

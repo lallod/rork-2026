@@ -1,0 +1,20 @@
+const fs=require('fs'),assert=require('assert/strict'),{execFileSync}=require('child_process');
+const dir='docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/',intent=JSON.parse(fs.readFileSync(dir+'intent.json')),key=process.argv[2];assert(intent.variants.includes(key));
+const displayBody=intent.body.replace(/\s+/g,' ').trim(),resumeSaved=process.argv[3]==='resume-saved';
+const adb='tmp/c05-android-runtime-20261010/sdk/platform-tools/adb.exe',base=['-s','emulator-5570'];let sequence=[];
+const run=(...a)=>execFileSync(adb,[...base,...a],{encoding:'utf8',timeout:20000}).trim();
+function decode(s){return s.replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(+n));}
+function observe(label){run('shell','uiautomator','dump','/data/local/tmp/n163.xml');const xml=run('shell','cat','/data/local/tmp/n163.xml');const nodes=[...xml.matchAll(/<node\b[^>]*>/g)].map(([t])=>Object.fromEntries([...t.matchAll(/([\w-]+)="([^"]*)"/g)].map(([,k,v])=>[k,decode(v)])));if(label){fs.writeFileSync(dir+label+'.xml',xml,{flag:'wx'});fs.writeFileSync(dir+label+'.png',execFileSync(adb,[...base,'exec-out','screencap','-p'],{timeout:20000}),{flag:'wx'});sequence.push(label);}return nodes;}
+const bound=n=>{assert(n,'Missing element');return n.bounds.match(/-?\d+/g).map(Number)};
+function byId(nodes,id){const a=nodes.filter(n=>n['resource-id']===id);assert(a.length<=1,'Ambiguous '+id);return a[0];}
+function click(id){const n=byId(observe(),id),b=bound(n);assert(n.clickable==='true'&&n.enabled==='true');assert(b[0]>=0&&b[2]<=900&&b[1]>=91&&b[3]<=1259&&b[3]>b[1]);run('shell','input','tap',String(Math.round((b[0]+b[2])/2)),String(Math.round((b[1]+b[3])/2)));}
+function readyRow(tab){const id='profile-'+(tab==='saved'?'saved-item-post-':'liked-post-')+intent.postId;let n;for(let i=0;i<5;i++){const a=observe();n=byId(a,id);if(n){const b=bound(n);if(b[1]>=254&&b[3]<=1259&&b[3]-b[1]>=185)return id;if(b[3]>=1259)run('shell','input','swipe','875','1180','875','880','700');else if(b[1]<254)run('shell','input','swipe','875','450','875','750','700');}else if(i>=1){run('shell','input','swipe','875','1180','875','880','700');} }throw Error('No fully visible '+tab+' row');}
+const beforePid=run('shell','pidof','com.kurdlove.app');assert.equal(run('shell','settings','get','system','font_scale'),'2.0');assert(run('shell','wm','size').includes('900x1600'));
+for(const tab of ['saved','liked']){
+ let row='profile-'+(tab==='saved'?'saved-item-post-':'liked-post-')+intent.postId; if(!(resumeSaved&&tab==='saved')){click('profile-tab-'+tab);row=readyRow(tab);const entry=observe(key+'-'+tab);assert.equal(byId(entry,'profile-tab-'+tab).selected,'true');click(row);}else{assert(fs.existsSync(dir+key+'-saved.xml'));sequence.push(key+'-saved');}
+ let loaded=false;for(let i=0;i<5;i++){const a=observe();if(byId(a,'post-'+intent.postId)&&a.some(n=>n.text===displayBody)){loaded=true;break;}}assert(loaded,'Detail did not load');observe(key+'-'+tab+'-detail-top');
+ let bottom;for(let i=0;i<4;i++){run('shell','input','swipe','875','1170','875','620','650');const a=observe(),body=a.find(n=>n.text===displayBody);assert(body,'No detail body');const b=bound(body);if(b[3]<1259){bottom=a;break;}}assert(bottom,'End of detail not reachable');observe(key+'-'+tab+'-detail-bottom');
+ run('shell','input','keyevent','4');const returned=observe(key+'-'+tab+'-return');assert.equal(byId(returned,'profile-tab-'+tab).selected,'true');assert(byId(returned,row));
+}
+const afterPid=run('shell','pidof','com.kurdlove.app');assert.equal(afterPid,beforePid);
+fs.writeFileSync(dir+key+'-walk.json',JSON.stringify({at:new Date().toISOString(),result:'PASS_NATIVE_INTERACTIONS_PENDING_VISUAL_REVIEW',caseId:'N163',candidate:172,key,beforePid,afterPid,sequence,screen:[900,1600],fontScale:2.0},null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({key,result:'PASS_NATIVE_INTERACTIONS_PENDING_VISUAL_REVIEW',screenshots:sequence.length,pid:afterPid}));

@@ -1,0 +1,18 @@
+{
+  "name": "KurdLove",
+  "short_name": "KurdLove",
+  "description": "KurdLove closed beta",
+  "start_url": "/welcome",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8f1738",
+  "icons": [
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "format": "kurdlove.c04-reviewed-candidate-completion.v1",
+  "recordedOn": "2026-11-17",
+  "task": "C04",
+  "result": "LOCAL_REVIEWED_COMMIT_READY_REMOTE_RUN_BLOCKED",
+  "authorization": {
+    "source": "Owner replied Fortsett planen immediately after the specific private staging submission question, under the standing rule that continuation approves the stated action.",
+    "destination": "Private repository lallod/rork-2026, branch staging-c04-20261117 only",
+    "data": "Reviewed project source and required historical technical evidence, including test-account identifiers, operator/provider contact addresses and app screenshots",
+    "scope": "One exact-commit staging run only within verified free allowance; no main, old unchecked local ancestry, production, publication, emails, credentials, account exports, database backups or purchases",
+    "repeatApprovalRequiredForSameScope": false
+  },
+  "candidate": {
+    "directory": "tmp/c04-reviewed-candidate-20261117/source",
+    "branch": "staging-c04-20261117",
+    "commit": "26ae97ca3f47752759bc33b620943f3f5f607575",
+    "parent": "491aab570097a429777923baa004a6a41f7a8b8a",
+    "tree": "b117186d60e3a387920d1823361bc0fdbb51dfe7",
+    "parentObservation": "Read-only GitHub commits/main API confirmed the existing 2026-06-10 commit; its existing object was fetched locally with depth 1",
+    "manifest": "tmp/c04-reviewed-candidate-20261117/manifest.json",
+    "manifestSha256": "87d872aecb1a34c9465a75ff3a22956507d0af874bb90d2cc89b5c5a46722f16",
+    "files": 3163,
+    "reusedReviewedSelection": 3135,
+    "newNamedEvidenceInputs": 28,
+    "planEvidenceFiles": 717,
+    "changedPreviouslyReviewedDocuments": [
+      "PLAN.md",
+      "apps/web/app/admin/launch-status.generated.json"
+    ],
+    "oldLocalHistoryIncluded": false,
+    "independentGitMetadata": true,
+    "workingTreeClean": true,
+    "executableModePreserved": "scripts/replit-expo-start.sh",
+    "omittedExistingRemotePaths": 600,
+    "omissionMeaning": "Old assets, adjacent imported project content and other paths outside the reviewed source selection are absent only from this separate candidate tree. Existing main and original local files remain unchanged.",
+    "planSnapshotBoundary": "The candidate contains the byte-bound PLAN/admin snapshot present at preparation. This later local completion receipt is not silently added to the frozen commit."
+  },
+  "sanitizedEvidence": {
+    "file": "docs/verification/c05-operational-alert-2026-10-20/provider-read.json",
+    "field": "publicPlanReference.quotaReference",
+    "change": "Only the code query parameter on the public Sentry help link was removed from the delivery copy.",
+    "allOtherParsedValuesEqual": true,
+    "originalBytesPreserved": true,
+    "originalAndDeliveryHashes": "Recorded in the candidate manifest; the parameter value was not emitted or opened."
+  },
+  "verification": [
+    { "name": "All staged blobs equal the reviewed byte manifest; no extra paths", "result": "PASS", "files": 3163 },
+    { "name": "pnpm plan:check in the candidate", "result": "PASS", "tasks": 32, "linksChecked": 1086 },
+    { "name": "Package-script integrity in the candidate", "result": "PASS", "scripts": 372, "packages": 8 },
+    { "name": "Clean committed tree, exact existing remote parent and no unchecked local ancestry", "result": "PASS" },
+    { "name": "Original workspace HEAD, index and refs unchanged", "result": "PASS" },
+    { "name": "Original frozen 3123-file package manifest unchanged", "result": "PASS" },
+    { "name": "Help-link copy differs only at the declared query parameter", "result": "PASS" }
+  ],
+  "billingBlocker": {
+    "attempts": 2,
+    "api": "GET users/lallod/settings/billing/usage returned 404 and an explicit missing user scope notice. Authentication scope was not expanded.",
+    "browser": "The direct GitHub billing page redirected to the normal sign-in screen. No password, reset email, account creation or new permission was attempted.",
+    "missingPrerequisite": "An ordinary signed-in billing view or already-authorized billing-read access showing sufficient included Actions allowance and no paid overage for this run",
+    "stopRuleApplied": true,
+    "noRepeatUntil": "An actually changed billing access state or specific verified no-cost execution basis"
+  },
+  "next": [
+    "Reuse the exact local commit and manifest; do not recreate the same package or rerun completed app tests",
+    "Confirm no-cost execution when the billing access state changes",
+    "Verify the named branch submission cannot trigger unapproved external publication; bind the exact reviewed SHA and staging public anon key",
+    "Push only the exact authorized candidate branch, run and inspect actual staging CI, then bind resulting artifacts",
+    "A skipped job, local plan checks and existing mobile evidence are not a passing new CI or complete C04/M1 acceptance"
+  ],
+  "boundaries": {
+    "originalWorkspaceGitWrites": false,
+    "appOrBackendCodeChanged": false,
+    "productionWorkflowChanged": false,
+    "appTestsRepeated": 0,
+    "newUserJourneysAccepted": [],
+    "push": false,
+    "remoteVariableOrSecretChange": false,
+    "ciStarted": false,
+    "providerAccessExpanded": false,
+    "emailSent": false,
+    "purchase": false,
+    "publication": false
+  }
+}

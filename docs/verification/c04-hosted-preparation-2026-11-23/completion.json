@@ -1,0 +1,123 @@
+{
+  "format": "kurdlove.c04-hosted-preparation-completion.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T00:38:30.167Z",
+  "result": "LOCAL_HOSTED_CANDIDATE_HANDOFF_AND_STATIC_VERIFIER_DELIVERED",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "ownerDirection": "On 2026-11-23 the owner instructed the agent to leave the blocked screen-control work and continue other work.",
+  "scope": "Existing C04 step 5: prepare a concrete binding to the already built candidate. No test deployment or new app acceptance.",
+  "delivered": {
+    "artifact": {
+      "package": "tmp/c04-ci-passed-web-20261119/.tmp/kurdlove-beta-pages",
+      "files": 51,
+      "bytes": 20723241,
+      "contentSetSha256": "d890299978ebe8f69950ae322b7d4a5beff409f8627b392187d9a5031ba02ba9",
+      "manifest": {
+        "file": "docs/verification/c04-final-entrances-2026-11-19/web/artifact-manifest.json",
+        "sha256": "311920943bee7d48a3e406e267233aaafd657fa8adbb0945db79f4af9fd3c916"
+      }
+    },
+    "ciBinding": {
+      "runId": 44446918114,
+      "conclusion": "success",
+      "evidence": {
+        "file": "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json",
+        "sha256": "fc2b43b8b748525196e28afba49e7819b20118b478ddc98cc96a683731db7bb0"
+      }
+    },
+    "androidBinding": {
+      "versionCode": 149,
+      "sameCandidate": true,
+      "existingEvidenceReused": {
+        "file": "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+        "sha256": "57d4bb8d864f2c270a6f342019a0d15d4613fa0b28dffed26f4bb260059ea416"
+      },
+      "apkRechecked": false
+    },
+    "handoff": {
+      "file": "docs/verification/c04-hosted-preparation-2026-11-23/handoff.json",
+      "sha256": "10936989e29ef7d841ef0e014e7af0f6acc923915c87ccc851689918c1014dc9"
+    },
+    "verifier": {
+      "file": "docs/verification/c04-hosted-preparation-2026-11-23/check.cjs",
+      "sha256": "2f805fbbafb7c00cc7685889b44e83ebdcd4b1fd3929dbc56fd0ede1928ec9e5",
+      "defaultNetworkRequests": 0,
+      "expectedHostedGets": 52,
+      "servedFiles": 49,
+      "entryShellPaths": [
+        "/",
+        "/welcome",
+        "/auth?mode=login",
+        "/profile"
+      ],
+      "checks": [
+        "HTTP status",
+        "content type",
+        "decoded response length",
+        "SHA-256",
+        "existing package response headers"
+      ],
+      "failFast": true,
+      "followsRedirects": false,
+      "doesNotExecuteApp": true
+    },
+    "tests": {
+      "cases": 11,
+      "passed": 11,
+      "loopbackRequests": 190,
+      "externalRequests": 0,
+      "serverStopped": true,
+      "evidence": {
+        "file": "docs/verification/c04-hosted-preparation-2026-11-23/verification.json",
+        "sha256": "b07da40b040414c859fd6622377352149040b2f95c42be5130aa685b918fcd3a"
+      }
+    },
+    "ordinaryDeployScriptFinding": {
+      "file": "package.json",
+      "script": "beta:web:deploy",
+      "rebuilds": true,
+      "branch": "main",
+      "reasonNotUsed": "The current C04 preparation requires the preserved candidate and a separately authorized preview, not a fresh mutable working-tree build."
+    }
+  },
+  "screenTrack": {
+    "status": "SET_ASIDE_AT_OWNER_REQUEST",
+    "resolved": false,
+    "newCaptureAttempts": 0,
+    "newPaintRequests": 0,
+    "evidence": "docs/verification/c04-final-entrances-2026-11-19/control-diagnosis-2026-11-20.json"
+  },
+  "acceptance": {
+    "localC04Step5Preparation": "PASS",
+    "actualHostedStaticBinding": "NOT_RUN",
+    "browserAndSignedInEntrances": "NOT_RUN",
+    "android149Installed": false,
+    "newUserJourneysApproved": [],
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "limits": [
+    "A future separately authorized deployment must use the recorded package and supply its actual preview origin. No preview URL is claimed to exist.",
+    "Loopback simulations verify the new checker, not Cloudflare behavior or hosted acceptance.",
+    "Matching static bytes and entry shells do not establish client navigation, authorization, provider login or member flows.",
+    "Existing native, iOS/signing, rights, language-host and other required C04 gates remain in PLAN.md."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "dependenciesChanged": false,
+    "rebuilt": false,
+    "installed": false,
+    "emulatorControlled": false,
+    "providerOrSecurityChanged": false,
+    "credentialsRead": false,
+    "externalNetworkRequests": 0,
+    "push": false,
+    "ciStarted": false,
+    "email": false,
+    "payment": false,
+    "publication": false,
+    "dataDeletion": false
+  }
+}

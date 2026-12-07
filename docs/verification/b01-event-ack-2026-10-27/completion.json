@@ -1,0 +1,236 @@
+{
+  "at": "2026-10-27T20:39:30.957Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_COMMITTED_ACK_RETRY",
+  "androidBuild": 72,
+  "environment": "Existing Android API 36 emulator and ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "1363de91f5f3ccb4d79f66d349a82b27be33b81c2d284bb6c1aa7af5e3db6252",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [],
+  "nativeChecks": [
+    {
+      "name": "Actual native pending-event insert commits while downstream TLS bytes are withheld, then connection is closed",
+      "result": "PASS",
+      "evidence": [
+        "ack-cut.json",
+        "relay-final.json"
+      ]
+    },
+    {
+      "name": "App shows uncertain-save warning and retains title, description, city, date, time and capacity",
+      "result": "PASS",
+      "evidence": [
+        "ui/lost-response.json",
+        "ui/retained-fields.json",
+        "ui/retained-bottom.json"
+      ]
+    },
+    {
+      "name": "Network restoration alone retains one committed event and the same open form",
+      "result": "PASS",
+      "evidence": [
+        "database-reconnected.json",
+        "ui/retry-ready.json"
+      ]
+    },
+    {
+      "name": "One explicit warm retry opens the same pending event without duplicate records or assets",
+      "result": "PASS",
+      "evidence": [
+        "ack-retry.json",
+        "ui/retry-detail.json"
+      ]
+    },
+    {
+      "name": "After confirmed retry, a cold app reopen lists the same single pending event",
+      "result": "PASS",
+      "evidence": [
+        "database-reopened.json",
+        "ui/restarted-list-loaded.json"
+      ]
+    },
+    {
+      "name": "Only the marked pending event is soft-removed through ordinary app controls",
+      "result": "PASS",
+      "evidence": [
+        "ui/cleanup-success.json",
+        "ui/cleanup-empty.json",
+        "database-after.json"
+      ]
+    },
+    {
+      "name": "Same APK, source, member session and original device/network settings preserved; feed visually restored",
+      "result": "PASS",
+      "evidence": [
+        "final-device.json",
+        "screenshots/final-feed-loaded.json"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-27T20:17:37.701Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/72-before.png",
+      "sha256": "ae81e89c0560472b51df216c5293321816bd8ce3e9e2d322849ff8573d541262"
+    },
+    {
+      "at": "2026-10-27T20:33:57.791Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/cleanup-confirmation.png",
+      "sha256": "5df00019efcd64b3ffd759bef4efadd0761d1312fc02aa3d6d553e2ff5f97c13"
+    },
+    {
+      "at": "2026-10-27T20:35:04.579Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/cleanup-empty.png",
+      "sha256": "4382daefd3ed76fdc8d88339c5d83038041812e3e4d5bfaeeff704ca4f4a6d07"
+    },
+    {
+      "at": "2026-10-27T20:34:32.067Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/cleanup-success.png",
+      "sha256": "84b014e64f681d73ddb91cec10dca9dbe462c6ef8c55d2ef5a2f0118a4c61d32"
+    },
+    {
+      "at": "2026-10-27T20:23:23.642Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/draft-ready.png",
+      "sha256": "aab90757a7387f338c4979368dab5580c7d8e5734560f6232b0f231e98f3c42a"
+    },
+    {
+      "at": "2026-10-27T20:37:07.679Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/final-feed-loaded.png",
+      "sha256": "ad46f2ea77d3617a8164d09ada49ae91db4f24f54f246ed908e404ca131cf98e"
+    },
+    {
+      "at": "2026-10-27T20:36:04.225Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/final-feed.png",
+      "sha256": "45c8d0375001f9f2b4ed8c5f066d0a20f605b7fe59b40fa6e0cd4fae4484fa5a"
+    },
+    {
+      "at": "2026-10-27T20:18:29.496Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/form-start.png",
+      "sha256": "7e2bcc32c9502dbda767f0d73e2591cf4d6a9e34185baa979b5cd155539b8778"
+    },
+    {
+      "at": "2026-10-27T20:25:12.592Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/lost-response.png",
+      "sha256": "249ecbc7620bd12d76f6ba262ea519fd68c6c9a60cbd9bfa8cb2935c6840efc8"
+    },
+    {
+      "at": "2026-10-27T20:32:49.195Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/restarted-list-loaded.png",
+      "sha256": "099ab183149ac58afca9217f4874ecd6d3186dcc145ad9edf6722dbc1f53318c"
+    },
+    {
+      "at": "2026-10-27T20:30:08.514Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/restarted-list.png",
+      "sha256": "1a0ddb632bedbc8b37ffccedff9c02b8528be782ec7457ef2df3939911dc47c5"
+    },
+    {
+      "at": "2026-10-27T20:25:49.676Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/retained-bottom.png",
+      "sha256": "43b9fd801c196d0ffd6345a9fefebad074625b17a4df8f3f48d2743b9afbd409"
+    },
+    {
+      "at": "2026-10-27T20:26:12.093Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/retained-fields.png",
+      "sha256": "1a3c64ecd63877c5813fa441bc43d4dac357f21d915f58eb3ee1264ad2bf084f"
+    },
+    {
+      "at": "2026-10-27T20:28:25.346Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/retry-detail.png",
+      "sha256": "78b2b6c47ff98f0b93106c14e0170ab97337382b6f3e14618c9331867c7ed9c5"
+    },
+    {
+      "at": "2026-10-27T20:27:19.733Z",
+      "screenshot": "docs/verification/b01-event-ack-2026-10-27/screenshots/retry-ready.png",
+      "sha256": "6a0331f3b6843409768bda4121edba46bba2babe565e5aa3aac2cd77b3e149d0"
+    }
+  ],
+  "eventId": "73b066d7-b977-4a41-a32f-95310e35ca4f",
+  "fault": {
+    "actualNativeWrite": true,
+    "commitIndependentlyObserved": true,
+    "suppressedEncryptedBytes": 812,
+    "tlsTerminated": false,
+    "payloadsLogged": false,
+    "loopbackOnly": true,
+    "stagingAuthorityOnly": true,
+    "databaseCoordination": "Brief FOR UPDATE lock on only the existing test member profile, always rolled back. No direct record writes; native event insert was observed waiting at the FK boundary."
+  },
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "createdEvents": 1,
+    "softDeletedEvents": 1,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 0,
+    "newStorageObjects": 0,
+    "retainedHistory": "One marked pending soft-deleted event; no approval or publication."
+  },
+  "preservation": {
+    "otherEventsUnchanged": 6,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "scopedOtherDataFingerprintsUnchanged": true,
+    "policiesAndTriggersUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "appCodeChanged": false,
+    "backendOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "previousLocalChecks": {
+    "evidence": "docs/verification/b01-event-time-2026-10-27/checks/results.json",
+    "distinctChecks": 493,
+    "typecheck": true,
+    "rerunThisTurn": false,
+    "basis": "All 482 app source files and the installed Android 72 APK match the prior verified candidate."
+  },
+  "finalDevice": {
+    "at": "2026-10-27T20:39:26.285Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-27T20:39:27.332Z",
+      "pid": "30466",
+      "focus": [
+        "  mCurrentFocus=Window{f6bf4c9 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "proxy": "null",
+    "proxyHost": "",
+    "proxyPort": "0",
+    "reverse": "",
+    "emulatorLeftOpen": true
+  },
+  "observations": [
+    "restarted-list.png is loading-only; restarted-list-loaded.png is the accepted settled owner list.",
+    "Final feed XML remained stale at the previous owner list while both final PNG captures showed a settled feed with posts and stories. Feed restoration is a visual screenshot check, not an XML assertion.",
+    "One inline status-inspection command had a syntax error before execution and was corrected; no device or data action occurred in that failed command."
+  ],
+  "limits": [
+    "Warm retry in the same mounted form only. Restart occurred after successful retry, not while the save remained uncertain.",
+    "Approved attendee/host paths, capacity concurrency, process interruption during uncertain creation and other uncovered event surfaces remain open.",
+    "No new media was selected in this case; other mutations, upload-response loss and RSVP retries are not proven by this test.",
+    "No physical iOS/Android, accessibility or store acceptance is claimed."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

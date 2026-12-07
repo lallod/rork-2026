@@ -1,0 +1,57 @@
+{
+  "at": "2026-11-11T02:33:47.737Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "NATIVE_EXPORT_SHARED_WAITING_NATURAL_WARM_DAY",
+  "accepted": false,
+  "androidBuild": 143,
+  "observed": {
+    "startedAt": 1794364125753,
+    "startedElapsedMs": 106363422,
+    "pid": 8788,
+    "uid": 10217,
+    "payloadRead": false,
+    "exportFilesModified": false,
+    "clockModified": false,
+    "networkUsed": false,
+    "state": "WATCHING_SAME_PROCESS",
+    "observedAt": 1794364411705,
+    "elapsedMs": 106649374,
+    "fileNameSha256": "6678d8ec0f53e93832c0b48f4cabaf145a1199ca16cf90e2d0219c5721038aed",
+    "fileCreatedAt": 1794364229883,
+    "firstSeenElapsedMs": 106467849,
+    "lastPresentAt": 1794364411705,
+    "lastPresentElapsedMs": 106649374,
+    "observedBytes": 157959
+  },
+  "deadlineUtc": "2026-11-12T02:38:38.435Z",
+  "deadlineOslo": "12. november 2026 kl. 03:38:38",
+  "sourceControls": 517,
+  "tableControls": 119,
+  "selectedReceiverReadPassed": true,
+  "shareFinished": true,
+  "sourceAppUnmodified": true,
+  "localProbeHasNoNetworkPermission": true,
+  "privateSigningFileRemoved": true,
+  "knownHarnessEvent": "One empty accessibility dump during chooser transition; resumed same chooser, exactly one export, no new request.",
+  "nextProcedure": [
+    "Do not restart app/emulator or repeat this export.",
+    "At/after deadline run checkpoint, preserve metadata receipt, verify source disappearance timing against share-release-bounds and natural uptime before any restart.",
+    "If same process was lost or file absence is not proven, remain unaccepted; do not convert cold-start cleanup into warm acceptance.",
+    "After evidence collection remove only these two test packages and fixed metadata receipt, verify source/session/settings/table controls."
+  ],
+  "retainedTemporaryArtifacts": {
+    "probe": "com.kurdlove.qa.exportwarm",
+    "receiver": "com.kurdlove.qa.exportguard",
+    "metadataReceipt": "/sdcard/Android/data/com.kurdlove.app/files/b01-export-warm143-metadata.json"
+  },
+  "boundaries": {
+    "productionChanged": false,
+    "appCodeChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

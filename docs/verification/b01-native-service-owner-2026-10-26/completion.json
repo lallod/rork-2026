@@ -1,0 +1,514 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T21:37:27.732Z",
+  "result": "PASS_NATIVE_SERVICE_OWNER_PENDING_LIFECYCLE",
+  "androidBuild": 56,
+  "lifecycleAndroidBuild": 55,
+  "environment": "Existing Android API36 emulator; ordinary staging member A. Not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "testProviderId": "da3e0a09-452e-4a26-a05e-b9ac9c9dabdf",
+  "apkSha256": "64bdd4aedce2a54cf7307ea90fa6c3d6a2b22f3932e32498738532fde70b45d9",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [
+    "app/create-service-profile.tsx"
+  ],
+  "newBuild": true,
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Required basics keep Continue disabled until the description is filled",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-empty-gate.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-price.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-valid.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Back opens the draft confirmation; Cancel retains entered basics",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-draft-leave-confirmation.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-draft-cancel-preserved.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offering fields gate progression; adding/removing a second row retains the first",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-offering-step.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-offering-complete.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-second-offering-added.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-extra-offering-removed.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Travel category and monthly listing selection remain explicitly payment pending",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-category-travel.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-listing-month-pending.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Native logo picker opens and cancellation retains the no-image draft",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-logo-picker-ready.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-picker-cancel-preserved.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline create reports uncertainty, retains the draft and creates no row on reconnection",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-create-offline-result.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-create-draft-retained.png"
+      ],
+      "database": "database-offline-create.json"
+    },
+    {
+      "result": "PASS",
+      "name": "One explicit online attempt creates exactly one owned pending provider and pending-payment listing",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-create-online-result.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-own-list-pending.png"
+      ],
+      "database": "database-created.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Own pending profile reopens with the matching about, price, duration and period",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-owner-detail-reopened.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Ordinary discovery search does not expose the pending QA provider",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-pending-search-settled.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Cancel in removal confirmation retains the provider",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-confirmation.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-cancel-kept.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline removal reports failure and retains the same provider and children",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-offline-result.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-resumed-removal.png"
+      ],
+      "database": "database-offline-remove.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Explicit online removal soft-deletes only the QA provider and leaves My services empty",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-settled.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-own-list-cleaned.png"
+      ],
+      "database": "database-removed.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Android56 preview no longer falsely marks an unsaved provider as verified; incomplete form cannot submit",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-preview-no-verification.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-preview-submit-disabled.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Discarding the unsent preview draft returns to an empty list and a fresh empty form",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-discard-confirmation.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-discarded-empty-list.png",
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-fresh-form-empty.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "The original ordinary member session remains in a loaded final feed",
+      "evidence": [
+        "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-final-feed-settled.png"
+      ],
+      "database": "database-final.json"
+    }
+  ],
+  "fix": {
+    "before": "55-review-ready.png: the unsaved service preview displayed an unconditional verified badge.",
+    "change": "Remove that badge and its unused import; retain the provider.verified condition on actual detail.",
+    "regressionEvidence": [
+      "preview-regression-before.json",
+      "checks56/results.json"
+    ],
+    "buildEvidence": [
+      "fix56/preflight.json",
+      "fix56/bundle-audit.json",
+      "fix56/signing.json",
+      "fix56/install/installed.json"
+    ],
+    "testsWiredTo": "active-app:settings-account-check",
+    "structuralChecks": 3,
+    "typecheck": "PASS"
+  },
+  "observations": [
+    "Native Android55 supplied the six-step pending provider lifecycle. Android56 changes only the draft preview badge and rechecks that preview and draft discard natively; the unchanged lifecycle is not redundantly replayed.",
+    "The remove-online-result capture was still awaiting the server response. Only remove-settled and own-list-cleaned prove the completed empty state.",
+    "The offline removal message mentions ownership and connection. Failure and data retention were verified; error-copy redesign is not part of this change.",
+    "No logo/cover file was chosen. Opening and cancelling the picker is not upload acceptance."
+  ],
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "providersCreated": 1,
+    "softDeleted": 1,
+    "activeTestProvidersRemaining": 0,
+    "unsentDraftDiscarded": true,
+    "uploadedMedia": 0,
+    "retainedHistory": "One marked soft-deleted pending provider and its pending service/offering/listing rows remain as ordinary history; no hard purge or payment.",
+    "evidence": [
+      "database-baseline.json",
+      "database-created.json",
+      "database-final.json"
+    ]
+  },
+  "preservation": {
+    "otherProviderServiceOfferingListingRowsUnchanged": true,
+    "serviceReviewsContactsGalleryPaymentsNotificationsMediaAndSyntheticRecordsUnchanged": true,
+    "bothAccountProfilesPreferencesAndLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "serviceRpcPoliciesTriggersAndCategoriesUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "processRestartedForDataPreservingUpgrade": true,
+    "wholeDatabaseCompared": false,
+    "backendCodeOrSchemaChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T21:37:26.369Z",
+    "pid": "24074",
+    "focus": [
+      "  mCurrentFocus=Window{674e765 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "emulatorLeftOpen": true,
+    "screen": "Loaded English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-empty-gate.png",
+      "sha256": "259a3547e9fe404833ea642d66b82db7cbcb4ef59a94bea13d31e91af24e27c2",
+      "at": "2026-10-26T20:53:56.547Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-empty-top.png",
+      "sha256": "0388c6087240c8c13dcd2ad15e8cec006f0b55d885fbb72746300430ad5b1578",
+      "at": "2026-10-26T20:53:37.033Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-location.png",
+      "sha256": "b1d5815085bf8c5c5120d70840ecf63a5e57fdfc10a3c5d662deffbeecc9a780",
+      "at": "2026-10-26T20:54:47.276Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-name-only.png",
+      "sha256": "e39a52de308914574fa2200bc2d9626ef00c1b8d00db67caf7d9fcf68bdc8c87",
+      "at": "2026-10-26T20:54:20.563Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-price.png",
+      "sha256": "6e35b2e543b6a3eaf61678c5ca6bd84d5d4d714a48e5951c3ba8a49b5695cbd9",
+      "at": "2026-10-26T20:55:06.061Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-basics-valid.png",
+      "sha256": "ee850b94a4d4547d4385b6e016df14129f21b15936aa04f45bd2252e50b229b1",
+      "at": "2026-10-26T20:55:31.945Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-before.png",
+      "sha256": "b1e9b98cc8d23d341f89fda413eb2567630038c6f148b67f611cfcd3fdd62814",
+      "at": "2026-10-26T20:52:35.058Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-category-step.png",
+      "sha256": "0704e1bb94cff4df6cbfc83f73430a1a6f2f86228ff58ed63205daacf39ea80e",
+      "at": "2026-10-26T20:57:43.380Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-category-travel.png",
+      "sha256": "fb6443c16353659c663b9ee63c47ca51333e0af05c1cd6dee7fd4009ef46ab13",
+      "at": "2026-10-26T20:58:02.554Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-create-draft-retained.png",
+      "sha256": "305abf024cd5e96e533ae5d1ecfd58fe6e2778e1f93b069f7408bb0f43633e54",
+      "at": "2026-10-26T21:01:27.162Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-create-offline-result.png",
+      "sha256": "5cec083c1560d0721d003ba52897b8f926118831a7139c980f584c4467c26e54",
+      "at": "2026-10-26T21:00:32.059Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-create-online-result.png",
+      "sha256": "b9550dc7f9818118868e2fbd57f5de55e8d993680844b76cc33907d75e61bba6",
+      "at": "2026-10-26T21:01:34.763Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-draft-cancel-preserved.png",
+      "sha256": "f5642119f757f12c9ae14627832e2bea3c61deb49269b902d8044a4bd7af242d",
+      "at": "2026-10-26T20:55:59.256Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-draft-leave-confirmation.png",
+      "sha256": "94a485e3105295947c928a890578b43112c134f69e5e5c7fa6bd03e058593337",
+      "at": "2026-10-26T20:55:33.799Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-extra-offering-removed.png",
+      "sha256": "b18726625eaba2bc8c2f706db87d9843cf5c2b4ef36724afdcbfef6d10a8406e",
+      "at": "2026-10-26T20:57:26.056Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-images-optional.png",
+      "sha256": "75f14d29263811a429e80c2f19e3b0e042723beb56a4ebf3f0fb6b5e148f9a10",
+      "at": "2026-10-26T20:58:25.996Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-listing-month-pending.png",
+      "sha256": "9b1ee7d79ed8bec2df917a48433df12cec00c84705532a936fdf87abbf1a6364",
+      "at": "2026-10-26T20:58:23.525Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-listing-step.png",
+      "sha256": "49c0725617f234643a81eb8a538576227206e13d39616dfcd616c9ead95eefdf",
+      "at": "2026-10-26T20:58:05.064Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-logo-picker-ready.png",
+      "sha256": "4336739b2a40677740554319e265696afaed4b0e57e9b75746e345c4716ff976",
+      "at": "2026-10-26T20:59:13.760Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-logo-picker.png",
+      "sha256": "f2eb3c69930223576765c796c5dd908954c2a7ab0e9e9608c00b3726d31d640d",
+      "at": "2026-10-26T20:58:47.700Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-offering-complete.png",
+      "sha256": "0bb8a0f9d24661d6aaa76b7155e2605668a009a48911cb4a53be6a8584d59080",
+      "at": "2026-10-26T20:57:07.363Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-offering-name.png",
+      "sha256": "72e1ae2bb31be93b069a0dc0d995c190825b667f6d72e634d9a79e8b5a802fef",
+      "at": "2026-10-26T20:56:23.981Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-offering-price.png",
+      "sha256": "b6d8e6268adb56f79c0723c93a9a372d5be5498aceee0c3ad086d6442d5b432c",
+      "at": "2026-10-26T20:56:47.431Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-offering-step.png",
+      "sha256": "3d587b3fc21d8ed80818685d399dd334a5eacbd77b29dc43208a7d3bbb011b2b",
+      "at": "2026-10-26T20:56:01.931Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-own-list-baseline.png",
+      "sha256": "12c4107f7bc21f32c10d25ceeda4385d4437591d0a3425905f9be1a5acb75b09",
+      "at": "2026-10-26T20:53:34.088Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-own-list-before-removal.png",
+      "sha256": "44be74910cc7c3c1240d61b5110921656da04bb6c4d012465f96905ad0357c77",
+      "at": "2026-10-26T21:04:10.852Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-own-list-cleaned.png",
+      "sha256": "c0e5f751c8e22d2649b6e55ad63ecbf2996514f97e93c0351c016f494c83dfe6",
+      "at": "2026-10-26T21:18:57.311Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-own-list-empty.png",
+      "sha256": "fd5902d424c3f20ba3bf5f24e899b528427ff3f3ed0a980515a8503b0ca4c560",
+      "at": "2026-10-26T20:53:12.122Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-own-list-pending.png",
+      "sha256": "5e85506cca16d9fcc1df168a1e8e5e7c4d5b5df2e322ea81b712f002ec9d9752",
+      "at": "2026-10-26T21:02:14.590Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-owner-detail-reopened.png",
+      "sha256": "b41ea46eb1cc6d29b0ee4746da8d379464cc6cad7d506589822d869ada69d8d0",
+      "at": "2026-10-26T21:02:38.309Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-pending-not-discoverable.png",
+      "sha256": "13f50102c0238675ef0532f98a33f24e8a783cd19f7dd682a7e230b3d0b767cf",
+      "at": "2026-10-26T21:03:45.900Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-pending-search-settled.png",
+      "sha256": "c8b334978aa51ee4ecada6a93f9d573fe8bdef8981bce6dce3d1c3353d6e3ae1",
+      "at": "2026-10-26T21:04:07.916Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-picker-cancel-preserved.png",
+      "sha256": "8ddab4fcf16070b98050391e09bf4a4742fc41de8392e30436e67e7b53be1832",
+      "at": "2026-10-26T20:59:33.160Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-cancel-kept.png",
+      "sha256": "07499cc6531f9f32ccb14782624ae8631db9497d75868a80d918b3423049ba43",
+      "at": "2026-10-26T21:03:11.908Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-confirmation.png",
+      "sha256": "631a4464454333a7bd0d39289a144e4d34049674ba816c6cf89fc1964263e628",
+      "at": "2026-10-26T21:02:41.745Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-offline-result.png",
+      "sha256": "6a7b950dd232893622725a93f497e6c2d4dcddfd0ef3d03e82ef210419bd3f5a",
+      "at": "2026-10-26T21:04:46.047Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-online-confirmation.png",
+      "sha256": "17c378306c9c6418f1626085e9d2fc667ef14a7e75b80c48d67c912b85f2ccd1",
+      "at": "2026-10-26T21:10:16.665Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-online-dialog.png",
+      "sha256": "d3ef65845e11a90855c33640a85633ccf65460ebc5b1db3cb70f9689c3bd9d5a",
+      "at": "2026-10-26T21:10:47.172Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-online-result.png",
+      "sha256": "5d53a6a8ae15bf7c960055fe2fa0299743d8089de375935c019ca73c8a774c2f",
+      "at": "2026-10-26T21:11:36.815Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-remove-settled.png",
+      "sha256": "6be0bc8468fc54ff05f747375705491a06bbcbc22621811da253ffaa076d1330",
+      "at": "2026-10-26T21:13:04.375Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-resumed-removal.png",
+      "sha256": "fd36a98a56ead706ea816da8685baaa48124f5807a659a403cc9c15dd0f89e3a",
+      "at": "2026-10-26T21:09:29.735Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-review-ready.png",
+      "sha256": "8301a8497cb37267b04440e736cd40faa2306cf7e987810b9fc4f8d4d8a6c780",
+      "at": "2026-10-26T20:59:36.483Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-second-offering-added.png",
+      "sha256": "e126144de59ba1eeb4ab59f71158e24b91cfdde06a479e48a7c57a73f4e23c91",
+      "at": "2026-10-26T20:57:10.263Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-services-before-search.png",
+      "sha256": "a1696efee708ded5b0e513d6517865903025f8e3d5913408aa4968b93567d02b",
+      "at": "2026-10-26T21:03:15.839Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/55-services-entry.png",
+      "sha256": "6f4b0d453bd246014a8fa85859e46d00c5e4952e69b2b0c5aeeca9902b6b0ba4",
+      "at": "2026-10-26T20:52:55.287Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-create-empty.png",
+      "sha256": "3fc84b56d97d6dc21620c69067b07a9adf95ec693831b32908ade7be4cf05eda",
+      "at": "2026-10-26T21:33:41.690Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-discard-confirmation.png",
+      "sha256": "d3849d9fa11c5fc9aa690ca99b92a68baafe8dad629802a299eb3e2a3522016d",
+      "at": "2026-10-26T21:35:02.688Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-discarded-empty-list.png",
+      "sha256": "f8a123c926d4f1e450bcf03a08801056a6477928dbe21d3f8f592e5fbfd25954",
+      "at": "2026-10-26T21:35:42.073Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-draft-discarded.png",
+      "sha256": "3ce97b5a7178a68f2d05814d9b424334c251bef207472d0077ee0396caf32a7a",
+      "at": "2026-10-26T21:35:24.137Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-empty-form-returned.png",
+      "sha256": "48d3a623a512970ca0729f5da3dc78faa302ad681f087a0fec7ae7df237272d6",
+      "at": "2026-10-26T21:36:29.208Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-final-feed-settled.png",
+      "sha256": "c13dce8b51f6dc4db0e22909fa78b3ef8eff9b9a98f80e38d8a52187cb712df9",
+      "at": "2026-10-26T21:36:37.125Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-fresh-form-empty.png",
+      "sha256": "8a6884fc30d639925994b86e705e79fe8c96e52b6c745ca3d30a96c1569f50c2",
+      "at": "2026-10-26T21:36:03.759Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-preview-name-entered.png",
+      "sha256": "4fc42d4a0a29aa2f350cd30e20f3933613be64c0e2c3bde06c9a2606b90008a9",
+      "at": "2026-10-26T21:34:11.654Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-preview-no-verification.png",
+      "sha256": "0dca9dbef04bfeccf94e214754f21636abb09f8116a859a853962cdc2e0a1da1",
+      "at": "2026-10-26T21:34:38.612Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-preview-submit-disabled.png",
+      "sha256": "704e98cd39814aeeac749d37572f8f391c85aecf4b93ce029ed148f3bfb49f7c",
+      "at": "2026-10-26T21:35:00.216Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-services-entry.png",
+      "sha256": "415d0fd2e84f231f438c0ddefd515b59d71a092127cf2488014c6d2ec0c46d6a",
+      "at": "2026-10-26T21:33:23.246Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-started-settled.png",
+      "sha256": "54e013cb9978f0fafde1c8bd4296ea1ab39d6acc73347f30dcf58d3102accdc0",
+      "at": "2026-10-26T21:33:01.940Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-owner-2026-10-26/screenshots/56-started.png",
+      "sha256": "c586e942f5006d843149bd222c903e1fb092b5c1e39525066a6a829edfd9d954",
+      "at": "2026-10-26T21:32:39.875Z"
+    }
+  ],
+  "limits": [
+    "One no-image pending provider: no approved/paid listing, provider update, photo upload, customer contact, review, renewal or external payment acceptance.",
+    "Offline-before-request and explicit retry were exercised, not a lost response after server commit or retry after process termination.",
+    "No new Sorani, screen-reader, iOS, physical-device, GPS/maps or native-authentication acceptance; other current B01 remainder stays open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

@@ -1,0 +1,200 @@
+{
+  "at": "2026-11-04T01:01:12.325Z",
+  "date": "2026-11-04",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_OWNER_MANAGEMENT",
+  "scope": "Existing B01 own-service list/removal account and failure boundaries. No new service feature or backend change.",
+  "affectedPriorEvidence": [
+    "docs/verification/b01-service-chat-context-2026-11-04/native96/source-lock.json"
+  ],
+  "reproduction": "Source-executed fixtures reproduced ignored expected owner identity, unpinned own-list reads, stale confirmation/result handling, duplicate confirmation races, uncertain removal acknowledgements and misleading inactive listing states. Prior basic own-list/delete deliveries remain valid; only these affected boundaries were changed and rechecked.",
+  "fix": [
+    "Own-list hydration and signed media stay bound to the expected member and the same authenticated client; foreign/malformed ownership is rejected.",
+    "Removal preflight and acknowledgement require the exact owned row. One uncertain response is reconciled by one read, not another write; an absent row is not assumed successful.",
+    "Confirmation generations, current account/focus checks and immediate per-item locks suppress stale results and duplicate actions. A confirmed removal is not undone by a cache failure.",
+    "Status derives from actual listing state; inactive/rejected/cancelled/expired listings cannot fall back to Active. A failed list load has an explicit accessible retry action."
+  ],
+  "source": {
+    "rork-2026-main/expo/lib/api/services.ts": "9261f2886558a1bd63d4e57475d82db7dce936bcfb4994943f663ab6c90656c9",
+    "rork-2026-main/expo/app/my-services.tsx": "2c55bbd902a36b1d6af55fdbd611bbdf84b6afdd44c41d120cd03f1eebe43d02",
+    "rork-2026-main/expo/lib/services/useServiceRemoval.ts": "c42896dc1e0384a141ee9164504bf2f09e91a75746f9096e8ca3229283d512de",
+    "rork-2026-main/expo/lib/api/serviceRemoval.ts": "a60d4a8cbc2713abced48d2f4a2448db76410fff54eade6e131ccc3809226607"
+  },
+  "newBehaviorTests": {
+    "beforePassed": 8,
+    "afterPassed": 60,
+    "total": 60,
+    "evidence": [
+      "docs/verification/b01-service-owner-management-2026-11-04/checks-before.json",
+      "docs/verification/b01-service-owner-management-2026-11-04/checks-after.json"
+    ],
+    "note": "These are related scenario assertions, not 52 separate product defects."
+  },
+  "regression": {
+    "status": "PASS",
+    "groups": 16,
+    "evidence": "docs/verification/b01-service-owner-management-2026-11-04/local/checks.json",
+    "includesTypeScriptAndEslint": true,
+    "finalTypeAndLintRepeat": "postflight.json"
+  },
+  "native": {
+    "platform": "Android emulator API 36",
+    "versionCode": 97,
+    "apk": "tmp/b01-service-owner97-20261104.apk",
+    "apkSha256": "af9ac22cd4ef27d435830b2c007567eba1bed39f8f94fc470349a81ad4a86e2f",
+    "sourceCount": 492,
+    "bundleMatchedSources": 387,
+    "changedAppFiles": [
+      "app/my-services.tsx",
+      "lib/api/services.ts"
+    ],
+    "addedAppFiles": [
+      "lib/api/serviceRemoval.ts",
+      "lib/services/useServiceRemoval.ts"
+    ],
+    "groups": [
+      {
+        "name": "in-place-update-existing-member-and-empty-list",
+        "status": "PASS",
+        "evidence": [
+          "install.json",
+          "ui/03-own-list-ready97.json"
+        ]
+      },
+      {
+        "name": "one-unpaid-own-service-and-correct-status",
+        "status": "PASS",
+        "evidence": [
+          "database-created.json",
+          "ui/13-created.json",
+          "ui/14-owned-pending.json"
+        ]
+      },
+      {
+        "name": "cancelled-removal-keeps-exact-owned-row",
+        "status": "PASS",
+        "evidence": [
+          "ui/15-cancel-dialog.json",
+          "ui/16-cancelled.json",
+          "database-cancelled.json"
+        ]
+      },
+      {
+        "name": "offline-list-error-and-explicit-retry",
+        "status": "PASS",
+        "evidence": [
+          "ui/20-offline-list.json",
+          "actions/20-network-restored.json",
+          "actions/21-list-retry.json",
+          "ui/21-list-retry.json"
+        ]
+      },
+      {
+        "name": "offline-removal-error-keeps-row-and-allows-manual-retry",
+        "status": "PASS",
+        "evidence": [
+          "ui/26-offline-removal-result.json",
+          "database-offline-removal.json",
+          "ui/27-error-dismissed.json"
+        ]
+      },
+      {
+        "name": "explicit-online-removal-and-cold-reopen",
+        "status": "PASS",
+        "evidence": [
+          "ui/28-retry-dialog.json",
+          "ui/29-confirmed-removal.json",
+          "ui/30-removed-list.json",
+          "ui/31-cold-reopen.json",
+          "database-final-verified.json"
+        ]
+      },
+      {
+        "name": "existing-data-security-and-device-preserved",
+        "status": "PASS",
+        "evidence": [
+          "database-baseline.json",
+          "database-final-verified.json",
+          "security-and-data-preservation.json",
+          "final-state.json",
+          "installed-apk-identity.json"
+        ]
+      }
+    ],
+    "screenshots": [
+      {
+        "file": "docs/verification/b01-service-owner-management-2026-11-04/native/screenshots/14-owned-pending.png",
+        "sha256": "255988656b682a6b41446d7feb1ebf77c74b9e00b5ea097ab260a208e88835f0",
+        "visuallyInspected": true
+      },
+      {
+        "file": "docs/verification/b01-service-owner-management-2026-11-04/native/screenshots/20-offline-list.png",
+        "sha256": "52b0f2b1b9ab4ad91045080805e86edf244c791b42db0efbdbd5bb3b4bda8a67",
+        "visuallyInspected": true
+      },
+      {
+        "file": "docs/verification/b01-service-owner-management-2026-11-04/native/screenshots/26-offline-removal-result.png",
+        "sha256": "eb3bfe27688f396a1b7520b69e57df8796ab36e8152ee9a32f34d0873571139e",
+        "visuallyInspected": true
+      },
+      {
+        "file": "docs/verification/b01-service-owner-management-2026-11-04/native/screenshots/30-removed-list.png",
+        "sha256": "950b7c812df501fef34df52185049b0dd734816579335e45d223f3151c948fa1",
+        "visuallyInspected": true
+      }
+    ],
+    "existingSessionRetained": true,
+    "authenticationInjected": false
+  },
+  "cleanup": {
+    "onlyNewProviderId": "62c8aacc-db13-4745-8e09-291bad0041e9",
+    "appSoftDeleted": true,
+    "expectedUnpublishedHistoryRows": 4,
+    "historyRetained": true,
+    "uploadedMedia": 0,
+    "oldDataDigestsUnchanged": true,
+    "tablesPoliciesAndAclUnchanged": true,
+    "existingAccountsAndAdminPreserved": true,
+    "deviceSettingsUnchanged": true,
+    "networkRestored": true,
+    "noNewAnrObserved": true
+  },
+  "testHarnessNotes": [
+    "Build attempt 01 caught an unsupported navigation import introduced in this change. The import was corrected to expo-router/react-navigation, source metadata was archived, and attempt 02 built successfully. Only attempt 02 was signed and installed.",
+    "The legacy audit helper hard-coded build-01.json. A hash-checked audit adapter selected build-02.json; both build records and the original procedure remain preserved.",
+    "One early form read returned a null Android UI root during navigation. The next fresh observation was used; no cached UI or duplicate create was used.",
+    "The first final aggregate comparison counted the four expected QA history rows as changes. The corrected check verifies their exact identities separately and all original rows, security controls and remaining tables unchanged.",
+    "A historical translation assertion expected the older two-argument request callback, although Android 95 already used three arguments. It now checks the actual AST call and request discriminator; that app file was unchanged in this delivery."
+  ],
+  "procedures": [
+    {
+      "file": "tmp/b01-service-owner97-audit02-20261104.cjs",
+      "sha256": "308977ead84a4ce2a92259d652f2f0a3072947eb53fa025c3ca068505122d612"
+    },
+    {
+      "file": "tmp/b01-service-owner97-native-20261104.cjs",
+      "sha256": "ef39903856c51b7bdf2f209fbf0156352a6c555168bbdfba7d8e6a19fff4eef5"
+    }
+  ],
+  "preserved": {
+    "previousDeliveries": true,
+    "scopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "taskStatuses": 32,
+    "milestoneM1Achieved": false,
+    "oneExistingAdmin": true,
+    "providerMfaUnchanged": true
+  },
+  "limitations": [
+    "Only the documented Android owner-list/removal path was exercised natively. Account switching, duplicate confirmations, cache failure and lost server acknowledgements are source-fixture coverage, not native claims.",
+    "Not whole-app, physical-device, iOS, screen-reader or linguistic final acceptance.",
+    "Approved/paid service customer flows, service editing/renewal and named remaining event/host gaps remain open.",
+    "No new full-repository all-green scan is claimed. Only the relevant checks and their concrete expectations were updated."
+  ],
+  "backendCodeChanged": false,
+  "migrationActivated": false,
+  "productionChanged": false,
+  "published": false,
+  "emailSent": false,
+  "purchase": false
+}

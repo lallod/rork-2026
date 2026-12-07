@@ -1,0 +1,93 @@
+{
+  "format": "kurdlove.c04-emulator-observation.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedAt": "2026-11-19T14:14:58.999Z",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "result": "BLOCKED_CONTROL_CONTINUATION_ERROR_NO_SCREENSHOT_RECEIVED",
+  "changedPrerequisite": {
+    "evidence": "docs/verification/c04-final-entrances-2026-11-19/emulator-resume.json",
+    "summary": "The existing B01Google36 emulator was freshly started with documented flags and unchanged configuration. The owner authorized one supported observation attempt in the already functioning session.",
+    "emulatorBootIsNotAppAcceptance": true
+  },
+  "observation": {
+    "tool": "mcp__node_repl__js",
+    "runtimeReinitialized": false,
+    "freshWindowEnumerationSucceeded": true,
+    "returnedWindowCount": 4,
+    "matchingEmulatorWindowCount": 1,
+    "returnedWindow": {
+      "app": "process:C:\\Users\\Lallo\\Desktop\\codex\\1\\tmp\\c05-android-runtime-20261010\\sdk\\emulator\\qemu\\windows-x86_64\\qemu-system-x86_64.exe",
+      "id": 2295068,
+      "title": "Android Emulator - B01Google36:5570"
+    },
+    "observationRequestsSubmitted": 1,
+    "requestedOperations": [
+      "sky.get_window using the newly returned id and app",
+      "sky.get_window_state with include_screenshot:true, include_text:false"
+    ],
+    "toolResponse": "The enclosing call yielded as running, then failed when awaited.",
+    "error": "tool call failed for node_repl/js; Mcp error: -32602: unknown or expired node_repl continuation",
+    "screenshotsReceived": 0,
+    "appContentObserved": false,
+    "installedVersionObserved": false,
+    "signedInStateObserved": false,
+    "underlyingCaptureOutcome": "UNKNOWN_NO_RESULT_RETURNED",
+    "priorFrameArrivedFailureProvenResolved": false,
+    "interpretation": "The new emulator window is available, but supported visual observation did not return. This is a control-tool failure, not a reproduced application failure. No inference is made that the earlier FrameArrived timeout recurred or was fixed."
+  },
+  "actions": {
+    "reset": false,
+    "retry": false,
+    "emulatorRestart": false,
+    "oldWindowIdUsed": false,
+    "adbUsed": false,
+    "indirectCaptureOrInput": false,
+    "emulatorInput": false,
+    "apkInstalled": false,
+    "login": false,
+    "accountCreated": false,
+    "sessionCopied": false,
+    "appCodeChanged": false,
+    "buildPerformed": false,
+    "ciStarted": false,
+    "commitOrPush": false,
+    "settingsChanged": false,
+    "securityChanged": false,
+    "email": false,
+    "payment": false,
+    "publication": false,
+    "productionChange": false,
+    "dataDeletion": false
+  },
+  "acceptance": {
+    "newAppTests": 0,
+    "newUserJourneysApproved": [],
+    "nativeFinalEntrance": "NOT_TESTED",
+    "android149Installation": "NOT_PERFORMED",
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "preservedEvidence": [
+    "docs/verification/c04-consolidated-package-2026-11-18/native-entrance-prerequisite.json",
+    "docs/verification/c04-final-entrances-2026-11-19/fresh-session-prerequisite.json",
+    "docs/verification/c04-final-entrances-2026-11-19/emulator-resume.json",
+    "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+    "docs/verification/c04-final-entrances-2026-11-19/completion.json",
+    "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+  ],
+  "stopRule": {
+    "stoppedAfterAuthorizedSingleAttempt": true,
+    "previousFailuresNotReset": true,
+    "furtherSameAttemptsAllowed": false,
+    "resumeRequires": "Relevant changed evidence that the supported control path is working. Another unchanged chat or next message alone does not reopen the attempt.",
+    "scope": "Only existing uncovered C04 criteria; hosted binding and external platform gates remain unchanged."
+  },
+  "governance": {
+    "onlyCurrentC04RemainderChanged": true,
+    "taskIdsAndStatusesUnchanged": true,
+    "deliveredEvidencePreserved": true,
+    "lockedScopeAndPlanLockUnchanged": true
+  }
+}

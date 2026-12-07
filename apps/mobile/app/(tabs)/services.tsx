@@ -15,6 +15,7 @@ import { serviceCategories } from "@/constants/mock-data";
 import { useSavedItems } from "@/hooks/use-saved-items";
 import { useServices } from "@/hooks/use-services";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { getServiceStatusBadges } from "@/lib/status-badges";
 import { handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
@@ -32,7 +33,7 @@ export default function ServicesScreen() {
   const localCount = data?.filter((item) => item.city === city).length ?? 0;
   const savedServiceIds = visibleSavedItems?.filter((item) => item.entityType === "service").map((item) => item.entityId) ?? [];
   const savedServices = savedServiceIds.length;
-  const draftedServiceIds = draftedServices.map((item) => item.id);
+  const draftedServiceIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedServices.map((item) => item.id) : [];
   const categoryFilters = useMemo(
     () => [
       { id: "all", label: "All", icon: "sparkles-outline", tint: "#F7ECFF", iconColor: palette.coral },

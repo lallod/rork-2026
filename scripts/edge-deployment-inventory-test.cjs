@@ -1,0 +1,16 @@
+const assert = require('node:assert/strict');
+const { assessInventory } = require('./lib/edge-deployment-inventory.cjs');
+const local = ['alpha', 'beta'];
+assert.equal(assessInventory(local, [{ slug: 'alpha', status: 'ACTIVE' }, { slug: 'beta', status: 'ACTIVE' }]).ok, true);
+const missing = assessInventory(local, [{ slug: 'alpha', status: 'ACTIVE' }]);
+assert.equal(missing.ok, false);
+assert.equal(missing.deployedCount, 1);
+assert.equal(missing.missing[0].status, 'MISSING');
+assert.equal(assessInventory(local, [{ slug: 'alpha', status: 'ACTIVE' }, { slug: 'beta', status: 'FAILED' }]).ok, false);
+assert.equal(assessInventory(local, []).deployedCount, 0);
+assert.throws(() => assessInventory(local, {}), /array/);
+assert.throws(() => assessInventory([], []), /non-empty/);
+assert.throws(() => assessInventory(['alpha', 'alpha'], []), /unique/);
+assert.throws(() => assessInventory(local, [{ slug: 'alpha', status: 500 }]), /Invalid/);
+assert.throws(() => assessInventory(local, [{ slug: 'alpha', status: 'ACTIVE' }, { slug: 'alpha', status: 'ACTIVE' }]), /duplicate/);
+console.log('Edge inventory tests passed: only explicit ACTIVE entries count; missing, failed, malformed and duplicate entries cannot pass.');

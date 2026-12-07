@@ -1,0 +1,126 @@
+{
+  "format": "kurdlove.c01-staging-readonly-probe.v1",
+  "recordedAt": "2026-11-17T01:40:27Z",
+  "taskIds": [
+    "C01",
+    "H02"
+  ],
+  "result": "SCOPED_STAGING_FUNCTION_READ_AND_PROJECT_METADATA_DENIAL_PASSED",
+  "evidenceReused": [
+    "docs/verification/c01-staging-readonly-preflight-2026-11-17/completion.json",
+    "docs/verification/c01-supabase-consumer-scope-2026-11-17/completion.json",
+    "docs/verification/c01-supabase-permission-map-2026-10-17.json"
+  ],
+  "authorization": {
+    "userReply": "fortsett planen",
+    "context": "Continuation following the specific question authorizing one separate 24-hour staging-only Edge Functions Read credential, secure named Windows storage and two GET-only allow/deny checks. This was not inferred from form-read approval alone.",
+    "disclosedScopeCaveat": "Edge Functions Read may also read function source; this is not a list-only or function-slug-specific permission. No function code was requested.",
+    "oldCredentialReplacementApprovedByThisTest": false
+  },
+  "providerReview": {
+    "name": "C01 staging functions read 2026-11-17",
+    "organizationLabel": "KurdLove Production",
+    "resourceMode": "Project",
+    "projectName": "kurdlove-staging",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "projectRefObservedOnReview": true,
+    "projectCount": 1,
+    "capabilityCount": 1,
+    "capability": "Edge Functions",
+    "access": "Read",
+    "expirySelected": "24 hours",
+    "expiryDateObservedOnTokenList": "18 Nov 2026",
+    "exactExpiryTimestampObserved": false,
+    "otherCapabilitiesGranted": false,
+    "edgeFunctionSecrets": "None",
+    "created": true,
+    "legacyCredentialsChanged": false
+  },
+  "protectedTransfer": {
+    "helper": "docs/verification/c01-staging-readonly-probe-2026-11-17/probe.cjs",
+    "executedHelperSha256": "08b8ca34c9bc8f82a3f8b84e0d4ef07accba44854de4c4a42189bc0932cf8d8f",
+    "archivedHelperSha256": "d3b9fb7590709b7976cdabb941cc20ffe6a267576907c10328d1bdc7afc6d9c4",
+    "archiveDifference": "One introductory comment and file location only; no behavior change.",
+    "syntheticAssertionsPassed": 17,
+    "actualWindowsPreflight": {
+      "stored": true,
+      "readbackMatched": true,
+      "syntheticEntryRemoved": true
+    },
+    "earlierPreflightCorrections": [
+      "The forged Host negative test used raw Node HTTP after fetch did not transmit the intended test Host.",
+      "Referrer-Policy changed from no-referrer to same-origin after the real browser form used opaque Origin and was rejected. Exact same-origin validation remains required; null Origin remains denied."
+    ],
+    "service": "kurdlove-c01-staging-read-test",
+    "account": "jajzwkfwuoxkvisvznet",
+    "destination": "Windows Credential Manager",
+    "destinationAbsentBeforeWrite": true,
+    "realCredentialStored": true,
+    "realCredentialReadbackMatched": true,
+    "transferRoute": "Random single-use loopback form; exact Host/Origin/route, bounded form body, no external assets, no-store.",
+    "copyButtonOutcome": "Browser clipboard was empty; no credential was obtained from that read.",
+    "successfulTransfer": "Read the existing visible generated token input through the documented DOM API, kept the value in tool memory and entered it in the local password input. No raw credential was emitted.",
+    "clipboardCleanup": "Cleared only if clipboard content equalled the newly generated credential.",
+    "credentialDisplayedInChatOrWrittenToFiles": false,
+    "localIntakeStopped": true,
+    "localIntakeExitCode": 0,
+    "temporaryTabsClosed": true,
+    "browserMemoryReferencesCleared": true,
+    "secureMemoryErasureClaimed": false,
+    "credentialEntryRetained": true,
+    "providerTokenRevoked": false,
+    "retentionBoundary": "The named local entry remains. Provider access was configured to expire after 24 hours; expiry/revocation is not yet observed. Do not reuse after this test without a concrete authorized need.",
+    "screenshot": "The local success page was visually captured without a credential. No screenshot file is claimed as persisted evidence."
+  },
+  "liveProbe": {
+    "commandAtExecution": "node tmp/c01-staging-read-probe-20261117.cjs --probe",
+    "credentialSource": "Only the named test entry; no default CLI credential or fallback.",
+    "requests": [
+      {
+        "method": "GET",
+        "url": "https://api.supabase.com/v1/projects/jajzwkfwuoxkvisvznet/functions",
+        "expectedStatus": 200,
+        "observedStatus": 200,
+        "passed": true,
+        "functionCount": 25
+      },
+      {
+        "method": "GET",
+        "url": "https://api.supabase.com/v1/projects/jajzwkfwuoxkvisvznet",
+        "expectedStatus": 403,
+        "observedStatus": 403,
+        "passed": true
+      }
+    ],
+    "exitCode": 0,
+    "passed": true,
+    "writes": 0,
+    "productionRequests": 0,
+    "functionBodiesRead": 0,
+    "rawResponsesLogged": false,
+    "cliExecutionTested": false,
+    "deploymentParityTested": false,
+    "deniedOtherProjectScopeTested": false,
+    "writeDenialTested": false
+  },
+  "acceptance": {
+    "closed": "One concrete staging-only provider permission boundary: successful function-list read and denied project-admin metadata read using a separate time-limited credential with protected local custody.",
+    "userJourneysApproved": [],
+    "package2Complete": false,
+    "milestoneAchieved": false,
+    "remaining": "Legacy credential consumer/custody/retirement proof is separate. Missing operational owners and provider lifetimes/scopes, C02 hosting and H04 sender/mailing constraints remain as listed in PLAN.md.",
+    "noRepeat": "Do not repeat the completed form inspection, synthetic transfer or the two live requests without a relevant change or reproduced defect."
+  },
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendDataOrSchemaChanged": false,
+    "appOrAdminAccountsChanged": false,
+    "mfaChanged": false,
+    "oldTokensChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "productionChanged": false,
+    "publication": false,
+    "completedAppTestsRepeated": false
+  }
+}

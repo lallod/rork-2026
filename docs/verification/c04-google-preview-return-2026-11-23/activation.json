@@ -1,0 +1,58 @@
+{
+  "format": "kurdlove.c04-google-preview-return-activation.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:25:27.634Z",
+  "result": "EXACT_AUTHORIZED_REDIRECT_ADDED_AND_OBSERVED",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "projectName": "kurdlove-staging",
+  "method": "Clicked the prepared Save URLs control once in the ordinary authenticated Supabase dashboard; read the resulting full URL Configuration accessibility tree.",
+  "authorization": "docs/verification/c04-google-preview-return-2026-11-23/authorization.json",
+  "siteUrlBefore": "https://kurdlove-beta.pages.dev",
+  "siteUrlAfter": "https://kurdlove-beta.pages.dev",
+  "redirectUrlsBefore": [
+    "kurdlove://auth",
+    "kurdlove://auth?mode=recovery",
+    "exp://localhost:8081",
+    "http://localhost:8091/auth",
+    "http://localhost:8091/auth?mode=recovery",
+    "http://127.0.0.1:8091/auth",
+    "http://127.0.0.1:8091/auth?mode=recovery",
+    "http://localhost:3000/admin",
+    "http://127.0.0.1:3000/admin",
+    "https://kurdlove-beta.pages.dev/auth",
+    "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+    "https://kurdlove-admin-staging.pages.dev/admin?mode=recovery&context=admin"
+  ],
+  "redirectUrlsAfter": [
+    "kurdlove://auth",
+    "kurdlove://auth?mode=recovery",
+    "exp://localhost:8081",
+    "http://localhost:8091/auth",
+    "http://localhost:8091/auth?mode=recovery",
+    "http://127.0.0.1:8091/auth",
+    "http://127.0.0.1:8091/auth?mode=recovery",
+    "http://localhost:3000/admin",
+    "http://127.0.0.1:3000/admin",
+    "https://kurdlove-beta.pages.dev/auth",
+    "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+    "https://kurdlove-admin-staging.pages.dev/admin?mode=recovery&context=admin",
+    "https://8710d567.kurdlove-beta.pages.dev/auth?provider=google&mode=login&oauth_attempt=*"
+  ],
+  "observedCountBefore": 12,
+  "observedCountAfter": 13,
+  "successToast": "Successfully added 1 URL",
+  "added": [
+    "https://8710d567.kurdlove-beta.pages.dev/auth?provider=google&mode=login&oauth_attempt=*"
+  ],
+  "removed": [],
+  "existingTwelvePreserved": true,
+  "siteUrlPreserved": true,
+  "previewHostnameOnly": true,
+  "wildcardHostname": false,
+  "providerMfaTouched": false,
+  "adminLanguageGateTouched": false,
+  "providerSecretTouched": false,
+  "screenshot": "docs/verification/c04-google-preview-return-2026-11-23/redirect-configuration-saved.jpg"
+}

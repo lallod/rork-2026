@@ -8,11 +8,14 @@ export interface Profile {
   name: string;
   city: string;
   country: string;
+  latitude?: number;
+  longitude?: number;
   origin: string;
   gender?: "male" | "female" | "non-binary";
   languages: Locale[];
   bio: string;
   age?: number;
+  birthDate?: string;
   aboutMe?: string;
   hometown?: string;
   interests: string[];
@@ -23,7 +26,7 @@ export interface Profile {
   education?: string | null;
   verified?: boolean;
   profileVisibility?: "everyone" | "premium" | "none";
-  accountStatus?: "active" | "suspended";
+  accountStatus?: "active" | "incomplete" | "suspended";
 }
 
 export interface FeedPost {

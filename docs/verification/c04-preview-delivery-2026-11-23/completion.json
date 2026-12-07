@@ -1,0 +1,208 @@
+{
+  "format": "kurdlove.c04-hosted-preview-completion.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:08:59.125Z",
+  "result": "HOSTED_PREVIEW_BOUND_AND_SIGNED_OUT_ENTRANCES_PASSED_C04_REMAINS_OPEN",
+  "baseCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "deliveryIdentity": "8072c9e plus the explicitly recorded favicon Content-Type delivery correction; not a claim that the final 51-file package is byte-identical to the original.",
+  "authorization": "docs/verification/c04-preview-delivery-2026-11-23/authorization.json",
+  "provider": {
+    "name": "Cloudflare Pages",
+    "accountId": "2366ab70fd9511d448eebb775fd7997d",
+    "project": "kurdlove-beta",
+    "environment": "preview",
+    "branch": "c04-8072c9e",
+    "alias": "https://c04-8072c9e.kurdlove-beta.pages.dev",
+    "finalUrl": "https://8710d567.kurdlove-beta.pages.dev",
+    "deploymentId": "8710d567-ca7a-4c49-ab94-768deb22f563",
+    "previewPublic": true,
+    "productionBranch": "main",
+    "productionDeploymentBefore": "008ed04e-a951-4d3c-a061-1a3e16fca7f3",
+    "productionDeploymentAfter": "008ed04e-a951-4d3c-a061-1a3e16fca7f3"
+  },
+  "attempts": [
+    {
+      "method": "ZIP",
+      "deploymentId": "6c1f9d81-ea0c-4203-a89a-a9b9c8b8ac37",
+      "result": "PUBLIC_BYTES_MATCHED_BUT_FAVICON_CONTENT_TYPE_MISSING",
+      "requests": 48,
+      "additionalTargetedRequests": 5
+    },
+    {
+      "method": "Directory, same byte-identical package",
+      "deploymentId": "2ec55513-3e20-4498-b81f-401f3c906591",
+      "result": "FAVICON_CONTENT_TYPE_STILL_MISSING",
+      "requests": 1,
+      "stoppedBeforeRepeatingOther51Checks": true
+    },
+    {
+      "method": "Directory with a path-specific header correction",
+      "deploymentId": "8710d567-ca7a-4c49-ab94-768deb22f563",
+      "result": "HOSTED_STATIC_BINDING_MATCH",
+      "requests": 52
+    }
+  ],
+  "reproducedDefect": {
+    "taskId": "C04",
+    "path": "/favicon.ico",
+    "bodyCorrect": true,
+    "missingResponseHeader": "Content-Type",
+    "affectedEvidence": [
+      "docs/verification/c04-preview-delivery-2026-11-23/hosted-check.json",
+      "docs/verification/c04-preview-delivery-2026-11-23/folder-hosted-check.json"
+    ],
+    "fix": "Added /favicon.ico -> Content-Type: image/x-icon in the canonical public/_headers and a separate copy of the built delivery package.",
+    "sourceFile": "rork-2026-main/expo/public/_headers",
+    "sourceSha256": "b287af4ef7eb721eb23081386c26d3d54a56a1d9fea456ace608f07a32b596f8",
+    "basePackagePreserved": true,
+    "onlyChangedPackagedFile": "_headers",
+    "unchangedPackagedFiles": 50,
+    "unchangedServedFiles": 49,
+    "allExistingSecurityHeadersPreserved": true,
+    "fixValidatedBy": "docs/verification/c04-preview-delivery-2026-11-23/corrected-hosted-check.json",
+    "remaining": false
+  },
+  "acceptance": {
+    "staticRequestsPassed": 52,
+    "staticRequestsRequired": 52,
+    "staticCredentialFreeGetRequestsThisStep": 106,
+    "servedFilesByteMatched": 49,
+    "entryShells": 4,
+    "hostedBrowserEntrances": [
+      "root -> welcome",
+      "normal Sign in -> /auth?mode=login",
+      "signed-out /profile -> welcome"
+    ],
+    "viewport": {
+      "width": 1280,
+      "height": 720
+    },
+    "loadedPublicImages": 5,
+    "horizontalOverflow": false,
+    "consoleErrors": 0,
+    "realMemberLogin": false,
+    "oauthReturn": false,
+    "native": false,
+    "mobileViewport": false,
+    "sourceCiRepeated": false,
+    "appRuntimeRebuilt": false
+  },
+  "retainedEvidence": [
+    "docs/verification/c04-preview-prerequisites-2026-11-23/prerequisites.json",
+    "docs/verification/c04-hosted-preparation-2026-11-23/completion.json",
+    "docs/verification/c04-rounds-reconciliation-2026-11-23/completion.json",
+    "docs/verification/c04-final-entrances-2026-11-19/android-completion.json"
+  ],
+  "closedBoundaries": [
+    "Normal Cloudflare access for this preview",
+    "A concrete separately authorized hosted preview of the named base candidate, with one declared MIME-only correction",
+    "49 exact publicly served resources, four entry shells, MIME and four preserved response headers",
+    "Three named signed-out desktop web entrances"
+  ],
+  "remainingBoundaries": [
+    "Only uncovered real logged-in, staging/native/provider returns and required live hook/environment/backend/language/configuration identity",
+    "Parked native observation dependency and Android149 install/user flows",
+    "Existing rights/language-host/iOS/signing/physical-device gates"
+  ],
+  "boundaries": {
+    "productionChanged": false,
+    "projectCreated": false,
+    "providerSecurityChanged": false,
+    "providerMfaChanged": false,
+    "credentialsCreatedOrCopied": false,
+    "memberOrAdminChanged": false,
+    "newEmail": false,
+    "payment": false,
+    "gitPush": false,
+    "ciStarted": false,
+    "appRuntimeChanged": false,
+    "androidInstalled": false,
+    "nativeInput": false,
+    "paintRequested": false,
+    "automaticDeletion": false,
+    "sourceOnlyDeliveryHeaderChanged": true
+  },
+  "status": {
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/authorization.json",
+      "bytes": 2499,
+      "sha256": "e6914075273a67fa2000cc3546b089135d4d41898a51887ddf6c64e74100b0e2"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/hosted-check.json",
+      "bytes": 26122,
+      "sha256": "72d1ee368146fb2c09ce39772a7625eca9a6eebf4dd24eb5aad96f8c37490b0c"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/targeted-diagnostic.json",
+      "bytes": 3978,
+      "sha256": "9080937990569a61efbe9ad3d9edc39c0b1eee5c1e186e674596ed250a383d76"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/folder-hosted-check.json",
+      "bytes": 1202,
+      "sha256": "b6cfeaa154a505ff35e64ac1ee9b7b5f69927837375ae2a303ab2bc1649da837"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/mime-correction.json",
+      "bytes": 15110,
+      "sha256": "4665c534c935c7be305e4033a7c3de9e3f6eb3a812b77f6ff2973af00acd6488"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/corrected-hosted-check.json",
+      "bytes": 28338,
+      "sha256": "1b78151ebb57d2431d3e1d5675a3ae6a818b4731d1f76c6ef498b873489a30ee"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/hosted-browser.json",
+      "bytes": 3700,
+      "sha256": "12221120185d64721d5edc2f546fcf1213eeaeb4f6cfcfc68e6f1a29ef38e18c"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/cloudflare-success.jpg",
+      "bytes": 24331,
+      "sha256": "83305233d12f1d19d0cad8f19113da96c646c985ee74cc62e13c2a65b5a9f790"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/cloudflare-folder-success.jpg",
+      "bytes": 24331,
+      "sha256": "83305233d12f1d19d0cad8f19113da96c646c985ee74cc62e13c2a65b5a9f790"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/cloudflare-deployments.jpg",
+      "bytes": 28833,
+      "sha256": "ef4fd930e6a44d7f4369be6b73a33d103ca6745a9b850632e4c27196e2116d75"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/cloudflare-corrected-success.jpg",
+      "bytes": 24331,
+      "sha256": "83305233d12f1d19d0cad8f19113da96c646c985ee74cc62e13c2a65b5a9f790"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/cloudflare-corrected-deployments.jpg",
+      "bytes": 29228,
+      "sha256": "32ad7bcdbe4e32b976419122ecdd15a4fe044e7456de2a7c43f468db063a54da"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/hosted-welcome.jpg",
+      "bytes": 63786,
+      "sha256": "5bae8e6421482418c0ab885a262692d3d262d651ddc430aaad699c37fced73a0"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/hosted-login.jpg",
+      "bytes": 34126,
+      "sha256": "c47655717f364040967feabaa2e39f8f751323e4b00b372427e7c46ebd59de39"
+    },
+    {
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/hosted-final-welcome.jpg",
+      "bytes": 63786,
+      "sha256": "5bae8e6421482418c0ab885a262692d3d262d651ddc430aaad699c37fced73a0"
+    }
+  ]
+}

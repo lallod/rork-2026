@@ -1,0 +1,50 @@
+{
+  "format": "kurdlove.c01-supabase-consumer-scope.v1",
+  "recordedOn": "2026-11-17",
+  "taskIds": [
+    "C01",
+    "H02"
+  ],
+  "result": "OWNER_USAGE_SCOPE_CONFIRMED",
+  "basis": {
+    "question": "Whether cli_Lallo@Lallo_1785771885 and cli_Lallo@Lallo_1782512862 are used only for KurdLove on this PC or also by other machines, jobs or projects.",
+    "answer": "Bare KurdLove på denne PC-en",
+    "source": "Explicit owner reply in this conversation on 2026-11-17. No credentials requested or received."
+  },
+  "credentials": [
+    {
+      "metadataName": "cli_Lallo@Lallo_1785771885",
+      "ownerReportedUse": "KurdLove on this PC only"
+    },
+    {
+      "metadataName": "cli_Lallo@Lallo_1782512862",
+      "ownerReportedUse": "KurdLove on this PC only"
+    }
+  ],
+  "conclusions": {
+    "externalUsageQuestionResolvedByOwner": true,
+    "activeRestRemoved": "Unanswered question about use outside KurdLove/on other machines.",
+    "notInferred": [
+      "Current token validity",
+      "Exact consuming command/job and current credential store",
+      "Effective least privilege or expiry",
+      "Safe retirement of either token",
+      "Global independently verified absence of every other copy"
+    ],
+    "remaining": "Bind any required replacement to the specific staging operation/project, required permissions, expiry and secure storage; prove the intended operation and out-of-scope rejection before retiring a credential that may still be used.",
+    "repeatPolicy": "Do not ask the same usage-scope question or repeat the completed local/GitHub inventory without concrete changed evidence.",
+    "taskStatusOrScopeChanged": false
+  },
+  "changesPerformed": {
+    "credentialRead": false,
+    "credentialCreation": false,
+    "rotation": false,
+    "revocation": false,
+    "providerSettings": false,
+    "mfa": false,
+    "appOrBackend": false,
+    "emails": false,
+    "purchases": false,
+    "documentationOnly": true
+  }
+}

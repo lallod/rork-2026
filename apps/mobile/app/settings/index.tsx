@@ -9,7 +9,7 @@ import { useSettingsDemoControls } from "@/hooks/useSettingsDemoControls";
 import { useNotifications } from "@/hooks/use-notifications";
 import { useSavedItems } from "@/hooks/use-saved-items";
 import { getBlockedMemberCount } from "@/lib/blocked-content";
-import { ALLOW_DEMO_TOOLS } from "@/lib/demo-access";
+import { ALLOW_DEMO_TOOLS, ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { useAppStore } from "@/store/app-store";
 import { useTheme } from "@/hooks/use-theme";
 import { useAuthStore } from "@/store/auth-store";
@@ -85,21 +85,37 @@ export default function SettingsScreen() {
   const visibleNotificationsCount = visibleNotifications?.length ?? 0;
   const visibleSavedItemsCount = visibleSavedItems?.length ?? 0;
 
-  const localCounts = {
-    posts: draftedPostsCount,
-    comments: draftedCommentsCount,
-    questions: draftedQuestionsCount,
-    answers: draftedAnswersCount,
-    events: draftedEventsCount,
-    services: draftedServicesCount,
-    saves: savedEntriesCount,
-    notifications: localNotificationsCount,
-    likes: likedPostCount,
-    follows: followedCount,
-    connects: connectedCount,
-    reports: reportsCount,
-    searches: recentSearches
-  };
+  const localCounts = ALLOW_LOCAL_DATA_FALLBACK
+    ? {
+        posts: draftedPostsCount,
+        comments: draftedCommentsCount,
+        questions: draftedQuestionsCount,
+        answers: draftedAnswersCount,
+        events: draftedEventsCount,
+        services: draftedServicesCount,
+        saves: savedEntriesCount,
+        notifications: localNotificationsCount,
+        likes: likedPostCount,
+        follows: followedCount,
+        connects: connectedCount,
+        reports: reportsCount,
+        searches: recentSearches
+      }
+    : {
+        posts: 0,
+        comments: 0,
+        questions: 0,
+        answers: 0,
+        events: 0,
+        services: 0,
+        saves: 0,
+        notifications: 0,
+        likes: 0,
+        follows: 0,
+        connects: 0,
+        reports: 0,
+        searches: 0
+      };
   const visibleCounts = {
     alerts: visibleNotificationsCount,
     saves: visibleSavedItemsCount

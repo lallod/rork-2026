@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "at": "2026-10-20T02:08:08.268Z",
+  "status": "PASS_SCOPED_STAGING_CONFLICT_FIX_AND_QA_CLEANUP",
+  "approval": "Owner fortsett/neste on 2026-10-20 after the specific two-code staging installation, same pending request retry and QA report restoration question.",
+  "installation": {
+    "source": "supabase/candidates/c03-conflict-sqlstate/fix.sql",
+    "candidateSha256": "a44cc92bd31ded7d22b1f890a3e0eec2ae191ece743a6c2458a1e1eb840d4a68",
+    "installedSha256": "31798540300f174834d0165b59e36f2e9cdeaecb75369f108848738a32218aa5",
+    "changed": "Only two SQLSTATE values: 40001 to PT409.",
+    "policiesOwnerAclDefinerSearchPathUnchanged": true,
+    "unchangedRawTableFingerprints": 111
+  },
+  "hostedConflict": {
+    "requestId": "db89cdd0-8f46-4b9a-9cd0-2bba121aef1a",
+    "ui": "The item changed after review. Nothing was changed by this request. Refresh, then review and confirm again.",
+    "pendingRemovedByAuthoritativeResponse": true,
+    "newAudit": 0,
+    "newStatusEvents": 0,
+    "newReceipts": 0,
+    "loopingExecuteRequests": 0,
+    "manualPendingDeletion": false
+  },
+  "cleanup": {
+    "reportStatus": "rejected",
+    "postVisibility": "private",
+    "postStatus": "hidden",
+    "postSoftDeleted": true,
+    "newAudit": 1,
+    "newStatusEvents": 1,
+    "newReceipts": 1,
+    "audit": 31,
+    "receipts": 14,
+    "adminAccounts": 1,
+    "distinctNormallyAuthenticatedSessions": 2,
+    "otherRawTableFingerprintsPreserved": 106,
+    "authUsers": "Only existing admin last_sign_in_at/updated_at may change through normal browser refresh; stable fingerprint of every other field is identical.",
+    "bothBrowserViews": "QA report rejected; no pending action; owner session preserved."
+  },
+  "evidence": [
+    "installation-start.json",
+    "installation.json",
+    "after-fixed-conflict.json",
+    "after-restored.json",
+    "conflict-rejected-after-fix.png",
+    "qa-restored-after-fix.png"
+  ],
+  "remaining": [
+    "Actual expired/revoked-role Auth acceptance.",
+    "Committed operation with genuinely lost client response and same-ID retry without duplicate mutation."
+  ],
+  "limits": [
+    "Completes only the reproduced hosted conflict and cleanup portion of C03, not all C03 acceptance.",
+    "No production, frontend publication, role, MFA, other profile or account changes.",
+    "Earlier first-attempt failure and rolled-back rehearsal remain preserved.",
+    "The same-ID request tested here had not committed; this does not close the separate lost-response-after-commit requirement."
+  ]
+}

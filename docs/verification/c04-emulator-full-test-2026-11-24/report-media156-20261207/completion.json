@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-07T00:57:36.321Z",
+  "status": "PASS_SCOPED_N141",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "caseId": "N141",
+  "group": "S19",
+  "candidate": 156,
+  "scope": "One ordinary native report image reaches the sole administrator and is visibly rendered by the existing hosted private preview. Earlier native upload/recovery/format and completed C03 evidence are preserved, not restarted.",
+  "reportId": "98a9b46d-d2ae-4be0-b658-dacecef6ed17",
+  "assetId": "e2bc1240-5a6f-4bf1-840f-cb48e025a127",
+  "targetId": "fa90f1e7-916f-4ccd-a95a-f58310f567b0",
+  "checks": [
+    {
+      "name": "One native report, one owned private attachment and receipt",
+      "result": "PASS",
+      "evidence": [
+        "native-ready.png",
+        "native-receipt.png",
+        "native-receipt.xml",
+        "submitted.json"
+      ]
+    },
+    {
+      "name": "Actual sole-admin preview of exact linked PRIVATE TEST A image; 900x1100 loaded",
+      "result": "PASS",
+      "evidence": [
+        "admin-report.txt",
+        "admin-image-loaded.json",
+        "admin-image-visible.jpg"
+      ]
+    },
+    {
+      "name": "Both unsigned unauthenticated image routes deny bytes",
+      "result": "PASS",
+      "evidence": [
+        "anonymous-access.json"
+      ]
+    },
+    {
+      "name": "Marked test report rejected once with one audit; original target unchanged by status-only action",
+      "result": "PASS",
+      "evidence": [
+        "admin-confirmation.txt",
+        "admin-resolved.txt",
+        "resolved.json"
+      ]
+    },
+    {
+      "name": "Admin signed out; native A returned to Feed",
+      "result": "PASS",
+      "evidence": [
+        "admin-signed-out.txt",
+        "native-final.png",
+        "native-final.xml"
+      ]
+    }
+  ],
+  "disposition": {
+    "reportsRetained": 1,
+    "auditActionsRetained": 1,
+    "neutralPrivateImagesRetained": 1,
+    "neutralImageBytes": 43503,
+    "reason": "Clearly marked rejected test history with its supporting neutral image; no pending complaint or target enforcement. Existing gallery original remains; zero new gallery copies created.",
+    "workerActivated": false,
+    "physicalDeletionClaimed": false
+  },
+  "preservation": {
+    "productCodeChanged": false,
+    "androidRebuilt": false,
+    "adminRedeployed": false,
+    "currentAdminSourceMatchesN140": true,
+    "scopeLockUnchanged": true,
+    "oneExistingAdmin": true,
+    "providerAndC02MfaUnchanged": true,
+    "N118Reopened": false,
+    "C03Reopened": false
+  },
+  "boundaries": [
+    "Only EN/light native156 and existing hosted admin preview; no whole S19 variant/fulltest/M1/publication acceptance.",
+    "Preview renders in a cropped fixed card; zoom/full-size inspection not accepted.",
+    "Unsigned anonymous denial does not establish copied signed-URL expiry, cross-member access, revocation or account-switch acceptance.",
+    "No ordinary-member target enforcement, two-native-client proof, physical Android or iOS acceptance."
+  ],
+  "harnessNotes": [
+    "Initial PowerShell pipe denied before ADB input; removed pipeline and reobserved before first tap. No duplicate input.",
+    "Picker transition returned null root; initial picker.xml is stale and excluded from acceptance. Unique dump names added; picker-ready.xml plus screenshot are authoritative.",
+    "Read-only administrator preflight first used incorrect enum spelling and then counted only admin; corrected to admin/super_admin. No DB write.",
+    "Single native Submit briefly displayed durable unconfirmed/busy state, then receipt without retry."
+  ],
+  "accounting": {
+    "startedAt": "2026-12-07T00:47:00Z",
+    "endedAt": "2026-12-07T00:57:36.321Z",
+    "activeMinutes": 12,
+    "totalBefore": 291,
+    "totalAfter": 303,
+    "n118MinutesUnchanged": 233,
+    "method": "Conservative rounded active allocation including initial plan/evidence reconciliation and final governance; no inactive overnight time."
+  },
+  "planCheck": "PASS"
+}

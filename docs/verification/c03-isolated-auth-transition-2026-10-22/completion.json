@@ -1,0 +1,63 @@
+{
+  "taskId": "C03",
+  "at": "2026-10-22T04:38:54.897Z",
+  "status": "ISOLATED_REAL_AUTH_ROLE_ACCEPTANCE_VERIFIED",
+  "evidence": "docs/verification/c03-isolated-auth-transition-2026-10-22/36fe2a71-987b-4296-9bf9-7d592054c1d4.json",
+  "evidenceSha256": "85830687367b9f6f2329004d49fc09a55b60394cf3d56777b94ab5d83d92bd02",
+  "acceptance": {
+    "actualAuthHttpChecks": 51,
+    "exactPreviouslyDeployedEdgeSources": 10,
+    "exactPreviouslyInstalledSqlBodies": 13,
+    "validatorNegativeCases": 12,
+    "ordinaryJwtRemainedValid": true,
+    "revokedRoleDeniedForSevenOperationPaths": true,
+    "auditAndReceiptsUnchangedByDeniedRequests": true,
+    "hostedAccountsTouched": 0,
+    "productCodeChanges": 0
+  },
+  "previousAttempts": [
+    {
+      "file": "docs/verification/c03-isolated-auth-transition-2026-10-22/a14a1c53-187e-412e-8662-ca81c4e31674.json",
+      "sha256": "2a72d5f2baf1f00d9e466cb39a20a5d15b44b0dfebaba08b9810f1b8441e8a16",
+      "accepted": false,
+      "explanation": "Offline bundler alias rejected before any service or test started; corrected to a resolver plugin."
+    },
+    {
+      "file": "docs/verification/c03-isolated-auth-transition-2026-10-22/4c17231a-a316-44e8-af2e-0defc4739438.json",
+      "sha256": "0ebc1991761ebd3740eaa4990ae3aa8caff67859c17cbc6a05e723a2b3255ed1",
+      "accepted": false,
+      "explanation": "Auth readiness failed; isolated Auth database role search path corrected. Both containers removed."
+    },
+    {
+      "file": "docs/verification/c03-isolated-auth-transition-2026-10-22/0959dbaa-7b47-4d89-b1c6-c2d11535b6ce.json",
+      "sha256": "cbfd717319d5397a6c7e897d00831a0c1bc1b608fb9c2a861f7db9ed976e0fcf",
+      "accepted": false,
+      "explanation": "Main worker could not load the external fixture JSON from its virtual filesystem. Observed error was NotFound at readTextFile; test service stopped, all four containers removed. Corrected to a static JSON import."
+    }
+  ],
+  "testSources": [
+    {
+      "file": "scripts/c03-isolated-auth-transition.cjs",
+      "sha256": "adecff90e0c8b1d575598b2864349f43cc1b3b08192612e4a7688ec7c8cac934"
+    },
+    {
+      "file": "scripts/fixtures/c03-auth-transition-main.mjs",
+      "sha256": "ddd6d2ae75e46daa45858092f6d118d3f70179e244249c5832e18d4ef19db2f6"
+    },
+    {
+      "file": "scripts/c03-isolated-auth-transition-review.cjs",
+      "sha256": "4c131d9bc91c496d867535a417ce59131fc5512a8963ce55dc515ce55c0b746a"
+    }
+  ],
+  "boundary": "Satisfies the existing C03 isolated Auth/fixture resumption path. No hosted role transition is claimed; the sole staging admin and provider MFA were not accessed or altered.",
+  "preservedEvidence": [
+    "docs/verification/c03-data-edit-activation-2026-10-22/completion.json",
+    "docs/verification/c03-role-boundary-2026-10-20/reconciliation.json"
+  ],
+  "remaining": "C02 Excel/hosted language chain and the other named M1/native/manual gates remain separate. No full-app or mobile readiness claim.",
+  "milestoneAchieved": false,
+  "sources": [
+    "https://raw.githubusercontent.com/supabase/supabase/master/docker/docker-compose.yml",
+    "https://raw.githubusercontent.com/supabase/auth/master/README.md"
+  ]
+}

@@ -1,0 +1,2251 @@
+[
+  {
+    "id": "04-feed",
+    "label": "Feed",
+    "url": "http://127.0.0.1:8492/",
+    "capturedAtUtc": "2026-10-24T23:25:45.660Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 580,
+      "scrollHeight": 1027,
+      "scrollTop": 447.3333435058594,
+      "width": 430,
+      "x": 425,
+      "y": 66
+    },
+    "panels": [
+      {
+        "file": "04-feed-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "04-feed-part-1.jpg",
+        "scrollTop": 432
+      },
+      {
+        "file": "04-feed-part-2.jpg",
+        "scrollTop": 447.3333435058594
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "04-feed",
+    "label": "Feed",
+    "url": "http://127.0.0.1:8492/",
+    "capturedAtUtc": "2026-10-24T23:27:03.561Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 704,
+      "scrollHeight": 1027,
+      "scrollTop": 323.3333435058594,
+      "width": 390,
+      "x": 0,
+      "y": 66
+    },
+    "panels": [
+      {
+        "file": "04-feed-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "04-feed-part-1.jpg",
+        "scrollTop": 323.3333435058594
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "05-dating",
+    "label": "Dating",
+    "url": "http://127.0.0.1:8492/swipe",
+    "capturedAtUtc": "2026-10-24T23:29:12.825Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "05-dating-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "06-own-profile",
+    "label": "Egen profil",
+    "url": "http://127.0.0.1:8492/profile",
+    "capturedAtUtc": "2026-10-24T23:29:15.729Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 708,
+      "scrollHeight": 2440,
+      "scrollTop": 1732,
+      "width": 390,
+      "x": 0,
+      "y": 62
+    },
+    "panels": [
+      {
+        "file": "06-own-profile-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "06-own-profile-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "06-own-profile-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "06-own-profile-part-3.jpg",
+        "scrollTop": 1519.3333740234375
+      },
+      {
+        "file": "06-own-profile-part-4.jpg",
+        "scrollTop": 1732
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "07-messages",
+    "label": "Meldinger",
+    "url": "http://127.0.0.1:8492/messages",
+    "capturedAtUtc": "2026-10-24T23:29:17.199Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "07-messages-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "08-notifications",
+    "label": "Varsler",
+    "url": "http://127.0.0.1:8492/notifications",
+    "capturedAtUtc": "2026-10-24T23:29:18.919Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "08-notifications-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "09-services",
+    "label": "Tjenester",
+    "url": "http://127.0.0.1:8492/discover",
+    "capturedAtUtc": "2026-10-24T23:29:21.384Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 704,
+      "scrollHeight": 1627,
+      "scrollTop": 923.3333129882812,
+      "width": 390,
+      "x": 0,
+      "y": 66
+    },
+    "panels": [
+      {
+        "file": "09-services-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "09-services-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "09-services-part-2.jpg",
+        "scrollTop": 923.3333129882812
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "10-search",
+    "label": "Søk",
+    "url": "http://127.0.0.1:8492/search",
+    "capturedAtUtc": "2026-10-24T23:31:57.623Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 1960,
+      "scrollTop": 1254,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "10-search-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "10-search-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "10-search-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "10-search-part-3.jpg",
+        "scrollTop": 1254
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "11-message-requests",
+    "label": "Meldingsforespørsler",
+    "url": "http://127.0.0.1:8492/message-requests",
+    "capturedAtUtc": "2026-10-24T23:31:59.365Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "11-message-requests-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "12-chat",
+    "label": "Samtale",
+    "url": "http://127.0.0.1:8492/messages/chat?userId=1",
+    "capturedAtUtc": "2026-10-24T23:32:01.236Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "12-chat-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "13-dating-filters",
+    "label": "Datingfiltre",
+    "url": "http://127.0.0.1:8492/swipe-filters",
+    "capturedAtUtc": "2026-10-24T23:32:04.081Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 1819,
+      "scrollTop": 1113.3333740234375,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "13-dating-filters-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "13-dating-filters-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "13-dating-filters-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "13-dating-filters-part-3.jpg",
+        "scrollTop": 1113.3333740234375
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "14-incoming-likes",
+    "label": "Mottatte likes",
+    "url": "http://127.0.0.1:8492/incoming-likes",
+    "capturedAtUtc": "2026-10-24T23:32:05.557Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "14-incoming-likes-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "07-messages",
+    "label": "Meldinger",
+    "url": "http://127.0.0.1:8492/messages",
+    "capturedAtUtc": "2026-10-24T23:32:39.015Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "07-messages-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "12-chat",
+    "label": "Samtale",
+    "url": "http://127.0.0.1:8492/messages/chat?userId=1",
+    "capturedAtUtc": "2026-10-24T23:33:01.653Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "12-chat-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "15-events",
+    "label": "Arrangementer",
+    "url": "http://127.0.0.1:8492/events",
+    "capturedAtUtc": "2026-10-24T23:33:03.719Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 788,
+      "scrollHeight": 1238,
+      "scrollTop": 450.6666564941406,
+      "width": 390,
+      "x": 0,
+      "y": 56
+    },
+    "panels": [
+      {
+        "file": "15-events-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "15-events-part-1.jpg",
+        "scrollTop": 450.6666564941406
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "16-event-detail",
+    "label": "Arrangementdetaljer",
+    "url": "http://127.0.0.1:8492/event-detail?eventId=e1",
+    "capturedAtUtc": "2026-10-24T23:33:05.820Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 844,
+      "scrollHeight": 915,
+      "scrollTop": 70.66666412353516,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "16-event-detail-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "16-event-detail-part-1.jpg",
+        "scrollTop": 70.66666412353516
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "17-my-events",
+    "label": "Mine arrangementer",
+    "url": "http://127.0.0.1:8492/my-events",
+    "capturedAtUtc": "2026-10-24T23:33:07.530Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "17-my-events-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "18-create-event",
+    "label": "Opprett arrangement",
+    "url": "http://127.0.0.1:8492/create-event",
+    "capturedAtUtc": "2026-10-24T23:33:09.952Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 659,
+      "scrollHeight": 1285,
+      "scrollTop": 626,
+      "width": 390,
+      "x": 0,
+      "y": 111
+    },
+    "panels": [
+      {
+        "file": "18-create-event-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "18-create-event-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "18-create-event-part-2.jpg",
+        "scrollTop": 626
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "19-questions",
+    "label": "Spørsmål og svar",
+    "url": "http://127.0.0.1:8492/questions",
+    "capturedAtUtc": "2026-10-24T23:33:35.954Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "19-questions-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "20-question-detail",
+    "label": "Spørsmålsdetaljer",
+    "url": "http://127.0.0.1:8492/question-detail?questionId=q1",
+    "capturedAtUtc": "2026-10-24T23:33:37.651Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "20-question-detail-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "21-create-question",
+    "label": "Opprett spørsmål",
+    "url": "http://127.0.0.1:8492/create-question",
+    "capturedAtUtc": "2026-10-24T23:33:40.084Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 659,
+      "scrollHeight": 742,
+      "scrollTop": 83.33333587646484,
+      "width": 390,
+      "x": 0,
+      "y": 111
+    },
+    "panels": [
+      {
+        "file": "21-create-question-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "21-create-question-part-1.jpg",
+        "scrollTop": 83.33333587646484
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "22-create-post",
+    "label": "Opprett innlegg",
+    "url": "http://127.0.0.1:8492/create-post",
+    "capturedAtUtc": "2026-10-24T23:33:42.117Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 635.3333740234375,
+      "scrollHeight": 808,
+      "scrollTop": 172.6666717529297,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "22-create-post-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "22-create-post-part-1.jpg",
+        "scrollTop": 172.6666717529297
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "23-post-detail",
+    "label": "Innlegg og kommentarer",
+    "url": "http://127.0.0.1:8492/post-detail?postId=p1",
+    "capturedAtUtc": "2026-10-24T23:33:43.725Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "23-post-detail-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "24-service-profile",
+    "label": "Tjenesteprofil",
+    "url": "http://127.0.0.1:8492/service-profile?providerId=p1",
+    "capturedAtUtc": "2026-10-24T23:34:15.212Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 2259,
+      "scrollTop": 1489.3333740234375,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "24-service-profile-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "24-service-profile-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "24-service-profile-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "24-service-profile-part-3.jpg",
+        "scrollTop": 1489.3333740234375
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "25-my-services",
+    "label": "Mine tjenester",
+    "url": "http://127.0.0.1:8492/my-services",
+    "capturedAtUtc": "2026-10-24T23:34:16.891Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "25-my-services-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "26-service-map",
+    "label": "Tjenestekart",
+    "url": "http://127.0.0.1:8492/service-map",
+    "capturedAtUtc": "2026-10-24T23:34:18.592Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "26-service-map-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "27-create-service",
+    "label": "Opprett tjeneste – start",
+    "url": "http://127.0.0.1:8492/create-service-profile",
+    "capturedAtUtc": "2026-10-24T23:34:20.920Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 998,
+      "scrollTop": 228,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "27-create-service-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "27-create-service-part-1.jpg",
+        "scrollTop": 228
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "28-user-profile",
+    "label": "Annen brukers profil",
+    "url": "http://127.0.0.1:8492/user-profile?userId=1",
+    "capturedAtUtc": "2026-10-24T23:34:23.762Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 844,
+      "scrollHeight": 1496,
+      "scrollTop": 652,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "28-user-profile-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "28-user-profile-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "28-user-profile-part-2.jpg",
+        "scrollTop": 652
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "29-followers",
+    "label": "Følgere",
+    "url": "http://127.0.0.1:8492/social-list?mode=followers&userId=1",
+    "capturedAtUtc": "2026-10-24T23:34:25.484Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "29-followers-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "30-following",
+    "label": "Følger",
+    "url": "http://127.0.0.1:8492/social-list?mode=following&userId=1",
+    "capturedAtUtc": "2026-10-24T23:34:27.257Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "30-following-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "31-profile-posts",
+    "label": "Innlegg fra profil",
+    "url": "http://127.0.0.1:8492/social-list?mode=posts&userId=1",
+    "capturedAtUtc": "2026-10-24T23:34:53.322Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "31-profile-posts-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "32-settings",
+    "label": "Innstillinger",
+    "url": "http://127.0.0.1:8492/settings",
+    "capturedAtUtc": "2026-10-24T23:34:56.218Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 1949,
+      "scrollTop": 1169.3333740234375,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "32-settings-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "32-settings-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "32-settings-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "32-settings-part-3.jpg",
+        "scrollTop": 1169.3333740234375
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "33-edit-profile",
+    "label": "Rediger profil",
+    "url": "http://127.0.0.1:8492/edit-profile",
+    "capturedAtUtc": "2026-10-24T23:34:58.313Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 832,
+      "scrollTop": 52,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "33-edit-profile-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "33-edit-profile-part-1.jpg",
+        "scrollTop": 52
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "34-premium",
+    "label": "Premium",
+    "url": "http://127.0.0.1:8492/premium",
+    "capturedAtUtc": "2026-10-24T23:35:00.461Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 736,
+      "scrollTop": 30,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "34-premium-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "34-premium-part-1.jpg",
+        "scrollTop": 30
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "35-photo-access",
+    "label": "Tilgang til private bilder",
+    "url": "http://127.0.0.1:8492/photo-access",
+    "capturedAtUtc": "2026-10-24T23:35:02.371Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "35-photo-access-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "36-subscription",
+    "label": "Abonnement",
+    "url": "http://127.0.0.1:8492/settings-detail?section=subscription",
+    "capturedAtUtc": "2026-10-24T23:36:14.397Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "36-subscription-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "37-verification",
+    "label": "Verifisering",
+    "url": "http://127.0.0.1:8492/settings-detail?section=verification",
+    "capturedAtUtc": "2026-10-24T23:36:16.935Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "37-verification-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "38-notification-settings",
+    "label": "Varselinnstillinger",
+    "url": "http://127.0.0.1:8492/settings-detail?section=notifications",
+    "capturedAtUtc": "2026-10-24T23:36:19.607Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "38-notification-settings-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "39-language",
+    "label": "Språk",
+    "url": "http://127.0.0.1:8492/settings-detail?section=language",
+    "capturedAtUtc": "2026-10-24T23:36:22.597Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "39-language-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "40-location",
+    "label": "Sted",
+    "url": "http://127.0.0.1:8492/settings-detail?section=location",
+    "capturedAtUtc": "2026-10-24T23:36:25.492Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "40-location-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "41-dating-settings",
+    "label": "Datinginnstillinger",
+    "url": "http://127.0.0.1:8492/settings-detail?section=dating",
+    "capturedAtUtc": "2026-10-24T23:36:28.965Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 897,
+      "scrollTop": 190.6666717529297,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "41-dating-settings-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "41-dating-settings-part-1.jpg",
+        "scrollTop": 190.6666717529297
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "42-display",
+    "label": "Utseende",
+    "url": "http://127.0.0.1:8492/settings-detail?section=display",
+    "capturedAtUtc": "2026-10-24T23:36:32.199Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "42-display-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "43-safety-settings",
+    "label": "Personvern og sikkerhet",
+    "url": "http://127.0.0.1:8492/settings-detail?section=safety",
+    "capturedAtUtc": "2026-10-24T23:38:07.060Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 1398,
+      "scrollTop": 692,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "43-safety-settings-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "43-safety-settings-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "43-safety-settings-part-2.jpg",
+        "scrollTop": 692
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "44-blocked",
+    "label": "Blokkerte brukere",
+    "url": "http://127.0.0.1:8492/settings-detail?section=blocked",
+    "capturedAtUtc": "2026-10-24T23:38:10.906Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "44-blocked-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "45-safety-center",
+    "label": "Sikkerhetssenter",
+    "url": "http://127.0.0.1:8492/settings-detail?section=safety-center",
+    "capturedAtUtc": "2026-10-24T23:38:15.091Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "45-safety-center-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "46-data",
+    "label": "Data og tilgang",
+    "url": "http://127.0.0.1:8492/settings-detail?section=data",
+    "capturedAtUtc": "2026-10-24T23:38:19.048Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "46-data-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "47-legal",
+    "label": "Juridisk oversikt",
+    "url": "http://127.0.0.1:8492/settings-detail?section=legal",
+    "capturedAtUtc": "2026-10-24T23:38:21.146Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "47-legal-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "48-privacy",
+    "label": "Personvernerklæring",
+    "url": "http://127.0.0.1:8492/settings-detail?section=privacy",
+    "capturedAtUtc": "2026-10-24T23:38:23.434Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "48-privacy-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "49-terms",
+    "label": "Brukervilkår",
+    "url": "http://127.0.0.1:8492/settings-detail?section=terms",
+    "capturedAtUtc": "2026-10-24T23:38:25.593Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "49-terms-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "50-delete-account",
+    "label": "Slett konto – informasjon",
+    "url": "http://127.0.0.1:8492/settings-detail?section=delete-account",
+    "capturedAtUtc": "2026-10-24T23:38:28.255Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 1049,
+      "scrollTop": 342.6666564941406,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "50-delete-account-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "50-delete-account-part-1.jpg",
+        "scrollTop": 342.6666564941406
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "51-help",
+    "label": "Hjelpesenter",
+    "url": "http://127.0.0.1:8492/settings/help",
+    "capturedAtUtc": "2026-10-24T23:39:28.385Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 842,
+      "scrollTop": 136,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "51-help-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "51-help-part-1.jpg",
+        "scrollTop": 136
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "52-guidelines",
+    "label": "Retningslinjer for fellesskapet",
+    "url": "http://127.0.0.1:8492/settings/guidelines",
+    "capturedAtUtc": "2026-10-24T23:39:30.221Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "52-guidelines-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "53-safety-hub",
+    "label": "Trygghet og støtte",
+    "url": "http://127.0.0.1:8492/safety",
+    "capturedAtUtc": "2026-10-24T23:39:32.654Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 1604,
+      "scrollTop": 824,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "53-safety-hub-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "53-safety-hub-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "53-safety-hub-part-2.jpg",
+        "scrollTop": 824
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "54-report",
+    "label": "Rapporter innhold",
+    "url": "http://127.0.0.1:8492/report?type=post&id=p1",
+    "capturedAtUtc": "2026-10-24T23:39:34.752Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 853,
+      "scrollTop": 73.33333587646484,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "54-report-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "54-report-part-1.jpg",
+        "scrollTop": 73.33333587646484
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "55-modal",
+    "label": "Hurtighandlinger",
+    "url": "http://127.0.0.1:8492/modal",
+    "capturedAtUtc": "2026-10-24T23:39:36.362Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "55-modal-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "56-admin-boundary",
+    "label": "Administrasjon – appens inngang",
+    "url": "http://127.0.0.1:8492/admin-dashboard",
+    "capturedAtUtc": "2026-10-24T23:40:02.011Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "56-admin-boundary-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  },
+  {
+    "id": "57-not-found",
+    "label": "Side ikke funnet",
+    "url": "http://127.0.0.1:8492/__ui-review-not-found",
+    "capturedAtUtc": "2026-10-24T23:40:13.561Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "57-not-found-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "58-legal-consent",
+    "label": "Samtykke og policygjennomgang",
+    "url": "http://127.0.0.1:8492/legal-consent",
+    "capturedAtUtc": "2026-10-24T23:40:44.087Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 844,
+      "scrollHeight": 1192,
+      "scrollTop": 348,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "58-legal-consent-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "58-legal-consent-part-1.jpg",
+        "scrollTop": 348
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "59-onboarding-unavailable",
+    "label": "Profiloppsett – krever innlogget testkonto",
+    "url": "http://127.0.0.1:8492/onboarding-profile",
+    "capturedAtUtc": "2026-10-24T23:41:35.453Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "59-onboarding-unavailable-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "60-story",
+    "label": "Storyvisning",
+    "url": "http://127.0.0.1:8492/",
+    "capturedAtUtc": "2026-10-24T23:41:49.584Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 704,
+      "scrollHeight": 1027,
+      "scrollTop": 323.3333435058594,
+      "width": 390,
+      "x": 0,
+      "y": 66
+    },
+    "panels": [
+      {
+        "file": "60-story-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "60-story-part-1.jpg",
+        "scrollTop": 323.3333435058594
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "61-edit-about",
+    "label": "Rediger profil – om meg",
+    "url": "http://127.0.0.1:8492/edit-profile",
+    "capturedAtUtc": "2026-10-24T23:42:16.799Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 2437,
+      "scrollTop": 1657.3333740234375,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "61-edit-about-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "61-edit-about-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "61-edit-about-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "61-edit-about-part-3.jpg",
+        "scrollTop": 1519.3333740234375
+      },
+      {
+        "file": "61-edit-about-part-4.jpg",
+        "scrollTop": 1657.3333740234375
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "62-edit-kurdish",
+    "label": "Rediger profil – kurdisk identitet",
+    "url": "http://127.0.0.1:8492/edit-profile",
+    "capturedAtUtc": "2026-10-24T23:42:22.814Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 2424,
+      "scrollTop": 1644,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "62-edit-kurdish-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "62-edit-kurdish-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "62-edit-kurdish-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "62-edit-kurdish-part-3.jpg",
+        "scrollTop": 1519.3333740234375
+      },
+      {
+        "file": "62-edit-kurdish-part-4.jpg",
+        "scrollTop": 1644
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "63-edit-dating",
+    "label": "Rediger profil – dating",
+    "url": "http://127.0.0.1:8492/edit-profile",
+    "capturedAtUtc": "2026-10-24T23:42:27.949Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 1500,
+      "scrollTop": 720,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "63-edit-dating-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "63-edit-dating-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "63-edit-dating-part-2.jpg",
+        "scrollTop": 720
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "64-edit-interests",
+    "label": "Rediger profil – interesser",
+    "url": "http://127.0.0.1:8492/edit-profile",
+    "capturedAtUtc": "2026-10-24T23:42:32.753Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 1346,
+      "scrollTop": 566,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "64-edit-interests-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "64-edit-interests-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "64-edit-interests-part-2.jpg",
+        "scrollTop": 566
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "65-edit-controls",
+    "label": "Rediger profil – profilkontroller",
+    "url": "http://127.0.0.1:8492/edit-profile",
+    "capturedAtUtc": "2026-10-24T23:42:37.224Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 780,
+      "scrollHeight": 849,
+      "scrollTop": 69.33333587646484,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "65-edit-controls-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "65-edit-controls-part-1.jpg",
+        "scrollTop": 69.33333587646484
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "66-profile-saved",
+    "label": "Egen profil – lagret innhold",
+    "url": "http://127.0.0.1:8492/profile",
+    "capturedAtUtc": "2026-10-24T23:45:44.496Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 708,
+      "scrollHeight": 2440,
+      "scrollTop": 1732,
+      "width": 390,
+      "x": 0,
+      "y": 62
+    },
+    "panels": [
+      {
+        "file": "66-profile-saved-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "66-profile-saved-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "66-profile-saved-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "66-profile-saved-part-3.jpg",
+        "scrollTop": 1519.3333740234375
+      },
+      {
+        "file": "66-profile-saved-part-4.jpg",
+        "scrollTop": 1732
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "67-profile-liked",
+    "label": "Egen profil – likt innhold",
+    "url": "http://127.0.0.1:8492/profile",
+    "capturedAtUtc": "2026-10-24T23:45:49.395Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 708,
+      "scrollHeight": 2256,
+      "scrollTop": 1548,
+      "width": 390,
+      "x": 0,
+      "y": 62
+    },
+    "panels": [
+      {
+        "file": "67-profile-liked-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "67-profile-liked-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "67-profile-liked-part-2.jpg",
+        "scrollTop": 1012.6666870117188
+      },
+      {
+        "file": "67-profile-liked-part-3.jpg",
+        "scrollTop": 1519.3333740234375
+      },
+      {
+        "file": "67-profile-liked-part-4.jpg",
+        "scrollTop": 1548
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "68-user-culture",
+    "label": "Brukerprofil – kurdisk kultur",
+    "url": "http://127.0.0.1:8492/user-profile?userId=1",
+    "capturedAtUtc": "2026-10-24T23:45:53.019Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 844,
+      "scrollHeight": 1278,
+      "scrollTop": 434,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "68-user-culture-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "68-user-culture-part-1.jpg",
+        "scrollTop": 434
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "69-user-photos",
+    "label": "Brukerprofil – bilder",
+    "url": "http://127.0.0.1:8492/user-profile?userId=1",
+    "capturedAtUtc": "2026-10-24T23:45:56.441Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 844,
+      "scrollHeight": 875,
+      "scrollTop": 31.33333396911621,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "69-user-photos-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "69-user-photos-part-1.jpg",
+        "scrollTop": 31.33333396911621
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "70-create-service-offerings",
+    "label": "Opprett tjeneste – tilbud",
+    "url": "http://127.0.0.1:8492/create-service-profile",
+    "capturedAtUtc": "2026-10-24T23:47:10.626Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 1041,
+      "scrollTop": 271.3333435058594,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "70-create-service-offerings-part-0.jpg",
+        "scrollTop": 228
+      },
+      {
+        "file": "70-create-service-offerings-part-1.jpg",
+        "scrollTop": 271.3333435058594
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "71-create-service-category",
+    "label": "Opprett tjeneste – kategori",
+    "url": "http://127.0.0.1:8492/create-service-profile",
+    "capturedAtUtc": "2026-10-24T23:47:12.147Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 1194,
+      "scrollTop": 424,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "71-create-service-category-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "71-create-service-category-part-1.jpg",
+        "scrollTop": 424
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "72-create-service-listing",
+    "label": "Opprett tjeneste – synlighet",
+    "url": "http://127.0.0.1:8492/create-service-profile",
+    "capturedAtUtc": "2026-10-24T23:47:28.950Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 1141,
+      "scrollTop": 370.6666564941406,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "72-create-service-listing-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "72-create-service-listing-part-1.jpg",
+        "scrollTop": 370.6666564941406
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "73-create-service-images",
+    "label": "Opprett tjeneste – bilder",
+    "url": "http://127.0.0.1:8492/create-service-profile",
+    "capturedAtUtc": "2026-10-24T23:47:30.233Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 797,
+      "scrollTop": 26.66666603088379,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "73-create-service-images-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "73-create-service-images-part-1.jpg",
+        "scrollTop": 26.66666603088379
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "74-create-service-review",
+    "label": "Opprett tjeneste – forhåndsvisning",
+    "url": "http://127.0.0.1:8492/create-service-profile",
+    "capturedAtUtc": "2026-10-24T23:47:31.527Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 895,
+      "scrollTop": 125.33333587646484,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "74-create-service-review-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "74-create-service-review-part-1.jpg",
+        "scrollTop": 125.33333587646484
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "75-comments",
+    "label": "Kommentarer i feeden",
+    "url": "http://127.0.0.1:8492/",
+    "capturedAtUtc": "2026-10-24T23:49:18.317Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 704,
+      "scrollHeight": 1371,
+      "scrollTop": 667.3333129882812,
+      "width": 390,
+      "x": 0,
+      "y": 66
+    },
+    "panels": [
+      {
+        "file": "75-comments-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "75-comments-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "75-comments-part-2.jpg",
+        "scrollTop": 667.3333129882812
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "70-create-service-offerings",
+    "label": "Opprett tjeneste – tilbud",
+    "url": "http://127.0.0.1:8492/create-service-profile",
+    "capturedAtUtc": "2026-10-24T23:50:47.529Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 770,
+      "scrollHeight": 1041,
+      "scrollTop": 271.3333435058594,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "70-create-service-offerings-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "70-create-service-offerings-part-1.jpg",
+        "scrollTop": 271.3333435058594
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "76-dating-profile",
+    "label": "Full profil fra dating",
+    "url": "http://127.0.0.1:8492/user-profile?userId=1&source=swipe",
+    "capturedAtUtc": "2026-10-24T23:51:33.622Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 750,
+      "scrollHeight": 1407,
+      "scrollTop": 657.3333129882812,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "76-dating-profile-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "76-dating-profile-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "76-dating-profile-part-2.jpg",
+        "scrollTop": 657.3333129882812
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "77-new-chat-search",
+    "label": "Finn person for ny samtale",
+    "url": "http://127.0.0.1:8492/search?filter=accounts",
+    "capturedAtUtc": "2026-10-24T23:52:14.928Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 706,
+      "scrollHeight": 803,
+      "scrollTop": 96.66666412353516,
+      "width": 390,
+      "x": 0,
+      "y": 64
+    },
+    "panels": [
+      {
+        "file": "77-new-chat-search-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "77-new-chat-search-part-1.jpg",
+        "scrollTop": 96.66666412353516
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "78-chat-tools",
+    "label": "Samtale – vedlegg og verktøy",
+    "url": "http://127.0.0.1:8492/messages/chat?userId=1",
+    "capturedAtUtc": "2026-10-24T23:52:29.186Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "78-chat-tools-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "79-chat-menu",
+    "label": "Samtale – meny",
+    "url": "http://127.0.0.1:8492/messages/chat?userId=1",
+    "capturedAtUtc": "2026-10-24T23:52:45.382Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "79-chat-menu-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "80-message-drafts",
+    "label": "Lagrede meldingsutkast",
+    "url": "http://127.0.0.1:8492/messages",
+    "capturedAtUtc": "2026-10-24T23:53:01.954Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "80-message-drafts-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "07-messages",
+    "label": "Meldinger",
+    "url": "http://127.0.0.1:8492/messages",
+    "capturedAtUtc": "2026-10-24T23:53:02.603Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "07-messages-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "81-profile-dating-info",
+    "label": "Brukerprofil – datinginformasjon",
+    "url": "http://127.0.0.1:8492/user-profile?userId=1&source=swipe",
+    "capturedAtUtc": "2026-10-24T23:55:23.749Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": {
+      "height": 750,
+      "scrollHeight": 1756,
+      "scrollTop": 1006.6666870117188,
+      "width": 390,
+      "x": 0,
+      "y": 0
+    },
+    "panels": [
+      {
+        "file": "81-profile-dating-info-part-0.jpg",
+        "scrollTop": 0
+      },
+      {
+        "file": "81-profile-dating-info-part-1.jpg",
+        "scrollTop": 506.6666564941406
+      },
+      {
+        "file": "81-profile-dating-info-part-2.jpg",
+        "scrollTop": 1006.6666870117188
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "82-match",
+    "label": "Matchvindu – lokal testmatch",
+    "url": "http://127.0.0.1:8492/swipe",
+    "capturedAtUtc": "2026-10-24T23:56:19.847Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "82-match-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": 774.6666870117188
+  },
+  {
+    "id": "83-registration-identity",
+    "label": "Registrering – identitet (lokalt skjemautkast)",
+    "url": "http://127.0.0.1:8492/auth",
+    "capturedAtUtc": "2026-10-24T23:57:39.389Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "83-registration-identity-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "84-registration-birthday",
+    "label": "Registrering – fødselsdato",
+    "url": "http://127.0.0.1:8492/auth",
+    "capturedAtUtc": "2026-10-24T23:58:20.157Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "84-registration-birthday-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "86-birthday-picker",
+    "label": "Registrering – datovelger",
+    "url": "http://127.0.0.1:8492/auth",
+    "capturedAtUtc": "2026-10-24T23:59:10.931Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "86-birthday-picker-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  },
+  {
+    "id": "85-registration-account",
+    "label": "Registrering – e-post og passord, uten innsending",
+    "url": "http://127.0.0.1:8492/auth",
+    "capturedAtUtc": "2026-10-24T23:59:30.752Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "85-registration-account-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true,
+    "fixedFooterTop": null
+  }
+]

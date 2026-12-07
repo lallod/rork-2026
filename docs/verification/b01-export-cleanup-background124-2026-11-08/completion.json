@@ -1,0 +1,56 @@
+{
+  "at": "2026-11-08T22:57:42.627Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_NATIVE_BACKGROUND_INTERVAL_RETENTION_AND_FOREGROUND_CLEANUP",
+  "acceptedFixtureCases": 16,
+  "backgroundObservedMs": 315015,
+  "cleanupAfterReturnWaitMs": 610,
+  "assertions": {
+    "all16SyntheticObjectsRetainedDuringBackground": true,
+    "androidActivityPausedThroughoutObservation": true,
+    "resumeEventsDuringBackgroundObservation": 0,
+    "backgroundWindowSamples": 11,
+    "sameProcess": true,
+    "ordinaryResumeObserved": true,
+    "onlyFourExpiredDirectFilesDeletedAfterReturn": true,
+    "tenOtherFilesAndTwoDirectoriesPreservedAfterReturn": true
+  },
+  "stimulus": {
+    "syntheticFilesOnly": true,
+    "memberExportRequests": 0,
+    "ageEncodedOnlyInSyntheticNames": true,
+    "clockMetadataTimestampsPermissionsAndSecurityUnchanged": true,
+    "noDeviceStayAwakeSettingChange": true
+  },
+  "restoration": {
+    "allSyntheticFilesAndDirectoriesRemoved": true,
+    "lifecycleObserverRemoved": true,
+    "probeUninstalled": true,
+    "signedProbeArtifactAndPrivateSigningFileRemoved": true,
+    "originalMemberSessionPreserved": true,
+    "all119TablesAndSecurityUnchanged": true,
+    "appApk517SourcesIdentitySettingsTimezoneNetworkModesAndScopeLockUnchanged": true,
+    "appCacheOrDataCleared": false
+  },
+  "evidence": [
+    "native-result.json",
+    "native-proof.json",
+    "home-before-seeding.json",
+    "background-result.json",
+    "resume-intent.json",
+    "postflight.json",
+    "visual-review.json"
+  ],
+  "limitations": [
+    "Observed retention across a full background interval; does not prove whether Android ran or deferred the JavaScript timer callback",
+    "Synthetic files only, not active real-export sharing, exact expiry deadlines, or a new natural full-day wait",
+    "No battery-usage, OS-kill/process-restoration, account/session-switch, partial-write, iOS or physical-device acceptance",
+    "Instrumentation restarts the app before and after the measured sequence; process continuity is limited to the background and return sequence"
+  ],
+  "appOrBackendCodeChanged": false,
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noEmailPurchaseProductionPublicationRootSecurityOrAccountDeletionChange": true
+}

@@ -1,0 +1,23 @@
+const fs=require('fs'),path=require('path'),assert=require('assert/strict'),{execFileSync}=require('child_process');
+const dir='docs/verification/c04-emulator-full-test-2026-11-24/collectionlease167-20261207/',file=dir+'offline.json';assert(!fs.existsSync(file));
+const adb=path.resolve('tmp/c05-android-runtime-20261010/sdk/platform-tools/adb.exe');
+const call=args=>execFileSync(adb,['-s','emulator-5570',...args],{timeout:15000,windowsHide:true,stdio:'pipe'}).toString().trim();
+const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
+const facts=()=>({at:new Date().toISOString(),wifi:call(['shell','settings','get','global','wifi_on']),mobile:call(['shell','settings','get','global','mobile_data']),airplane:call(['shell','settings','get','global','airplane_mode_on']),network:call(['shell','dumpsys','connectivity']).split(/\r?\n/).find(x=>x.includes('Active default network:'))?.trim(),appPid:call(['shell','pidof','com.kurdlove.app'])});
+const capture=name=>{assert(!fs.existsSync(dir+name+'.png'));call(['shell','screencap','-p','/data/local/tmp/n156.png']);call(['pull','/data/local/tmp/n156.png',dir+name+'.png']);return{file:dir+name+'.png',finishedAt:new Date().toISOString()};};
+const xml=name=>{call(['shell','uiautomator','dump','/data/local/tmp/n156.xml']);call(['pull','/data/local/tmp/n156.xml',dir+name+'.xml']);return fs.readFileSync(dir+name+'.xml','utf8');};
+const snapshot=name=>{const x=xml(name),image=capture(name);return{...image,xml:dir+name+'.xml',containsFixture:x.includes('15616700-0000-4000-8000-202612070001')||x.includes('N156 CACHED COLLECTION')};};
+function tab(key,name){const x=xml(name+'-before');const nodes=[...x.matchAll(/<node\b[^>]*>/g)].map(m=>m[0]).filter(n=>n.includes('resource-id="profile-tab-'+key+'"'));assert.equal(nodes.length,1);const b=nodes[0].match(/bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/);assert(b);const x1=+b[1],y1=+b[2],x2=+b[3],y2=+b[4];assert(y1>=299&&y2<=2143&&y2-y1>100);call(['shell','input','tap',String(Math.round((x1+x2)/2)),String(Math.round((y1+y2)/2))]);return snapshot(name);}
+(async()=>{const r={caseId:'N156',candidate:167,startedAt:new Date().toISOString(),before:facts(),screens:[]};assert.equal(r.before.wifi,'1');assert.equal(r.before.mobile,'1');assert.equal(r.before.airplane,'0');assert(r.before.appPid);assert(!r.before.network.includes('none'));const beforeXml=xml('before-offline');assert(beforeXml.includes('profile-saved-item-post-15616700-0000-4000-8000-202612070001'));r.beforeScreen=capture('before-offline');fs.writeFileSync(file,JSON.stringify(r,null,2)+'\n',{flag:'wx'});
+ try{
+  r.networkDisableStartedAt=new Date().toISOString();call(['shell','svc','wifi','disable']);call(['shell','svc','data','disable']);r.offlineAt=new Date().toISOString();await sleep(1500);r.offline=facts();assert.equal(r.offline.wifi,'0');assert.equal(r.offline.mobile,'0');assert(r.offline.network.includes('none'));fs.writeFileSync(file,JSON.stringify(r,null,2)+'\n');
+  for(const atMs of [24000,29000]){await sleep(Date.parse(r.networkDisableStartedAt)+atMs-Date.now());const s=capture('offline-saved-'+atMs/1000+'s');r.screens.push({...s,upperBoundMs:Date.parse(s.finishedAt)-Date.parse(r.networkDisableStartedAt)});fs.writeFileSync(file,JSON.stringify(r,null,2)+'\n');}
+  r.savedAfterExpiry=snapshot('offline-saved-expired');r.likedAfterExpiry=tab('liked','offline-liked');
+  r.backgroundAt=new Date().toISOString();call(['shell','input','keyevent','KEYCODE_HOME']);await sleep(1500);r.resumeAt=new Date().toISOString();call(['shell','am','start','-a','android.intent.action.MAIN','-c','android.intent.category.LAUNCHER','com.kurdlove.app/.MainActivity']);await sleep(1500);
+  r.resumedLiked=snapshot('offline-resumed-liked');r.resumedSaved=tab('saved','offline-resumed-saved');r.beforeNetworkRestore=facts();
+ }finally{
+  call(['shell','svc','wifi','enable']);call(['shell','svc','data','enable']);r.networkRestoredAt=new Date().toISOString();await sleep(2000);r.after=facts();r.finishedAt=new Date().toISOString();r.visualVerdictPending=true;fs.writeFileSync(file,JSON.stringify(r,null,2)+'\n');
+ }
+ for(const k of ['wifi','mobile','airplane','appPid'])assert.equal(r.after[k],r.before[k]);assert(!r.after.network.includes('none'));assert.equal(r.beforeNetworkRestore.appPid,r.before.appPid);assert(r.beforeNetworkRestore.network.includes('none'));
+ console.log(JSON.stringify({result:'CAPTURED_NETWORK_RESTORED',pidPreserved:true,expiryBounds:r.screens.map(s=>s.upperBoundMs),savedContainsFixture:r.savedAfterExpiry.containsFixture,likedContainsFixture:r.likedAfterExpiry.containsFixture,resumedLikedContainsFixture:r.resumedLiked.containsFixture,resumedSavedContainsFixture:r.resumedSaved.containsFixture}));
+})().catch(e=>{console.error(e.message);process.exitCode=1});

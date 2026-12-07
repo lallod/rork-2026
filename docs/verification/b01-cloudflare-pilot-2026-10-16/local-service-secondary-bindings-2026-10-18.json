@@ -1,0 +1,78 @@
+{
+  "recordedAt": "2026-10-18T01:47:45.859Z",
+  "taskId": "B01",
+  "status": "LOCAL_SERVICE_SECONDARY_BINDINGS_PASS",
+  "passedGroups": 8,
+  "results": [
+    {
+      "name": "The real review fetch mapper adds exact approved provenance and preserves body/name/rating",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending, missing-author and non-public review responses do not gain source provenance",
+      "status": "PASS"
+    },
+    {
+      "name": "Route mapping strips provenance from synthetic/pending/local variants",
+      "status": "PASS"
+    },
+    {
+      "name": "Review consumer binds body/id/service parent and refuses provider/author/id/status mismatches",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual review route checks query freshness, deletion, exact live row and hidden author",
+      "status": "PASS"
+    },
+    {
+      "name": "Review and duration references accept only exact allowlisted fields with real parents",
+      "status": "PASS"
+    },
+    {
+      "name": "Every known generated category tag resolves to its app label; unknown/raw search keys are untouched",
+      "status": "PASS"
+    },
+    {
+      "name": "Duration consumers use exact source IDs, keep raw prices and leave request drafts unchanged",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "8bd2913ae20851f04f126e86402c33460f41fb54edaab51bfbed38bde20d7232"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/api/services.ts",
+      "sha256": "1a41e344806f3c0610afd214ecd7403bef9829eb845707356818e5fc31723c96"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/ServiceDurationText.tsx",
+      "sha256": "8aaf7215aea97cdb75a0ab942dd5203ddcb925580ab828f990363cdc7e0e2fd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/services/serviceTagLabel.ts",
+      "sha256": "3e9afb87c0e5d83ea5ae621f5cdffec98945c8df94352c7a79d3194a066a1585"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "3e7cc088fc6e7761449b92bd29e07f7b129a03c9545814533759cf424ad36536"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "66c7798b2c0550a52009ea64b17fad8e798952a7037caef65071511c83ea6dcf"
+    },
+    {
+      "path": "rork-2026-main/expo/constants/serviceCategories.ts",
+      "sha256": "69beeecff506da9b8558721cce098ce2407ff967a6048c415101f6e4ae5bfd5e"
+    }
+  ],
+  "testSha256": "0d3acca40365d58ff50d49421fc30986d4f3317200dde75984fe68ce24587b08",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual fetch mapper and route expressions with synthetic database ports; not hosted or fully mounted route acceptance.",
+    "Known category tag labels only; unknown hashtags stay original search keys. Unapproved/local/synthetic reviews remain untranslated."
+  ]
+}

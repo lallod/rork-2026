@@ -1,0 +1,112 @@
+Generate synthetic Kurdish dating-app users for KurdLove.
+
+Return valid JSON only.
+Do not use markdown.
+Do not add explanations.
+Do not include comments.
+Do not generate SQL.
+Do not include external image URLs.
+Do not include real private people, real emails, real phone numbers, or real social handles.
+
+The output must match this exact top-level shape:
+
+{
+  "synthetic_source": "chatgpt_curated_kurdish_seed",
+  "candidates": []
+}
+
+Generate candidates that use the same required data model as a real active KurdLove user.
+Each candidate must include:
+
+profile:
+- email: unique fake email using the domain kurdlove.test
+- display_name: realistic Kurdish first name and optional surname
+- gender: "man" or "woman"
+- birthday: YYYY-MM-DD and age must be between 18 and 100
+- bio: at least 12 characters
+- about: at least 24 characters
+- occupation: non-empty string array
+- education: non-empty string
+- interests: at least 3 items
+- role: "member"
+- status: "hidden"
+- verification_status: "unverified"
+- profile_visibility: "everyone"
+- is_synthetic_user: true
+- created_from_admin_tool: true
+- synthetic_source: "chatgpt_curated_kurdish_seed"
+- synthetic_metadata: object with generation notes
+
+location:
+- city
+- country
+- latitude
+- longitude
+- source: "admin_synthetic"
+
+kurdish_culture:
+- region: one of "bakur", "bashur", "rojhalat", "rojava"
+- hometown
+- dialect
+- dialects
+- culture_interests
+- tribe if suitable, otherwise "Prefer not to say"
+- traditional_dance array
+- favorite_kurdish_food array
+- favorite_kurdish_music array
+- kurdish_heroes array
+- mother_tongue_level
+- other_languages
+- diaspora_generation
+- newroz_celebration
+- connection_to_homeland
+
+dating_preferences:
+- min_age
+- max_age
+- max_distance_km
+- gender_preferences: ["man"] or ["woman"]
+- region_preferences
+- relationship_intent
+- lifestyle_interests
+- looking_for
+- relationship_status
+- height_cm
+- height_label
+- body_type
+- smoking
+- drinking
+- religion if suitable
+- religious_level
+- wants_children
+- family_oriented: boolean
+- love_language
+- ideal_date
+- green_flags
+- dealbreakers
+
+user_settings:
+- profile_visibility: "everyone"
+- discoverable: true
+- app_language
+- notification_preferences
+- privacy_preferences
+
+media_assets:
+- must be an empty array. Photos are uploaded separately through the admin Supabase Storage tool.
+
+profile_photos:
+- must be an empty array. Photos are uploaded separately through the admin Supabase Storage tool.
+
+Optional content_pack:
+- posts and questions are allowed, but not required for an active dating profile.
+- stories must be an empty array unless a real Storage-backed story media flow is explicitly provided.
+- Do not include media URLs in optional content.
+
+Rules:
+- Keep synthetic users culturally respectful and realistic.
+- Use Kurdish-related interests, but avoid stereotypes.
+- Use a balanced mix of Kurdish regions and diaspora/current cities.
+- Dating gender preference must be the opposite gender for this app version.
+- Every candidate must be complete enough to pass the app's required text/location/culture/dating/settings checks before photo upload.
+- Leave photo arrays empty so the admin tool can add real Storage-backed photo rows.

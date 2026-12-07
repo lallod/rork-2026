@@ -1,0 +1,165 @@
+{
+  "at": "2026-11-04T14:55:32.359Z",
+  "status": "PASS_SCOPED_POST_GALLERY",
+  "taskId": "B01",
+  "screenIds": [
+    "S03",
+    "S04"
+  ],
+  "project": "jajzwkfwuoxkvisvznet",
+  "androidVersion": 107,
+  "apkSha256": "e10ce54d8d5f87f509f730519cea717d26271b647accdbba600a79efcbb969e0",
+  "sourceControls": 513,
+  "compiledSourceBindings": 408,
+  "targetedGalleryCases": 40,
+  "checks": [
+    {
+      "name": "Six-image defect reproduced before repair",
+      "status": "PASS",
+      "evidence": [
+        "reproduction.json",
+        "screenshots/before-native106.png"
+      ]
+    },
+    {
+      "name": "en detail renders all six bitmap colors in order, bounded arrows and a real swipe",
+      "status": "PASS",
+      "evidence": [
+        "native107/en.json"
+      ]
+    },
+    {
+      "name": "ckb detail renders all six bitmap colors in order, bounded arrows and a real swipe",
+      "status": "PASS",
+      "evidence": [
+        "native107/ckb.json"
+      ]
+    },
+    {
+      "name": "Feed renders all six images and image tap opens the real post detail",
+      "status": "PASS",
+      "evidence": [
+        "native107/feed.json"
+      ]
+    },
+    {
+      "name": "Gallery frames visually inspected in feed, detail and large-text Sorani",
+      "status": "PASS",
+      "evidence": [
+        "visual-review.json"
+      ]
+    },
+    {
+      "name": "Targeted source, component, publication, reactions, local storage, composer ownership/recovery and type checks pass",
+      "status": "PASS",
+      "evidence": [
+        "source-final.json",
+        "ownership-followup.json"
+      ]
+    },
+    {
+      "name": "Exact post and six media references removed, all 119 data tables restored",
+      "status": "PASS",
+      "evidence": [
+        "cleanup.json"
+      ]
+    },
+    {
+      "name": "Native feed reopened without fixture after cleanup",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/107-cleaned-feed.png"
+      ]
+    },
+    {
+      "name": "Revision 3 Android 107 matches all 513 source controls and the existing installation identity",
+      "status": "PASS",
+      "evidence": [
+        "native107/source-lock.json",
+        "native107/build-03.json",
+        "native107/bundle-audit.json",
+        "native107/signing.json",
+        "native107/install-r3.json"
+      ]
+    },
+    {
+      "name": "Settings, network, timezone, existing accounts, admin and backend rules preserved",
+      "status": "PASS",
+      "evidence": [
+        "baseline.json",
+        "cleanup.json"
+      ]
+    },
+    {
+      "name": "Captionless Sorani post media descriptions contain no untranslated app phrase; both native pages verified and fixture removed",
+      "status": "PASS",
+      "evidence": [
+        "label-followup/source-tests-retry.json",
+        "label-followup/native.json",
+        "label-followup/cleanup.json",
+        "label-followup/restored.json"
+      ]
+    }
+  ],
+  "scope": "Full post image arrays through feed/detail API mapping and local encrypted storage; six-image native Android gallery, physical swipe, bounded 44dp controls, English and Sorani RTL with 1.3x text. Existing single-image appearance retained.",
+  "harnessNotes": [
+    "Initial unsigned build 01 was not installed. The final revision adds preservation of every local composer image lease and was rebuilt as attempt 02 before signing.",
+    "Initial pixel check used sharp stats on the original image. It was replaced with an explicit raw 8x8 pixel extract; the original failed harness capture is retained. No app change was needed for that failure.",
+    "A feed transition UI dump failed to obtain Android idle state. No cached UI was accepted; a fresh state was obtained before continuing.",
+    "Initial prebuild i18n check detected the new inventory and overlapping source changes during its two scans. Final reviewed inventory acceptance and postflight are recorded separately in inventory-review.json and postflight.json.",
+    "Revision 3 first audit stopped because the retained revision 2 library-extraction directory existed. It was archived without deletion, then the same audit passed. No app change was needed.",
+    "The first label source-test subprocess could not start in the restricted execution context. The authorized rerun completed all 40 cases; the failed launch is retained."
+  ],
+  "limits": [
+    "The native read fixture used six neutral legacy inline PNG references; private signing/denial behavior is covered by actual-source isolated tests, not a new native private upload.",
+    "Controlled fixture creation is not member post-publication acceptance. Existing publication evidence is preserved.",
+    "No physical phone, iOS native, screen-reader or independent Sorani linguistic signoff is claimed.",
+    "Second native member session, native admin moderation, B01/H07 and only other uncovered B01 states remain open."
+  ],
+  "deviceRestoration": {
+    "evidence": "label-followup/restored.json",
+    "note": "Original English, font, display, motion, network and timezone restored; normal signed-in feed reopened without fixtures."
+  },
+  "regressionUpdate": {
+    "evidence": "ownership-followup.json",
+    "supersedesOnly": "source-final-composer-ownership.json",
+    "reason": "The old regression expected later local images to be discarded. The revised actual-composer/storage test requires all six persisted references to survive and only an over-limit seventh image to be released."
+  },
+  "appCodeChanged": true,
+  "backendRulesChanged": false,
+  "productionChanged": false,
+  "adminChanged": false,
+  "mfaChanged": false,
+  "testAccountsCreated": false,
+  "emailSent": false,
+  "pushSent": false,
+  "purchased": false,
+  "published": false,
+  "all119TablesRestored": true,
+  "revision": 3,
+  "nativeEvidenceProvenance": {
+    "fullGallery": {
+      "revision": 2,
+      "evidence": [
+        "native107/en.json",
+        "native107/feed.json",
+        "native107/ckb.json"
+      ],
+      "archivedApk": "tmp/b01-post-gallery107-revision02-20261104.apk"
+    },
+    "labelCorrection": {
+      "revision": 3,
+      "evidence": "label-followup/native.json",
+      "exactSourceDelta": "native107/revision03.json"
+    },
+    "reason": "Only one accessibility-label translation expression changed after revision 2. The six-photo layout/navigation/pixel tests are retained, not falsely presented as repeated on revision 3."
+  },
+  "supersedesOnly": {
+    "evidence": "revision02-completion.json",
+    "parts": [
+      "installed APK/source revision",
+      "empty-caption accessibility description",
+      "targeted gallery test count"
+    ]
+  }
+}

@@ -1,0 +1,1191 @@
+{
+  "format": "kurdlove-final-native-notice-reconciliation-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T18:06:52.962Z",
+  "result": "BOUNDED_ANDROID_NATIVE_NOTICE_SOURCE_RECONCILIATION_COMPLETE_LOCAL_ONLY",
+  "artifact": {
+    "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+    "sha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d",
+    "bytes": 636902
+  },
+  "prior": {
+    "receipt": "docs/verification/c04-avif-notices-2026-11-18/completion.json",
+    "sha256": "daed8cba5cfccd287a77322383c9f33d63309e3bbb348484433ebaaaeabc901b",
+    "preserved": true
+  },
+  "summary": {
+    "components": 404,
+    "documents": 129,
+    "newDocuments": 5,
+    "updatedOwners": 2,
+    "nativeLibraries": 29,
+    "packagedAbiEntries": 58,
+    "unmappedNativeLibraries": 0,
+    "deltaTestsPassed": 8
+  },
+  "sourcePins": {
+    "graphicsPath101": "8a05a22af450d589ef911d772a001a49dcb05b71",
+    "animationGif305": "59935452492ed02b828873d792da12d43d8a7421"
+  },
+  "additions": [
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "834cbe127c5f5778b47be214202c1d4ca4e617f741ee08e23006597ffbee2d55",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/Conic.cpp?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/0c51b098a39ef2c75221f8e84468ccb2d4c1328369eb5c63c422c79a883b8cb5.txt",
+      "byteStart": 0,
+      "byteEnd": 670,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "6c40ee3deaf15a78289380c60cd7d2d451884bf82d3da178d33b89ae50aacd59",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/Conic.h?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/bebbf7555db1b3e78872ddba2f51a7ce4724ebd4f12bce64ee8e15cdbc5ea29e.txt",
+      "byteStart": 0,
+      "byteEnd": 616,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "6c40ee3deaf15a78289380c60cd7d2d451884bf82d3da178d33b89ae50aacd59",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/Path.h?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/17931d4e680f9a3868f0a2846dfbd5af144b72225e5c2aef76bf1b9c88b2d8f1.txt",
+      "byteStart": 0,
+      "byteEnd": 616,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "6c40ee3deaf15a78289380c60cd7d2d451884bf82d3da178d33b89ae50aacd59",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/PathIterator.cpp?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/7859f72f86c0da3e962ec9f1a8b6f98d8366ebe295f4c3bcd5789b222db79c20.txt",
+      "byteStart": 0,
+      "byteEnd": 616,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "6c40ee3deaf15a78289380c60cd7d2d451884bf82d3da178d33b89ae50aacd59",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/PathIterator.h?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/8517c8e628419eb434100d5e265a1ff66e80102c5d6b92ae559d3d68eec503de.txt",
+      "byteStart": 0,
+      "byteEnd": 616,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "6c40ee3deaf15a78289380c60cd7d2d451884bf82d3da178d33b89ae50aacd59",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/pathway.cpp?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/dc1253fd4837462d719571e7f88baca0d6487d4422951299b3b31b4ccab998a7.txt",
+      "byteStart": 0,
+      "byteEnd": 616,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "6c40ee3deaf15a78289380c60cd7d2d451884bf82d3da178d33b89ae50aacd59",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/scalar.h?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/e971dd4f5c4250533c158b660612e009eaf983e7ff7a6d7148c32886996e34d8.txt",
+      "byteStart": 0,
+      "byteEnd": 616,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "aaace0d971b7f7ccf1feafea861a01f2be8c496e9c06d8c9405f294501fd0a3f",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/math/TVecHelpers.h?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/ea4d23a0fc4003bc42e99832cad4710c98e3026e7c9fecc7831e7f56d0bc1fc0.txt",
+      "byteStart": 0,
+      "byteEnd": 615,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "75dbadc0b3159a276c67a0bf4f5e7fb11b02fec4223eae12aa3a64e195a4fca6",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/math/compiler.h?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/648a479b10dc7b2a07e2eec87d6b38ded357e824f6c962964c63b42736adb068.txt",
+      "byteStart": 0,
+      "byteEnd": 619,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "androidx.graphics:graphics-path:1.0.1",
+      "documentId": "aaace0d971b7f7ccf1feafea861a01f2be8c496e9c06d8c9405f294501fd0a3f",
+      "source": "https://android.googlesource.com/platform/frameworks/support/+/8a05a22af450d589ef911d772a001a49dcb05b71/graphics/graphics-path/src/main/cpp/math/vec2.h?format=TEXT",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/ca3c509e3da9b3590568109f6bc7d714c3853f29f64beaa71fa57a11711194aa.txt",
+      "byteStart": 0,
+      "byteEnd": 615,
+      "kind": "ORIGINAL_COMPLETE_COPYRIGHT_AND_LICENSE_COMMENT"
+    },
+    {
+      "owner": "com.github.penfeizhou.android.animation:gif:3.0.5",
+      "documentId": "97bbc7636d7369a5bd9399e9c30e8b24782697fd6f071a89cb58f1690f4c08a3",
+      "source": "https://raw.githubusercontent.com/penfeizhou/APNG4Android/59935452492ed02b828873d792da12d43d8a7421/LICENSE",
+      "sourceFile": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/97bbc7636d7369a5bd9399e9c30e8b24782697fd6f071a89cb58f1690f4c08a3.txt",
+      "kind": "ORIGINAL_COMPLETE_ROOT_LICENSE_WITH_NAMED_COPYRIGHT"
+    }
+  ],
+  "nativeMappings": [
+    {
+      "library": "libandroidx.graphics.path.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "androidx.graphics:graphics-path",
+          "version": "1.0.1",
+          "noticeIds": [
+            "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+            "834cbe127c5f5778b47be214202c1d4ca4e617f741ee08e23006597ffbee2d55",
+            "6c40ee3deaf15a78289380c60cd7d2d451884bf82d3da178d33b89ae50aacd59",
+            "aaace0d971b7f7ccf1feafea861a01f2be8c496e9c06d8c9405f294501fd0a3f",
+            "75dbadc0b3159a276c67a0bf4f5e7fb11b02fec4223eae12aa3a64e195a4fca6"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/androidx.graphics/graphics-path/1.0.1/7e243033abd313c7202428422a01d48691378e33/graphics-path-1.0.1.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libandroidx.graphics.path.so",
+          "sha256": "41e9a793c43a0f4fddb19e33f346bace464f30f888ba7b9eaf96294ea115bfb6",
+          "bytes": 10096
+        },
+        {
+          "entry": "lib/x86_64/libandroidx.graphics.path.so",
+          "sha256": "4e56c996f13670e70082658de7880c4020eabf4f25e43387f88ed78a713fc9f0",
+          "bytes": 10760
+        }
+      ]
+    },
+    {
+      "library": "libanimation-decoder-gif.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.github.penfeizhou.android.animation:gif",
+          "version": "3.0.5",
+          "noticeIds": [
+            "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+            "97bbc7636d7369a5bd9399e9c30e8b24782697fd6f071a89cb58f1690f4c08a3"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.github.penfeizhou.android.animation/gif/3.0.5/7ad04b5419c99589e5289dd534f19a97dde1d84c/gif-3.0.5.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libanimation-decoder-gif.so",
+          "sha256": "1a36faccdc2df2d03b399bd20113768f04fe5f9c873c32974d89e588f63b6933",
+          "bytes": 275368
+        },
+        {
+          "entry": "lib/x86_64/libanimation-decoder-gif.so",
+          "sha256": "ac33356aa5d6fc6d8c749e95192440a693f5095f1532e2405cc133fab78e493c",
+          "bytes": 261216
+        }
+      ]
+    },
+    {
+      "library": "libappmodules.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native",
+          "version": "0.86.3",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/332bcaeee3cf7499d6a86fc3c174b342a189294f779b6157b6f1f1f359a37d9e.txt",
+          "method": "FIRST_PARTY_APP_GLUE_WITH_EXISTING_REACT_NATIVE_TEMPLATE_NOTICE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libappmodules.so",
+          "sha256": "2c6a14cc441a450361f074d5d38cc2edfca2a632bff71939536a2dcf3dcd77b9",
+          "bytes": 1783464
+        },
+        {
+          "entry": "lib/x86_64/libappmodules.so",
+          "sha256": "4e902b79d0aa416aa2a41b07b6d9d0749a1ea60573cb32561b265a7913220a16",
+          "bytes": 1887160
+        }
+      ]
+    },
+    {
+      "library": "libavif_android.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "org.aomedia.avif.android:avif",
+          "version": "1.1.1.14d8e3c4",
+          "noticeIds": [
+            "165abf92cc04b39e80d29cadea7a6a7e8fddf59407d4ad2616507a7ebe8216f9",
+            "4da84211f947c6f9f7dd8fbce513e1522e01833407ae732b8c9a2bbb75fed495",
+            "406e9dee7651ff7a415ef126fe6f649b29312ea3f2b28f11bb7f0bf458edb3bd",
+            "c870d52f42a8f93023b99a85fe68d02637d6b04e5f35bbcd7f98759adb4e4d49",
+            "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/org.aomedia.avif.android/avif/1.1.1.14d8e3c4/343d081c5d65b891b95bd874d4c03fae72a17c8a/avif-1.1.1.14d8e3c4.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libavif_android.so",
+          "sha256": "278211a4aa0fe5034aef8ef9717736242b3b6868708dcd1e1b6d941c5f05150c",
+          "bytes": 899752
+        },
+        {
+          "entry": "lib/x86_64/libavif_android.so",
+          "sha256": "d63e4fe8cba8992b28a4497b9a174c0549ed875ec4b28115ec7cf6c55136c5a4",
+          "bytes": 1892960
+        }
+      ]
+    },
+    {
+      "library": "libc++_shared.so",
+      "owners": [
+        {
+          "ecosystem": "asset",
+          "name": "Android NDK libc++ shared runtime",
+          "version": "27.1.12297006",
+          "noticeIds": [
+            "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-runtime-notices-2026-11-18/completion.json",
+          "method": "REUSED_EXISTING_TWO_ABI_BYTE_IDENTITY_PROOF"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libc++_shared.so",
+          "sha256": "3e852764502d06e0cf1080d532ae7c608b7649d946a3a9d7e84e3d4b7d683214",
+          "bytes": 1292904
+        },
+        {
+          "entry": "lib/x86_64/libc++_shared.so",
+          "sha256": "0a2c7afa35b183fdd5a3cb20e2080ad54cbea06c2a4f0bc8f122cb7d1e9e0b9f",
+          "bytes": 1252080
+        }
+      ]
+    },
+    {
+      "library": "libdatastore_shared_counter.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "androidx.datastore:datastore-core-android",
+          "version": "1.1.7",
+          "noticeIds": [
+            "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": [
+            "tmp/g/caches/9.3.1/transforms/d7be8533af70aa717a84aa1f5129f763/workspace/transformed/datastore-core-release/jni/arm64-v8a/libdatastore_shared_counter.so",
+            "tmp/g/caches/9.3.1/transforms/d7be8533af70aa717a84aa1f5129f763/workspace/transformed/datastore-core-release/jni/x86_64/libdatastore_shared_counter.so"
+          ],
+          "method": "RETAINED_TRANSFORMED_AAR_AND_RELEASE_GRAPH"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libdatastore_shared_counter.so",
+          "sha256": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+          "bytes": 7112
+        },
+        {
+          "entry": "lib/x86_64/libdatastore_shared_counter.so",
+          "sha256": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+          "bytes": 6224
+        }
+      ]
+    },
+    {
+      "library": "libexpo-modules-core.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "expo-modules-core",
+          "version": "57.0.17",
+          "noticeIds": [
+            "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/e5fbe04cb6fefe02c15e6fbd45d47194b532bc6923443d3324a867029fd2265e.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libexpo-modules-core.so",
+          "sha256": "e4fd94f13a19a77f393f67edb114ca96a0641e7d0f200404c323e582e6b1ea39",
+          "bytes": 1486640
+        },
+        {
+          "entry": "lib/x86_64/libexpo-modules-core.so",
+          "sha256": "ef204be6b78d15b36b3cea2bcf0e6792ea0407de4deb048d836725e5393be78d",
+          "bytes": 1448200
+        }
+      ]
+    },
+    {
+      "library": "libfbjni.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.react:react-android",
+          "version": "0.86.3",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+            "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+            "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+            "097a889aa954d04e088b790b10a4014d6189561d0a6013935a73ce3d4ddaaf06",
+            "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b",
+            "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+            "2206c00af7013581ae0d7c8c8a0089f02fab621913daac019b32336bd4d1e1db",
+            "0fc497129c5c69ff6f22da6933c7e4aaef082fde8437fd57680c2780100772a4"
+          ]
+        },
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.fbjni:fbjni",
+          "version": "0.7.0",
+          "noticeIds": [
+            "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.react/react-android/0.86.3/a70bffb72c32a275561117caac90ea7ee2b041c9/react-android-0.86.3-release.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        },
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.fbjni/fbjni/0.7.0/582cf77f05905c93da7cdc2bce0f8f208611473e/fbjni-0.7.0.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libfbjni.so",
+          "sha256": "a9e35ba55d3f956920281f519385f8a72475ee24819799cb08375fdd4cce2b22",
+          "bytes": 177000
+        },
+        {
+          "entry": "lib/x86_64/libfbjni.so",
+          "sha256": "a51410366a0394e05bc04052cfb237c70dcf7d4d53a56e1d00a041436cb0b653",
+          "bytes": 172952
+        }
+      ]
+    },
+    {
+      "library": "libgesturehandler.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-gesture-handler",
+          "version": "2.32.0",
+          "noticeIds": [
+            "f1ae22eddd3a96c3b7b8a494ef03749ae6a1e19574bacc9c195d83c916de09e2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/b10ff26be9d6121b5af40e31ca34ebe41eb21c3df2eeefd114b13dd1203f7c7b.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libgesturehandler.so",
+          "sha256": "421dcf3f1e2e61d5358e2205f01af40a77a9761ae5787a7e8ed01179dac62830",
+          "bytes": 38616
+        },
+        {
+          "entry": "lib/x86_64/libgesturehandler.so",
+          "sha256": "02d003644809869c4d1085bebbd9d5ba060f4a7aefa291ba8bfe4c3c38e1cd5d",
+          "bytes": 35768
+        }
+      ]
+    },
+    {
+      "library": "libgifimage.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.fresco:animated-gif",
+          "version": "3.6.0",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e",
+            "65304b4875d193a51923748e4a7bf9211b3f2d0fe85b620814eb5337bb76cc14"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.fresco/animated-gif/3.6.0/f5f5e99b549bed37505dd6ffb087dce6a38e63fe/animated-gif-3.6.0.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libgifimage.so",
+          "sha256": "9f605249728da7091569772a38a4dde298ed48e1e73fed3da0e4b662ef38715c",
+          "bytes": 318992
+        },
+        {
+          "entry": "lib/x86_64/libgifimage.so",
+          "sha256": "20768d822119deee9beeccfd4340987976381587b519b630f5393fee4d731c1f",
+          "bytes": 302952
+        }
+      ]
+    },
+    {
+      "library": "libhermestooling.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.react:react-android",
+          "version": "0.86.3",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+            "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+            "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+            "097a889aa954d04e088b790b10a4014d6189561d0a6013935a73ce3d4ddaaf06",
+            "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b",
+            "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+            "2206c00af7013581ae0d7c8c8a0089f02fab621913daac019b32336bd4d1e1db",
+            "0fc497129c5c69ff6f22da6933c7e4aaef082fde8437fd57680c2780100772a4"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.react/react-android/0.86.3/a70bffb72c32a275561117caac90ea7ee2b041c9/react-android-0.86.3-release.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libhermestooling.so",
+          "sha256": "1db061bbbb050105fee9b208b861adc0cc02cc359551be6ba9562798a81f6cca",
+          "bytes": 141432
+        },
+        {
+          "entry": "lib/x86_64/libhermestooling.so",
+          "sha256": "6a8ef7ef7bb5bd277a915fc0070fa1285c6969da2d7faf4fbff86ab6468c8458",
+          "bytes": 138128
+        }
+      ]
+    },
+    {
+      "library": "libhermesvm.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.hermes:hermes-android",
+          "version": "250829098.0.17",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+            "a012d664e4e01df52a65b2eeafdfb8aeb856fec0e6c372265d01b0109c3f5e2a",
+            "c1938c0e9e90639d1e8f5a7f6bebaab83a3642e0ee44295a4c69934686d0bda8",
+            "6a872e74952f8f332fc8eec087bf08ada61c4ef5cab5266de3a6dfb3e0ee309e",
+            "45a0b19676f406b6aaeb9ebc04961ba711d38b13003a15b38ff7174b2568b0c4",
+            "be5981b1b47d165581f00f9915679ecd19a4fa44ba259f5b60ee1fd1be1df31f",
+            "c270bc9bd29fe5110c2a28766ba2bcc019f3f8cfdc760bc1a9802ffb8f2a2f94"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.hermes/hermes-android/250829098.0.17/ad09705ca2d1880f888689258056837875115a00/hermes-android-250829098.0.17-release.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libhermesvm.so",
+          "sha256": "bf38be45bf5d6ad8ba961eaf9deda5fa7e032f3ff7d3929ba2a624567093bffa",
+          "bytes": 2477320
+        },
+        {
+          "entry": "lib/x86_64/libhermesvm.so",
+          "sha256": "3c5f7f3740b6511b55f3f8ba43c24eb1b38ab2fb9dc1ca5618287c3ca6221e13",
+          "bytes": 2591976
+        }
+      ]
+    },
+    {
+      "library": "libimagepipeline.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.fresco:imagepipeline-native",
+          "version": "3.6.0",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.fresco/imagepipeline-native/3.6.0/7d95fd14aa68dae994e6c63604d5be4f52e19c4f/imagepipeline-native-3.6.0.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libimagepipeline.so",
+          "sha256": "1b377992e4256fa9398ec057722f84a359c7d588e570c8a41f51d930c19ece7d",
+          "bytes": 8760
+        },
+        {
+          "entry": "lib/x86_64/libimagepipeline.so",
+          "sha256": "2e596f4955f65abaa93c891b49eb58b5416581806a04bde0097cc369ae4dbfb3",
+          "bytes": 8464
+        }
+      ]
+    },
+    {
+      "library": "libjsi.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.react:react-android",
+          "version": "0.86.3",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+            "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+            "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+            "097a889aa954d04e088b790b10a4014d6189561d0a6013935a73ce3d4ddaaf06",
+            "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b",
+            "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+            "2206c00af7013581ae0d7c8c8a0089f02fab621913daac019b32336bd4d1e1db",
+            "0fc497129c5c69ff6f22da6933c7e4aaef082fde8437fd57680c2780100772a4"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.react/react-android/0.86.3/a70bffb72c32a275561117caac90ea7ee2b041c9/react-android-0.86.3-release.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libjsi.so",
+          "sha256": "5acb80d7eb93b2114a419c9e42b44476969299e806ad7eafe1b293e221b9a682",
+          "bytes": 412696
+        },
+        {
+          "entry": "lib/x86_64/libjsi.so",
+          "sha256": "f3927514e215b9fe14bc6d5a1937c62b20ed55057ede7205fac198ec763d4349",
+          "bytes": 418872
+        }
+      ]
+    },
+    {
+      "library": "libnative-filters.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.fresco:nativeimagefilters",
+          "version": "3.6.0",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.fresco/nativeimagefilters/3.6.0/62fe003ddbda2d53eef46ae46c52c5bdca71879a/nativeimagefilters-3.6.0.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libnative-filters.so",
+          "sha256": "4294b57460e70a6351ce7ae2733a79c088c907dfa54673a657227ec5bb669594",
+          "bytes": 23712
+        },
+        {
+          "entry": "lib/x86_64/libnative-filters.so",
+          "sha256": "1a5270f007dd4b2f0fc52ceac82e05143648ba9be59c2213a21cf61c84f1f5e5",
+          "bytes": 30528
+        }
+      ]
+    },
+    {
+      "library": "libnative-imagetranscoder.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.fresco:nativeimagetranscoder",
+          "version": "3.6.0",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "60c756742db3ad1913304e8b13f0e86e22e51adb50cc0b3333c163f7e45ceec1",
+            "4b7b9f8c03bb8d60270dfd12684e70ab21e4abfd27e73905cd1a7c4cae6f5cdb",
+            "21541e28182e87570fd31c4a4ab181b7e8d286b730303e13df755893cc887396",
+            "d903a69ab39425283b44e2ea355cbfaf79bcd738b69c2b1c3c700ce80f2d89f9"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.fresco/nativeimagetranscoder/3.6.0/18d85db89570259afa1b63c1b3aafb1794ed310c/nativeimagetranscoder-3.6.0.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libnative-imagetranscoder.so",
+          "sha256": "2aed28298a25afd52ac670cf9682398c6c7ba42a57195c01efd565e7ddfe17ca",
+          "bytes": 585376
+        },
+        {
+          "entry": "lib/x86_64/libnative-imagetranscoder.so",
+          "sha256": "f6b92ad7f1c30973f40704c46987504757c3d079c7f4ace6efc8b318dd9c22f3",
+          "bytes": 720432
+        }
+      ]
+    },
+    {
+      "library": "libNitroGoogleSignin.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-nitro-google-signin",
+          "version": "2.3.0",
+          "noticeIds": [
+            "deced554b77d9c8b8b60930ae16acaf90fcdd114b258af9e74810b46ed81851d"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/fdccf8d7112163e217f2b22b33c8cd92ac9d0a7d87a342b711b970f48f00b522.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libNitroGoogleSignin.so",
+          "sha256": "a984b9e437f9164851f67a8c352ce8f2edb8c8a29f933a7cc5b6db0cad35803f",
+          "bytes": 946656
+        },
+        {
+          "entry": "lib/x86_64/libNitroGoogleSignin.so",
+          "sha256": "4e8f8d74d60d9b6553a695f58c38234d7799c84dbcbf3b8cda51ec32f4b48c41",
+          "bytes": 925272
+        }
+      ]
+    },
+    {
+      "library": "libNitroModules.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-nitro-modules",
+          "version": "0.37.1",
+          "noticeIds": [
+            "833ee7046f3908173364391ad4a2028560029503faf3a29e8acb77506dfe52ea"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/b65868360b0e6eaea8b1f90014ddae2eb2e1257bbdeac4de1cdbfc58e5e6e7f8.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libNitroModules.so",
+          "sha256": "5cd6f40a02ad4aad8c6fbfc58dc89c76f6ecc1e063c068382a320fbdeeeea3d7",
+          "bytes": 981296
+        },
+        {
+          "entry": "lib/x86_64/libNitroModules.so",
+          "sha256": "6495a637903a4eefb906aaee27d20dc9dda277a68d85df0e1d0d7eb3c400ed63",
+          "bytes": 968720
+        }
+      ]
+    },
+    {
+      "library": "libreact_codegen_rnscreens.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-screens",
+          "version": "4.26.2",
+          "noticeIds": [
+            "95b52e497653b738fd50e4bd3a8197dc41593c63129acb4f8069dbf49530ef82"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/6fc497048da676f1234c8b540e00302cbeaec6067dba38f96d01ad268140b5b9.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libreact_codegen_rnscreens.so",
+          "sha256": "18bdfdc483ed9dbd59020444040e8fe4bfa7610be0b6735029b7f3356d8a228f",
+          "bytes": 951072
+        },
+        {
+          "entry": "lib/x86_64/libreact_codegen_rnscreens.so",
+          "sha256": "b8e45d1eca79175c329cafabaf9562066adbbde49a7bd9f2bbfb3b8dda8b17f5",
+          "bytes": 983824
+        }
+      ]
+    },
+    {
+      "library": "libreact_codegen_rnsvg.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-svg",
+          "version": "15.15.4",
+          "noticeIds": [
+            "1bc2aa7dad15097cd71308d9ae013ff14d11a84357b170c1554f4035fb8a3acb"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/3e7c3cac425e5372b9e5015aade344e68bedd1d9e10322603ecd8c8c112968b6.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libreact_codegen_rnsvg.so",
+          "sha256": "e77a4e9d9635329c8f5256e26dedfdcfc007023171ce646ef7717b745221321d",
+          "bytes": 654064
+        },
+        {
+          "entry": "lib/x86_64/libreact_codegen_rnsvg.so",
+          "sha256": "6a704626a6fae3ad336ebe7765b5c8640aa68dc9b582eafc54a0932a69838537",
+          "bytes": 741392
+        }
+      ]
+    },
+    {
+      "library": "libreact_codegen_safeareacontext.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-safe-area-context",
+          "version": "5.7.0",
+          "noticeIds": [
+            "f5c7a4d527258e11fdfe3d84eb73cd14fe6d64224ef051e59f6ee21fe378800c"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/22d5f8740eb215e70d09182402c639a0d16b2510f9e4ad72d8fc7153b9d789bc.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libreact_codegen_safeareacontext.so",
+          "sha256": "5007267ea71aa5e0529c12dd28f4b3505b50508cfe74f6da42e193bfe264f9d5",
+          "bytes": 130360
+        },
+        {
+          "entry": "lib/x86_64/libreact_codegen_safeareacontext.so",
+          "sha256": "597ba7e9467bebcc197ca9c0fb5d8da660cbff0ef7612bcfaeec7fc8f2565fbd",
+          "bytes": 132312
+        }
+      ]
+    },
+    {
+      "library": "libreactnative.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.react:react-android",
+          "version": "0.86.3",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+            "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca",
+            "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+            "097a889aa954d04e088b790b10a4014d6189561d0a6013935a73ce3d4ddaaf06",
+            "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b",
+            "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8",
+            "2206c00af7013581ae0d7c8c8a0089f02fab621913daac019b32336bd4d1e1db",
+            "0fc497129c5c69ff6f22da6933c7e4aaef082fde8437fd57680c2780100772a4"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.react/react-android/0.86.3/a70bffb72c32a275561117caac90ea7ee2b041c9/react-android-0.86.3-release.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libreactnative.so",
+          "sha256": "14bb860cebebb0e29eb2c96a52d70da9b73e60253916694af955f6e3ef1e6b64",
+          "bytes": 6985168
+        },
+        {
+          "entry": "lib/x86_64/libreactnative.so",
+          "sha256": "f80d63ba3df4cd85764c330c6af56ca5995fdaacbdcff107657b8c63918f1d8b",
+          "bytes": 7098048
+        }
+      ]
+    },
+    {
+      "library": "libreanimated.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-reanimated",
+          "version": "4.5.1",
+          "noticeIds": [
+            "f1ae22eddd3a96c3b7b8a494ef03749ae6a1e19574bacc9c195d83c916de09e2"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/d31aa428dbf9a97e4930c09499e0e676da1d939c61620cb348f95fa695fbbe75.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libreanimated.so",
+          "sha256": "52601dd0883521985ac476bef004bde63c7a3feae1cc2c793ca54ff08aad66ed",
+          "bytes": 1501048
+        },
+        {
+          "entry": "lib/x86_64/libreanimated.so",
+          "sha256": "3d3c603d583d3a1d916190554da2d9d20f5d876cf16c3a9aeefe52ace5fa3116",
+          "bytes": 1538624
+        }
+      ]
+    },
+    {
+      "library": "librnscreens.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-screens",
+          "version": "4.26.2",
+          "noticeIds": [
+            "95b52e497653b738fd50e4bd3a8197dc41593c63129acb4f8069dbf49530ef82"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/7048cf08198c40154e24b4aa443c694b348c99d5da2756c50197416aa7c9596d.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/librnscreens.so",
+          "sha256": "d2527b11164dd25ea8e49f37ab1ece776d9d00928fe6f8379c6037f668506ea4",
+          "bytes": 101064
+        },
+        {
+          "entry": "lib/x86_64/librnscreens.so",
+          "sha256": "fb46c03b90bb54279264385c725406363e493ba770b49a76193856bf66493b9c",
+          "bytes": 97856
+        }
+      ]
+    },
+    {
+      "library": "libsentry-android.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "io.sentry:sentry-native-ndk",
+          "version": "0.12.3",
+          "noticeIds": [
+            "5ef07a3d95f1f779c1597c0fbaecbb7ba242128ff0587ed1e3214c7ac6154523",
+            "0f464b9afeb93660d9769a7a4641597fa62511bff3c6e0ea71b518126c973cae"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/io.sentry/sentry-native-ndk/0.12.3/9c4a52bfecdb2da744f928751e28bed077cb8292/sentry-native-ndk-0.12.3.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libsentry-android.so",
+          "sha256": "a4eaa6bb917cfee5c5753e5511a4bc1f0d6311768f4c4c977d6e8bc4be579e66",
+          "bytes": 16832
+        },
+        {
+          "entry": "lib/x86_64/libsentry-android.so",
+          "sha256": "5f018592a5b22fcf448972d3d1f52a3b0c6751004c57756a6cf8e8ec7190aab3",
+          "bytes": 16384
+        }
+      ]
+    },
+    {
+      "library": "libsentry.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "io.sentry:sentry-native-ndk",
+          "version": "0.12.3",
+          "noticeIds": [
+            "5ef07a3d95f1f779c1597c0fbaecbb7ba242128ff0587ed1e3214c7ac6154523",
+            "0f464b9afeb93660d9769a7a4641597fa62511bff3c6e0ea71b518126c973cae"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/io.sentry/sentry-native-ndk/0.12.3/9c4a52bfecdb2da744f928751e28bed077cb8292/sentry-native-ndk-0.12.3.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libsentry.so",
+          "sha256": "056e46a6de4121e9a4f9cfc947eaf0e3cbe7ea8b8c6fcab7ef396b95dee1f9dc",
+          "bytes": 723712
+        },
+        {
+          "entry": "lib/x86_64/libsentry.so",
+          "sha256": "f1320b0828f0cdfb89e8792cbdaeaa17764d7501fa46d2fc803280a595cb830a",
+          "bytes": 710280
+        }
+      ]
+    },
+    {
+      "library": "libstatic-webp.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.facebook.fresco:webpsupport",
+          "version": "3.6.0",
+          "noticeIds": [
+            "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+            "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+            "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+            "9f43aafb76998315d1eac1e441fbd8e1edc28107a7d28ae26223d258f577e84a"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "tmp/g/caches/modules-2/files-2.1/com.facebook.fresco/webpsupport/3.6.0/6e489e5e9c6ee2051a2a478ad1ae2517a88823e8/webpsupport-3.6.0.aar",
+          "method": "RETAINED_AAR_MEMBER_AND_RELEASE_COORDINATE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libstatic-webp.so",
+          "sha256": "f3e5f9ab4f93f2a0a057285a2de9c93ba0ab59c76c22874d0356493ce283c4c7",
+          "bytes": 501856
+        },
+        {
+          "entry": "lib/x86_64/libstatic-webp.so",
+          "sha256": "e7884cd18761b5ee54de98b9a3f4b9e4b0dea364c186e24ff9b740b29742562b",
+          "bytes": 560968
+        }
+      ]
+    },
+    {
+      "library": "libworklets.so",
+      "owners": [
+        {
+          "ecosystem": "npm",
+          "name": "react-native-worklets",
+          "version": "0.10.1",
+          "noticeIds": [
+            "92c22d327a6644efda43527bfa6f136f4382359f40bc288eda0764f67be9c269"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": "docs/verification/c04-native-final-reconciliation-2026-11-18/sources/32c37312e4a5716698a6b3f9b9ee687ddaeb31725237618f686de98fe437031f.txt",
+          "method": "LOCKED_NPM_VERSION_AND_LOCAL_NATIVE_TARGET_RECIPE"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libworklets.so",
+          "sha256": "db738b10dc421439d23c65c9123463760bdd65c31a0b518269e9bd51c23e6483",
+          "bytes": 1101280
+        },
+        {
+          "entry": "lib/x86_64/libworklets.so",
+          "sha256": "540653fae5140a7b1fdc6c7d848409c4d584fa819ae895badd0614bce4b61772",
+          "bytes": 1055632
+        }
+      ]
+    },
+    {
+      "library": "libzstd-kmp.so",
+      "owners": [
+        {
+          "ecosystem": "maven",
+          "name": "com.squareup.zstd:zstd-kmp-android",
+          "version": "0.4.0",
+          "noticeIds": [
+            "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+            "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+            "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505",
+            "c2840bd10d1cd7a5f5fcff83b1317f18ce45f6f6df243d575a27048ee3aaf190"
+          ]
+        }
+      ],
+      "evidence": [
+        {
+          "source": [
+            "tmp/g/caches/9.3.1/transforms/ad9eb760e305e5728d3e7e3829c43b44/workspace/transformed/zstd-kmp-release/jni/arm64-v8a/libzstd-kmp.so",
+            "tmp/g/caches/9.3.1/transforms/ad9eb760e305e5728d3e7e3829c43b44/workspace/transformed/zstd-kmp-release/jni/x86_64/libzstd-kmp.so"
+          ],
+          "method": "RETAINED_TRANSFORMED_AAR_AND_RELEASE_GRAPH"
+        }
+      ],
+      "packaged": [
+        {
+          "entry": "lib/arm64-v8a/libzstd-kmp.so",
+          "sha256": "10ec47f13bee884450b0911066019ba7aa6b4164a4c1f8c33c9d30dd3fd8868a",
+          "bytes": 731872
+        },
+        {
+          "entry": "lib/x86_64/libzstd-kmp.so",
+          "sha256": "fefcbdcd59580a3043c62380a83d92f13c031c278481e22591a2c75112296e28",
+          "bytes": 816568
+        }
+      ]
+    }
+  ],
+  "conditionalDisposition": [
+    {
+      "topic": "Hermes JIT/ICU and test dependencies",
+      "evidence": "docs/verification/c04-runtime-notices-2026-11-18/completion.json",
+      "result": "Retained source defaults have HERMESVM_ALLOW_JIT=0 and Android does not link external ICU. Do not include other-platform/test branches as shipped Android libraries; custom prebuilt flags are not independently reproduced here."
+    },
+    {
+      "topic": "Sentry backends and unwind libraries",
+      "evidence": "docs/verification/c04-runtime-notices-2026-11-18/completion.json",
+      "result": "The Android source path explicitly selects libunwindstack; desktop crashpad/breakpad and desktop libunwind/libbacktrace are not inferred as Android content. Non-default binary provenance remains part of final candidate/build acceptance, not a new open-ended notice scan."
+    },
+    {
+      "topic": "AVIF and Fresco PNG/CPU branches",
+      "evidence": "docs/verification/c04-avif-notices-2026-11-18/completion.json",
+      "result": "Reuse explicit DAV1D/LibYuv/CPU-features bindings. PNG copy-only question is closed for this recipe; WebP armeabi-v7a branch does not apply to the retained two-ABI inventory."
+    },
+    {
+      "topic": "Graphics path and animation GIF",
+      "result": "Exact declared graphics C++ sources have Apache headers, including the vendored math headers. The separate animation GIF target compiles its two local C++ files; no external GIFLIB link occurs in that recipe. Four unique original graphics headers and the named GIF root copyright are retained."
+    }
+  ],
+  "technicalClosure": "All 29 named native libraries in the retained Android inventory have an owner and notice references. The bounded source-attribution pass is complete; no claim is made about byte-for-byte reproduction of every prebuilt library, other platforms, or legal clearance.",
+  "next": "Prepare one combined notice source delta and final candidate/artifact binding. Reuse completed mobile tests and earlier build evidence for unchanged content. No per-library rebuild.",
+  "remaining": [
+    "Existing standard-navigation license uncertainty",
+    "Provider agreement/distribution-right and font/other-platform/competent-rights acceptance",
+    "Final candidate identity, allowed submission SHA and actual free CI basis",
+    "Required hosted/native/iOS acceptance already listed in PLAN.md"
+  ],
+  "boundaries": {
+    "appRuntimeCodeChanged": false,
+    "dependencyVersionsChanged": false,
+    "appBuilt": false,
+    "frozenCandidateChanged": false,
+    "published": false,
+    "newMobileAcceptance": false,
+    "legalClearance": false,
+    "independentFullBinaryReproduction": false,
+    "m1Complete": false
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/collect.cjs",
+      "sha256": "1e3c466dfb821c37781c02e1175fd2d22664b2c5037d855713dfb9a36d19ed3f"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/collection.json",
+      "sha256": "f6dc380ecf6054ee89a795eeccc8ee411a7489bbc5ac0f0b05c0ddb2e886c7f5"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/archive-owners.ps1",
+      "sha256": "c44ded6e0100393aadce11ed6a0054fddd287642d8047c8a37634f389316a6c6"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/archive-owners.json",
+      "sha256": "a2726f08b0a1180efffe9d2ca9ebca543fc33bad9aff5afd7dc7dd71031b1c27"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/local-sources.cjs",
+      "sha256": "d1766236b528703e08e886ee3086d85e36c30e39172bd2ba9f711ee849801145"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/local-sources.json",
+      "sha256": "c4916e5c10c3820cac21723354bfdede64fea377f81efb2659bf39b589c9fe0e"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/reconcile.cjs",
+      "sha256": "1734440a74cfddf6997acd7c3c7cc8b6a562b2e0fe7a5013df52c2b659b2c4fa"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/reconcile.test.cjs",
+      "sha256": "2c22b1ad0518caab30f213894775aa2f5de375f398597effe245d5ca8e4c7969"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/tests.tap",
+      "sha256": "17ce4b5ef2d55bc146502688650dc75cbf5c5cdcb5ce841b377a84eab83e9419"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-15T18:18:49.740Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "PASS_SCOPED_REMOVED_PHOTO_RESOLVER_DATABASE",
+  "accepted": true,
+  "closesOnly": "The already removed neutral photo is excluded by the live resolver for the ordinary owner and other existing ordinary test member; the owner active-photo positive control succeeds. Database-role evidence only.",
+  "storageAccess": {
+    "accepted": false,
+    "classification": "B: direct Storage denial lacks statement-specific evidence; no missing authenticated permission is established",
+    "exactObservedError": "permission denied for function is_admin",
+    "rightsReconciled": "Live metadata grants authenticated execution of is_admin but denies anonymous execution. The earlier attribution to an authenticated direct call is not supported.",
+    "productDefectEstablished": false,
+    "noPermissionChanges": true,
+    "noIdenticalRetry": true
+  },
+  "physicalDeletion": {
+    "accepted": false,
+    "classification": "C: natural retention deadline is not yet due",
+    "notBefore": "2026-11-23T16:20:32.389Z",
+    "nextCheck": "Observe this existing queue and object after the natural deadline, without accelerating or recreating the fixture."
+  },
+  "limitations": [
+    "No HTTP signing, preissued-URL revocation, native two-client or cache-eviction acceptance.",
+    "No exact deletion-time or physical byte-deletion acceptance. Existing native removal evidence is reused, not rerun."
+  ],
+  "evidence": [
+    "baseline.json",
+    "authorization-retention-proof.json",
+    "postflight.json",
+    "interpretation-correction.json"
+  ],
+  "newExportCreated": false,
+  "fullPackage1Accepted": false,
+  "package2Started": false
+}

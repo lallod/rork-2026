@@ -1,12 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Modal,
-} from "react-native";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { View, StyleSheet, ScrollView, Modal } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
+
 import * as Haptics from "@/lib/ui/haptics";
 import { Stack, router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -17,6 +12,7 @@ import {
   Moon,
   HelpCircle,
   FileText,
+  Download,
   LogOut,
   ChevronRight,
   Shield,
@@ -29,40 +25,37 @@ import {
   Globe,
   Crown,
   UserCircle,
-  Database,
-  Sparkles,
-  ShieldCheck,
-  UserCog,
 } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { getAppLanguageDefinition, normalizeAppLanguage } from "@/lib/i18n";
 import { ThemeName } from "@/constants/colors";
-import { ProfileVisibility, type UserProfile } from "@/mocks/users";
+import type { ProfileVisibility, UserProfile } from "@/types/domain";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import HeaderBackButton from "@/components/HeaderBackButton";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
-import { ADMIN_PREVIEW_UNLOCK_ENABLED, DATA_SOURCE_LABELS, ROLE_LABELS } from "@/constants/access-control";
-import { getProfileHealthReport } from "@/constants/profile-health";
 import { queryKeys } from "@/lib/api/queryKeys";
-import { removeLivePushDevice } from "@/lib/api/push";
+import { useSettingsAccount, type SettingsAccount } from "@/lib/settings/useSettingsAccount";
 import { fetchLiveUserPreferences, updateLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
 import { fetchLiveMembership } from "@/lib/api/membership";
+import { hasActivePaidMembership } from "@/lib/social/datingLimits";
 import { toLiveUserId } from "@/lib/api/userIds";
-import { fetchLocalMembership } from "@/lib/membership/localMembership";
-import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
 import {
   clearStoredPushRegistration,
   fetchStoredPushRegistration,
   getPushTokenPreview,
   registerForPushNotifications,
+  unregisterForPushNotifications,
+  unresolvedPushRegistration,
   type PushRegistrationState,
 } from "@/lib/notifications/pushNotifications";
 import { logoutLiveUser } from "@/lib/api/auth";
-import { validateStoredApiAuthToken } from "@/lib/api/client";
 
 const THEME_OPTIONS: { label: string; value: ThemeName; icon: typeof Sun; description: string }[] = [
-  { label: "KurdLove", value: "kurdlove", icon: Sun, description: "Soft blush & deep plum" },
-  { label: "Midnight Rose", value: "midnight", icon: Moon, description: "Dark & warm" },
+  { label: "KurdLove", value: "kurdlove", icon: Sun, description: "Kurdish red, green, and sun" },
+  { label: "KurdLove Night", value: "midnight", icon: Moon, description: "Forest night with flag accents" },
 ];
 
 const VISIBILITY_OPTIONS: { label: string; value: ProfileVisibility; icon: typeof Globe; description: string }[] = [
@@ -95,22 +88,26 @@ type PendingConfirmAction = {
   onConfirm: () => void;
 };
 
+function getSettingsRowTestId(label: string) {
+  if (label === "Trust & Verification") {
+    return "settings-row-verification";
+  }
+
+  return `settings-row-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+}
+
 export default function SettingsScreen() {
   const { colors, themeName, setTheme } = useTheme();
-  const { role, dataSourceMode, isAdmin, isSuperAdmin, cycleAdminRole, setDataSourceMode, setRole } = useAppAccess();
-  const { currentUser, profiles, updateCurrentUserVisibility, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
+  const { t } = useLanguage();
+  const { dataSourceMode } = useAppAccess();
+  const { currentUser, updateCurrentUserVisibility, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const [profileVisibility, setProfileVisibility] = useState<ProfileVisibility>(currentUser.profileVisibility);
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const settingsAccount = useSettingsAccount(liveCurrentUserId, dataSourceMode);
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const membershipQueryKey = useMemo(() => queryKeys.membership.current(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
-  const currentUserHealth = useMemo(() => getProfileHealthReport(currentUser), [currentUser]);
-  const communityHealth = useMemo(() => profiles.map((profile) => ({ profile, report: getProfileHealthReport(profile) })), [profiles]);
-  const profilesWithIssues = useMemo(() => communityHealth.filter((entry) => entry.report.hasIssues), [communityHealth]);
-  const totalOpenIssues = useMemo(() => communityHealth.reduce((sum, entry) => sum + entry.report.issues.length, 0), [communityHealth]);
-  const canEnableAdminPreview = ADMIN_PREVIEW_UNLOCK_ENABLED && dataSourceMode !== "live";
-
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     "Push Notifications": DEFAULT_NOTIFICATION_PREFS.Push,
     "Email Notifications": DEFAULT_NOTIFICATION_PREFS.Email,
@@ -121,12 +118,25 @@ export default function SettingsScreen() {
   const [settingsNotice, setSettingsNotice] = useState<string | null>(null);
   const [pendingConfirmAction, setPendingConfirmAction] = useState<PendingConfirmAction | null>(null);
   const [isConfirmingAction, setIsConfirmingAction] = useState(false);
+  const logoutPending = useRef(false);
   const [pendingToggleLabels, setPendingToggleLabels] = useState<Set<string>>(() => new Set());
   const [isSavingVisibility, setIsSavingVisibility] = useState(false);
-  const [isConnectingReviewMode, setIsConnectingReviewMode] = useState(false);
   const [pushRegistration, setPushRegistration] = useState<PushRegistrationState | null>(null);
 
   useEffect(() => {
+    setSettingsNotice(null);
+    setPendingConfirmAction(null);
+    setIsConfirmingAction(false);
+    logoutPending.current = false;
+    setPendingToggleLabels(new Set());
+    setToggles({
+      "Push Notifications": false, "Email Notifications": false, "Message Sounds": true,
+      "Show Online Status": true, "Show Read Receipts": true,
+    });
+  }, [settingsAccount]);
+
+  useEffect(() => {
+    setPushRegistration(null);
     setProfileVisibility(currentUser.profileVisibility);
   }, [currentUser.profileVisibility]);
 
@@ -137,39 +147,41 @@ export default function SettingsScreen() {
     }
 
     let cancelled = false;
-    void fetchStoredPushRegistration(liveCurrentUserId).then((registration) => {
+    setPushRegistration(null);
+    void fetchStoredPushRegistration(liveCurrentUserId, { registerDevice: isLiveMode }).then((registration) => {
       if (!cancelled) {
         setPushRegistration(registration);
       }
-    });
+    }).catch(() => { if (!cancelled) setPushRegistration(unresolvedPushRegistration()); });
     return () => {
       cancelled = true;
     };
-  }, [liveCurrentUserId]);
+  }, [liveCurrentUserId, isLiveMode]);
 
   const preferencesQuery = useQuery({
     queryKey: preferencesQueryKey,
-    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
-    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) : true,
+    queryFn: () => fetchLiveUserPreferences(liveCurrentUserId),
+    enabled: !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 10_000,
     refetchOnMount: "always",
   });
   const preferenceSummary = preferencesQuery.data;
   const membershipQuery = useQuery({
     queryKey: membershipQueryKey,
-    queryFn: () => isLiveMode ? fetchLiveMembership(liveCurrentUserId) : fetchLocalMembership(liveCurrentUserId),
-    enabled: isLiveMode ? !isCurrentUserLoading && Boolean(liveCurrentUserId) : true,
+    queryFn: () => fetchLiveMembership(liveCurrentUserId),
+    enabled: !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 10_000,
     refetchOnMount: "always",
   });
   const membership = membershipQuery.data;
-  const hasActiveMembership = Boolean(membership && membership.plan !== "free" && (membership.status === "active" || membership.status === "restored"));
+  const hasActiveMembership = hasActivePaidMembership(membership);
+  const canSelectPremiumVisibility = !isLiveMode || hasActiveMembership;
   const subscriptionSubtitle = membershipQuery.isLoading
     ? "Checking status..."
     : hasActiveMembership
       ? `${membership?.plan === "gold" ? "Gold" : "Premium"} Active`
       : "Free plan";
-  const verificationSubtitle = currentUser.verified ? "Fully verified" : "Verification needed";
+  const verificationSubtitle = currentUser.verified ? "Verified trust signal active" : "Selfie review and trust signals";
 
   useEffect(() => {
     if (!preferencesQuery.data) {
@@ -192,6 +204,9 @@ export default function SettingsScreen() {
       if (!liveCurrentUserId) {
         throw new Error("Missing current user");
       }
+      if (visibility === "premium" && !canSelectPremiumVisibility) {
+        throw new Error("Premium visibility requires an active paid membership.");
+      }
       return updateLiveUserPreferences({ profileVisibility: visibility }, liveCurrentUserId);
     },
     onSuccess: (preferences) => {
@@ -207,18 +222,25 @@ export default function SettingsScreen() {
   });
 
   const preferencesMutation = useMutation({
-    mutationFn: (updates: Partial<LiveUserPreference>) => {
-      if (!liveCurrentUserId) {
+    mutationFn: ({ updates, account }: { updates: Partial<LiveUserPreference>; account: SettingsAccount; label: string; previousValue: boolean }) => {
+      if (!account.userId || !account.isCurrent()) {
         throw new Error("Missing current user");
       }
-      return updateLiveUserPreferences(updates, liveCurrentUserId);
+      return updateLiveUserPreferences(updates, account.userId);
     },
-    onSuccess: (preferences) => {
+    onSuccess: (preferences, { account }) => {
+      if (!account.isCurrent()) return;
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSettingsNotice("Settings saved");
     },
-    onError: () => {
+    onError: (_error, { account, label, previousValue }) => {
+      if (!account.isCurrent()) return;
+      setToggles((current) => ({ ...current, [label]: previousValue }));
       setSettingsNotice("Could not save setting");
+    },
+    onSettled: (_data, _error, { account, label }) => {
+      if (!account.isCurrent()) return;
+      setPendingToggleLabels((previous) => { const next = new Set(previous); next.delete(label); return next; });
     },
   });
 
@@ -228,6 +250,8 @@ export default function SettingsScreen() {
   }
 
   const handleToggle = async (label: string) => {
+    const account = settingsAccount;
+    if (!account.isCurrent()) return;
     if (pendingToggleLabels.has(label)) {
       return;
     }
@@ -252,96 +276,52 @@ export default function SettingsScreen() {
     }
 
     const rollbackToggle = () => {
+      if (!account.isCurrent()) return;
       setToggles((current) => ({ ...current, [label]: previousValue }));
     };
 
-    if (label === "Push Notifications") {
-      if (nextValue) {
-        setSettingsNotice("Checking push notification permission...");
-        const registration = await registerForPushNotifications(liveCurrentUserId, { registerDevice: isLiveMode });
-        setPushRegistration(registration);
-        if (registration.status !== "registered") {
-          rollbackToggle();
-          setSettingsNotice(registration.message);
-          setPendingToggleLabels((previous) => {
-            const next = new Set(previous);
-            next.delete(label);
-            return next;
-          });
-          return;
-        }
-        setSettingsNotice(`Push notifications enabled. ${getPushTokenPreview(registration.token)}`);
-      } else {
-        if (isLiveMode && pushRegistration?.token) {
-          try {
-            await removeLivePushDevice(pushRegistration.token);
-          } catch {
-            // Keep local preference responsive; backend cleanup can retry when push is enabled again.
-          }
-        }
-        await clearStoredPushRegistration(liveCurrentUserId);
-        setPushRegistration(null);
-      }
-    }
-
-    if (isLiveMode) {
-      preferencesMutation.mutate(
-        { notifications: { [prefKey]: nextValue } },
-        {
-          onError: rollbackToggle,
-          onSettled: () => {
+    try {
+      if (label === "Push Notifications") {
+        if (nextValue) {
+          setSettingsNotice("Checking push notification permission...");
+          const registration = await registerForPushNotifications(liveCurrentUserId, { registerDevice: isLiveMode });
+          if (!account.isCurrent()) return;
+          setPushRegistration(registration);
+          if (registration.status !== "registered") {
+            rollbackToggle();
+            setSettingsNotice(registration.message);
             setPendingToggleLabels((previous) => {
               const next = new Set(previous);
               next.delete(label);
               return next;
             });
-          },
-        },
-      );
-      return;
-    }
-
-    void updateLocalUserPreferences({ notifications: { [prefKey]: nextValue } }, liveCurrentUserId).then((preferences) => {
-      queryClient.setQueryData(preferencesQueryKey, preferences);
-      setSettingsNotice("Settings saved");
-    }).catch(() => {
-      rollbackToggle();
-      setSettingsNotice("Could not save setting");
-    }).finally(() => {
-      setPendingToggleLabels((previous) => {
-        const next = new Set(previous);
-        next.delete(label);
-        return next;
-      });
-    });
-  };
-
-  const enableConnectedReviewMode = async () => {
-    if (isConnectingReviewMode) {
-      return;
-    }
-
-    setIsConnectingReviewMode(true);
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    try {
-      const hasValidSession = await validateStoredApiAuthToken();
-      if (!hasValidSession) {
-        setDataSourceMode("demo");
-        setSettingsNotice("Sign in before using connected review mode");
-        return;
+            return;
+          }
+          setSettingsNotice(`Push notifications enabled. ${getPushTokenPreview(registration.token)}`);
+        } else {
+          await unregisterForPushNotifications(account.userId, { registerDevice: isLiveMode });
+          if (!account.isCurrent()) return;
+          await clearStoredPushRegistration(liveCurrentUserId, { registerDevice: isLiveMode });
+          if (!account.isCurrent()) return;
+          setPushRegistration(null);
+        }
       }
-
-      setDataSourceMode("live");
-      setSettingsNotice("Connected review mode enabled");
-    } finally {
-      setIsConnectingReviewMode(false);
+      if (!account.isCurrent()) return;
+      preferencesMutation.mutate({ updates: { notifications: { [prefKey]: nextValue } }, account, label, previousValue });
+    } catch {
+      if (!account.isCurrent()) return;
+      rollbackToggle();
+      setSettingsNotice("Could not update notification setting");
+      setPendingToggleLabels((previous) => { const next = new Set(previous); next.delete(label); return next; });
     }
   };
 
   const settingsRoutes: Record<string, string> = {
     "Subscription": "subscription",
+    "Trust & Verification": "verification",
     "Verification": "verification",
     "Privacy & Safety": "safety",
+    "Data & Access": "data",
     "Language": "language",
     "Location": "location",
     "Dating Preferences": "dating",
@@ -371,17 +351,26 @@ export default function SettingsScreen() {
         confirmLabel: "Log Out",
         destructive: false,
         onConfirm: () => {
+          if (!settingsAccount.isCurrent() || logoutPending.current) return;
+          logoutPending.current = true;
           setIsConfirmingAction(true);
           void (async () => {
-            if (isLiveMode && pushRegistration?.token) {
-              await removeLivePushDevice(pushRegistration.token).catch(() => null);
+            if (!isLiveMode) {
+              queryClient.clear();
+              router.replace("/auth");
+              return;
             }
-            await clearStoredPushRegistration(liveCurrentUserId).catch(() => null);
-            await logoutLiveUser();
-          })().finally(() => {
-            setDataSourceMode("demo");
-            queryClient.clear();
-            router.replace("/auth");
+            await unregisterForPushNotifications(liveCurrentUserId, { registerDevice: isLiveMode }).catch(() => null);
+            if (!settingsAccount.isCurrent()) return;
+            await clearStoredPushRegistration(liveCurrentUserId, { registerDevice: isLiveMode }).catch(() => null);
+            if (!settingsAccount.isCurrent()) return;
+            const signedOut = await logoutLiveUser(liveCurrentUserId, settingsAccount.isCurrent);
+            if (signedOut && settingsAccount.isCurrent()) router.replace("/auth");
+          })().catch(() => {
+            if (settingsAccount.isCurrent()) setSettingsNotice("Could not sign out. Please try again.");
+          }).finally(() => {
+            if (!settingsAccount.isCurrent()) return;
+            logoutPending.current = false;
             setIsConfirmingAction(false);
           });
         },
@@ -392,11 +381,16 @@ export default function SettingsScreen() {
     const section = settingsRoutes[label];
     if (section) {
       router.push({ pathname: "/settings-detail", params: { section } } as never);
+      return;
+    }
+
+    if (label === "Safety Center") {
+      router.push("/safety");
     }
   }
 
   if (isLiveMode && (isCurrentUserLoading || isCurrentUserError)) {
-    return <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} />;
+    return <LiveCurrentUserState activeTab="profile" isError={isCurrentUserError} errorMessage={errorMessage} showBottomNav={false} />;
   }
 
   const SECTIONS = [
@@ -409,8 +403,10 @@ export default function SettingsScreen() {
       title: "Account",
       items: [
         { label: "Subscription", subtitle: subscriptionSubtitle, icon: CreditCard, iconColor: colors.warning, type: "navigate" as const },
-        { label: "Verification", subtitle: verificationSubtitle, icon: Shield, iconColor: colors.info, type: "navigate" as const },
+        { label: "Trust & Verification", subtitle: verificationSubtitle, icon: Shield, iconColor: colors.info, type: "navigate" as const },
         { label: "Privacy & Safety", subtitle: "Manage blocking & visibility", icon: Lock, iconColor: colors.accent, type: "navigate" as const },
+        { label: "Data & Access", subtitle: "Download your data", icon: Download, iconColor: colors.info, type: "navigate" as const },
+        { label: "Safety Center", subtitle: "Reporting, blocking and safe dating guidance", icon: HelpCircle, iconColor: colors.destructive, type: "navigate" as const },
       ],
     },
     {
@@ -421,9 +417,9 @@ export default function SettingsScreen() {
     {
       title: "Preferences",
       items: [
-        { label: "Language", subtitle: preferenceSummary?.language ?? "English", icon: Languages, iconColor: "#8B7BAF", type: "navigate" as const },
-        { label: "Location", subtitle: preferenceSummary?.city ?? currentUser.location ?? "Oslo, Norway", icon: MapPin, iconColor: colors.success, type: "navigate" as const },
-        { label: "Dating Preferences", subtitle: `${preferenceSummary?.ageRange ?? "24-34"}, ${preferenceSummary?.distance ?? "Worldwide"}, ${preferenceSummary?.genderPreference ?? "Everyone"}, ${preferenceSummary?.intent ?? "Any"}`, icon: Heart, iconColor: colors.accent, type: "navigate" as const },
+        { label: "Language", subtitle: getAppLanguageDefinition(normalizeAppLanguage(preferenceSummary?.language)).label, icon: Languages, iconColor: colors.info, type: "navigate" as const },
+        { label: "Location", subtitle: preferenceSummary?.city || currentUser.location || "Not set", icon: MapPin, iconColor: colors.success, type: "navigate" as const },
+        { label: "Dating Preferences", subtitle: `${preferenceSummary?.ageRange ?? "24-34"}, ${t(preferenceSummary?.distance ?? "80 km")}, ${t(preferenceSummary?.genderPreference ?? "Women")}, ${t(preferenceSummary?.intent ?? "Any")}`, icon: Heart, iconColor: colors.accent, type: "navigate" as const },
       ],
     },
     {
@@ -449,15 +445,10 @@ export default function SettingsScreen() {
       ],
     },
     {
-      title: "Data & Access",
-      items: [] as never[],
-      custom: true,
-    },
-    {
       title: "Support",
       items: [
         { label: "Help Center", icon: HelpCircle, iconColor: colors.info, type: "navigate" as const },
-        { label: "Community Guidelines", icon: FileText, iconColor: "#8B7BAF", type: "navigate" as const },
+        { label: "Community Guidelines", icon: FileText, iconColor: colors.info, type: "navigate" as const },
         { label: "Privacy Policy", icon: FileText, iconColor: colors.mutedForeground, type: "navigate" as const },
         { label: "Terms of Service", icon: FileText, iconColor: colors.mutedForeground, type: "navigate" as const },
       ],
@@ -477,23 +468,11 @@ export default function SettingsScreen() {
         options={{
           title: "Settings",
           headerShown: true,
+          headerLeft: () => <HeaderBackButton fallback="/profile" />,
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.foreground,
           headerShadowVisible: false,
           headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
-          headerRight: () => isAdmin ? (
-            <TouchableOpacity
-              testID="settings-admin-dashboard-nav"
-              accessibilityRole="button"
-              accessibilityLabel="Open admin dashboard from settings header"
-              style={[styles.headerAction, { backgroundColor: colors.secondary }]}
-              activeOpacity={0.7}
-              onPress={() => router.push("/admin-dashboard")}
-            >
-              <ShieldCheck size={15} color={colors.primary} />
-              <Text style={[styles.headerActionText, { color: colors.foreground }]}>Dashboard</Text>
-            </TouchableOpacity>
-          ) : null,
         }}
       />
 
@@ -505,7 +484,7 @@ export default function SettingsScreen() {
 
         {settingsNotice && (
           <View style={[styles.globalSettingsNotice, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
-            <Text style={[styles.settingsNoticeText, { color: colors.primary }]}>{settingsNotice}</Text>
+            <Text style={[styles.settingsNoticeText, { color: colors.primary }]} numberOfLines={2}>{settingsNotice}</Text>
           </View>
         )}
 
@@ -515,7 +494,7 @@ export default function SettingsScreen() {
               <Text style={[styles.sectionTitle, { color: colors.mutedForeground }]}>{section.title}</Text>
             ) : null}
 
-            {section.title === "Theme" || section.title === "Profile Visibility" || section.title === "Data & Access" ? (
+            {section.title === "Theme" || section.title === "Profile Visibility" ? (
               section.title === "Profile Visibility" ? (
                 <View style={[styles.sectionCard, { backgroundColor: colors.card }]}>
                   <View style={styles.visibilityHeader}>
@@ -530,7 +509,8 @@ export default function SettingsScreen() {
                   <View style={styles.visibilityRow}>
                     {VISIBILITY_OPTIONS.map((opt) => {
                       const selected = profileVisibility === opt.value;
-                      const disabled = selected || isSavingVisibility;
+                      const premiumUnavailable = opt.value === "premium" && !canSelectPremiumVisibility;
+                      const disabled = selected || isSavingVisibility || premiumUnavailable;
                       return (
                         <TouchableOpacity
                           key={opt.value}
@@ -562,29 +542,19 @@ export default function SettingsScreen() {
                               setProfileVisibility(previousVisibility);
                               updateCurrentUserVisibility(previousVisibility);
                             };
-                            if (dataSourceMode === "live") {
-                              visibilityMutation.mutate(opt.value, {
-                                onError: rollbackVisibility,
-                                onSettled: () => setIsSavingVisibility(false),
-                              });
-                            } else {
-                              void updateLocalUserPreferences({ profileVisibility: opt.value }, liveCurrentUserId).then((preferences) => {
-                                queryClient.setQueryData(preferencesQueryKey, preferences);
-                                setSettingsNotice("Profile visibility saved");
-                              }).catch(() => {
-                                rollbackVisibility();
-                                setSettingsNotice("Could not save profile visibility");
-                              }).finally(() => {
-                                setIsSavingVisibility(false);
-                              });
-                            }
+                            visibilityMutation.mutate(opt.value, {
+                              onError: rollbackVisibility,
+                              onSettled: () => setIsSavingVisibility(false),
+                            });
                           }}
                         >
                           <View style={[styles.visibilityIconWrap, { backgroundColor: selected ? colors.primary + "18" : colors.glassLight }]}>
                             <opt.icon size={18} color={selected ? colors.primary : colors.mutedForeground} />
                           </View>
                           <Text style={[styles.visibilityLabel, { color: selected ? colors.primary : colors.foreground }]}>{opt.label}</Text>
-                          <Text style={[styles.visibilityDesc, { color: colors.mutedForeground }]} numberOfLines={2}>{opt.description}</Text>
+                          <Text style={[styles.visibilityDesc, { color: colors.mutedForeground }]} numberOfLines={2}>
+                            {premiumUnavailable ? "Requires an active paid membership" : opt.description}
+                          </Text>
                           {selected && (
                             <View style={[styles.themeActiveIndicator, { backgroundColor: colors.primary }]} />
                           )}
@@ -592,257 +562,6 @@ export default function SettingsScreen() {
                       );
                     })}
                   </View>
-                </View>
-              ) : section.title === "Data & Access" ? (
-                <View style={[styles.sectionCard, { backgroundColor: colors.card }]}> 
-                  {isAdmin ? (
-                    <>
-                      <View style={styles.visibilityHeader}>
-                        <View style={[styles.iconBox, { backgroundColor: (dataSourceMode === "live" ? colors.success : colors.warning) + "14" }]}>
-                          <Database size={17} color={dataSourceMode === "live" ? colors.success : colors.warning} />
-                        </View>
-                        <View style={styles.rowContent}>
-                          <Text style={[styles.rowLabel, { color: colors.foreground }]}>Review mode</Text>
-                          <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Current mode: {DATA_SOURCE_LABELS[dataSourceMode]}</Text>
-                        </View>
-                      </View>
-
-                      <View style={styles.adminModeRow}>
-                        <TouchableOpacity
-                          testID="admin-mode-demo"
-                          accessibilityRole="button"
-                          accessibilityLabel="Use review data mode"
-                          accessibilityState={{ selected: dataSourceMode === "demo", disabled: dataSourceMode === "demo" || isConnectingReviewMode, busy: isConnectingReviewMode }}
-                          aria-selected={dataSourceMode === "demo"}
-                          aria-disabled={dataSourceMode === "demo" || isConnectingReviewMode}
-                          disabled={dataSourceMode === "demo" || isConnectingReviewMode}
-                          style={[
-                            styles.adminModeButton,
-                            {
-                              backgroundColor: dataSourceMode === "demo" ? colors.warning + "18" : colors.secondary,
-                              borderColor: dataSourceMode === "demo" ? colors.warning : "transparent",
-                            },
-                            isConnectingReviewMode && { opacity: 0.55 },
-                          ]}
-                          activeOpacity={dataSourceMode === "demo" || isConnectingReviewMode ? 1 : 0.7}
-                          onPress={() => {
-                            if (dataSourceMode === "demo" || isConnectingReviewMode) {
-                              return;
-                            }
-                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            setDataSourceMode("demo");
-                            setSettingsNotice("Review data mode enabled");
-                          }}
-                        >
-                          <Sparkles size={15} color={dataSourceMode === "demo" ? colors.warning : colors.mutedForeground} />
-                          <Text style={[styles.adminModeLabel, { color: dataSourceMode === "demo" ? colors.warning : colors.foreground }]}>Review</Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                          testID="admin-mode-live"
-                          accessibilityRole="button"
-                          accessibilityLabel="Use connected review mode"
-                          accessibilityState={{ selected: dataSourceMode === "live", disabled: dataSourceMode === "live" || isConnectingReviewMode, busy: isConnectingReviewMode }}
-                          aria-selected={dataSourceMode === "live"}
-                          aria-disabled={dataSourceMode === "live" || isConnectingReviewMode}
-                          disabled={dataSourceMode === "live" || isConnectingReviewMode}
-                          style={[
-                            styles.adminModeButton,
-                            {
-                              backgroundColor: dataSourceMode === "live" ? colors.success + "18" : colors.secondary,
-                              borderColor: dataSourceMode === "live" ? colors.success : "transparent",
-                            },
-                            isConnectingReviewMode && { opacity: 0.55 },
-                          ]}
-                          activeOpacity={dataSourceMode === "live" || isConnectingReviewMode ? 1 : 0.7}
-                          onPress={() => {
-                            if (dataSourceMode === "live" || isConnectingReviewMode) {
-                              return;
-                            }
-                            void enableConnectedReviewMode();
-                          }}
-                        >
-                          <ShieldCheck size={15} color={dataSourceMode === "live" ? colors.success : colors.mutedForeground} />
-                          <Text style={[styles.adminModeLabel, { color: dataSourceMode === "live" ? colors.success : colors.foreground }]}>{isConnectingReviewMode ? "Checking..." : "Connected"}</Text>
-                        </TouchableOpacity>
-                      </View>
-
-                      <TouchableOpacity
-                        testID="settings-open-admin-dashboard"
-                        accessibilityRole="button"
-                        accessibilityLabel="Open full admin dashboard"
-                        style={[styles.adminDashboardButton, { backgroundColor: colors.primary }]}
-                          activeOpacity={0.7}
-                          onPress={() => {
-                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            router.push("/admin-dashboard");
-                          }}
-                      >
-                        <ShieldCheck size={17} color={colors.primaryButtonText} />
-                        <View style={styles.rowContent}>
-                          <Text style={[styles.rowLabel, { color: colors.primaryButtonText }]}>Open admin dashboard</Text>
-                          <Text style={[styles.adminDashboardSubtitle, { color: colors.primaryButtonText }]}>Review events, roles and launch readiness</Text>
-                        </View>
-                        <ChevronRight size={17} color={colors.primaryButtonText} />
-                      </TouchableOpacity>
-
-                      <View style={styles.adminShortcutGrid}>
-                        <TouchableOpacity
-                          testID="settings-open-admin-services"
-                          accessibilityRole="button"
-                          accessibilityLabel="Open admin services"
-                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
-                          activeOpacity={0.7}
-                          onPress={() => {
-                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            router.push("/admin/services");
-                          }}
-                        >
-                          <Sparkles size={16} color={colors.primary} />
-                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Services</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          testID="settings-open-admin-events"
-                          accessibilityRole="button"
-                          accessibilityLabel="Open admin events"
-                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
-                          activeOpacity={0.7}
-                          onPress={() => {
-                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            router.push("/admin/events");
-                          }}
-                        >
-                          <Database size={16} color={colors.primary} />
-                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Events</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          testID="settings-open-admin-users"
-                          accessibilityRole="button"
-                          accessibilityLabel="Open admin users"
-                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
-                          activeOpacity={0.7}
-                          onPress={() => {
-                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            router.push("/admin/users");
-                          }}
-                        >
-                          <UserCog size={16} color={colors.primary} />
-                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Users</Text>
-                        </TouchableOpacity>
-                        <TouchableOpacity
-                          testID="settings-open-admin-moderation"
-                          accessibilityRole="button"
-                          accessibilityLabel="Open admin moderation"
-                          style={[styles.adminShortcutButton, { backgroundColor: colors.secondary, borderColor: colors.border }]}
-                          activeOpacity={0.7}
-                          onPress={() => {
-                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            router.push("/admin/moderation");
-                          }}
-                        >
-                          <Shield size={16} color={colors.primary} />
-                          <Text style={[styles.adminShortcutText, { color: colors.foreground }]}>Moderation</Text>
-                        </TouchableOpacity>
-                      </View>
-
-                      <TouchableOpacity
-                        testID="admin-role-cycle"
-                        accessibilityRole="button"
-                        accessibilityLabel="Cycle admin role"
-                        style={[styles.adminRoleButton, { backgroundColor: colors.secondary }]}
-                        activeOpacity={0.7}
-                          onPress={() => {
-                            if (!isSuperAdmin) {
-                              setSettingsNotice("Only a super admin can cycle admin roles");
-                              return;
-                            }
-                            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                            cycleAdminRole();
-                            setSettingsNotice("Admin role changed");
-                          }}
-                      >
-                        <UserCog size={17} color={colors.primary} />
-                        <View style={styles.rowContent}>
-                          <Text style={[styles.rowLabel, { color: colors.foreground }]}>Access role: {ROLE_LABELS[role]}</Text>
-                          <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>
-                            {isSuperAdmin ? "Tap to cycle permissions for mobile admin planning" : "Only super admin can change roles"}
-                          </Text>
-                        </View>
-                        <ChevronRight size={17} color={colors.mutedForeground} />
-                      </TouchableOpacity>
-
-                      <View style={styles.adminInsightsWrap}>
-                        <View style={styles.adminInsightsHeader}>
-                          <View style={[styles.iconBox, { backgroundColor: colors.primary + "14" }]}>
-                            <ShieldCheck size={17} color={colors.primary} />
-                          </View>
-                          <View style={styles.rowContent}>
-                            <Text style={[styles.rowLabel, { color: colors.foreground }]}>Admin readiness snapshot</Text>
-                            <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Track which profiles still need real or completed data</Text>
-                          </View>
-                        </View>
-
-                        <View style={styles.healthStatsRow}>
-                          <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}>
-                            <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{currentUserHealth.completionScore}%</Text>
-                            <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Your profile ready</Text>
-                          </View>
-                          <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}>
-                            <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{profilesWithIssues.length}</Text>
-                            <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Profiles to review</Text>
-                          </View>
-                          <View style={[styles.healthStatCard, { backgroundColor: colors.secondary }]}>
-                            <Text style={[styles.healthStatValue, { color: colors.foreground }]}>{totalOpenIssues}</Text>
-                            <Text style={[styles.healthStatLabel, { color: colors.mutedForeground }]}>Open data gaps</Text>
-                          </View>
-                        </View>
-
-                        {profilesWithIssues.slice(0, 3).map(({ profile, report }) => (
-                          <View key={profile.id} style={[styles.reviewCard, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-                            <View style={styles.reviewCardTop}>
-                              <Text style={[styles.reviewName, { color: colors.foreground }]}>{profile.name}</Text>
-                              <Text style={[styles.reviewScore, { color: colors.accent }]}>{report.completionScore}%</Text>
-                            </View>
-                            <Text style={[styles.reviewMeta, { color: colors.mutedForeground }]}>Needs review before admin launch - {report.issues.length} issue{report.issues.length === 1 ? "" : "s"}</Text>
-                            <View style={styles.reviewChipsRow}>
-                              {report.issues.slice(0, 2).map((issue) => (
-                                <View key={issue.key} style={[styles.reviewChip, { backgroundColor: issue.severity === "warning" ? colors.warning + "18" : colors.info + "18" }]}>
-                                  <Text style={[styles.reviewChipText, { color: issue.severity === "warning" ? colors.warning : colors.info }]}>{issue.label}</Text>
-                                </View>
-                              ))}
-                            </View>
-                          </View>
-                        ))}
-                      </View>
-                    </>
-                  ) : (
-                    <View style={styles.adminLockedWrap}>
-                      <View style={styles.adminLockedHeader}>
-                        <Lock size={17} color={colors.mutedForeground} />
-                        <Text style={[styles.rowSubtitle, { color: colors.mutedForeground }]}>Admin-only panel. Ask a super admin for access.</Text>
-                      </View>
-                      {canEnableAdminPreview ? (
-                        <TouchableOpacity
-                          testID="settings-admin-preview-unlock"
-                          accessibilityRole="button"
-                          accessibilityLabel="Unlock admin tools"
-                          style={[styles.adminPreviewButton, { backgroundColor: colors.primary }]}
-                          activeOpacity={0.75}
-                          onPress={() => {
-                            setRole("super_admin");
-                            setDataSourceMode("demo");
-                            setSettingsNotice("Admin tools unlocked for this session");
-                          }}
-                        >
-                          <ShieldCheck size={15} color={colors.primaryButtonText} />
-                          <Text style={[styles.adminPreviewButtonText, { color: colors.primaryButtonText }]}>Unlock admin tools</Text>
-                        </TouchableOpacity>
-                      ) : null}
-                      {canEnableAdminPreview ? (
-                        <Text style={[styles.adminPreviewNote, { color: colors.mutedForeground }]}>Admin access is restricted and must be assigned by a super admin.</Text>
-                      ) : null}
-                    </View>
-                  )}
                 </View>
               ) :
               <View style={[styles.sectionCard, { backgroundColor: colors.card }]}>
@@ -886,7 +605,7 @@ export default function SettingsScreen() {
                 {section.items.map((item, iIdx) => (
                   <TouchableOpacity
                     key={item.label}
-                    testID={`settings-row-${item.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                    testID={getSettingsRowTestId(item.label)}
                     accessibilityRole={item.type === "toggle" ? "switch" : "button"}
                     accessibilityLabel={item.label}
                     accessibilityState={item.type === "toggle" ? { checked: getEffectiveToggleValue(item.label, "value" in item ? item.value : false), disabled: pendingToggleLabels.has(item.label) } : undefined}
@@ -910,12 +629,13 @@ export default function SettingsScreen() {
                     </View>
                     {item.type === "toggle" ? (
                       <View
+                        testID="settings-toggle-track"
                         style={[
                           styles.toggleTrack,
                           { backgroundColor: getEffectiveToggleValue(item.label, "value" in item ? item.value : false) ? colors.accent : colors.border },
                         ]}
                       >
-                        <View style={[styles.toggleThumb, getEffectiveToggleValue(item.label, "value" in item ? item.value : false) && styles.toggleThumbOn]} />
+                        <View testID="settings-toggle-thumb" style={[styles.toggleThumb, getEffectiveToggleValue(item.label, "value" in item ? item.value : false) && styles.toggleThumbOn]} />
                       </View>
                     ) : item.type === "navigate" ? (
                       <ChevronRight size={17} color={colors.mutedForeground} />
@@ -999,29 +719,29 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  scrollFrame: { marginBottom: 70 },
-  scrollContent: { paddingBottom: 136 },
+  scrollFrame: { flex: 1 },
+  scrollContent: { paddingBottom: 40 },
   versionHeader: { alignItems: "center", paddingVertical: 12 },
-  globalSettingsNotice: { marginHorizontal: 16, marginBottom: 14, borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
-  headerAction: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 16, paddingHorizontal: 10, paddingVertical: 7 },
+  globalSettingsNotice: { marginHorizontal: 16, marginBottom: 14, borderRadius: 8, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 10 },
+  headerAction: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 7, minHeight: 44 },
   headerActionText: { fontSize: 12, fontWeight: "700" as const },
   version: { fontSize: 12, marginTop: 3 },
   section: { marginBottom: 14 },
-  sectionTitle: { fontSize: 12, fontWeight: "600" as const, textTransform: "uppercase" as const, letterSpacing: 1, paddingHorizontal: 20, marginBottom: 6 },
-  sectionCard: { marginHorizontal: 16, borderRadius: 18, overflow: "hidden" },
+  sectionTitle: { fontSize: 12, fontWeight: "600" as const, textTransform: "uppercase" as const, letterSpacing: 0, paddingHorizontal: 16, marginBottom: 6 },
+  sectionCard: { marginHorizontal: 16, borderRadius: 8, overflow: "hidden" },
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12 },
-  iconBox: { width: 34, height: 34, borderRadius: 10, justifyContent: "center", alignItems: "center", marginRight: 12 },
+  iconBox: { width: 34, height: 34, borderRadius: 8, justifyContent: "center", alignItems: "center", marginRight: 12 },
   rowContent: { flex: 1 },
   rowLabel: { fontSize: 15, fontWeight: "600" as const },
   rowSubtitle: { fontSize: 12, marginTop: 1 },
-  toggleTrack: { width: 44, height: 26, borderRadius: 13, padding: 3 },
-  toggleThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#FFFFFF" },
-  toggleThumbOn: { transform: [{ translateX: 18 }] },
+  toggleTrack: { width: 44, height: 26, flexShrink: 0, borderRadius: 13, padding: 3 },
+  toggleThumb: { width: 20, height: 20, alignSelf: "flex-start", borderRadius: 10, backgroundColor: "#FFFFFF" },
+  toggleThumbOn: { alignSelf: "flex-end" },
   footer: { alignItems: "center", paddingVertical: 16 },
   footerText: { fontSize: 12 },
   confirmBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(31, 22, 34, 0.42)",
+    backgroundColor: "rgba(16, 23, 19, 0.46)",
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 22,
@@ -1029,7 +749,7 @@ const styles = StyleSheet.create({
   confirmCard: {
     width: "100%",
     maxWidth: 360,
-    borderRadius: 22,
+    borderRadius: 12,
     borderWidth: 1,
     padding: 18,
     alignItems: "center",
@@ -1045,14 +765,14 @@ const styles = StyleSheet.create({
   confirmTitle: { fontSize: 18, fontWeight: "900" as const, textAlign: "center" as const },
   confirmMessage: { fontSize: 13, lineHeight: 19, textAlign: "center" as const, marginTop: 6 },
   confirmActions: { flexDirection: "row", gap: 10, alignSelf: "stretch", marginTop: 18 },
-  confirmCancelButton: { flex: 1, minHeight: 46, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  confirmPrimaryButton: { flex: 1, minHeight: 46, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  confirmCancelButton: { flex: 1, minHeight: 46, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  confirmPrimaryButton: { flex: 1, minHeight: 46, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   confirmCancelText: { fontSize: 14, fontWeight: "900" as const },
   confirmPrimaryText: { fontSize: 14, fontWeight: "900" as const },
   themeRow: { flexDirection: "row", padding: 12, gap: 10 },
   themeOption: {
     flex: 1,
-    borderRadius: 18,
+    borderRadius: 8,
     padding: 14,
     alignItems: "center",
     borderWidth: 1.5,
@@ -1088,7 +808,7 @@ const styles = StyleSheet.create({
   visibilityRow: { flexDirection: "row", padding: 12, gap: 8 },
   visibilityOption: {
     flex: 1,
-    borderRadius: 16,
+    borderRadius: 8,
     padding: 12,
     alignItems: "center",
     borderWidth: 1.5,
@@ -1112,17 +832,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    borderRadius: 14,
-    paddingVertical: 10,
+    borderRadius: 8,
+    paddingVertical: 14,
+    minHeight: 44,
     borderWidth: 1.3,
   },
   adminModeLabel: { fontSize: 13, fontWeight: "700" as const },
   adminDashboardButton: {
     marginHorizontal: 12,
     marginBottom: 10,
-    borderRadius: 14,
+    borderRadius: 8,
     paddingHorizontal: 12,
-    paddingVertical: 11,
+    paddingVertical: 14,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
@@ -1137,7 +859,7 @@ const styles = StyleSheet.create({
   adminShortcutButton: {
     flex: 1,
     minHeight: 56,
-    borderRadius: 14,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -1147,7 +869,7 @@ const styles = StyleSheet.create({
   adminRoleButton: {
     marginHorizontal: 12,
     marginBottom: 12,
-    borderRadius: 14,
+    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 11,
     flexDirection: "row",
@@ -1157,7 +879,7 @@ const styles = StyleSheet.create({
   settingsNotice: {
     marginHorizontal: 12,
     marginBottom: 12,
-    borderRadius: 14,
+    borderRadius: 8,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -1173,7 +895,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 8,
   },
-  adminPreviewButton: { minHeight: 44, borderRadius: 22, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
+  adminPreviewButton: { minHeight: 44, borderRadius: 8, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7 },
   adminPreviewButtonText: { fontSize: 12, fontWeight: "900" as const },
   adminPreviewNote: { fontSize: 11, lineHeight: 16, textAlign: "center" as const },
   adminInsightsWrap: {
@@ -1192,7 +914,7 @@ const styles = StyleSheet.create({
   },
   healthStatCard: {
     flex: 1,
-    borderRadius: 14,
+    borderRadius: 8,
     paddingVertical: 12,
     paddingHorizontal: 10,
   },
@@ -1206,7 +928,7 @@ const styles = StyleSheet.create({
     lineHeight: 14,
   },
   reviewCard: {
-    borderRadius: 14,
+    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 11,
     borderWidth: 1,

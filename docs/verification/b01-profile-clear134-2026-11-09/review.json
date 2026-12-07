@@ -1,0 +1,146 @@
+{
+  "at": "2026-11-09T15:17:07.209Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_REVIEW",
+  "productFilesChanged": [
+    {
+      "file": "app/edit-profile.tsx",
+      "before": "27ae58c12b75cad416d546e9139ff7a20648c0a6e429244762da0b36e221e78b",
+      "after": "4826f9a2a5a2676aad22b943e7e7866f5c5b6780bb8b12f562813978c00cf251"
+    },
+    {
+      "file": "components/ProfileChoiceControls.tsx",
+      "before": "fc4e2af79bda1b739621b0d5ad95fd96dc7036f2f34fc986150d80cd45ca14d4",
+      "after": "d628d38251aed5a365d3e5a8f2b3066c125e386a6da11652eb73dcd024715361"
+    }
+  ],
+  "localChecks": 87,
+  "nativeFields": [
+    "region",
+    "hometown",
+    "education",
+    "kurdish-tribe",
+    "homeland",
+    "body-type",
+    "religion"
+  ],
+  "signedVersion": 134,
+  "unchangedSecondVersion": 129,
+  "allScreenshotHashesVerified": 26,
+  "visuallyReviewed": [
+    "01-profile-after-install.png",
+    "06-original-restored.png",
+    "02-selected-region.png",
+    "05-cleared-region.png",
+    "02-selected-hometown.png",
+    "05-cleared-hometown.png",
+    "02-selected-education.png",
+    "05-cleared-education.png",
+    "02-selected-kurdish-tribe.png",
+    "05-cleared-kurdish-tribe.png",
+    "02-selected-homeland.png",
+    "05-cleared-homeland.png",
+    "02-selected-body-type.png",
+    "05-cleared-body-type.png",
+    "02-selected-religion.png",
+    "05-cleared-religion.png"
+  ],
+  "clearTargets": [
+    {
+      "field": "region",
+      "accessibleName": "Clear: Kurdish region / origin",
+      "widthPixels": 170,
+      "heightPixels": 115,
+      "densityDpi": 420,
+      "minimum44DpWithPixelRounding": true
+    },
+    {
+      "field": "hometown",
+      "accessibleName": "Clear: Hometown",
+      "widthPixels": 170,
+      "heightPixels": 115,
+      "densityDpi": 420,
+      "minimum44DpWithPixelRounding": true
+    },
+    {
+      "field": "education",
+      "accessibleName": "Clear: Education",
+      "widthPixels": 170,
+      "heightPixels": 115,
+      "densityDpi": 420,
+      "minimum44DpWithPixelRounding": true
+    },
+    {
+      "field": "kurdish-tribe",
+      "accessibleName": "Clear: Tribe / family identity (optional)",
+      "widthPixels": 170,
+      "heightPixels": 116,
+      "densityDpi": 420,
+      "minimum44DpWithPixelRounding": true
+    },
+    {
+      "field": "homeland",
+      "accessibleName": "Clear: Connection to homeland (optional)",
+      "widthPixels": 170,
+      "heightPixels": 116,
+      "densityDpi": 420,
+      "minimum44DpWithPixelRounding": true
+    },
+    {
+      "field": "body-type",
+      "accessibleName": "Clear: Body type",
+      "widthPixels": 170,
+      "heightPixels": 116,
+      "densityDpi": 420,
+      "minimum44DpWithPixelRounding": true
+    },
+    {
+      "field": "religion",
+      "accessibleName": "Clear: Religion",
+      "widthPixels": 170,
+      "heightPixels": 115,
+      "densityDpi": 420,
+      "minimum44DpWithPixelRounding": true
+    }
+  ],
+  "codeReview": {
+    "optionalOptInOnly": true,
+    "requiredRadioAndMultiselectSemanticsPreserved": true,
+    "clearHandlerAndOpenDropdownBusyGuards": true,
+    "noNewEffectsOrDependencies": true,
+    "moduleLevelComponentAndStableHooks": true,
+    "existingThemeAndLocalizationUsed": true,
+    "existingSoraniClearSource": "lib/i18n/soraniLegacy.generated.ts",
+    "regressionIncludedInSettingsAccountSuite": true,
+    "backendApiAndSchemaUnchanged": true
+  },
+  "harnessObservations": [
+    "The initial lint runner used a non-exported ESLint entrypoint. Resolving the package bin metadata fixed the runner; the exact existing test receipts were reused and typecheck/lint passed.",
+    "The first install command ended without a success receipt. A bounded retry later returned Success; installed APK hash, original UID/data inode/first-install identity and signature were verified.",
+    "Profile-loading error, launcher and splash states were observed around installation completion. No profile write had started. After one app-only force-stop/restart, the existing member loaded and the complete field round passed. The exact cause of the earlier loading failure is not established.",
+    "Fresh UI dumps briefly failed with null-root and no-idle errors. No cached dump was accepted. The navigation helper now stops if the expected KurdLove screen is absent."
+  ],
+  "limitations": [
+    "Only English, light theme, default font scale and this Android 36 emulator were exercised in the new native field round.",
+    "Disabled/in-flight dropdown handling, unknown stored options and localized accessibility-name wiring are covered by source-executing component tests with mocked native primitives, not a forced staging race or native Sorani run.",
+    "This is not full B01/M1 acceptance, a new full-app scan, physical-device/iOS acceptance or a claim that every startup timing variant is fixed."
+  ],
+  "restoration": {
+    "profileRowsetsRestored": 5,
+    "databaseTableControls": 119,
+    "productSourceControls": 517,
+    "appDataAndSessionsPreserved": true
+  },
+  "boundaries": {
+    "productionChanged": false,
+    "schemaChanged": false,
+    "adminChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

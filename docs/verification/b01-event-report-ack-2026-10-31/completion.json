@@ -1,0 +1,135 @@
+{
+  "at": "2026-10-31T04:45:09.229Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_REPORT_LOST_ACK",
+  "androidBuild": 79,
+  "apiLevel": 36,
+  "environment": "Existing ordinary member A in Android emulator, staging only, existing disclosed AI event, neutral QA text and no attachment.",
+  "nativeChecks": [
+    {
+      "name": "Native report insert waits at existing reporter FK; server acknowledgement bytes suppressed before commit; one report independently observed",
+      "status": "PASS",
+      "withheldEncryptedBytes": 565,
+      "reportId": "4268a2bd-efb8-45a3-a268-287c3b0ca943",
+      "evidence": [
+        "ack-cut.json",
+        "database-submitted.json"
+      ]
+    },
+    {
+      "name": "Lost acknowledgement shows truthful uncertainty, retained details and locked report controls, not a false success",
+      "status": "PASS",
+      "evidence": [
+        "ui/uncertain-held.json",
+        "screenshots/uncertain-held.png"
+      ],
+      "visualReview": "Error is fully visible above the disabled send button; content and navigation do not overlap at normal text size."
+    },
+    {
+      "name": "Connection restoration and tapping disabled send do not create or mutate a second report",
+      "status": "PASS",
+      "evidence": [
+        "ui/uncertain-restored.json",
+        "ui/after-disabled-tap.json",
+        "database-submitted.json"
+      ]
+    },
+    {
+      "name": "Cancel closing retains uncertain state; confirmed close leaves the server report intact",
+      "status": "PASS",
+      "evidence": [
+        "ui/close-dialog.json",
+        "ui/close-cancelled.json",
+        "ui/after-close.json",
+        "database-after-close.json"
+      ],
+      "limit": "The existing generic draft-discard dialog was observed. Closing is not withdrawal of an already committed report."
+    },
+    {
+      "name": "Exact QA report cleanup and temporary network restoration preserve all original staging tables, profiles and policies",
+      "status": "PASS",
+      "evidence": [
+        "cleanup-submitted.json",
+        "database-final.json",
+        "relay-final-reconnected.json"
+      ]
+    }
+  ],
+  "localChecks": 87,
+  "localSuites": 2,
+  "codeChecksEvidence": "checks/summary.json",
+  "changedAppFiles": [],
+  "addedAppFiles": [],
+  "sourceFilesVerified": 486,
+  "apkSha256": "966d21af3219f7014a48cfdaa149fdc7e18d46e66158f01a4ae0feb4f6f2b741",
+  "relevantPriorEvidence": [
+    "../b01-event-share-2026-10-31/postflight.json",
+    "../b01-event-report-media-2026-10-31/postflight.json"
+  ],
+  "earlierDeliveryPreserved": true,
+  "preservation": {
+    "allPublicAndStorageTables": 117,
+    "changedTables": [],
+    "profilesAndSecurityPoliciesPreserved": true,
+    "sameInstalledApkUidFirstInstall": true,
+    "appDataNotCleared": true,
+    "existingNativeLoginPreserved": true,
+    "processRestartedOnlyToCloseOldSockets": true,
+    "processBefore": "32312",
+    "processAfter": "7347",
+    "state": {
+      "at": "2026-10-31T04:45:08.228Z",
+      "pid": "7347",
+      "focus": [
+        "  mCurrentFocus=Window{ab731dc u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    }
+  },
+  "cleanup": {
+    "markedReportRemoved": "4268a2bd-efb8-45a3-a268-287c3b0ca943",
+    "earlierRoutingControlReportRemoved": "0bab6461-a867-4607-a8a9-aeea8c0ffca8",
+    "noEvidenceAssetsCreated": true,
+    "allOriginalPublicAndStorageTablesRestored": true,
+    "temporaryProxyAndReverseRemoved": true
+  },
+  "harnessNotes": [
+    "The first process had closed stdin and immediately restored the proxy without sending.",
+    "The first interactive insert bypassed the relay on an existing app connection. The routing assertion correctly failed; the one normally acknowledged QA report was separately recorded and removed. That run is not lost-ack acceptance.",
+    "Restarting only the app before loading it through the bounded relay preserved login and produced verified encrypted traffic. The final report test withheld actual server bytes after the native insert reached the reporter FK gate.",
+    "The local check wrapper initially expected a different JSON result schema; its assertion failed after the tests passed. Normalized result handling then verified 49 draft and 38 media checks. No test expectation or product code was changed."
+  ],
+  "limits": [
+    "No-evidence event report only. A report with uploaded evidence under actual lost acknowledgement is still unproven.",
+    "No server-side idempotency, process death after uncertain submission, or leaving and recreating the report form has been proved.",
+    "No admin moderation, authenticated non-owner attachment access, real member event, other report target, physical Android, iOS or screen-reader acceptance.",
+    "English, light theme and normal text size for this test. Prior Sorani, large-text, picker and share evidence is preserved, not expanded.",
+    "Other open B01 portions remain open; this does not make the full task or launch ready."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newLocalBuild": false,
+  "backendCodeChanged": false,
+  "stagingFixtureRestored": true,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "emulatorLeftOpen": true
+}

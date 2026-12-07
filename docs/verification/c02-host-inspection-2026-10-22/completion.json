@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "status": "EXISTING_HOST_READBACK_AND_PUBLIC_TLS_VERIFIED_NODE_HOST_NOT_PROVISIONED",
+  "purpose": "Resolve the current hosting remainder after the accepted local API capacity run. This is evidence under PLAN.md, not another plan, new product architecture or approval to create a provider account.",
+  "existingCloudflare": {
+    "method": "Supported authenticated browser UI, read-only; no dashboard setting changed.",
+    "accountId": "2366ab70fd9511d448eebb775fd7997d",
+    "applicationInventory": {
+      "visibleRange": "1-5 of 5",
+      "names": [
+        "kurdlove-admin-staging",
+        "kurdlove-beta",
+        "kurdlove-city-staging",
+        "kurdlove-language-staging",
+        "kurdlove-public"
+      ],
+      "nodeServiceObserved": false,
+      "limitOfObservation": "This lists the existing Cloudflare account, not every possible account or provider."
+    },
+    "worker": {
+      "name": "kurdlove-language-staging",
+      "origin": "https://kurdlove-language-staging.lalo-peshawa.workers.dev",
+      "activeVersionPrefix": "f9dcb898",
+      "trafficPercent": 100,
+      "comparison": "Matches the prior disabled Worker version, not the new Node API package.",
+      "bindings": 0,
+      "runtimeVariablesOrSecretsListed": 0,
+      "customDomains": 0,
+      "routes": 0,
+      "cronTriggers": 0,
+      "queueConsumers": 0,
+      "compatibilityDate": "2026-10-07",
+      "compatibilityFlagsListed": [],
+      "placement": "Default",
+      "cache": "Disabled"
+    },
+    "logging": {
+      "enabled": true,
+      "includeInvocationLogs": true,
+      "persistToDashboard": true,
+      "samplingPercent": 100,
+      "tracesEnabled": false,
+      "issuesEnabled": false,
+      "exportDestinationsListed": 0,
+      "disposition": "Observed settings only. No logs changed or deleted; no claim that provider or proxy payload/credential logging is accepted."
+    },
+    "containers": {
+      "state": "NOT_ENABLED",
+      "uiRequires": "Workers Paid upgrade",
+      "purchaseButtonNotUsed": true
+    },
+    "boundaries": [
+      "Cloudflare labels this Worker's deployment environment Production. The resource itself is kurdlove-language-staging; no KurdLove production setting was edited.",
+      "The disabled Worker is a public proxy placeholder, not a Node server with an OS memory limit or a private supervisor."
+    ]
+  },
+  "publicTransport": {
+    "evidence": "docs/verification/c02-host-inspection-2026-10-22/tls-attempt-1.json",
+    "passed": true,
+    "verifiedHosts": 2,
+    "protocol": "TLSv1.3",
+    "hostnameAndChainVerified": true,
+    "unrelatedHostnameRejected": true,
+    "disabledWorkerGet": {
+      "status": 404,
+      "body": "NOT_AVAILABLE",
+      "cacheControlNoStore": true,
+      "cdnCacheControlNoStore": true,
+      "redirectsFollowed": false
+    },
+    "authenticationSent": false,
+    "apiKeysSent": false,
+    "secretSent": false,
+    "rpcCalled": false,
+    "limits": [
+      "Public ingress TLS only. Does not verify any future Node host, internal reverse-proxy hop, database maintenance TLS or secret channel.",
+      "The single root request confirms the existing disabled response; it does not repeat the previous nine-case endpoint suite or accept active language delivery."
+    ],
+    "preflightNote": "Initial restricted invocation stopped before network/file output because injected proxy variables were present. The explicitly approved direct, read-only invocation then passed. No TLS bypass or custom trust root was used."
+  },
+  "platformAssessment": [
+    {
+      "provider": "Existing Cloudflare Worker",
+      "verdict": "NOT_AN_UNCHANGED_HOST_FOR_ACCEPTED_NODE_PACKAGE",
+      "finding": "The current Node package requires a real loopback listener, connection shutdown and a private stdin pipe. Workers' HTTP implementation has different listener/connection semantics. Free Workers also have 10 ms CPU and 128 MB isolate limits.",
+      "inference": "Local Node RSS and CPU are not equivalent to Workers measurements. They do not prove a Worker failure or a platform acceptance; an adapter and measured acceptance would be separate work.",
+      "sources": [
+        "https://developers.cloudflare.com/workers/runtime-apis/nodejs/http/",
+        "https://developers.cloudflare.com/workers/platform/limits/"
+      ]
+    },
+    {
+      "provider": "Cloudflare Containers",
+      "verdict": "EXCLUDED_BY_CURRENT_NO_PURCHASE_BOUNDARY",
+      "finding": "The actual account UI requires Workers Paid before Containers can be enabled. Official documentation also places Containers on the paid plan.",
+      "source": "https://developers.cloudflare.com/containers/platform/pricing/"
+    },
+    {
+      "provider": "Supabase Edge Functions",
+      "verdict": "NOT_ACCEPTED_AS_DROP_IN_NODE_HOST",
+      "finding": "The documented runtime limits are 256 MB memory and 2 seconds CPU per request. The accepted package is a Node process with supervisor/pipe requirements, not an accepted hosted Edge adapter.",
+      "inference": "Local measurements cannot certify Deno memory/CPU, service isolation or secret delivery. No function or Supabase setting was changed.",
+      "source": "https://supabase.com/docs/guides/functions/limits"
+    },
+    {
+      "provider": "Render Free web service",
+      "verdict": "DOCUMENTED_TEST_CANDIDATE_ONLY_NOT_SELECTED_OR_CREATED",
+      "finding": "Render documents free Node web services with managed TLS, two previous rollback targets and operation without a payment method until quotas suspend service. Free services sleep after 15 minutes; waking may take about a minute. Render explicitly excludes production use of the free tier.",
+      "compatibility": "The platform requires public service ingress on 0.0.0.0, while this package deliberately stays on loopback. A separately reviewed proxy/supervisor is needed; do not weaken the package's host guard. Secret storage, logs, egress and account eligibility remain unverified.",
+      "noCardGuarantee": false,
+      "sources": [
+        "https://render.com/docs/free",
+        "https://render.com/docs/web-services",
+        "https://render.com/docs/configure-environment-variables"
+      ]
+    }
+  ],
+  "loggingReference": {
+    "source": "https://developers.cloudflare.com/workers/observability/logs/workers-logs/",
+    "finding": "Invocation logging includes request metadata such as method and URL. This supports reviewing log policy before active use; it does not show that a key or request body has leaked. No real key or member payload was sent."
+  },
+  "preserved": {
+    "localCapacityEvidence": "docs/verification/c02-api-capacity-2026-10-22/attempt-8.json",
+    "localCapacityEvidenceSha256": "40ccdf9c192a6927b3774c153d6274100f3792141870df87004b2dfd4c44fe03",
+    "boundSourcesChecked": 32,
+    "boundSourcesChanged": 0,
+    "localCapacityTestsRepeated": false,
+    "planBeforeSha256": "d9ecf3801d7582a8e8896e8f1683e25c7fb804b3a29b1f4e72d23ec10e56eba0",
+    "existingStatusesAndScopeUnchanged": true
+  },
+  "outcome": {
+    "completed": "Existing Cloudflare host inventory, logging configuration and container entitlement are now observed. Public TLS is verified for the two existing staging hosts.",
+    "blockedPortion": "No compatible Node host with accepted process memory limits, private key channel and provider log policy is currently provisioned in the inspected account.",
+    "nextWithinC02": "Resolve a no-purchase compatible host and its actual ingress/secret/log controls before creating a deployment-specific package or provisioning a key. Render Free is a research candidate, not an approved installation. Preserve the completed runtime/capacity work and do not repeat unchanged tests.",
+    "stillOpen": [
+      "Hosted secret provisioning/storage and database maintenance TLS/log controls",
+      "One bounded reversible staging installation and real hosted acceptance",
+      "Excel downloaded roundtrip/import, app retrieval, human Sorani/font acceptance and the other existing M1 gates"
+    ],
+    "C02Complete": false,
+    "milestoneAchieved": false
+  },
+  "noChanges": {
+    "productCode": true,
+    "app": true,
+    "existingAdmin": true,
+    "providerMfa": true,
+    "stagingDatabase": true,
+    "workerConfiguration": true,
+    "keys": true,
+    "accounts": true,
+    "billing": true,
+    "publication": true
+  },
+  "cleanup": {
+    "temporaryBrowserTabClosed": true,
+    "inspectionProcessExited": true,
+    "serverStarted": false
+  }
+}

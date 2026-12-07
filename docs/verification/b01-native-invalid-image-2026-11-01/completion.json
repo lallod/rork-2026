@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-01T04:27:35.600Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_INVALID_IMAGE_RECOVERY",
+  "androidBuild": 89,
+  "applicationCodeChanged": false,
+  "sourceFilesUnchanged": 488,
+  "scope": "One truncated PNG rejected, then one valid synthetic PNG selected, previewed, removed and report reopened empty. Android 36, English, light theme, font scale 1.0. No report submission or server upload.",
+  "setupCorrection": "Initial direct report route omitted the ai: prefix and showed an unavailable target. It is not acceptance evidence for a valid report target. The accepted run opens the existing synthetic event and uses its observed Report event button.",
+  "observedChecks": [
+    "Invalid 33-byte PNG rejected with native error dialog; application remains running.",
+    "Dismissal returns an empty 0/3 form with image selection available and submit disabled.",
+    "Valid 640x480 synthetic PNG selected in a new picker round, shown as 1/3 with its actual color-chart preview.",
+    "Removal returns 0/3; closing and reopening from the event retains an empty form.",
+    "Exactly two hash-verified synthetic gallery fixtures and their media entries removed; original view restored.",
+    "Installed APK, 488 mobile source files, process, login, settings, six staging table digests and three account/session summaries unchanged."
+  ],
+  "evidence": {
+    "validTarget": "ui/09-report-valid-target.json",
+    "invalidAlert": "screenshots/12-invalid-valid-target-result.png",
+    "invalidDismissed": "ui/13-invalid-recovered-form.json",
+    "validPreview": "screenshots/17-valid-ready.png",
+    "removed": "ui/18-valid-removed.json",
+    "reopened": "ui/20-reopened-settled.json",
+    "fixtures": "fixtures/manifest.json",
+    "cleanup": "fixture-cleanup.json",
+    "finalState": "final-state.json"
+  },
+  "boundaries": {
+    "reportsSubmitted": 0,
+    "newServerImages": 0,
+    "newExports": 0,
+    "newAccounts": 0,
+    "emailSent": false,
+    "purchase": false,
+    "production": false,
+    "publication": false,
+    "appCacheCleared": false,
+    "backendChanges": false,
+    "securityChanges": false
+  },
+  "limitations": [
+    "No acceptance of all malformed files, other image formats, device brands, locales, iOS, TalkBack or physical-phone checks.",
+    "Existing generic photo-library failure wording is recorded, not changed or claimed as a format-specific diagnostic.",
+    "App-private decoded-file deletion was not directly inspected; only UI removal and exact temporary gallery cleanup are accepted.",
+    "The separately blocked export-receiver test was not attempted; natural cache expiry and other current B01 remainders are preserved."
+  ]
+}

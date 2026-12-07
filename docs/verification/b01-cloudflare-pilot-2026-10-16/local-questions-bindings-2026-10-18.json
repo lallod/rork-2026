@@ -1,0 +1,113 @@
+{
+  "recordedAt": "2026-10-18T04:17:24.239Z",
+  "taskId": "B01",
+  "status": "LOCAL_QUESTIONS_BINDINGS_PASS",
+  "passedGroups": 12,
+  "results": [
+    {
+      "name": "Ordinary title, body and answer use narrow exact-ID RPCs, preserving full raw whitespace",
+      "status": "PASS"
+    },
+    {
+      "name": "Anonymous sources contain no stable parent author, including answers on anonymous questions",
+      "status": "PASS"
+    },
+    {
+      "name": "Question and answer source schema, type, parent, date, text and duplicate rows fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated question and answer bind distinct actors, exact parent and unhidden engagement rows",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated parent/type/actor/disclosure/date mismatches and hidden or missing engagement are denied",
+      "status": "PASS"
+    },
+    {
+      "name": "Real answers on AI questions use a separate exact-ID source without generated labeling",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved previews bind full canonical text to exact ordinary 80-unit or AI 180-codepoint projections",
+      "status": "PASS"
+    },
+    {
+      "name": "Source matching rejects member, parent, author, anonymous state, field, kind and preview drift",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid IDs/kinds/fields/parent domains cannot start source reads",
+      "status": "PASS"
+    },
+    {
+      "name": "Every source stage rechecks account, view and cancellation, with no late reads after abandonment",
+      "status": "PASS"
+    },
+    {
+      "name": "All seven Q&A selectors agree across app, runtime and server; metadata/drafts cannot enter transport",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual route wiring covers list/detail/answers/search/saved, preserves raw search and refuses optimistic answers",
+      "status": "PASS"
+    }
+  ],
+  "sources": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/questionTranslationSource.ts",
+      "sha256": "167be0387e7162b36a9e04cff26837ca3df564cc3400fa03cb5a333b85498a01"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/useQuestionTranslationAccess.ts",
+      "sha256": "9c451a7bcd8c7cb0728dfaad25df90f588e5d869e974e4961674e4ced08fa73b"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/QuestionTextTranslation.tsx",
+      "sha256": "0eeef01cf0936e79e95cdb00cf4732152b47bda86d73f82cc15ba5ddf6909b88"
+    },
+    {
+      "path": "rork-2026-main/expo/app/questions.tsx",
+      "sha256": "b06c6786b8841ab1a76e47423d1b4ee61d0531ac403a840ac7f100700ac32a30"
+    },
+    {
+      "path": "rork-2026-main/expo/app/question-detail.tsx",
+      "sha256": "e8ca643e2183fca9c4fe57f4e017e7218f50ffc8c41c92ee5c1da73dfc68a036"
+    },
+    {
+      "path": "rork-2026-main/expo/app/search.tsx",
+      "sha256": "36446bd6c3ee47196e1ceab0a5ac454828280ab9d1745aa50616731ad9cba317"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "2bd43773812678667b8a45df8cb577c34f8eafbb62952a974cbf7dac05e30af2"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "0c421c23a8b24a518438e0b01f4aadeb491d1aaff58d7c0d89cd92c82ce5b72f"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "a100a14212ff5a6668874ced948fb09ea3c115b9770840045ec94b13018ad594"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/questionSources.sql",
+      "sha256": "925fc96af9e3c4fcbdf47c9c3e3b05cdd9cf37430f2b4f3b893d88b0e6c6c640"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "sha256": "02af7bc0e54e20eb755635dcf464e25e8d42e6b98c5e99f458f99d9e959c37a9"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/supabaseAccess.ts",
+      "sha256": "58238656d3e827d9b9e64f2996bd7210c23a78b6d16eac62b292394a2a35b9c1"
+    }
+  ],
+  "testSha256": "57b808ee55fa6ee29f17e875afca7928ba51571c59dec0a68fc36dc8de9a699a",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual source readers with synthetic ports; route wiring assertions are not hosted, full-route or native acceptance."
+  ]
+}

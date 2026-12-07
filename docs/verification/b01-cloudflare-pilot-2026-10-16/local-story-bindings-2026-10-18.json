@@ -1,0 +1,85 @@
+{
+  "recordedAt": "2026-10-18T02:01:34.184Z",
+  "taskId": "B01",
+  "status": "LOCAL_STORY_BINDINGS_PASS",
+  "passedGroups": 10,
+  "results": [
+    {
+      "name": "Ordinary caption is exact, owner-bound, non-persistent and read using the member account",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic story uses only the existing disclosed projection and never an ordinary table",
+      "status": "PASS"
+    },
+    {
+      "name": "Local/photo/optimistic/malformed identifiers and invalid members never reach the account",
+      "status": "PASS"
+    },
+    {
+      "name": "Pending/deleted/expired/malformed/multiple ordinary rows and ineligible authors fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic actor/type/ID/parent/disclosure/date/caption mismatches are not translation sources",
+      "status": "PASS"
+    },
+    {
+      "name": "Aborted reads and changed account/access cannot return a cached source",
+      "status": "PASS"
+    },
+    {
+      "name": "UI matching binds exact caption, owner, member, route kind and live expiry",
+      "status": "PASS"
+    },
+    {
+      "name": "Story fields require separate kinds, exact caption and real author/actor IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual story route guards loading/error/stale source, focuses member access and pauses on translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Shipping flags, AI disclosure and original-only local/photo paths remain in place",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/storyTranslationSource.ts",
+      "sha256": "84ba68357cb4e0897be2aa2d8d58196b0c358955d09e037441e1cfa025300a64"
+    },
+    {
+      "path": "rork-2026-main/expo/app/story-viewer.tsx",
+      "sha256": "b65c21d77125c1864b3414f193fb5049cf51c947e97e1bddcaee6459ae1a5570"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/StoryCaptionTranslation.tsx",
+      "sha256": "dbc08eebd57e9427b4fef77a0d1d742f6112bcbf4ce4ce8d079b2f3774c3d6af"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "d671a28ff0db7d55d3e609fc83c16c01813d0e664bd97974bde8c0edbe30d2ee"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "5cf6761c42ecfb47eb74f2c6e0dace17828695446404496745046b8514254ce5"
+    }
+  ],
+  "testSha256": "c38a3665188069bfc1da15bcd0973b0cdeef9b03cf29237cf7318835f9ab7000",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual source reader and route expressions with synthetic account/database ports; not hosted or fully mounted native routes."
+  ]
+}

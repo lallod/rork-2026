@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-17T14:48:04.977Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "result": "EXACT_CANDIDATE_UPLOADED_PUBLIC_DEPLOYMENT_HELD",
+  "archive": "tmp/b02-online-web-test-r2-20261017.zip",
+  "archiveSha256": "2839190af062268c221fa183a8a9771cabdce3424a88e759c283346ce0a3a6b7",
+  "uploadedFiles": 50,
+  "published": false,
+  "publicIndexStillMatchesPreviousCandidate": true,
+  "previousDeployment": "3b84f83c",
+  "previousIndexSha256": "de2339ce93567784d5a0067483118ce658f4e87750c6ec1c6e5af8072cd7a5b6",
+  "reason": "Browser safety review rejected Save and deploy because the existing public beta slot is named Production/main. Exact scoped owner confirmation requested; no alternate publishing path used.",
+  "pendingDestination": "https://kurdlove-beta.pages.dev",
+  "backendProject": "jajzwkfwuoxkvisvznet",
+  "tab": "61",
+  "tabPreservedForHandoff": true,
+  "productionDatabaseChanged": false,
+  "adminChanged": false,
+  "storePublished": false
+}

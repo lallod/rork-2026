@@ -1,0 +1,145 @@
+{
+  "task": "H07",
+  "date": "2026-10-19",
+  "status": "LOCAL_BENEFIT_CLAIMS_AND_SMALL_SCREEN_CORRECTION_VERIFIED",
+  "reproduced": [
+    "See Who Likes You and Advanced Filters were advertised as Premium benefits without an implemented corresponding member flow in the inspected app/service sources.",
+    "Read receipts were presented as paid-only although their existing availability is controlled by privacy and conversation access, not membership.",
+    "The exhausted Super Like notices promised more after upgrading, although Free and the offered Premium plan both allow three per day.",
+    "Subscription settings described unavailable boosts, advanced filters and priority features as included.",
+    "The Premium modal's two-column labels were cramped at 320px in Sorani; its absolute close button overlapped scrolled content at 320x568."
+  ],
+  "changes": [
+    "Mark incoming-like browsing and advanced filters unavailable in the comparison and affected promotional surfaces. Remove the advanced-filter upgrade action.",
+    "Show read receipts on Free and Premium, remove the ambiguous Unlimited Swipes row, preserve explicit daily limits and shared Rewinds.",
+    "Replace the two quota upgrade promises with the existing translated daily-limit message; subscription settings refer to the current Premium availability list.",
+    "Add three Sorani translations without deleting unrelated historical dictionary entries.",
+    "Use a single-column perk list and a separate fixed 56px modal toolbar with a 44x44 close button. Scrolling cannot move content underneath that button."
+  ],
+  "currentImplementationNotFinalBenefitContract": {
+    "dailyLikes": {
+      "free": 10,
+      "premium": null,
+      "gold": null,
+      "unlimitedRepresentedBy": null
+    },
+    "dailySuperLikes": {
+      "free": 3,
+      "premium": 3,
+      "gold": 5
+    },
+    "rewinds": [
+      "free",
+      "premium",
+      "gold"
+    ],
+    "readReceipts": "Shared; existing privacy/conversation access controls still apply.",
+    "unavailableOnAllTiers": [
+      "See Who Likes You",
+      "Priority Boosts",
+      "Advanced Filters",
+      "Incognito Mode",
+      "Priority Discovery"
+    ],
+    "newSales": "Premium monthly/annual only; historical Gold restore is unchanged."
+  },
+  "verification": {
+    "premiumBenefitCopy": {
+      "passed": 11,
+      "total": 11,
+      "initialReproduction": "4/11 passed before corrections; seven checks failed as expected."
+    },
+    "swipeActionSafety": {
+      "passed": 53,
+      "total": 53,
+      "addedQuotaBehaviorCases": 4
+    },
+    "membershipAccountAndCatalogRegression": {
+      "passed": 65,
+      "total": 65
+    },
+    "fullPremiumMobileWeb": {
+      "passed": 10,
+      "total": 10,
+      "evidence": "premium/visual-results.json"
+    },
+    "targetedSurfaceMobileWeb": {
+      "passed": 24,
+      "total": 24,
+      "evidence": "surfaces/results.json",
+      "widths": [
+        320,
+        390,
+        412,
+        430
+      ],
+      "smallestHeight": 568,
+      "languages": [
+        "en",
+        "ckb"
+      ],
+      "themes": [
+        "kurdlove",
+        "midnight"
+      ]
+    },
+    "inventory": "PASS: 950 files, 206637 occurrences, 71632 translation decisions and 44694 exclusions; reviewed fingerprint matches, historical inputs preserved. See plan-inventory-review.json.",
+    "planGovernance": "PASS: one locked plan, 32 stable tasks and 730 plan/evidence links. H07 remains the current task; not app readiness approval.",
+    "typescript": "PASS after final toolbar change",
+    "scopedLint": "PASS after final toolbar change for all seven changed product files",
+    "whitespace": "PASS scoped git diff --check; only pre-existing repository line-ending warnings",
+    "manualVisualInspection": [
+      "surfaces/modal-320-ckb-kurdlove.png",
+      "surfaces/modal-390-en-midnight.png",
+      "premium/comparison-320-ckb.png"
+    ],
+    "fixtureCorrection": "The focused fixture initially lacked an appLanguagePacks mock and failed with process is not defined. Added the same bundled-translation-only adapter used by the full Premium fixture. No product runtime bypass.",
+    "network": "No external requests or page errors in the passing browser fixture results."
+  },
+  "sourceEvidence": {
+    "sharedClientLimits": "rork-2026-main/expo/lib/social/datingLimits.ts",
+    "readReceiptClient": "rork-2026-main/expo/lib/api/social.ts",
+    "privacyMigration": "supabase/migrations/202606270009_privacy_controls.sql",
+    "readStateMigration": "supabase/migrations/202607100039_private_message_read_state.sql",
+    "filterControls": "rork-2026-main/expo/app/swipe-filters.tsx",
+    "priorPresentation": "docs/verification/h07-benefit-copy-2026-10-19/completion.json"
+  },
+  "sha256": {
+    "before": {
+      "rork-2026-main/expo/app/premium.tsx": "ca7e3ed0c9f3687bf4b1c39ed4d59ff834daf235e612bd9fea9db46baead3f07",
+      "rork-2026-main/expo/app/modal.tsx": "94e95aedb62deac7e8feb72d2d88ba37f42beedba84efed1b8db2b42705aa8f9",
+      "rork-2026-main/expo/app/swipe-filters.tsx": "9885201ed92721e9b128f1eab1dc9c032a73c88710b2263ddc905056ab72aabd",
+      "rork-2026-main/expo/app/settings-detail.tsx": "c38709ca8c98eefd72b6379c87b6adeabaa876f339a5de225ec31f1ffb52a34b",
+      "rork-2026-main/expo/app/(tabs)/swipe/index.tsx": "60f854f3d288a47a4f758c7fe594e31155d14e0e2f3d8c10d910a8fb053aeb59",
+      "rork-2026-main/expo/app/user-profile.tsx": "c0e9904f003eb0e398f2cd96c3dd7f28b526a368b6b886ab2b08bdb873ea0b34",
+      "rork-2026-main/expo/lib/i18n/soraniManual.ts": "7d7b825a61fbc0e68cf55c67344326e84016f843ef1d91ecc88b5a97bc5b5e27",
+      "rork-2026-main/expo/lib/social/datingLimits.ts": "c99e1c52357db18b617eb35d436eccf981afef2b2924ac5da48c011f9e6a59c3",
+      "rork-2026-main/expo/lib/api/membership.ts": "5bd05c55a897f310309e32dc1f1e49bbb67e788b0915b2c7e1ee4a3725c28b5e",
+      "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+      "rork-2026-main/expo/lib/payments/config.ts": "cf399bad5279d37ae86957dfdd506c0ee68672430311516ce691113bb84fc76e",
+      "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+    },
+    "after": {
+      "rork-2026-main/expo/app/premium.tsx": "077111297f84fd2505cd62c0b4410ebca0e14ad39f36a78c7dd57e6b5386087d",
+      "rork-2026-main/expo/app/modal.tsx": "2ebb9dde0928c128e11fb26316612557d667b328ffbd03bb3db2581016c07734",
+      "rork-2026-main/expo/app/swipe-filters.tsx": "27280ed7ab988d271210303cc3a0fb89ac5fd3d6d5a21fcc334c794e0bc98411",
+      "rork-2026-main/expo/app/settings-detail.tsx": "8f34832bb0091dd333ab2851c8f24797bef85364427af1aa2c009c1aa87841e7",
+      "rork-2026-main/expo/app/(tabs)/swipe/index.tsx": "915c3d13fe7baac895aa5ae563c3c6e3e822522410e8a3687af7be469d48a84b",
+      "rork-2026-main/expo/app/user-profile.tsx": "e2491884680f3545b8bd6e1460c1b0895af08833b6451aea66128a2a7da45e58",
+      "rork-2026-main/expo/lib/i18n/soraniManual.ts": "c3f09d26a1522186ba7a01b70bfd95e57050d085f46ff2d599d5d63f39ff2658",
+      "rork-2026-main/expo/lib/social/datingLimits.ts": "c99e1c52357db18b617eb35d436eccf981afef2b2924ac5da48c011f9e6a59c3",
+      "rork-2026-main/expo/lib/api/membership.ts": "5bd05c55a897f310309e32dc1f1e49bbb67e788b0915b2c7e1ee4a3725c28b5e",
+      "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+      "rork-2026-main/expo/lib/payments/config.ts": "cf399bad5279d37ae86957dfdd506c0ee68672430311516ce691113bb84fc76e",
+      "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+    }
+  },
+  "boundaries": [
+    "Supersedes only affected Premium/modal/filter/quota/subscription presentation evidence; prior unchanged backend, limit, purchase, restore and account acceptance is preserved.",
+    "No backend, entitlement, quota, price, product, store ID, provider configuration, feature flag or production change.",
+    "No native app launch, emulator retry, SDK/store purchase, publication or payment.",
+    "Final benefit/pricing decisions, actual SDK/member-app/store lifecycle, same-event provider retry/replay and T17 remain open.",
+    "The documented native screen/input blocker remains unchanged; these are mobile-web fixtures, not iOS/Android device acceptance.",
+    "Sorani entries are technically present and rendered; human proofreading under H05 remains open."
+  ]
+}

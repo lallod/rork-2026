@@ -1,0 +1,36 @@
+{
+  "format": "kurdlove.c04-google-preview-return-authorization.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:18:45.316Z",
+  "ownerReply": "Neste",
+  "status": "AUTHORIZED_CONTEXTUAL_REPLY_TO_EXACT_PREPARED_REDIRECT_CHANGE",
+  "basis": "The reply immediately follows the concrete question asking permission to save the prepared Google callback rule for preview 8710d567, with the authentication-boundary consequence and screenshot shown. This is authorization at the pending action, not inference from earlier generic continuation messages.",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "operation": "Add one redirect allowlist entry",
+  "value": "https://8710d567.kurdlove-beta.pages.dev/auth?provider=google&mode=login&oauth_attempt=*",
+  "preserveSiteUrl": "https://kurdlove-beta.pages.dev",
+  "preserveRedirects": [
+    "kurdlove://auth",
+    "kurdlove://auth?mode=recovery",
+    "exp://localhost:8081",
+    "http://localhost:8091/auth",
+    "http://localhost:8091/auth?mode=recovery",
+    "http://127.0.0.1:8091/auth",
+    "http://127.0.0.1:8091/auth?mode=recovery",
+    "http://localhost:3000/admin",
+    "http://127.0.0.1:3000/admin",
+    "https://kurdlove-beta.pages.dev/auth",
+    "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+    "https://kurdlove-admin-staging.pages.dev/admin?mode=recovery&context=admin"
+  ],
+  "preserveProviderMfa": true,
+  "preserveAdminGate": true,
+  "addOtherOrigins": false,
+  "preparationEvidence": {
+    "file": "docs/verification/c04-google-preview-return-2026-11-23/preflight.json",
+    "sha256": "ea1085972a21aa55d00888e1311fd9631fc74142dcd0d5a77861ecf56f81bf0e"
+  },
+  "mutationPerformedAtReceipt": false
+}

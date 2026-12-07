@@ -1,0 +1,148 @@
+{
+  "format": "kurdlove-react-native-vendored-notice-binding-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T17:14:18.414Z",
+  "result": "SIX_DECLARED_REACT_NATIVE_CPP_ROOT_NOTICE_GROUPS_ADDED_LOCALLY",
+  "artifact": {
+    "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+    "sha256": "5d9b97d0310e63a2442373b1afe072ce56de5afb97420544e4ae579bd67310ae",
+    "bytes": 397495
+  },
+  "prior": {
+    "artifactSha256": "07f9c44d0de7841841e9989a110b9fa0d62e674e856b4d59084ad46b7f041a49",
+    "receipt": "docs/verification/c04-final-root-bindings-2026-11-18/completion.json",
+    "preserved": true
+  },
+  "summary": {
+    "components": 403,
+    "documents": 100,
+    "newDocuments": 8,
+    "nativeRecipeGroups": 6,
+    "changedComponents": 1,
+    "unchangedMavenFullTextBindings": 256,
+    "unchangedProviderContractReferences": 20,
+    "passedDeltaTests": 7
+  },
+  "mappings": [
+    {
+      "dependency": "boost",
+      "version": "1_83_0",
+      "repository": "boostorg/boost",
+      "tag": "boost-1.83.0",
+      "commit": "564e2ac16907019696cdaba8a93e3588ec596062",
+      "documentIds": [
+        "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+      ],
+      "owner": "com.facebook.react:react-android:0.86.3",
+      "scope": "DECLARED_ANDROID_NATIVE_RECIPE_ROOT_NOTICE_NOT_REPRODUCIBLE_BINARY_LINK_PROOF"
+    },
+    {
+      "dependency": "doubleconversion",
+      "version": "1.1.6",
+      "repository": "google/double-conversion",
+      "tag": "v1.1.6",
+      "commit": "361924fb61c043627d4179e941a102d543f6efa0",
+      "documentIds": [
+        "4af93c12062c58058378de2397dc1c92bbff9ddfb1d583a01c84127557ce97ca"
+      ],
+      "owner": "com.facebook.react:react-android:0.86.3",
+      "scope": "DECLARED_ANDROID_NATIVE_RECIPE_ROOT_NOTICE_NOT_REPRODUCIBLE_BINARY_LINK_PROOF"
+    },
+    {
+      "dependency": "fastFloat",
+      "version": "8.0.0",
+      "repository": "fastfloat/fast_float",
+      "tag": "v8.0.0",
+      "commit": "77cc847c842c49e7e3477c1e95da2b6540166d66",
+      "documentIds": [
+        "e562f3f974ced7e69dd1db77b820b36bcf8f30377f1aa105723fba449c53c4e6",
+        "097a889aa954d04e088b790b10a4014d6189561d0a6013935a73ce3d4ddaaf06",
+        "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+      ],
+      "owner": "com.facebook.react:react-android:0.86.3",
+      "scope": "DECLARED_ANDROID_NATIVE_RECIPE_ROOT_NOTICE_NOT_REPRODUCIBLE_BINARY_LINK_PROOF"
+    },
+    {
+      "dependency": "fmt",
+      "version": "12.1.0",
+      "repository": "fmtlib/fmt",
+      "tag": "12.1.0",
+      "commit": "407c905e45ad75fc29bf0f9bb7c5c2fd3475976f",
+      "documentIds": [
+        "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8"
+      ],
+      "owner": "com.facebook.react:react-android:0.86.3",
+      "scope": "DECLARED_ANDROID_NATIVE_RECIPE_ROOT_NOTICE_NOT_REPRODUCIBLE_BINARY_LINK_PROOF"
+    },
+    {
+      "dependency": "folly",
+      "version": "2024.11.18.00",
+      "repository": "facebook/folly",
+      "tag": "v2024.11.18.00",
+      "commit": "0660ead5b610047a279cc291129e98e3f2a1fc37",
+      "documentIds": [
+        "2206c00af7013581ae0d7c8c8a0089f02fab621913daac019b32336bd4d1e1db"
+      ],
+      "owner": "com.facebook.react:react-android:0.86.3",
+      "scope": "DECLARED_ANDROID_NATIVE_RECIPE_ROOT_NOTICE_NOT_REPRODUCIBLE_BINARY_LINK_PROOF"
+    },
+    {
+      "dependency": "glog",
+      "version": "0.3.5",
+      "repository": "google/glog",
+      "tag": "v0.3.5",
+      "commit": "a6a166db069520dbbd653c97c2e5b12e08a8bb26",
+      "documentIds": [
+        "0fc497129c5c69ff6f22da6933c7e4aaef082fde8437fd57680c2780100772a4"
+      ],
+      "owner": "com.facebook.react:react-android:0.86.3",
+      "scope": "DECLARED_ANDROID_NATIVE_RECIPE_ROOT_NOTICE_NOT_REPRODUCIBLE_BINARY_LINK_PROOF"
+    }
+  ],
+  "review": {
+    "follyFarmhashTailPreserved": true,
+    "glogAdditionalGettimeofdayNoticePreserved": true,
+    "fmtObjectCodeExceptionPreserved": true,
+    "fastFloatLicenseAlternativesPreservedWithoutSelectingOne": true,
+    "fastFloatLicenseChoiceSource": "https://raw.githubusercontent.com/fastfloat/fast_float/77cc847c842c49e7e3477c1e95da2b6540166d66/README.md#license",
+    "apacheBodies": "Sections 1-9 match the previously retained Apache text after whitespace normalization; original copyright/attribution tails remain unmodified."
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-rn-native-notices-2026-11-18/collection.json",
+      "sha256": "c5555a2df10b26517f4f58ff52598475f6972303f8bd681206a1dd651c3c354f"
+    },
+    {
+      "file": "docs/verification/c04-rn-native-notices-2026-11-18/consolidate.cjs",
+      "sha256": "5ad3455584a0f3efbbde67f05777c6f58245b37bb45e4399b0fa9bea3c18b892"
+    },
+    {
+      "file": "docs/verification/c04-rn-native-notices-2026-11-18/consolidate.test.cjs",
+      "sha256": "288cd8e8bd73e59959ee62d27cda744dfa19f109a3ed47d71a136da7743582b1"
+    },
+    {
+      "file": "docs/verification/c04-rn-native-notices-2026-11-18/tests.tap",
+      "sha256": "e4723673881a8a8916edefad8cac41e11577b10b1792ace6ddb260e4e17546dd"
+    }
+  ],
+  "transport": {
+    "initialSandboxGitAttempt": "Public fmt ls-remote failed connecting through the sandbox proxy; no reference was returned.",
+    "subsequentApprovedPublicRead": "Same read succeeded with execution approval; six remaining repository references and ten source files then collected without credentials.",
+    "privateCiAccessChanged": false
+  },
+  "boundaries": {
+    "runtimeCodeChanged": false,
+    "appRebuilt": false,
+    "frozenCandidateChanged": false,
+    "android147Changed": false,
+    "published": false,
+    "legalClearance": false,
+    "allVendoredComponentsCleared": false,
+    "nativeBinaryReproduced": false,
+    "newUserFlowAcceptance": false
+  },
+  "remaining": "This is only the six version-declared React Native native recipe groups. Other already-in-scope native owners and their nested notices remain to be bound where required (Hermes, Fresco/image codecs, libavif codecs, Sentry native, zstd and the C++ runtime); do not reopen completed root licenses. standard-navigation, provider agreements, font/other-platform rights and competent final disposition remain separate. The one-file local notice delta still needs eventual shared source/artifact binding; do not rebuild per increment."
+}

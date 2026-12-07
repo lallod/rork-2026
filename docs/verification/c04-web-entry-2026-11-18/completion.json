@@ -1,0 +1,143 @@
+{
+  "format": "kurdlove.c04-local-web-entry-acceptance.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-18",
+  "candidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+  "result": "PASS_BOUNDED_SIGNED_OUT_LOCAL_WEB_ENTRANCES",
+  "story": "An unauthenticated visitor opens the compiled candidate, reaches the ordinary sign-in screen through the visible Login control, and cannot enter the profile route without a session.",
+  "artifact": {
+    "package": "tmp/c04-consolidated-web-build-20261118/.tmp/kurdlove-beta-pages",
+    "manifest": "docs/verification/c04-consolidated-package-2026-11-18/web/artifact-manifest.json",
+    "previousBuildEvidenceReused": "docs/verification/c04-consolidated-package-2026-11-18/completion.json",
+    "rebuilt": false,
+    "sourceModified": false
+  },
+  "environment": {
+    "server": "http://127.0.0.1:59778",
+    "host": "127.0.0.1",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "browser": "ChatGPT in-app browser",
+    "locale": "en",
+    "direction": "ltr",
+    "freshOrigin": true,
+    "accountLogin": false,
+    "fixturesInjected": false,
+    "authBypassEnabled": false
+  },
+  "checks": [
+    {
+      "id": "compiled-root-entry",
+      "result": "PASS",
+      "action": "Opened the static compiled package at /",
+      "observedPath": "/welcome",
+      "evidence": "welcome.jpg",
+      "observed": {
+        "brand": "KurdLove",
+        "loginControlPresent": true,
+        "createAccountControlPresent": true,
+        "loadedImages": 5,
+        "failedImages": 0,
+        "bodyScrollWidth": 390
+      }
+    },
+    {
+      "id": "ordinary-login-entry",
+      "result": "PASS",
+      "action": "Clicked the visible Sign in button on /welcome",
+      "observedPath": "/auth?mode=login",
+      "evidence": "auth.jpg",
+      "observed": {
+        "emailFieldType": "email",
+        "passwordFieldType": "password",
+        "bothFieldsEmpty": true,
+        "submitDisabled": true,
+        "googleControlPresent": true,
+        "passwordRecoveryControlPresent": true,
+        "bodyScrollWidth": 390
+      },
+      "submissionAttempted": false
+    },
+    {
+      "id": "signed-out-profile-gate",
+      "result": "PASS",
+      "action": "Direct browser navigation to /profile",
+      "observedPath": "/welcome",
+      "evidence": "protected-entry-return.jpg",
+      "observed": {
+        "profileContentNotShown": true,
+        "welcomeAndSignInControlsPresent": true
+      },
+      "limit": "Observed client route gate only, not a server authorization/RLS or all-route proof."
+    }
+  ],
+  "console": {
+    "errorLevelEntries": 0,
+    "scope": "Browser tab for this fresh local test only; no broader app or provider logs read."
+  },
+  "screenshots": [
+    {
+      "file": "docs/verification/c04-web-entry-2026-11-18/welcome.jpg",
+      "sha256": "467a2eac05616f046cf08f818e34554e3da46254975314334906511317beb94a"
+    },
+    {
+      "file": "docs/verification/c04-web-entry-2026-11-18/auth.jpg",
+      "sha256": "f3394f9c4afc66f815d34b02ed274ca87e7fc365368af571eaa9ba642970b8cb"
+    },
+    {
+      "file": "docs/verification/c04-web-entry-2026-11-18/protected-entry-return.jpg",
+      "sha256": "db00a7aab0046dfba65c976b20945395452658094e0754a7b39cd8386f3e17a0"
+    }
+  ],
+  "harness": {
+    "file": "docs/verification/c04-web-entry-2026-11-18/serve.cjs",
+    "readOnly": true,
+    "onlyManifestFilesServed": true,
+    "servedBytesHashChecked": true,
+    "allowedSpaEntryPaths": [
+      "/",
+      "/welcome",
+      "/auth",
+      "/profile"
+    ],
+    "externalProxy": false,
+    "cookiesOrRequestBodiesLogged": false,
+    "cloudflareDeploymentEquivalent": false
+  },
+  "cleanup": {
+    "temporaryTabClosed": true,
+    "viewportReset": true,
+    "serverStopped": true,
+    "method": "The tool session did not retain writable stdin. Only the temporary node process whose command line exactly matched this serve.cjs path was stopped; the session was then observed completed.",
+    "requestLogReceiptAvailable": false,
+    "requestLogLimitation": "The in-memory server log was not retained because the process was stopped outside its normal stdin handler. No request-count or complete-network assertion is made."
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "dependenciesChanged": false,
+    "backendChanged": false,
+    "accountCreated": false,
+    "loginSubmitted": false,
+    "memberDataRead": false,
+    "memberDataChanged": false,
+    "providerSettingsChanged": false,
+    "mobileInstalled": false,
+    "mobileUiAttempted": false,
+    "CI": false,
+    "push": false,
+    "email": false,
+    "purchase": false,
+    "production": false,
+    "publication": false
+  },
+  "limits": [
+    "This closes only the named local signed-out web entrances for the current compiled candidate, not hosted Cloudflare routing or deployment headers.",
+    "No Google OAuth, valid/invalid password submission, recovery, registration, signed-in data flow, Sorani, Android, iOS or physical-device acceptance.",
+    "The source/package and existing prior user journey evidence are retained. This is not full C04, package 4 or M1 acceptance."
+  ],
+  "next": "Reuse these three results. Continue only the existing still-uncovered hosted/signed-in/native entrances and prerequisite gates; do not rerun the local signed-out entry without a relevant change."
+}

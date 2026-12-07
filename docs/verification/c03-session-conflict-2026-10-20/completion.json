@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "HOSTED_CONFLICT_DEFECT_REPRODUCED_CANDIDATE_REHEARSED_NOT_INSTALLED",
+  "scope": "One existing admin, two separately normally authenticated hosted admin browser sessions, one existing private disposable C05 QA report. No new admin, session copying or guessed/rejected password.",
+  "login": {
+    "method": "Normal hosted Sign In using existing browser autofill; password was never read, revealed, printed or copied.",
+    "sessionsBefore": 1,
+    "sessionsAfter": 2,
+    "assurance": "aal1",
+    "distinctSessionHashesRecorded": "before.json",
+    "accountCount": 1
+  },
+  "observed": [
+    "Both browser sessions prepared approved status from the same rejected QA report before either executed.",
+    "Session A confirmed successfully: report approved, exactly one audit, one moderation status event and one receipt.",
+    "Session B's stale execute and one exact-ID retry left all report/content/audit/receipt data unchanged, but timed out with an unconfirmed pending action instead of displaying a conflict.",
+    "PostgreSQL activity showed the two QA execute calls looping in PostgREST 14.5, matching the live function's use of SQLSTATE 40001 for business conflicts.",
+    "Only those two observed PostgREST backend processes were stopped. No project restart or Auth session revocation. Final process readback showed neither process remaining."
+  ],
+  "diagnosis": {
+    "function": "public.admin_execute_moderation(uuid,text,jsonb,uuid,text)",
+    "originalSha256": "d41ee39572dfe39a8f56dcdda579c709bae3684fd14b470c9993aaec611d3ef1",
+    "source": "https://supabase.com/docs/guides/troubleshooting/high-cpu-and-infinite-transaction-retries-when-using-custom-error-codes-in-rpc-functions-77326b",
+    "affectedEarlierEvidence": "Earlier isolated SQL/protocol success did not exercise hosted PostgREST 14.5 conflict propagation; positive moderation and prior preservation evidence remain valid."
+  },
+  "candidate": {
+    "file": "supabase/candidates/c03-conflict-sqlstate/fix.sql",
+    "sha256": "a44cc92bd31ded7d22b1f890a3e0eec2ae191ece743a6c2458a1e1eb840d4a68",
+    "diff": "Only C03_STATE_CONFLICT and C03_REPLAY_CONFLICT SQLSTATE values change from 40001 to PT409. Existing message-based Edge HTTP 409 mapping stays unchanged.",
+    "guard": "Refuses any live source other than the exact reviewed function.",
+    "rehearsal": "rehearsal.json",
+    "checks": 10,
+    "committed": false,
+    "unchangedTableFingerprints": 111,
+    "preserves": [
+      "function owner/ACL/security definer/search path",
+      "role and active-admin checks",
+      "all RLS policies",
+      "idempotency receipt/history",
+      "private hidden deleted QA post",
+      "profiles/Auth/MFA"
+    ]
+  },
+  "localValidator": {
+    "command": "node scripts/c03-session-conflict-acceptance.cjs self-test",
+    "checks": 12,
+    "network": false
+  },
+  "currentState": {
+    "reportId": "882ca52b-be6b-4324-9b24-1cfbadcf77b9",
+    "reportStatus": "approved",
+    "postId": "815340ca-f545-4a1f-b833-75899f99767f",
+    "postStatus": "hidden",
+    "postVisibility": "private",
+    "postSoftDeleted": true,
+    "audit": 30,
+    "receipts": 13,
+    "adminAccounts": 1,
+    "adminSessions": 2,
+    "pendingRequestId": "db89cdd0-8f46-4b9a-9cd0-2bba121aef1a",
+    "pendingPreserved": true
+  },
+  "cleanupBoundary": "The shared pending browser action is intentionally preserved, not manually removed. After scoped fix approval, retry that exact ID to obtain authoritative conflict rejection, then normally review/reject the QA report. Do not repeat stale attempts against the old function.",
+  "remaining": [
+    "Scoped staging installation of the reviewed two-code correction, exact pending retry, QA report restoration and hosted afterchecks.",
+    "Actual expired/revoked-role Auth acceptance.",
+    "A committed operation with genuinely lost client response and same-ID retry without duplicate mutation."
+  ],
+  "evidence": [
+    "before.json",
+    "after-first.json",
+    "after-conflict.json",
+    "prepared-a.png",
+    "prepared-b.png",
+    "conflict-unconfirmed.png",
+    "stopped-test-requests.json",
+    "stopped-remaining-test-request.json",
+    "request-stop-confirmation.json",
+    "diagnosis.json",
+    "rehearsal.json"
+  ],
+  "limits": [
+    "Not a completed C03 acceptance.",
+    "No persistent SQL/backend/frontend installation, production change, MFA change, purchase or publication.",
+    "During rehearsal all 111 full fingerprints matched. The reusable comparison additionally permits only the existing admin's normal Auth last_sign_in_at/updated_at changes, guarded by the stable hash of all other Auth fields.",
+    "This current QA report approved state supersedes the prior rejected cleanup state for this one ongoing test; all older reports/history remain preserved."
+  ]
+}

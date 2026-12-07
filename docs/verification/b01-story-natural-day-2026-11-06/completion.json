@@ -1,0 +1,205 @@
+{
+  "at": "2026-11-07T10:51:17.285Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S05"
+  ],
+  "status": "PASS_SCOPED",
+  "server": {
+    "ready": true,
+    "serverNow": "2026-11-07T10:51:06.806Z",
+    "earliestCheckAt": "2026-11-07T03:29:44.093Z",
+    "storyId": "eead8b12-62c7-4211-94b7-114225659065"
+  },
+  "versionCode": 121,
+  "apkSha256": "e4b82f5ccc42fe3b6b88bb9c92787cb7c56aa7aefa16060cd2fff13dab880d4f",
+  "device": {
+    "apkUnchanged": true,
+    "workspaceFilesChecked": 517,
+    "workspaceFilesUnchanged": 516,
+    "localChangesNotInstalled": [
+      {
+        "file": "app/onboarding-profile.tsx",
+        "sha256": "f6aec37dc66a116e4af0fec05c0a509c0204fb3ab2d48c4be8773d4926c760f5"
+      }
+    ],
+    "preservedBuildFilesUnchanged": 517,
+    "settingsTimezoneCameraAndNetworkModesUnchanged": true
+  },
+  "delivered": {
+    "ordinaryNativePublication": true,
+    "natural86400SecondLifetime": true,
+    "nativeUnavailableWarmAndColdAfterNaturalExpiry": true,
+    "expiredThumbnailAbsent": true,
+    "ownerAndOtherMemberLiveQueriesEmpty": true,
+    "exactTestFixtureRemoved": true,
+    "all119TablesRestored": true
+  },
+  "noClockOrExpiryChange": true,
+  "continuous24HourObservationClaimed": false,
+  "milestoneAchieved": false,
+  "notAccepted": [
+    "All storage/CDN cache lifetimes",
+    "Other native recipient",
+    "Account switching",
+    "Native acknowledgement localization aftertest",
+    "Screen reader",
+    "iOS",
+    "Physical device",
+    "Full B01/M1"
+  ],
+  "files": [
+    {
+      "file": "01-photo-draft.json",
+      "sha256": "6e587c39b765cfa75fbafb620962d001c4bd4942cc62e5935797882bbd94cdac"
+    },
+    {
+      "file": "01-photo-draft.png",
+      "sha256": "b51b030371ab9c6373a05ddb6ce4d57b6e07867fe97ebf3429566ea51757925d"
+    },
+    {
+      "file": "02-live-own-story.png",
+      "sha256": "98e8809656fb00df92b8c90ee232f1ec63c53702c76ed1c4ff61d4166c7465cb"
+    },
+    {
+      "file": "02-warm-own-story-1.png",
+      "sha256": "98e8809656fb00df92b8c90ee232f1ec63c53702c76ed1c4ff61d4166c7465cb"
+    },
+    {
+      "file": "02-warm-own-story-2.png",
+      "sha256": "98e8809656fb00df92b8c90ee232f1ec63c53702c76ed1c4ff61d4166c7465cb"
+    },
+    {
+      "file": "02-warm-own-story-3.png",
+      "sha256": "f6e3e8fb694d0c91ee6471dfd33ba2ea70a50e807b9c9a73dfa7bfa8df6ed8bc"
+    },
+    {
+      "file": "02-warm-own-story-4.png",
+      "sha256": "26e8cbe2fd6a99a027043564978dc963155b30d0a3ddc37b4ca51fb862a30f76"
+    },
+    {
+      "file": "02-warm-own-story-5.png",
+      "sha256": "3d508142c9c39c9aeb248382271715e561d34a6a7d1565b063ab6d42ff17ba17"
+    },
+    {
+      "file": "02-warm-own-story-6.png",
+      "sha256": "7cc1586182a525384c434d37619a1bf731ab46879d860b0e289206f941373d19"
+    },
+    {
+      "file": "03-feed-with-pending-story.png",
+      "sha256": "6946f194f0fd37fb7daa594f5cbbaba7dd70a7caa487fcbe0e23bbdccf25062b"
+    },
+    {
+      "file": "11-expired-warm.json",
+      "sha256": "02adf4b16a44b1c9bc5ec458578f1796e033b20913ea381a8c23c7bcc417814a"
+    },
+    {
+      "file": "11-expired-warm.png",
+      "sha256": "6d1ca8080ed281693609caef8df7da41f09f08df38129cc5c9ded17937b88b54"
+    },
+    {
+      "file": "12-feed-after-expiry.png",
+      "sha256": "819db05a3ccea95d5d87a073bf9501a8f5f0ac5d04da0a49b71389a28834a1ec"
+    },
+    {
+      "file": "13-expired-cold.json",
+      "sha256": "e46d6e2aae6a1a8eb388374a8027907e93ba5c1ba8498e423615556f935a665a"
+    },
+    {
+      "file": "13-expired-cold.png",
+      "sha256": "c7ae8896a26ab5745328ac79cad1788734c8071c3a89a90769da072936f1b004"
+    },
+    {
+      "file": "14-feed-cold-return.png",
+      "sha256": "e4d1edd3ea4ee53fc9abd8a3eb7d362b171abed35fc429b99c9891dfdbedbbab"
+    },
+    {
+      "file": "14-feed-cold-settled.png",
+      "sha256": "20b32321b198f3a4bc2843b178a73f0eb8cc88c5c55f73fbaf4f68183ac01790"
+    },
+    {
+      "file": "15-restored-feed-final.png",
+      "sha256": "8036fea6006aff18966cba3d1f3cf5ce5054bbd085db0a3e715bd07907c551a4"
+    },
+    {
+      "file": "15-restored-feed-settled.png",
+      "sha256": "1184af2d0605497d284069a8ccf622b72438396ac620b4a379fc487a1f87b22b"
+    },
+    {
+      "file": "15-restored-feed.png",
+      "sha256": "f8c4ee922340bde950d24ab3235bc8101673440274525ed21cfd2313b2126756"
+    },
+    {
+      "file": "README.md",
+      "sha256": "6fa88b5b0ba675f91b6345152fe997a75efc2ed906fef06725e1a28d0aa5bb0d"
+    },
+    {
+      "file": "baseline.json",
+      "sha256": "f9d0f43f84469746f2c1ffba3b88242ad7f0c91a313ad22db60d820e72d5a250"
+    },
+    {
+      "file": "cleanup-preflight.json",
+      "sha256": "b35ac228cc68b1729ab38fb9174545e8485b4b4aaa21f78907399ffc026323a8"
+    },
+    {
+      "file": "cleanup-storage.json",
+      "sha256": "cc56ee5771626f85e92f180f24079603c29e571204ffd13c8d3c0d1885c2ae88"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "c2555ed42b1eda862d7b318b32daba4ea5d92555524052d8584356bc2d251fee"
+    },
+    {
+      "file": "clock-before.json",
+      "sha256": "b8514b0dbe67081ce7a8f2ee7bb2ee1dfe09cdd8b2394abb59086796df2aa893"
+    },
+    {
+      "file": "closeout-checks.json",
+      "sha256": "92671217266ddd57677a31ddca46476cc3b2472515ef6e67028030930b7bd704"
+    },
+    {
+      "file": "closeout-preparation.json",
+      "sha256": "aba2e7920aa717f9d1ba06ac19c1c9bdfa6067b7b0d5d1ea091fd3179285c7c9"
+    },
+    {
+      "file": "closeout-restored.json",
+      "sha256": "3c2f5e43c2bf23003a7bf6586a79d97a8306408effca4b1dfe8fc13acb12e595"
+    },
+    {
+      "file": "closeout-visual-review.json",
+      "sha256": "16e4228e53e8d0425a3a4b2590a071cf9692b01b230ffcd44270899d45daa63c"
+    },
+    {
+      "file": "expiry-observation.json",
+      "sha256": "8ccb3c1753c95efefedaf5e60e6e99332bbbf62227774a16bfda1747a0e563c5"
+    },
+    {
+      "file": "expiry-visual-review.json",
+      "sha256": "ccb5b2467f5e1bf941ec21cbc34a4611d8d95dc919455f2de49909550369eca4"
+    },
+    {
+      "file": "pending.json",
+      "sha256": "98965fcc349e92d142c0c51b0b574f37d70135fbafb832d1519010af1034bf89"
+    },
+    {
+      "file": "preview.json",
+      "sha256": "fa79f7b863f50290e9a2c92b4c93333aeac027dc304e11adf0bf7795c9e921bd"
+    },
+    {
+      "file": "publication-receipt.json",
+      "sha256": "632b4ba936ca9c5cc50619f1faf0b32beaea1d8a858e4e1b37bf68223a940851"
+    },
+    {
+      "file": "submit.json",
+      "sha256": "907d220c82e94d3d13a0af792c29d625743bff5ab152d13f8407a93bca7b5fa8"
+    },
+    {
+      "file": "visual-review.json",
+      "sha256": "a6fbbd231b909e9ff2ad46545f4bbfdd5f6aae0e0d97ad06e4a660fbf2a832d5"
+    },
+    {
+      "file": "warm-preview.json",
+      "sha256": "08d18107b1c838be5528f64a742de8e46dfd9b7034fa03a1cc9043e8c38c0df4"
+    }
+  ]
+}

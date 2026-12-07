@@ -1,0 +1,76 @@
+{
+  "format": "kurdlove.c04-known-dependency-artifact.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "checkedAt": "2026-11-17T22:49:53.033Z",
+  "result": "THREE_NAMED_PACKAGES_ABSENT_FROM_PRESERVED_ANDROID146_JAVASCRIPT",
+  "candidateCommit": "26ae97ca3f47752759bc33b620943f3f5f607575",
+  "android": {
+    "versionCode": 146,
+    "apk": "tmp/b01-feed-startup146-20261117.apk",
+    "sha256": "e96117120626265d50ad69bcc938b1dc9a976299323dd98577520b485429fc09",
+    "bundleSha256": "42c9f070b5aa8ce4c22fc0081583f4533fa88fc6d9dd57e6ca32a98474d6d550",
+    "bundleBytes": 12987840,
+    "sources": 4672,
+    "sourceMapCompositionMatches": true,
+    "sourceMapsPackaged": []
+  },
+  "packages": [
+    {
+      "name": "node-forge",
+      "finalMapMatches": [],
+      "packagerMapMatches": []
+    },
+    {
+      "name": "braces",
+      "finalMapMatches": [],
+      "packagerMapMatches": []
+    },
+    {
+      "name": "http-cache-semantics",
+      "finalMapMatches": [],
+      "packagerMapMatches": []
+    }
+  ],
+  "inputs": [
+    {
+      "file": "tmp/b01-location-alerts122-20261106/android/app/build/generated/sourcemaps/react/release/index.android.bundle.map",
+      "sha256": "c24601bcf6d8c8036f5e5677ae751db36bf4ffb8781583cf1c0024072b65425b"
+    },
+    {
+      "file": "tmp/b01-location-alerts122-20261106/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.packager.map",
+      "sha256": "880017e14da78edd1a8458a4fea673963ca0a6d5b66e761c96d1891aa55d1794"
+    },
+    {
+      "file": "tmp/b01-location-alerts122-20261106/android/app/build/intermediates/sourcemaps/react/release/index.android.bundle.compiler.map",
+      "sha256": "c3c39adb0866944a71be0a7d0b930d7c8ccd89d885734f3056e4305e1d085dd2"
+    },
+    {
+      "file": "tmp/b01-location-alerts122-20261106/android/app/build/generated/assets/react/release/index.android.bundle",
+      "sha256": "42c9f070b5aa8ce4c22fc0081583f4533fa88fc6d9dd57e6ca32a98474d6d550"
+    }
+  ],
+  "evidenceReused": "docs/verification/b01-feed-startup146-2026-11-17/completion.json",
+  "limits": [
+    "Absence applies only to these three package paths in the preserved Android JavaScript bundle, not every vulnerability, native library or other platform.",
+    "Build-tool exposure and current version-bound protections remain. No blanket security certification or waiver.",
+    "The new official Forge release was tested only in isolation; it is not contained in this APK or the frozen candidate.",
+    "Build provenance is reused; this is not an independent reproducible build or the final normal cloud artifact."
+  ],
+  "boundaries": {
+    "appLaunch": false,
+    "rebuild": false,
+    "installation": false,
+    "newUserJourneyAccepted": false,
+    "sourceOrDependencyChange": false,
+    "originalEvidenceChanged": false,
+    "pushOrCi": false,
+    "publication": false
+  },
+  "procedure": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/check-known-dependency-artifact.cjs",
+    "sha256": "2248fb8adbb7abb855b41e0a599c1f8bd9010dd14cc21090b6cf6afc840c9300"
+  }
+}

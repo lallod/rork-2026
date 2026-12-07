@@ -1,4 +1,4 @@
-import { communityQuestions, events, feedPosts, getAnswersForQuestionId, getCommentsForPostId, getEventById, getPersonById, getPostById, getQuestionById, getServiceById, homePayload, peopleCards, questionCategories, services } from "@/constants/mock-data";
+import { communityQuestions, events, feedPosts, getAnswersForQuestionId, getCommentsForPostId, getEventById, getPersonById, getPostById, getQuestionById, getRecentISOString, getServiceById, homePayload, peopleCards, questionCategories, services } from "@/constants/mock-data";
 import {
   createFeedPostInApi,
   createPostCommentInApi,
@@ -43,6 +43,7 @@ import {
 } from "@/services/api";
 import { getAuthToken } from "@/services/auth-token";
 import { useAppStore } from "@/store/app-store";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { sortEventsForDemo, sortFeedForDemo, sortPeopleForDemo, sortQuestionsForDemo, sortServicesForDemo } from "@/lib/demo-relevance";
 import { resolveNotification, resolveSavedEntry } from "@/lib/entity-resolution";
 import type { CommunityAnswer, CommunityQuestion, EventItem, FeedPost, PersonCard, PostComment, SavedEntry, ServiceItem, ServiceReview } from "@/types";
@@ -55,7 +56,7 @@ const localServiceReviews: ServiceReview[] = [
     authorId: "u1",
     rating: 5,
     body: "Clear communication and fast document translation.",
-    createdAt: "2026-03-31T12:10:00.000Z",
+    createdAt: getRecentISOString(1, 12, 10),
     status: "published"
   },
   {
@@ -64,7 +65,7 @@ const localServiceReviews: ServiceReview[] = [
     authorId: "u2",
     rating: 5,
     body: "Clean cut and easy to arrange through chat.",
-    createdAt: "2026-03-31T12:40:00.000Z",
+    createdAt: getRecentISOString(1, 12, 40),
     status: "published"
   }
 ];
@@ -74,11 +75,17 @@ async function canUseAuthenticatedApi() {
 }
 
 async function shouldUseLocalAuthFallback() {
-  return !(hasConfiguredApi() && Boolean(await getAuthToken()));
+  return ALLOW_LOCAL_DATA_FALLBACK && !(hasConfiguredApi() && Boolean(await getAuthToken()));
 }
 
 async function shouldUseLocalReadFallback() {
-  return !(hasConfiguredApi() && Boolean(await getAuthToken()));
+  return ALLOW_LOCAL_DATA_FALLBACK && !(hasConfiguredApi() && Boolean(await getAuthToken()));
+}
+
+async function ensureLocalWriteFallback(error: unknown) {
+  if (!(await shouldUseLocalAuthFallback())) {
+    throw error;
+  }
 }
 
 function localReportTargetExists(target: { entityType: string; entityId: string }) {
@@ -216,7 +223,7 @@ export async function fetchNotifications() {
         entityId: "q1",
         title: "Sara answered your question",
         body: "A new answer was added to your Oslo restaurant question.",
-        createdAt: "2026-03-31T11:20:00.000Z",
+        createdAt: getRecentISOString(0, 11, 20),
         read: false
       }),
       resolveNotification({
@@ -226,7 +233,7 @@ export async function fetchNotifications() {
         entityId: "e3",
         title: "New event near you",
         body: "A Kurdish family picnic was added in Copenhagen.",
-        createdAt: "2026-03-31T12:00:00.000Z",
+        createdAt: getRecentISOString(0, 12),
         read: true
       })
     ];
@@ -237,10 +244,14 @@ export async function markNotificationReadAction(notificationId?: string) {
   await delay(50);
   try {
     if (!(await canUseAuthenticatedApi())) {
+      if (!(await shouldUseLocalAuthFallback())) {
+        throw new Error("Missing authenticated API session");
+      }
       return;
     }
     await markNotificationsReadInApi(useAppStore.getState().profile.id, notificationId);
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     // Local read state remains the fallback.
   }
 }
@@ -259,8 +270,8 @@ export async function fetchSavedItems() {
     }
 
     return [
-      resolveSavedEntry({ id: "save-1", userId: "self", entityType: "event", entityId: "e1", createdAt: "2026-03-31T10:00:00.000Z" }),
-      resolveSavedEntry({ id: "save-2", userId: "self", entityType: "service", entityId: "s1", createdAt: "2026-03-31T10:10:00.000Z" })
+      resolveSavedEntry({ id: "save-1", userId: "self", entityType: "event", entityId: "e1", createdAt: getRecentISOString(1, 10) }),
+      resolveSavedEntry({ id: "save-2", userId: "self", entityType: "service", entityId: "s1", createdAt: getRecentISOString(1, 10, 10) })
     ];
   }
 }
@@ -596,7 +607,11 @@ export async function createService(input: {
 
 export async function fetchQuestionAnswers(questionId: string): Promise<CommunityAnswer[]> {
   await delay(120);
-  if (getQuestionById(questionId)) {
+  const allowLocalReadFallback = await shouldUseLocalReadFallback();
+  if (!(await canUseAuthenticatedApi()) && getQuestionById(questionId)) {
+    if (!allowLocalReadFallback) {
+      throw new Error("Missing authenticated API session");
+    }
     return getAnswersForQuestionId(questionId);
   }
 
@@ -613,7 +628,7 @@ export async function fetchQuestionAnswers(questionId: string): Promise<Communit
       isBestAnswer: answer.isBestAnswer
     }));
   } catch (error) {
-    if (!(await shouldUseLocalReadFallback())) {
+    if (!allowLocalReadFallback) {
       throw error;
     }
 
@@ -621,43 +636,58 @@ export async function fetchQuestionAnswers(questionId: string): Promise<Communit
   }
 }
 
+function normalizeApiPost(data: Record<string, unknown>, profile: ReturnType<typeof useAppStore.getState>["profile"]): FeedPost {
+  const media = typeof data.media === "string" ? data.media : typeof data.mediaUrl === "string" ? data.mediaUrl : undefined;
+
+  return {
+    id: String(data.id),
+    author: normalizeUserProfile(data.author, profile),
+    media,
+    caption: String(data.caption ?? ""),
+    createdAt: String(data.createdAt ?? new Date().toISOString()),
+    likes: Number(data.likes ?? 0),
+    comments: Number(data.comments ?? 0),
+    type: data.type === "status" ? "text" : "image"
+  };
+}
+
 export async function fetchFeedPostDetail(postId: string): Promise<FeedPost | undefined> {
   await delay(120);
   const state = useAppStore.getState();
-  const local = state.draftedPosts.find((item) => item.id === postId);
-  if (local) {
-    return local;
+  const allowLocalReadFallback = await shouldUseLocalReadFallback();
+  if (allowLocalReadFallback) {
+    const local = state.draftedPosts.find((item) => item.id === postId);
+    if (local) {
+      return local;
+    }
   }
 
-  const seededPost = getPostById(postId);
-  if (seededPost) {
-    return seededPost;
+  if (!(await canUseAuthenticatedApi())) {
+    if (!allowLocalReadFallback) {
+      throw new Error("Missing authenticated API session");
+    }
+    return getPostById(postId);
   }
 
   try {
     const data = await fetchFeedPostFromApi(postId);
-    return {
-      id: data.id,
-      author: normalizeUserProfile(data.author, state.profile),
-      media: data.media ?? data.mediaUrl ?? undefined,
-      caption: data.caption,
-      createdAt: data.createdAt,
-      likes: data.likes ?? 0,
-      comments: data.comments ?? 0,
-      type: data.type === "status" ? "text" : "image"
-    };
+    return normalizeApiPost(data, state.profile);
   } catch (error) {
-    if (!(await shouldUseLocalReadFallback())) {
+    if (!allowLocalReadFallback) {
       throw error;
     }
 
-    return undefined;
+    return getPostById(postId);
   }
 }
 
 export async function fetchFeedPostComments(postId: string): Promise<PostComment[]> {
   await delay(120);
-  if (getPostById(postId)) {
+  const allowLocalReadFallback = await shouldUseLocalReadFallback();
+  if (!(await canUseAuthenticatedApi()) && getPostById(postId)) {
+    if (!allowLocalReadFallback) {
+      throw new Error("Missing authenticated API session");
+    }
     return getCommentsForPostId(postId);
   }
 
@@ -673,7 +703,7 @@ export async function fetchFeedPostComments(postId: string): Promise<PostComment
       createdAtLabel: "Just now"
     }));
   } catch (error) {
-    if (!(await shouldUseLocalReadFallback())) {
+    if (!allowLocalReadFallback) {
       throw error;
     }
 
@@ -684,14 +714,19 @@ export async function fetchFeedPostComments(postId: string): Promise<PostComment
 export async function fetchQuestionDetail(questionId: string): Promise<CommunityQuestion | undefined> {
   await delay(120);
   const state = useAppStore.getState();
-  const local = state.draftedQuestions.find((item) => item.id === questionId);
-  if (local) {
-    return local;
+  const allowLocalReadFallback = await shouldUseLocalReadFallback();
+  if (allowLocalReadFallback) {
+    const local = state.draftedQuestions.find((item) => item.id === questionId);
+    if (local) {
+      return local;
+    }
   }
 
-  const seededQuestion = getQuestionById(questionId);
-  if (seededQuestion) {
-    return seededQuestion;
+  if (!(await canUseAuthenticatedApi())) {
+    if (!allowLocalReadFallback) {
+      throw new Error("Missing authenticated API session");
+    }
+    return getQuestionById(questionId);
   }
 
   try {
@@ -708,36 +743,41 @@ export async function fetchQuestionDetail(questionId: string): Promise<Community
       answersCount: data.answersCount ?? 0
     };
   } catch (error) {
-    if (!(await shouldUseLocalReadFallback())) {
+    if (!allowLocalReadFallback) {
       throw error;
     }
 
-    return undefined;
+    return getQuestionById(questionId);
   }
 }
 
 export async function fetchServiceDetail(serviceId: string): Promise<ServiceItem | undefined> {
   await delay(120);
   const state = useAppStore.getState();
-  const local = state.draftedServices.find((item) => item.id === serviceId);
-  if (local) {
-    return local;
+  const allowLocalReadFallback = await shouldUseLocalReadFallback();
+  if (allowLocalReadFallback) {
+    const local = state.draftedServices.find((item) => item.id === serviceId);
+    if (local) {
+      return local;
+    }
   }
 
-  const seededService = getServiceById(serviceId);
-  if (seededService) {
-    return seededService;
+  if (!(await canUseAuthenticatedApi())) {
+    if (!allowLocalReadFallback) {
+      throw new Error("Missing authenticated API session");
+    }
+    return getServiceById(serviceId);
   }
 
   try {
     const data = await fetchServiceFromApi(serviceId);
     return data;
   } catch (error) {
-    if (!(await shouldUseLocalReadFallback())) {
+    if (!allowLocalReadFallback) {
       throw error;
     }
 
-    return undefined;
+    return getServiceById(serviceId);
   }
 }
 
@@ -795,6 +835,9 @@ export async function sendServiceContactMessage(service: ServiceItem, text: stri
   await delay(120);
   const body = text.trim();
   if (!body || !service.ownerId) {
+    if (!(await shouldUseLocalAuthFallback())) {
+      throw new Error(!body ? "Message body is required" : "Service provider is missing");
+    }
     return { messageId: `local-service-message-${Date.now()}`, local: true };
   }
 
@@ -822,14 +865,20 @@ export async function sendServiceContactMessage(service: ServiceItem, text: stri
 export async function fetchEventDetail(eventId: string): Promise<EventItem | undefined> {
   await delay(120);
   const state = useAppStore.getState();
-  const local = state.draftedEvents.find((item) => item.id === eventId);
-  if (local) {
-    return { ...local, isRsvp: local.isRsvp || state.rsvpedEventIds.includes(local.id) };
+  const allowLocalReadFallback = await shouldUseLocalReadFallback();
+  if (allowLocalReadFallback) {
+    const local = state.draftedEvents.find((item) => item.id === eventId);
+    if (local) {
+      return { ...local, isRsvp: local.isRsvp || state.rsvpedEventIds.includes(local.id) };
+    }
   }
 
-  const seededEvent = getEventById(eventId);
-  if (seededEvent) {
-    return { ...seededEvent, isRsvp: state.rsvpedEventIds.includes(seededEvent.id) };
+  if (!(await canUseAuthenticatedApi())) {
+    if (!allowLocalReadFallback) {
+      throw new Error("Missing authenticated API session");
+    }
+    const seededEvent = getEventById(eventId);
+    return seededEvent ? { ...seededEvent, isRsvp: state.rsvpedEventIds.includes(seededEvent.id) } : undefined;
   }
 
   try {
@@ -851,11 +900,12 @@ export async function fetchEventDetail(eventId: string): Promise<EventItem | und
       ...toEventDateParts(dateLabel)
     };
   } catch (error) {
-    if (!(await shouldUseLocalReadFallback())) {
+    if (!allowLocalReadFallback) {
       throw error;
     }
 
-    return undefined;
+    const seededEvent = getEventById(eventId);
+    return seededEvent ? { ...seededEvent, isRsvp: state.rsvpedEventIds.includes(seededEvent.id) } : undefined;
   }
 }
 
@@ -866,9 +916,9 @@ export async function toggleEventRsvpAction(eventId: string, isRsvp: boolean): P
       throw new Error("Missing authenticated API session");
     }
     const event = await toggleEventRsvpInApi(eventId, isRsvp);
-    useAppStore.getState().toggleEventRsvp(event.id, isRsvp);
     return event;
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     const current = await fetchEventDetail(eventId);
     if (!current) {
       return undefined;
@@ -881,12 +931,15 @@ export async function toggleEventRsvpAction(eventId: string, isRsvp: boolean): P
 
 export async function fetchPersonDetail(personId: string): Promise<PersonCard | undefined> {
   await delay(120);
-  const local = getPersonById(personId);
-  if (local) {
-    return local;
+  const state = useAppStore.getState();
+  const allowLocalReadFallback = await shouldUseLocalReadFallback();
+  if (!(await canUseAuthenticatedApi())) {
+    if (!allowLocalReadFallback) {
+      throw new Error("Missing authenticated API session");
+    }
+    return getPersonById(personId);
   }
 
-  const state = useAppStore.getState();
   try {
     const profile = await fetchProfileFromApi(personId.replace(/^api-person-/, ""));
     const normalizedProfile = normalizeUserProfile(profile, state.profile);
@@ -897,11 +950,11 @@ export async function fetchPersonDetail(personId: string): Promise<PersonCard | 
       sharedReason: normalizedProfile.languages.includes(state.language) ? `Speaks ${state.language}` : "Shared community interests"
     };
   } catch (error) {
-    if (!(await shouldUseLocalReadFallback())) {
+    if (!allowLocalReadFallback) {
       throw error;
     }
 
-    return undefined;
+    return getPersonById(personId);
   }
 }
 
@@ -923,7 +976,8 @@ export async function createQuestionAnswer(questionId: string, body: string): Pr
       likes: data.likes ?? 0,
       isBestAnswer: false
     };
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     return {
       id: `draft-answer-${Date.now()}`,
       questionId,
@@ -953,7 +1007,8 @@ export async function createFeedPostComment(postId: string, body: string): Promi
       likes: data.likes ?? 0,
       createdAtLabel: "Just now"
     };
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     return {
       id: `draft-post-comment-${Date.now()}`,
       postId,
@@ -974,11 +1029,11 @@ export async function togglePostLikeAction(postId: string) {
       throw new Error("Missing authenticated API session");
     }
     await likePostInApi(postId, state.profile.id, nextLiked);
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     // Local-first fallback stays in the app store.
+    useAppStore.getState().toggleLikedPost(postId);
   }
-
-  useAppStore.getState().toggleLikedPost(postId);
 }
 
 export async function toggleProfileFollowAction(profileId: string) {
@@ -992,11 +1047,11 @@ export async function toggleProfileFollowAction(profileId: string) {
     }
     const result = await followProfileInApi(profileId, state.profile.id, nextFollowing);
     resolvedFollowing = typeof result?.following === "boolean" ? result.following : nextFollowing;
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     // Local-first fallback stays in the app store.
+    useAppStore.getState().setFollowProfileState(profileId, resolvedFollowing);
   }
-
-  useAppStore.getState().setFollowProfileState(profileId, resolvedFollowing);
 }
 
 export async function toggleProfileConnectAction(profileId: string) {
@@ -1010,11 +1065,11 @@ export async function toggleProfileConnectAction(profileId: string) {
     }
     const result = await connectProfileInApi(profileId, state.profile.id, nextConnected);
     resolvedConnected = typeof result?.connected === "boolean" ? result.connected : nextConnected;
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     // Local-first fallback stays in the app store.
+    useAppStore.getState().setConnectProfileState(profileId, resolvedConnected);
   }
-
-  useAppStore.getState().setConnectProfileState(profileId, resolvedConnected);
 }
 
 export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt">): Promise<{ saved: boolean }> {
@@ -1037,11 +1092,11 @@ export async function saveEntityAction(entry: Omit<SavedEntry, "id" | "createdAt
     }
     const result = await saveItemInApi(normalizedEntry);
     nextSaved = !Boolean(result?.removed);
-  } catch {
+  } catch (error) {
+    await ensureLocalWriteFallback(error);
     // Local-first fallback stays in the app store.
+    useAppStore.getState().setSavedEntryState(normalizedEntry, nextSaved);
   }
-
-  useAppStore.getState().setSavedEntryState(normalizedEntry, nextSaved);
 
   return { saved: nextSaved };
 }
@@ -1062,6 +1117,7 @@ export async function submitReportAction(target: { entityType: string; entityId:
       reason
     });
   } catch (error) {
+    await ensureLocalWriteFallback(error);
     const message = error instanceof Error ? error.message : "";
     const canUseLocalFallback =
       !usedAuthenticatedApi ||
@@ -1186,7 +1242,7 @@ export async function fetchDemoInspector() {
           title: "Sara answered your question",
           body: "A new answer was added to your Oslo restaurant question.",
           read: false,
-          createdAt: "2026-03-31T11:20:00.000Z"
+          createdAt: getRecentISOString(0, 11, 20)
         }),
         resolveNotification({
           id: "n2",
@@ -1196,7 +1252,7 @@ export async function fetchDemoInspector() {
           title: "New event near you",
           body: "A Kurdish family picnic was added in Copenhagen.",
           read: true,
-          createdAt: "2026-03-31T12:00:00.000Z"
+          createdAt: getRecentISOString(0, 12)
         })
       ],
       savedItems: [
@@ -1205,14 +1261,14 @@ export async function fetchDemoInspector() {
           userId: "self",
           entityType: "event",
           entityId: "e1",
-          createdAt: "2026-03-31T10:00:00.000Z"
+          createdAt: getRecentISOString(1, 10)
         }),
         resolveSavedEntry({
           id: "save-2",
           userId: "self",
           entityType: "service",
           entityId: "s1",
-          createdAt: "2026-03-31T10:10:00.000Z"
+          createdAt: getRecentISOString(1, 10, 10)
         })
       ]
     };

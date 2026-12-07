@@ -1,0 +1,62 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const {fixture:hostFixture,A,B,E,id}=require('./event-host-checkin-check.cjs');
+const migration='supabase/migrations/202611040011_event_updates.sql',C=id(70),D=id(71),request=id(90),message='Neutral organizer update. کاتژمێر ١٨:٠٠';
+async function fixture(){
+  const f=await hostFixture(),{db,asUser}=f;
+  await db.exec(`alter table events add column ends_at timestamptz;
+    create table blocks(blocker_id uuid,blocked_id uuid);
+    create function has_block_between(a uuid,b uuid) returns boolean language sql stable security definer set search_path=public as $$select exists(select 1 from blocks where (blocker_id=a and blocked_id=b)or(blocker_id=b and blocked_id=a))$$;
+    create function auth.role() returns text language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claim.role',true),''),'authenticated')$$;
+    create function public.is_admin() returns boolean language sql stable as $$select false$$;
+    insert into profiles(user_id,display_name)values('${C}','Other member'),('${D}','Waiting member');`);
+  const initial=fs.readFileSync('supabase/migrations/202606260001_initial_platform.sql','utf8');
+  await db.exec(initial.match(/create table if not exists public\.notifications \([\s\S]*?\);/)[0]);
+  await db.exec('alter table notifications enable row level security;grant select,insert,update,delete on notifications to authenticated;');
+  await db.exec(fs.readFileSync('supabase/migrations/202607100031_notification_write_boundary.sql','utf8'));
+  await db.exec(fs.readFileSync(migration,'utf8'));
+  const write=(overrides={},actor=A,role='authenticated')=>asUser(async()=>(await db.query('select send_event_update($1,$2,$3) v',Object.values({event:E,request,message,...overrides}))).rows[0].v,actor,role);
+  const receipt=(actor=A,req=request,role='authenticated')=>asUser(async()=>(await db.query('select get_event_update_receipt($1,$2) v',[E,req])).rows[0].v,actor,role);
+  const read=(actor=A,cursor=null,role='authenticated')=>asUser(async()=>(await db.query('select get_event_updates($1,$2,$3) v',[E,cursor?.at??null,cursor?.id??null])).rows[0].v,actor,role);
+  const snapshot=async()=>(await db.query('select to_jsonb(n) v from notifications n order by id')).rows;
+  return{...f,write,receipt,read,snapshot,rsvps:f.snapshot};
+}
+async function main(){const f=await fixture(),{db,scoped,asUser,write,read,receipt,snapshot}=f,results=[];
+  const test=async(name,work)=>{try{await scoped(work);results.push({name,status:'PASS'});}catch(e){results.push({name,status:'FAIL',code:e.code,message:e.message});}};
+  const denied=e=>e.code==='42501',conflict=e=>e.code==='PT409';
+  try{
+    await test('One attendee copy and one exact sender receipt; RSVP stays unchanged',async()=>{const old=await f.rsvps(),r=await write();assert.equal(r.id,request);assert.equal(r.recipientCount,1);assert.equal(r.message,message);assert.deepEqual(await f.rsvps(),old);const rows=await snapshot();assert.equal(rows.length,2);const guest=await read(B);assert.equal(guest.items[0].message,message);assert.equal(guest.items[0].recipientCount,null);assert.equal(guest.eligibleCount,0);assert.equal(guest.canSend,false);assert.equal((await read()).items[0].recipientCount,1);assert.equal((await read()).canSend,false);});
+    await test('Exact replay returns original receipt and no duplicates',async()=>{const r=await write(),before=await snapshot();assert.deepEqual(await write(),r);assert.deepEqual(await snapshot(),before);});
+    await test('Same ID with changed content cannot overwrite or broadcast',async()=>{await write();const before=await snapshot();await assert.rejects(write({message:'Different message'}),conflict);assert.deepEqual(await snapshot(),before);});
+    await test('Lost acknowledgement is read back without sending',async()=>{const r=await write(),before=await snapshot();assert.deepEqual(await receipt(),r);assert.deepEqual(await snapshot(),before);});
+    await test('Clearing notification does not invalidate sender retry receipt',async()=>{const r=await write();await asUser(()=>db.exec('update notifications set deleted_at=now()'),A);assert.equal((await read()).items.length,0);assert.deepEqual(await write(),r);assert.equal((await snapshot()).length,2);});
+    await test('Generic notification previews never expose organizer message',async()=>{await write();for(const n of await snapshot()){assert(!n.v.body.includes(message));assert(!n.v.title.includes(message));assert.equal(n.v.data.message,message);assert.equal(n.v.data.entityType,'event');assert.equal(n.v.data.actorId,A);}});
+    await test('Waiting, declined, interested and organizer RSVP never count as recipients',async()=>{await db.query('insert into event_rsvps(event_id,user_id,status)values($1,$2,$3),($1,$4,$5),($1,$6,$7)',[E,A,'going',C,'interested',D,'waitlisted']);assert.equal((await read()).eligibleCount,1);assert.equal((await write()).recipientCount,1);assert.equal((await snapshot()).length,2);});
+    await test('Inactive member cannot receive or read updates',async()=>{await db.query("update profiles set status='hidden' where user_id=$1",[B]);assert.equal((await read()).eligibleCount,0);await assert.rejects(write(),conflict);await assert.rejects(read(B),denied);assert.equal((await snapshot()).length,0);});
+    for(const direction of [[A,B],[B,A]])await test('Block in either direction excludes recipient '+direction.join(':'),async()=>{await db.query('insert into blocks values($1,$2)',direction);assert.equal((await read()).eligibleCount,0);await assert.rejects(write(),conflict);await assert.rejects(read(B),denied);});
+    await test('New joiner cannot read previously sent updates',async()=>{await write();await db.query('insert into event_rsvps(event_id,user_id)values($1,$2)',[E,C]);assert.deepEqual((await read(C)).items,[]);});
+    await test('Leaving RSVP revokes announcement page access',async()=>{await write();await asUser(()=>db.exec("update event_rsvps set status='not_going'"),B);await assert.rejects(read(B),denied);});
+    await test('Later block revokes announcement page access',async()=>{await write();await db.query('insert into blocks values($1,$2)',[B,A]);await assert.rejects(read(B),denied);});
+    for(const actor of [null,B,C])await test('Other or absent actor cannot send or inspect sender receipt '+actor,async()=>{await assert.rejects(write({},actor),denied);await assert.rejects(receipt(actor),denied);assert.equal((await snapshot()).length,0);});
+    for(const role of ['anon','service_role'])await test('No RPC grants for '+role,async()=>{await assert.rejects(write({},A,role),denied);await assert.rejects(read(A,null,role),denied);await assert.rejects(receipt(A,request,role),denied);});
+    for(const field of ["status='hidden'",'deleted_at=now()','is_synthetic_user=true','is_internal_test_account=true','completion_score=20','profile_completed_at=null'])await test('Unavailable organizer refused '+field,async()=>{await db.exec('update profiles set '+field+` where user_id='${A}'`);await assert.rejects(write(),denied);await assert.rejects(read(),denied);await assert.rejects(read(B),denied);});
+    for(const status of ['pending','hidden','rejected'])await test('Unapproved event cannot broadcast '+status,async()=>{await db.query('update events set status=$1',[status]);await assert.rejects(write(),denied);await assert.rejects(read(B),denied);if(status==='pending')assert.equal((await read()).canSend,false);else await assert.rejects(read(),denied);});
+    await test('Deleted event cannot be read or sent',async()=>{await write();await db.exec('update events set deleted_at=now()');await assert.rejects(read(),denied);await assert.rejects(write(),denied);});
+    await test('Ended event refuses new sends but exact old retry remains safe',async()=>{const r=await write();await db.exec("update events set ends_at='2020-01-01'");assert.equal((await read()).canSend,false);assert.deepEqual(await write(),r);await assert.rejects(write({request:id(91)}),conflict);});
+    await test('Absent end time closes one day after start',async()=>{await db.exec("update events set starts_at='2020-01-01',ends_at=null");assert.equal((await read()).canSend,false);await assert.rejects(write(),conflict);});
+    await test('Distinct sends inside one minute are rejected atomically',async()=>{await write();const before=await snapshot();await assert.rejects(write({request:id(91)}),e=>e.code==='PT429');assert.deepEqual(await snapshot(),before);});
+    for(const key of ['event','request','message'])await test('Missing '+key+' rejects without write',async()=>{await assert.rejects(write({[key]:null}),e=>e.code==='22023');assert.equal((await snapshot()).length,0);});
+    for(const bad of ['', '   ', '\t\n\r', 'x'.repeat(1001)])await test('Empty or overlong message rejected '+bad.length,async()=>{await assert.rejects(write({message:bad}),e=>e.code==='22023');});
+    await test('Trim, RTL and maximum length preserve original text',async()=>{const text='ئ'.repeat(1000);const r=await write({message:'  '+text+'  '});assert.equal(r.message,text);assert.equal((await read(B)).items[0].message,text);});
+    await test('Recipient has neither direct insert nor other users notification access',async()=>{await write();const own=await asUser(()=>db.query('select * from notifications'),B);assert.equal(own.rows.length,1);assert.equal(own.rows[0].user_id,B);await assert.rejects(asUser(()=>db.query("insert into notifications(user_id,type,title)values($1,'event','forged')",[B]),B),denied);});
+    await test('Recipient cannot forge message, delivery count or sender',async()=>{await write();for(const field of ["data=data||'{\"recipientCount\":999}'::jsonb","body='changed'","title='changed'",`user_id='${A}'`])await assert.rejects(asUser(()=>db.exec('update notifications set '+field),B));});
+    await test('Member deletion cascades their update copies, preserving other copies',async()=>{await write();await db.query('delete from profiles where user_id=$1',[B]);assert.equal((await snapshot()).length,1);});
+    await test('Keyset pagination contains no missing or duplicate messages',async()=>{for(let n=100;n<165;n++){await db.query("insert into notifications(id,user_id,type,title,body,created_at,data)values($1::uuid,$2,'event','Organizer update','Generic','2026-11-04',jsonb_build_object('kind','organizer_update','eventUpdateId',$1::uuid::text,'entityId',$3::text,'actorId',$4::text,'message','Neutral'))",[id(n),B,E,A]);}let cursor=null;const seen=[],sizes=[];do{const p=await read(B,cursor);sizes.push(p.items.length);seen.push(...p.items.map(i=>i.id));cursor=p.nextCursor;}while(cursor);assert.deepEqual(sizes,[30,30,5]);assert.equal(new Set(seen).size,65);});
+    await test('Partial cursor is rejected',async()=>{await assert.rejects(read(A,{at:'2026-11-04',id:null}),e=>e.code==='22023');});
+    await test('Existing export includes every announcement field; no new private table',async()=>{const exportSql=fs.readFileSync('supabase/migrations/202608020003_data_export_retention_operations.sql','utf8');assert.match(exportSql,/'notifications', coalesce\(\(select jsonb_agg\(to_jsonb\(x\)\) from public\.notifications x where x\.user_id = current_user_id\)/);assert.doesNotMatch(fs.readFileSync(migration,'utf8'),/create table/i);});
+    await test('Definer functions have fixed empty search paths and no public grants',async()=>{const rows=(await db.query("select proname,proconfig,prosecdef from pg_proc where proname in('send_event_update','get_event_update_receipt','get_event_updates')")).rows;assert.equal(rows.length,3);for(const r of rows){assert.deepEqual(r.proconfig,['search_path=""']);assert.equal(r.prosecdef,true);}});
+    await test('All mutations rolled back',async()=>assert.equal((await snapshot()).length,0));
+  }finally{await db.close();}
+  const report={at:new Date().toISOString(),taskId:'B01',screenId:'S14',status:results.every(r=>r.status==='PASS')?'PASS':'FAIL',total:results.length,results};const out=process.argv.indexOf('--out');if(out>=0){const file=path.resolve(process.argv[out+1]);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(report,null,2)+'\n');}console.log(JSON.stringify(report,null,2));if(report.status!=='PASS')process.exitCode=1;
+}
+module.exports={fixture,migration,A,B,C,D,E,id,request,message};
+if(require.main===module)main().catch(e=>{console.error(e.stack);process.exitCode=1;});

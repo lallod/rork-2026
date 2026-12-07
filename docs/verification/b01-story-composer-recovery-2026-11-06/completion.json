@@ -1,0 +1,130 @@
+{
+  "at": "2026-11-06T02:41:40.008Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED",
+  "milestoneComplete": false,
+  "project": "jajzwkfwuoxkvisvznet",
+  "screenIds": [
+    "S04",
+    "S05"
+  ],
+  "versionCode": 121,
+  "apkSha256": "e4b82f5ccc42fe3b6b88bb9c92787cb7c56aa7aefa16060cd2fff13dab880d4f",
+  "sourceCount": 517,
+  "compiledSourceBindings": 412,
+  "sourceUnchangedSinceBuild": true,
+  "focusedTestCount": 458,
+  "typescript": "PASS",
+  "eslint": "PASS",
+  "validationReceipts": [
+    "checks-final-02/validation.json",
+    "checks-direct-final/validation.json"
+  ],
+  "phases": [
+    {
+      "name": "lost-publication-acknowledgement",
+      "baselineAt": "2026-11-06T02:18:37.329Z",
+      "completedAt": "2026-11-06T02:32:24.167Z",
+      "evidencePrefix": "./",
+      "processRestart": true,
+      "noAutomaticPublication": true,
+      "cancelPreservesRecovery": true,
+      "explicitResumeOnly": true,
+      "finalStoryCount": 1,
+      "sameUploadedAssetAndObject": true,
+      "samePreviouslyCommittedStory": true,
+      "recoveryClearedAcrossAnotherRestart": true,
+      "exactFixtureRemoved": true,
+      "all119TablesRestored": true,
+      "deviceRestored": true
+    },
+    {
+      "name": "uploaded-photo-before-story-commit",
+      "baselineAt": "2026-11-06T02:32:27.355Z",
+      "completedAt": "2026-11-06T02:40:26.401Z",
+      "evidencePrefix": "precommit/",
+      "processRestart": true,
+      "noAutomaticPublication": true,
+      "cancelPreservesRecovery": true,
+      "explicitResumeOnly": true,
+      "finalStoryCount": 1,
+      "sameUploadedAssetAndObject": true,
+      "samePreviouslyCommittedStory": false,
+      "recoveryClearedAcrossAnotherRestart": true,
+      "exactFixtureRemoved": true,
+      "all119TablesRestored": true,
+      "deviceRestored": true
+    }
+  ],
+  "productChanges": [
+    "Story composer uses the existing encrypted account/project-bound publication journal and recoverable uploader.",
+    "Selected-photo entry retains the same attempt, blocks conflicting unfinished attempts and guards concurrent/stale callbacks.",
+    "Successful navigation releases the existing unsaved-draft guard only after confirmed publication."
+  ],
+  "visualReview": [
+    {
+      "file": "03-cold-current.png",
+      "sha256": "97ab61f094bc9a1a827765d8b4fe2866aed5f162b99c8334810f241c75162ded"
+    },
+    {
+      "file": "06-cold-composer-recovery.png",
+      "sha256": "3da5702025f9899d7f231fd5dedd0d4ea1752e88d92b540b93e635052985fa1a"
+    },
+    {
+      "file": "05-cold-recovery-confirmation.png",
+      "sha256": "114974067092f2bf3e0aec6161dd1d71a35c8f65e7285f8ae148109b47bbe1ed"
+    },
+    {
+      "file": "07-cold-story-open.png",
+      "sha256": "d3d8b7dc0ffe175f82702d8e7d0427e0d2faba6de64930a8be595196acc895ad"
+    },
+    {
+      "file": "08-recovery-cleared-after-restart.png",
+      "sha256": "5ff5aa3362272fa24c172565e0df43067af472d8fbbf0c4aa8c8b79b36e07df0"
+    },
+    {
+      "file": "precommit/06-cold-composer-recovery.png",
+      "sha256": "2652cbb4185440570bf364468de64cd1cc9a9f4d940721aa8a214bbeb99ccdd0"
+    },
+    {
+      "file": "precommit/05-cold-recovery-confirmation.png",
+      "sha256": "2146018cfd0a1d1a0afcd57b58c708c9befef6e318744b5e9bf66ee35248cfa5"
+    },
+    {
+      "file": "precommit/10-recovered-own-story.png",
+      "sha256": "545f266510ecf99295ed51f3890a72abefdda3dab7e8bfcd338b156384f4cc3d"
+    },
+    {
+      "file": "precommit/08-recovery-cleared-after-restart.png",
+      "sha256": "2653b826814067856c5b4def99d02cdc33fd0f62f4be3135828d8dd230d1e574"
+    }
+  ],
+  "captureLimitations": [
+    "UIAutomator idle detection failed on the animated feed/viewer. No cached XML was accepted.",
+    "Precommit 04 is a loading frame; precommit 07 is busy; 07-verified and 09 show autoplay successors. They are not own-story acceptance.",
+    "Recovered own photos were visually checked after reopening their exact story IDs. Direct transition timing is not accepted."
+  ],
+  "excludedAcceptance": [
+    "Never-submitted photo recovery",
+    "Process death before any server-recoverable photo upload",
+    "Full natural 24-hour lifetime",
+    "Second native recipient/reply client",
+    "Other named account-switch boundaries",
+    "Native admin moderation",
+    "Screen reader, iOS and physical mobile acceptance",
+    "Overall B01 or M1 completion"
+  ],
+  "boundaries": {
+    "productionChanged": false,
+    "backendCodeChanged": false,
+    "permanentDatabaseChange": false,
+    "adminChanged": false,
+    "newAccount": false,
+    "providerMfaChanged": false,
+    "outboundEmail": false,
+    "purchase": false,
+    "published": false,
+    "credentialsInjectedIntoApp": false,
+    "memberDataUsed": "Existing approved staging test account and neutral emulator camera image only"
+  }
+}

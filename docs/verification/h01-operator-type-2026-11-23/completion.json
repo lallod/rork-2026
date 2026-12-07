@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H01",
+  "date": "2026-11-23",
+  "status": "OWNER_FACT_RECORDED_ADMIN_SAVE_PENDING_SIGN_IN",
+  "source": {
+    "question": "Drives KurdLove av deg som privatperson eller av et registrert foretak?",
+    "ownerAnswer": "privat",
+    "basis": "Owner self-declaration in this conversation"
+  },
+  "confirmed": {
+    "organizationType": "individual",
+    "label": "Privatperson"
+  },
+  "existingField": {
+    "adminLocation": "Release Settings > Public operator > Operator and address",
+    "formField": "organization_type",
+    "storedField": "operator_details.organization_type",
+    "option": "individual"
+  },
+  "priorConfirmedFactsPreserved": "docs/verification/h01-owner-facts-2026-10-21/verification.json",
+  "adminObservation": {
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "observed": "Admin login screen; email and password fields empty",
+    "screenshot": "admin-sign-in-required.jpg",
+    "screenshotSha256": "129a6ddb1d7890d0061b2cf18bf22a62045001e9ac3e46cdabddb6b1c75dc47e",
+    "liveAdminWriteAttempted": false,
+    "liveAdminValueSavedOrVerified": false,
+    "resumeCondition": "Ordinary login with the existing administrator; change only organization_type and preserve all other current fields"
+  },
+  "boundaries": {
+    "companyRegistrationInferred": false,
+    "addressOrResponsibilitiesInferred": false,
+    "legalAcceptanceInferred": false,
+    "appCodeChanged": false,
+    "published": false,
+    "accountOrAccessChanged": false,
+    "deletionAuthorizedByThisAnswer": false,
+    "H01Complete": false,
+    "milestoneM1Achieved": false
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "statusesAndDeliveredColumnsPreserved": true,
+    "otherRemainderRowsPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planSha256Before": "7cbb69166021f4920e6bc1a7fd3439fd558b0d0aba74e5275bb406654f949eea",
+    "planSha256After": "5690939e5ecafd40ab3fd20d67094c827d2d13c3f47138af842e5f6d97bb44d0",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 36
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "format": "kurdlove.c04-local-database-major-correction.v1",
+  "taskId": "C04",
+  "result": "PASS_APPROVED_LOCAL_DATABASE_MAJOR_ALIGNMENT",
+  "recordedAt": "2026-11-23T10:14:14.487Z",
+  "authorization": {
+    "ownerReply": "Fortsett planen",
+    "context": "Continuation immediately after the concrete approval request for the single local database-major 15-to-17 exception to the coding freeze.",
+    "approvedFile": "supabase/config.toml",
+    "approvedField": "db.major_version",
+    "approvedBefore": 15,
+    "approvedAfter": 17,
+    "remainingUpgradeFreezeUnchanged": true,
+    "noRuntimeStartOrUpgradeAuthorized": true
+  },
+  "change": {
+    "verifiedAt": "2026-11-23T10:12:30.898Z",
+    "file": "supabase/config.toml",
+    "line": 55,
+    "beforeSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+    "afterSha256": "b9251532fbc68e9a51684365e66624a0d8c2b0af99eba66c8c35a1ee326eb0c2",
+    "bytes": 2508,
+    "byteDifferences": [
+      {
+        "offset": 1231,
+        "before": 53,
+        "after": 55
+      }
+    ],
+    "onlyOneByteChanged": true,
+    "lineEndingsAndAllOtherBytesPreserved": true,
+    "declaredLocalMajor": 17,
+    "observedStagingVersion": "17.6",
+    "observedStagingMajor": 17,
+    "declaredMajorMatchesObservedStaging": true,
+    "frozenCandidateConfigUnchanged": true,
+    "frozenCandidateConfigSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+    "overlay": "Exactly db.major_version 15 -> 17 in the working copy. Frozen 8072c9e source and existing app artifacts remain unchanged.",
+    "databaseStartedOrUpgraded": false,
+    "installedPackagesChanged": false,
+    "ciOrAppBuildRun": false,
+    "writeMethod": "Purpose-built apply_patch. The initial filesystem write returned UNKNOWN before opening the file; unchanged bytes were verified before apply_patch."
+  },
+  "checks": {
+    "exactSingleByteChange": true,
+    "allOtherBytesAndLineEndingsPreserved": true,
+    "declaredMajorMatchesObservedStaging": true,
+    "reverseApprovedPatchCheckExitCode": 0,
+    "diffWhitespaceCheckExitCode": 0,
+    "databaseQueryRepeated": false,
+    "fullAppOrC03TestsRepeated": false
+  },
+  "candidate": {
+    "frozenCommit": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+    "frozenConfigMajor": 15,
+    "frozenConfigPreserved": true,
+    "workingCopyMajor": 17,
+    "workingCopyOverlayDeclared": true,
+    "previousCiAndArtifactsNotReassignedToChangedSource": true,
+    "newCommitOrCiOrAppBuild": false
+  },
+  "acceptedBoundary": "Only the approved one-line local db.major_version alignment with the previously observed staging major. No local runtime startup, full PostgreSQL compatibility, data migration or new candidate readiness is claimed.",
+  "codingBudget": {
+    "startedAt": "2026-11-23T10:10:40.936Z",
+    "endedAt": "2026-11-23T10:12:31.049Z",
+    "activeMinutesAdded": 2,
+    "activeMinutesUsed": 27,
+    "remainingActiveMinutes": 333,
+    "correctionsUsed": 2,
+    "correctionsRemaining": 1,
+    "previousActiveMinutesUsed": 25,
+    "correctionLimit": 3,
+    "activeMinuteLimit": 360,
+    "chargeBasis": "Execution, the initial failed filesystem write, recovery through apply_patch and affected verification; rounded up to full minutes."
+  },
+  "boundaries": {
+    "sourceFilesChanged": 1,
+    "compiledApplicationFilesChanged": 0,
+    "managedDatabaseChanged": false,
+    "localDatabaseStartedOrUpgraded": false,
+    "packagesInstalledOrUpdated": false,
+    "memberRowsReadOrChanged": false,
+    "credentialsOrMfaChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "dataDeletion": false,
+    "sourceUploadOrGitPushOrDeployment": false
+  },
+  "priorDiagnosis": "docs/verification/c04-database-runtime-2026-11-23/completion.json",
+  "evidence": [
+    {
+      "file": "docs/verification/c04-database-runtime-2026-11-23/local-config-after.json",
+      "bytes": 1154,
+      "sha256": "7f0ea8bbe65761a8551b30940f09ff71223c3bf98654c673e065d01899ba65d9"
+    },
+    {
+      "file": "docs/verification/c04-database-runtime-2026-11-23/proposed-local-major.patch",
+      "bytes": 239,
+      "sha256": "7f23e3d8eb7354127d9e1f449bb8a2d98bff0ca5048c23f4648c3a1eaa30266c"
+    },
+    {
+      "file": "docs/verification/c04-database-runtime-2026-11-23/observed.json",
+      "bytes": 615,
+      "sha256": "8d6c36750e5eea7d683cbfafc54f21976041052c6f4ddc16d3ebfa97bd22b081"
+    }
+  ],
+  "planPreservation": {
+    "beforeSha256": "52eb59d99203a344a9af42de1a0709be3585c779d20e968fef74ff71aaa33476",
+    "afterSha256": "282d31c0e186963d8d4aacd7f42e3ca78643cf4b1207c6a59dcd5c91f1676da2",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "rawLockedBlockSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "C04"
+    ],
+    "otherRemaindersUnchanged": true,
+    "plan": "PLAN.md",
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "correction-plan-check.txt"
+  }
+}

@@ -1,0 +1,72 @@
+{
+  "result": "PASS_LOCAL_CLEANUP_FIX_AND_NATIVE_REGRESSION",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "at": "2026-10-31T14:04:37.949Z",
+  "issue": "If private photo deletion threw after journal removal, the old implementation lost the retry record while leaving a local photo. Reproduced with isolated Android/iOS adapters.",
+  "fix": "Delete only this confirmed report's private photo IDs before removing its encrypted journal. Recheck the account after file cleanup. Partial failure keeps the journal; a fresh module can safely complete the same cleanup.",
+  "changedMobileFiles": [
+    "lib/moderation/reportRecovery.ts"
+  ],
+  "existingEvidence": [
+    "docs/verification/b01-report-cache-2026-10-31/completion.json"
+  ],
+  "checks": {
+    "suites": 8,
+    "total": 391,
+    "newFaultAndScopeChecks": 14,
+    "typecheck": "PASS"
+  },
+  "native": {
+    "build": 82,
+    "api": 36,
+    "groups": [
+      "one explicit send creates one report and one neutral private JPEG",
+      "truthful success and empty new form",
+      "cold start preserves existing member login and has no automatic write",
+      "new form stays empty after cold start"
+    ],
+    "apkSha256": "406711600dc95a67a2864e749bfc2258be9e8e15fff24d3628405937509edf66",
+    "sameSignature": true,
+    "dataPreserved": true,
+    "privateFileInspection": false,
+    "nativeDeleteFailureInjected": false
+  },
+  "cleanup": {
+    "reportsRemoved": 1,
+    "localGalleryCopiesRemoved": 1,
+    "storageObjectsRemoved": 1,
+    "bytesRemoved": 43503,
+    "completedQueueHistoryRetained": 1,
+    "automaticWorkerEnabled": false,
+    "originMissing": true,
+    "observedOriginalUrlMissing": true
+  },
+  "preservation": {
+    "allExistingRowsPreserved": true,
+    "unchangedTables": 115,
+    "totalTables": 117,
+    "accountsSessionsMfaPoliciesFlagsUnchanged": true,
+    "unchangedMobileFiles": 487,
+    "scopeLockUnchanged": true
+  },
+  "harnessNotes": [
+    "Default Windows execution could not spawn child Node tests; the successful retry used the same tests and a separate preserved evidence directory.",
+    "First picker UI read hit an activity transition. Fresh successful UI/screenshot evidence was used; no extra send was made."
+  ],
+  "limits": [
+    "Installed release is non-debuggable; no root or weaker security was used. Native private-file listing and physical erasure are not claimed.",
+    "Account-boundary and file-delete failures are local code acceptance, not a completed live native two-account switch or account deletion.",
+    "No new background retry worker is introduced: if local deletion fails, the journal remains for the existing explicit recovery flow.",
+    "One Android emulator, one neutral PNG sanitized to JPEG. Physical devices, iOS runtime, other formats and unrelated B01 remainders remain open."
+  ],
+  "backendChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "cloudBuild": false,
+  "published": false,
+  "emailsSent": false,
+  "purchases": false
+}

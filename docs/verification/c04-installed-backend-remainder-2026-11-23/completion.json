@@ -1,0 +1,583 @@
+{
+  "format": 1,
+  "taskIds": [
+    "C04"
+  ],
+  "observedAt": "2026-11-23T01:50:37.65Z",
+  "result": "PASS_SIX_INSTALLED_PACKAGES_WITH_DECLARED_PRESERVED_WORKER_VARIANT",
+  "project": {
+    "ref": "jajzwkfwuoxkvisvznet",
+    "name": "kurdlove-staging"
+  },
+  "knownCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "method": "Ordinary Supabase Download as ZIP; no endpoint execution or setting changes.",
+  "selectedFunctions": [
+    "admin-moderate-content",
+    "admin-update-safety-data",
+    "moderate-report",
+    "payment-webhook",
+    "process-account-deletions",
+    "process-media-deletions"
+  ],
+  "firstFiveSettingsEvidence": "Saved individual screenshots remain after the tool timeout; inspect those exact files, do not repeat completed downloads.",
+  "lastFunctionObservation": {
+    "name": "process-media-deletions",
+    "verifyJwtEnabled": true,
+    "correctNameObserved": true,
+    "saveChangesDisabled": true
+  },
+  "interruption": {
+    "type": "One bounded CUA cell exceeded 60 seconds and its JavaScript context reset.",
+    "preserved": "Five ZIP files and five settings screenshots had completed. Fresh UI showed the sixth function overview. Only the missing sixth download and settings read were continued.",
+    "repeatedDownloads": 0
+  },
+  "actualEndpointInvocations": 0,
+  "settingsWritten": 0,
+  "keysShownOrCopied": 0,
+  "sourceUploads": 0,
+  "deployments": 0,
+  "payments": 0,
+  "deletionJobsRun": 0,
+  "userDataWrites": 0,
+  "appCodeChanges": 0,
+  "fileComparisons": [
+    {
+      "function": "admin-moderate-content",
+      "entry": "index.ts",
+      "source": "supabase/functions/admin-moderate-content/index.ts",
+      "downloadBytes": 105,
+      "candidateBytes": 105,
+      "downloadSha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+      "candidateSha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "admin-moderate-content",
+      "entry": "functions/_shared/moderation.ts",
+      "source": "supabase/functions/_shared/moderation.ts",
+      "downloadBytes": 3575,
+      "candidateBytes": 3575,
+      "downloadSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+      "candidateSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "admin-moderate-content",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "admin-moderate-content",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 2657,
+      "candidateBytes": 2657,
+      "downloadSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "admin-update-safety-data",
+      "entry": "index.ts",
+      "source": "supabase/functions/admin-update-safety-data/index.ts",
+      "downloadBytes": 104,
+      "candidateBytes": 104,
+      "downloadSha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+      "candidateSha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "admin-update-safety-data",
+      "entry": "functions/_shared/moderation.ts",
+      "source": "supabase/functions/_shared/moderation.ts",
+      "downloadBytes": 3575,
+      "candidateBytes": 3575,
+      "downloadSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+      "candidateSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "admin-update-safety-data",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "admin-update-safety-data",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 2657,
+      "candidateBytes": 2657,
+      "downloadSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "moderate-report",
+      "entry": "index.ts",
+      "source": "supabase/functions/moderate-report/index.ts",
+      "downloadBytes": 104,
+      "candidateBytes": 104,
+      "downloadSha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+      "candidateSha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "moderate-report",
+      "entry": "functions/_shared/moderation.ts",
+      "source": "supabase/functions/_shared/moderation.ts",
+      "downloadBytes": 3575,
+      "candidateBytes": 3575,
+      "downloadSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+      "candidateSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "moderate-report",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "moderate-report",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 2657,
+      "candidateBytes": 2657,
+      "downloadSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "payment-webhook",
+      "entry": "index.ts",
+      "source": "supabase/functions/payment-webhook/index.ts",
+      "downloadBytes": 10089,
+      "candidateBytes": 10089,
+      "downloadSha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+      "candidateSha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "payment-webhook",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "payment-webhook",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 2657,
+      "candidateBytes": 2657,
+      "downloadSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "process-account-deletions",
+      "entry": "index.ts",
+      "source": "supabase/functions/process-account-deletions/index.ts",
+      "downloadBytes": 7018,
+      "candidateBytes": 7018,
+      "downloadSha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+      "candidateSha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "process-account-deletions",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "process-account-deletions",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 3473,
+      "candidateBytes": 2657,
+      "downloadSha256": "bb4a176912736272b0140dd300d2e7464fcafa5950845c0ff3cf4e20c184ccdc",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": false,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_PRESERVED_APPROVED_WORKER_VARIANT",
+      "preservedVariantEvidence": [
+        "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+        "docs/verification/c05-worker-rejection-2026-10-20/source-check.json"
+      ]
+    },
+    {
+      "function": "process-account-deletions",
+      "entry": "functions/_shared/workerScope.ts",
+      "source": "supabase/functions/_shared/workerScope.ts",
+      "downloadBytes": 1408,
+      "candidateBytes": 1408,
+      "downloadSha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+      "candidateSha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "process-media-deletions",
+      "entry": "index.ts",
+      "source": "supabase/functions/process-media-deletions/index.ts",
+      "downloadBytes": 6302,
+      "candidateBytes": 6302,
+      "downloadSha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+      "candidateSha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "process-media-deletions",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    },
+    {
+      "function": "process-media-deletions",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 3473,
+      "candidateBytes": 2657,
+      "downloadSha256": "bb4a176912736272b0140dd300d2e7464fcafa5950845c0ff3cf4e20c184ccdc",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": false,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_PRESERVED_APPROVED_WORKER_VARIANT",
+      "preservedVariantEvidence": [
+        "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+        "docs/verification/c05-worker-rejection-2026-10-20/source-check.json"
+      ]
+    },
+    {
+      "function": "process-media-deletions",
+      "entry": "functions/_shared/workerScope.ts",
+      "source": "supabase/functions/_shared/workerScope.ts",
+      "downloadBytes": 1408,
+      "candidateBytes": 1408,
+      "downloadSha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+      "candidateSha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+      "exactMatch": true,
+      "candidateManifestVerified": true,
+      "binding": "EXACT_FROZEN_CANDIDATE_BYTES"
+    }
+  ],
+  "diagnosticBudget": {
+    "startedAt": "2026-11-23T01:51:23.093Z",
+    "reason": "Two exact installed _shared/supabase.ts hashes differ from the frozen candidate. Determine whether these are an explicitly documented deployment transformation before any code or configuration change.",
+    "correctionsStarted": 0,
+    "endedAt": "2026-11-23T01:53:12.291Z",
+    "elapsedMilliseconds": 109198,
+    "chargedActiveMinutes": 2,
+    "rounding": "Whole minutes rounded up; this bounded mismatch investigation counts even though no code correction was necessary.",
+    "resolution": "The only two differences are the exact deliberately preserved worker authentication helper documented in the approved 10 October staging installation and the 20 October downloaded-source evidence. No new code defect established."
+  },
+  "functions": [
+    {
+      "name": "admin-moderate-content",
+      "verifyJwtEnabled": true,
+      "verifyJwtMatchesCandidate": true,
+      "observationBasis": "Saved screenshot visually inspected after timeout; no repeat download or UI settings read.",
+      "screenshot": "admin-moderate-content-settings.jpg",
+      "visuallyInspected": true,
+      "screenshotBytes": 74712,
+      "screenshotSha256": "397297d37999cd175595d54aebc5b653738d1a2e753fcc0adb5c5e8292a9f2f6",
+      "sourceZip": "tmp/c04-installed-backend-remainder-20261123/admin-moderate-content.zip",
+      "zipBytes": 3542,
+      "zipSha256": "8f5e62680fdd19004075f3faef7a153a836b71542c4d6fd679e42723d586ac55",
+      "settingsChanged": false
+    },
+    {
+      "name": "admin-update-safety-data",
+      "verifyJwtEnabled": true,
+      "verifyJwtMatchesCandidate": true,
+      "observationBasis": "Saved screenshot visually inspected after timeout; no repeat download or UI settings read.",
+      "screenshot": "admin-update-safety-data-settings.jpg",
+      "visuallyInspected": true,
+      "screenshotBytes": 79946,
+      "screenshotSha256": "de11089424012f9b657d14f67b8f207fd5a8b41fd54a346180f5123a7d007b16",
+      "sourceZip": "tmp/c04-installed-backend-remainder-20261123/admin-update-safety-data.zip",
+      "zipBytes": 3541,
+      "zipSha256": "34905e07f8e4ebcdfa62a2b38d38cab77e7accb7f7ce7f135ac5d571577f504b",
+      "settingsChanged": false
+    },
+    {
+      "name": "moderate-report",
+      "verifyJwtEnabled": true,
+      "verifyJwtMatchesCandidate": true,
+      "observationBasis": "Saved screenshot visually inspected after timeout; no repeat download or UI settings read.",
+      "screenshot": "moderate-report-settings.jpg",
+      "visuallyInspected": true,
+      "screenshotBytes": 73784,
+      "screenshotSha256": "0be0d289cd4e9e02a4eccfa770bd4ad1c2820c2a503ee0127a9e9a070cbb154e",
+      "sourceZip": "tmp/c04-installed-backend-remainder-20261123/moderate-report.zip",
+      "zipBytes": 3539,
+      "zipSha256": "117b6263aac93d5f42c837e85561ec9ad0ef551dc606c07519fc5bd86c0f8617",
+      "settingsChanged": false
+    },
+    {
+      "name": "payment-webhook",
+      "verifyJwtEnabled": false,
+      "verifyJwtMatchesCandidate": true,
+      "observationBasis": "Saved screenshot visually inspected after timeout; no repeat download or UI settings read.",
+      "screenshot": "payment-webhook-settings.jpg",
+      "visuallyInspected": true,
+      "screenshotBytes": 73750,
+      "screenshotSha256": "ae4807341b45c0ccc4e33f1db0ee10a2dcaced1cd1eb734e47e3c2e0a66e2deb",
+      "sourceZip": "tmp/c04-installed-backend-remainder-20261123/payment-webhook.zip",
+      "zipBytes": 4992,
+      "zipSha256": "f6904da6139f1b9b2020a0350631903d6546f5fbb565a1df905d6686c14061bd",
+      "settingsChanged": false
+    },
+    {
+      "name": "process-account-deletions",
+      "verifyJwtEnabled": true,
+      "verifyJwtMatchesCandidate": true,
+      "observationBasis": "Saved screenshot visually inspected after timeout; no repeat download or UI settings read.",
+      "screenshot": "process-account-deletions-settings.jpg",
+      "visuallyInspected": true,
+      "screenshotBytes": 74892,
+      "screenshotSha256": "f28899b4ff5518d5edac0110199d5466ce9a040087970ab949677ff97c11b7fa",
+      "sourceZip": "tmp/c04-installed-backend-remainder-20261123/process-account-deletions.zip",
+      "zipBytes": 5274,
+      "zipSha256": "3a2dac804c431a0909bdb0bcd7dc5b77bd939a79c7bbe1a1ab23153a69d63cad",
+      "settingsChanged": false
+    },
+    {
+      "name": "process-media-deletions",
+      "verifyJwtEnabled": true,
+      "verifyJwtMatchesCandidate": true,
+      "observationBasis": "Fresh returned AX state and visually inspected saved screenshot.",
+      "screenshot": "process-media-deletions-settings.jpg",
+      "visuallyInspected": true,
+      "screenshotBytes": 74701,
+      "screenshotSha256": "7d42d3a3e1306fa338adec6279aa60281771af7f94e930665a8ee930d3d3091c",
+      "sourceZip": "tmp/c04-installed-backend-remainder-20261123/process-media-deletions.zip",
+      "zipBytes": 5113,
+      "zipSha256": "9d0b58190ab2bd0df8b4b8ecd8998285f71b6b67ffe72d44fceb1148146636c4",
+      "settingsChanged": false
+    }
+  ],
+  "completedAt": "2026-11-23T01:53:12.291Z",
+  "candidateBinding": {
+    "commit": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+    "manifest": "tmp/c04-ci-passed-source-20261119/manifest.json",
+    "manifestSha256": "ee2bae932ee76ab3bf50b10d6e40835a416494b50bf518a53fe27f120531345e",
+    "configurationFile": "supabase/config.toml",
+    "configurationSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+    "packages": 6,
+    "fileInstances": 23,
+    "exactCandidateMatches": 21,
+    "preservedWorkerVariantMatches": 2,
+    "unexpectedDifferences": 0,
+    "jwtConfigurationMatches": 6,
+    "allByteComparisonsPreserved": true,
+    "byteNormalizationApplied": false
+  },
+  "preservedWorkerVariant": {
+    "path": "supabase/functions/_shared/supabase.ts",
+    "deployedSha256": "bb4a176912736272b0140dd300d2e7464fcafa5950845c0ff3cf4e20c184ccdc",
+    "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+    "priorApproval": "Owner: Neste following the exact two-RPC/two-worker staging approval question; no jobs, flags, secrets, schedules, accounts, MFA or production changes.",
+    "explicitPriorBoundary": "Existing local shared authentication helper differs from preserved remote worker helper by the separately approved earlier admin-auth work; no shared-auth or MFA change was bundled here.",
+    "historicalWorkerMatches": [
+      {
+        "function": "process-account-deletions",
+        "file": "process-account-deletions/index.ts",
+        "sha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      },
+      {
+        "function": "process-account-deletions",
+        "file": "_shared/cors.ts",
+        "sha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      },
+      {
+        "function": "process-account-deletions",
+        "file": "_shared/supabase.ts",
+        "sha256": "bb4a176912736272b0140dd300d2e7464fcafa5950845c0ff3cf4e20c184ccdc",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      },
+      {
+        "function": "process-account-deletions",
+        "file": "_shared/workerScope.ts",
+        "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      },
+      {
+        "function": "process-media-deletions",
+        "file": "process-media-deletions/index.ts",
+        "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      },
+      {
+        "function": "process-media-deletions",
+        "file": "_shared/cors.ts",
+        "sha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      },
+      {
+        "function": "process-media-deletions",
+        "file": "_shared/supabase.ts",
+        "sha256": "bb4a176912736272b0140dd300d2e7464fcafa5950845c0ff3cf4e20c184ccdc",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      },
+      {
+        "function": "process-media-deletions",
+        "file": "_shared/workerScope.ts",
+        "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+        "matchesApprovedInstallation": true,
+        "matchesPriorDownloadedPackage": true
+      }
+    ],
+    "evidence": [
+      {
+        "file": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+        "sha256": "3e35cc8291ed0ebcfa943c506ad3641a9f0a697bc6847488da8cf81352305fd4"
+      },
+      {
+        "file": "docs/verification/c05-worker-rejection-2026-10-20/source-check.json",
+        "sha256": "6bddb8f7ccc5bca6c110df6fae0023f9de2b89e01c0d2ecdf3552d1289e65a88"
+      }
+    ],
+    "appliedOrReplacedNow": false
+  },
+  "cumulativeNamedBackendBinding": {
+    "packages": 9,
+    "entryNames": [
+      "admin-upsert-master-data",
+      "admin-update-profile-data",
+      "admin-update-content-data",
+      "admin-moderate-content",
+      "admin-update-safety-data",
+      "moderate-report",
+      "payment-webhook",
+      "process-account-deletions",
+      "process-media-deletions"
+    ],
+    "fileInstances": 35,
+    "exactCandidateMatches": 33,
+    "preservedWorkerVariantMatches": 2,
+    "jwtConfigurationMatches": 9,
+    "previousEvidence": {
+      "file": "docs/verification/c04-installed-admin-binding-2026-11-23/completion.json",
+      "sha256": "45c94b8eca65c3f4ed8735874fc48cbbfe72823c7a6b35c46538e4fb2a42779c"
+    },
+    "previousWorkRepeated": false
+  },
+  "acceptedBoundary": "All nine already named endpoint source exports and their observed verify_jwt settings are bound: 33 file instances match 8072c9e exactly and two match the expressly preserved approved worker helper. This is not a claim that all installed files equal the frozen candidate.",
+  "notClaimed": [
+    "all 25 project functions checked",
+    "external dependency/runtime-engine identity",
+    "database/RLS/SQL parity",
+    "new moderation/payment/deletion execution or real user journeys",
+    "full C04/M1 completion"
+  ],
+  "codingBudget": {
+    "correctionsUsed": 0,
+    "correctionLimit": 3,
+    "activeMinutesUsed": 2,
+    "activeMinuteLimit": 360,
+    "remainingActiveMinutes": 358,
+    "codeChanges": 0
+  },
+  "planPreservation": {
+    "plan": "PLAN.md",
+    "beforeSha256": "356408b3b4c855732ef8cfafd3d6c523f96663e2be180a40c6d9ea0783bd347f",
+    "afterSha256": "22e2a99a7cbd07afbe4bf98ecf0f827314bebe1b103a85c0b417c944d2dd8379",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "C04"
+    ],
+    "otherRemaindersUnchanged": true,
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "codingBudget": {
+      "correctionsUsed": 0,
+      "correctionLimit": 3,
+      "activeMinutesUsed": 2,
+      "activeMinuteLimit": 360,
+      "remainingActiveMinutes": 358,
+      "codeChanges": 0
+    },
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "plan-check.txt"
+  }
+}

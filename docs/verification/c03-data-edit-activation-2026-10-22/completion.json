@@ -1,0 +1,241 @@
+{
+  "taskId": "C03",
+  "at": "2026-10-22T04:13:00.563Z",
+  "status": "MATCHED_STAGING_ACTIVATION_AND_THREE_HOSTED_UI_EDITS_VERIFIED",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "origin": "https://kurdlove-admin-staging.pages.dev",
+  "hosting": {
+    "project": "kurdlove-admin-staging",
+    "deploymentId": "062c3f18-b864-46ce-befb-2ea0d3cbc65b",
+    "deploymentUrl": "https://062c3f18.kurdlove-admin-staging.pages.dev",
+    "previousDeploymentId": "85d5ba4c-37d8-480a-b585-bf898b4725d6",
+    "uploadedFiles": 79,
+    "uiSuccessObserved": true,
+    "primaryBranchLabel": "Cloudflare Production/main belongs only to the staging project, not KurdLove production.",
+    "cachedOverview": "After successful upload the SPA displayed its previous cached list. A full reload showed the new deployment; no duplicate upload was made."
+  },
+  "candidate": {
+    "package": "docs/verification/c03-data-edit-package-2026-10-22/completion.json",
+    "adminArchive": {
+      "file": "tmp/c03-data-edit-delivery-20261022/admin-data-edit.zip",
+      "bytes": 5915617,
+      "sha256": "856ff522e88ccab6e336a29513d69db884bcc75a2c525cb7f9452b93b8cf5d51"
+    },
+    "sql": [
+      {
+        "file": "catalog.sql",
+        "bytes": 11106,
+        "sha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13"
+      },
+      {
+        "file": "operations.sql",
+        "bytes": 11113,
+        "sha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802"
+      },
+      {
+        "file": "storage.sql",
+        "bytes": 782,
+        "sha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc"
+      }
+    ],
+    "functions": [
+      {
+        "slug": "admin-update-content-data",
+        "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+        "version": 10,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "ezbr_sha256": "2ffcad5c8046743fbd6177bb70b1c896e1fe33f0f4d67ccaf5c8343555ba2fe7",
+        "updated_at": 1792641862134
+      },
+      {
+        "slug": "admin-update-profile-data",
+        "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+        "version": 10,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "ezbr_sha256": "04df05bb82573a8be8f14fec5c2fa484cbdcd850537bfc4b6b8830f457df3a80",
+        "updated_at": 1792641860755
+      },
+      {
+        "slug": "admin-upsert-master-data",
+        "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+        "version": 10,
+        "status": "ACTIVE",
+        "verify_jwt": true,
+        "ezbr_sha256": "fd31d07d65a5c4c043e937e5e50518748f2f1bbc39fe93893efad0eea46a8314",
+        "updated_at": 1792641858734
+      }
+    ]
+  },
+  "results": {
+    "atomicSqlAndIndependentReadback": true,
+    "existingTablesPreservedAtInstall": 124,
+    "edgeSourceReadbacks": 3,
+    "otherEdgeFunctionsUnchanged": 22,
+    "hostedAdminFilesMatched": 49,
+    "ordinaryAuthenticatedUiEdits": [
+      {
+        "operation": "content",
+        "requestId": "89c94056-d014-448a-a9d7-664bbfe5cd2b",
+        "targetId": "ecb61acb-efba-4c75-b671-bbe2330e093e",
+        "actorBound": true,
+        "auditRows": 1,
+        "outcome": "applied",
+        "fields": [
+          "body",
+          "city",
+          "country",
+          "hashtags",
+          "language",
+          "latitude",
+          "location_label",
+          "longitude",
+          "mood",
+          "post_type",
+          "visibility"
+        ],
+        "fieldValuesAbsentFromAudit": true
+      },
+      {
+        "operation": "master",
+        "requestId": "b26e42dc-eb64-46c2-9f9b-2fd719bbe41b",
+        "targetId": "46bd4bbf-bb4c-4daa-898a-1c27bae33cac",
+        "actorBound": true,
+        "auditRows": 1,
+        "outcome": "applied",
+        "fields": [
+          "active",
+          "label",
+          "metadata",
+          "slug",
+          "sort_order"
+        ],
+        "fieldValuesAbsentFromAudit": true
+      },
+      {
+        "operation": "profile",
+        "requestId": "30563699-6cd1-4673-8eed-90e3fd974324",
+        "targetId": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "actorBound": true,
+        "auditRows": 1,
+        "outcome": "applied",
+        "fields": [
+          "city",
+          "country",
+          "latitude",
+          "longitude",
+          "source"
+        ],
+        "fieldValuesAbsentFromAudit": true
+      }
+    ],
+    "allOriginalMemberDataRestored": true,
+    "fixturesRemoved": true,
+    "retainedAuditRows": 3,
+    "retainedReceipts": 3,
+    "soleAdminAndProviderMfaPreserved": true
+  },
+  "runnerCorrection": {
+    "firstAttempt": "database-failure.json",
+    "rollbackProof": "database-rollback-reconciled.json",
+    "cause": "Alphabetical manifest used instead of dependency order; fixed only in activation runner.",
+    "firstAttemptCommitted": false,
+    "productFilesChanged": false
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/browser-observations.json",
+      "bytes": 2425,
+      "sha256": "a87cc5ef61321c30300516e3c1a4adf105e0280b2de934bba94fffd2fe1afa29"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/database-attempt.json",
+      "bytes": 24065,
+      "sha256": "01565179dbf588c92e097eec89e17113ba4bfa479365d535dbdd0111c042dcee"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/database-failure.json",
+      "bytes": 171,
+      "sha256": "93e9b86721dce53e884f88aa5594000e2205f399afff3a639123c333ab74c9b0"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/database-installed.json",
+      "bytes": 2488,
+      "sha256": "2690399184ccca149707ece44b7befa868f979865e174a3bdf88585dffdb567a"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/database-reviewed-retry.json",
+      "bytes": 24142,
+      "sha256": "00962bbe2a5fb00ddc1ce8d14f2d4f6b3fa1d43d55333ba2ff452d62c3c859e1"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/database-rollback-reconciled.json",
+      "bytes": 474,
+      "sha256": "67e50580eb6d0c2edec3c730a374ab0c68acf847980100535781f91b6c1a5ea0"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/edge-attempt.json",
+      "bytes": 236,
+      "sha256": "c1b6335f9a09d845bdb1b6371ba5c0b6b5fa9b8bd34b82fbfc36849573636ddb"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+      "bytes": 11751,
+      "sha256": "f4d25bc669a7b54a308851022cca9ae9f62e29b725bf28d1bb6efc13e4e0462d"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/frontend-delivery.json",
+      "bytes": 8275,
+      "sha256": "01543cbc7e37db14ab14082dc5b20676fe3e560a20cca375135a57cc5d986d06"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/preflight.json",
+      "bytes": 30615,
+      "sha256": "33dea6e2172042dca41a8f758f3ac4b62e7d3cf6e9460ea79c0639a02f1c7881"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/ui-cleanup-committed.json",
+      "bytes": 21776,
+      "sha256": "6f9b01e9112d872e30322657dcf707a4de4833ea184a634a304c42691dfd0acc"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/ui-cleanup-verified.json",
+      "bytes": 333,
+      "sha256": "00916bfa552b9c856cecdb26cb8b094b0e863752cbc53639dbb36a2fa1446f80"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/ui-fixture-attempt.json",
+      "bytes": 28973,
+      "sha256": "d1528e6f474c9a7527d30efc4136e47e35c80b0b6a566608ae64375ec734a6de"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/ui-fixture-ready.json",
+      "bytes": 504,
+      "sha256": "38d453d96d53e1fea893192bfad20c864ecaceff06e34c57c41da6352fe20d90"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/ui-source-choice.json",
+      "bytes": 319,
+      "sha256": "8b5b684ba7482851ec3992cb0c6413efd039909dce88e4e7e8cb9c3d0842e43b"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/ui-verified.json",
+      "bytes": 23274,
+      "sha256": "028db3c9e209678b6762572b1f5e334a493c4f77264d624921f3fa039a9e4ecb"
+    }
+  ],
+  "limits": [
+    "Three representative hosted UI paths, not every field in all 28 configurations.",
+    "Previously delivered 298 isolated, nine browser and 45 rolled-back staging checks retained, not rerun.",
+    "Actual transition from previously authorized Auth role to denied role remains a separate C03 remainder requiring a suitable isolated Auth surface or a precise owner decision; the sole administrator was not altered.",
+    "No native/physical, network interruption or image-cache acceptance is inferred.",
+    "Frozen generated language/plan snapshots in the deployed package retain their prior identity; PLAN.md is the current authoritative status."
+  ],
+  "productionChanged": false,
+  "mobileAppPublished": false,
+  "credentialsChanged": false,
+  "newAdministrator": false,
+  "committedOrPushed": false,
+  "milestoneAchieved": false
+}

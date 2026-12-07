@@ -1,0 +1,260 @@
+{
+  "format": 1,
+  "taskIds": [
+    "C04"
+  ],
+  "observedAt": "2026-11-23T01:44:56.095Z",
+  "result": "PASS_THREE_NAMED_INSTALLED_SOURCE_PACKAGES_AND_JWT_CONFIGURATION",
+  "project": {
+    "ref": "jajzwkfwuoxkvisvznet",
+    "name": "kurdlove-staging",
+    "organizationLabel": "KurdLove Production",
+    "branchLabel": "main PRODUCTION",
+    "targetBasis": "Exact pre-existing staging project ref, not organization or branch labels."
+  },
+  "method": "Ordinary existing Supabase dashboard session; each named function was opened and Download as ZIP used once; settings read only.",
+  "functions": [
+    {
+      "name": "admin-upsert-master-data",
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "verifyJwtEnabled": true,
+      "correctNameObserved": true,
+      "saveChangesDisabled": true,
+      "sourceZip": "tmp/c04-installed-admin-source-20261123/admin-upsert-master-data.zip",
+      "screenshot": "admin-upsert-master-data-settings.jpg",
+      "deploymentVersionNotExposed": true,
+      "verifyJwtMatchesCandidate": true,
+      "zipBytes": 4690,
+      "zipSha256": "707754f51196f46a9b9c341df0b9bd345efd5cdbe576aa66e1f2695593791021",
+      "screenshotBytes": 72713,
+      "screenshotSha256": "ef229250d17d76fd622417345a1350e57c4f0d820b313b4fc6921c6572eabac9"
+    },
+    {
+      "name": "admin-update-profile-data",
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "verifyJwtEnabled": true,
+      "correctNameObserved": true,
+      "saveChangesDisabled": true,
+      "sourceZip": "tmp/c04-installed-admin-source-20261123/admin-update-profile-data.zip",
+      "screenshot": "admin-update-profile-data-settings.jpg",
+      "deploymentVersionNotExposed": true,
+      "verifyJwtMatchesCandidate": true,
+      "zipBytes": 4992,
+      "zipSha256": "782ec1fe918fe0aef5add551e6bcebb1bf2badc536a0c1e452f4a48384af054b",
+      "screenshotBytes": 74796,
+      "screenshotSha256": "7cc3238ba5a3c1c153bbc1bc4695f4f3ebacfa41d4665b215fbb5f7a304a7461"
+    },
+    {
+      "name": "admin-update-content-data",
+      "projectRef": "jajzwkfwuoxkvisvznet",
+      "verifyJwtEnabled": true,
+      "correctNameObserved": true,
+      "saveChangesDisabled": true,
+      "sourceZip": "tmp/c04-installed-admin-source-20261123/admin-update-content-data.zip",
+      "screenshot": "admin-update-content-data-settings.jpg",
+      "deploymentVersionNotExposed": true,
+      "verifyJwtMatchesCandidate": true,
+      "zipBytes": 4849,
+      "zipSha256": "ceea6e72bafd48bd9e76dbdc7a978eeecf4854e3553bdf7901d883c79371a928",
+      "screenshotBytes": 74981,
+      "screenshotSha256": "55ab5bc3d95fd74ed4cbf98a88f1efa6a47d4f2360a0d68da00719a1764be5ad"
+    }
+  ],
+  "knownCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "downloads": 3,
+  "actualEndpointInvocations": 0,
+  "settingsWritten": 0,
+  "keysShownOrCopied": 0,
+  "secretsPageOpened": false,
+  "sourceUploads": 0,
+  "deployments": 0,
+  "userDataWrites": 0,
+  "appCodeChanges": 0,
+  "legacyC03UserTestsReopened": false,
+  "limits": [
+    "Provider-exported installed source is not a binary/runtime engine audit.",
+    "No database/RLS/API/data/visual user journey is accepted by these downloads.",
+    "No package version number or complete dependency closure is inferred from last-deployed text.",
+    "Other C04/H/platform requirements remain open."
+  ],
+  "fileComparisons": [
+    {
+      "function": "admin-upsert-master-data",
+      "entry": "index.ts",
+      "source": "supabase/functions/admin-upsert-master-data/index.ts",
+      "downloadBytes": 4874,
+      "candidateBytes": 4874,
+      "downloadSha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+      "candidateSha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-upsert-master-data",
+      "entry": "functions/_shared/admin-data-edit.ts",
+      "source": "supabase/functions/_shared/admin-data-edit.ts",
+      "downloadBytes": 3576,
+      "candidateBytes": 3576,
+      "downloadSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+      "candidateSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-upsert-master-data",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-upsert-master-data",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 2657,
+      "candidateBytes": 2657,
+      "downloadSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-profile-data",
+      "entry": "index.ts",
+      "source": "supabase/functions/admin-update-profile-data/index.ts",
+      "downloadBytes": 5362,
+      "candidateBytes": 5362,
+      "downloadSha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+      "candidateSha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-profile-data",
+      "entry": "functions/_shared/admin-data-edit.ts",
+      "source": "supabase/functions/_shared/admin-data-edit.ts",
+      "downloadBytes": 3576,
+      "candidateBytes": 3576,
+      "downloadSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+      "candidateSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-profile-data",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-profile-data",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 2657,
+      "candidateBytes": 2657,
+      "downloadSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-content-data",
+      "entry": "index.ts",
+      "source": "supabase/functions/admin-update-content-data/index.ts",
+      "downloadBytes": 5555,
+      "candidateBytes": 5555,
+      "downloadSha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+      "candidateSha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-content-data",
+      "entry": "functions/_shared/admin-data-edit.ts",
+      "source": "supabase/functions/_shared/admin-data-edit.ts",
+      "downloadBytes": 3576,
+      "candidateBytes": 3576,
+      "downloadSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+      "candidateSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-content-data",
+      "entry": "functions/_shared/cors.ts",
+      "source": "supabase/functions/_shared/cors.ts",
+      "downloadBytes": 579,
+      "candidateBytes": 579,
+      "downloadSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "candidateSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    },
+    {
+      "function": "admin-update-content-data",
+      "entry": "functions/_shared/supabase.ts",
+      "source": "supabase/functions/_shared/supabase.ts",
+      "downloadBytes": 2657,
+      "candidateBytes": 2657,
+      "downloadSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "candidateSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "exactMatch": true,
+      "matchesFrozenManifest": true
+    }
+  ],
+  "completedAt": "2026-11-23T01:46:37.638Z",
+  "candidateBinding": {
+    "commit": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+    "manifest": "tmp/c04-ci-passed-source-20261119/manifest.json",
+    "manifestSha256": "ee2bae932ee76ab3bf50b10d6e40835a416494b50bf518a53fe27f120531345e",
+    "localSourceRoot": "tmp/c04-ci-passed-source-20261119/source",
+    "configurationFile": "supabase/config.toml",
+    "configurationSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+    "fileComparisons": 12,
+    "exactMatches": 12,
+    "uniqueCodeFiles": 6,
+    "configurationMatches": 3,
+    "byteNormalizationApplied": false,
+    "filesExecuted": false
+  },
+  "acceptedBoundary": "Only these three provider-exported installed source packages, their six unique project source files and three observed verify_jwt settings are now bound to 8072c9e. Historical C03 behavioral acceptance is preserved, not rerun or broadened.",
+  "notClaimed": [
+    "complete installed backend or database/RLS parity",
+    "external dependency resolution or Supabase runtime engine identity",
+    "new API execution or admin/member behavior acceptance",
+    "full C04 or M1 completion"
+  ],
+  "previousEvidence": "docs/verification/c04-candidate-binding-2026-11-18/completion.json",
+  "codingBudget": {
+    "correctionsUsed": 0,
+    "correctionLimit": 3,
+    "activeCodingMinutesUsed": 0,
+    "activeCodingMinuteLimit": 360,
+    "newCodeDefectIdentified": false
+  },
+  "browserCleanup": {
+    "supabaseTab": "Marked handoff on the last read-only function settings page.",
+    "staleTabRecovery": "The previous temporary Supabase tab had closed. Reopened the same known staging URL in the existing browser; normal saved provider session worked. No browser reset or credential extraction.",
+    "shownScreenshot": "admin-update-content-data-settings.jpg"
+  },
+  "planPreservation": {
+    "stableTaskIds": 32,
+    "statusesPreserved": true,
+    "deliveredColumnsPreserved": true,
+    "otherRemaindersPreserved": true,
+    "lockedScopeUnchanged": true,
+    "lockedScopeCanonicalSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "beforePlanSha256": "4021f7333a5db105c789f136b1363909a2e0f9c1037988c8dbbab10be469ef0f",
+    "afterPlanSha256": "356408b3b4c855732ef8cfafd3d6c523f96663e2be180a40c6d9ea0783bd347f",
+    "validationOutput": "plan-check.txt"
+  }
+}

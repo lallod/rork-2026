@@ -1,0 +1,149 @@
+{
+  "at": "2026-12-07T10:57:51.344Z",
+  "status": "PASS_SCOPED_N153_SAVED_ENTITY_TYPES",
+  "caseId": "N153",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 166,
+  "newBuild": false,
+  "productChanges": [],
+  "scope": "Previously uncovered Saved types: existing marked synthetic question, event, service and profile, EN/light. Native save, distinct row and correct detail/return, online restart persistence, native removal and protected-state restoration. Retain post and language/theme evidence. No account/content creation, messages, RSVP, likes, network outage or new build.",
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N153",
+    "candidate": 166,
+    "language": "en",
+    "theme": "light",
+    "savedTypes": [
+      "question",
+      "event",
+      "service",
+      "profile"
+    ],
+    "persistedAfterOneOnlineRestart": true,
+    "correctDetailAndReturn": true,
+    "nativeRemovalConfirmed": true,
+    "protectedTablesUnchanged": 120,
+    "authFieldsUnchanged": true,
+    "counting": "One composite case and one EN/light execution; four entity types, restart and cleanup are subphases.",
+    "entities": [
+      {
+        "type": "question",
+        "id": "ai:fa90f1e7-916f-4ccd-a95a-f58310f567b0",
+        "title": "Which Kurdish tradition feels most important in your family?",
+        "detail": "question-from-saved-ready",
+        "save": "question-save",
+        "savedLabel": "Remove saved question",
+        "unsavedLabel": "Save question",
+        "saveEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/question-saved.xml",
+        "detailEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/question-from-saved-ready.xml",
+        "returnEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/question-return.xml",
+        "removeEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/cleanup-question-removed.xml"
+      },
+      {
+        "type": "event",
+        "id": "ai:eb302989-953a-4f9e-9405-7fb8f3bd073c",
+        "title": "Kurdish Culture Evening · AI test",
+        "detail": "event-from-saved-ready",
+        "save": "event-save",
+        "savedLabel": "Remove saved event",
+        "unsavedLabel": "Save event",
+        "saveEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/event-saved.xml",
+        "detailEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/event-from-saved-ready.xml",
+        "returnEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/event-return.xml",
+        "removeEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/cleanup-event-removed.xml"
+      },
+      {
+        "type": "service",
+        "id": "ai:34684999-5a28-430d-b229-6ec8abe1fb81",
+        "title": "Kurdish Home Kitchen · AI test",
+        "detail": "service-from-saved",
+        "save": "service-profile-save",
+        "savedLabel": "Remove saved service",
+        "unsavedLabel": "Save service",
+        "saveEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/service-saved.xml",
+        "detailEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/service-from-saved.xml",
+        "returnEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/service-return.xml",
+        "removeEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/cleanup-service-removed.xml"
+      },
+      {
+        "type": "profile",
+        "id": "6b8a0b72-b990-4613-b022-a3ac3dd2356c",
+        "title": "Rojda · AI test",
+        "detail": "profile-from-saved-options",
+        "save": "user-profile-save",
+        "savedLabel": "Remove profile from saved",
+        "unsavedLabel": "Save profile",
+        "saveEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/profile-saved.xml",
+        "detailEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/profile-from-saved-options.xml",
+        "returnEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/profile-return.xml",
+        "removeEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/cleanup-profile-removed.xml"
+      }
+    ]
+  },
+  "resultAnalysis": "On unchanged Android166, original A saved one existing disclosed synthetic question, event, service and profile through their normal native controls. Each created exactly one matching private save interaction. Saved displayed four distinct correct rows; each opened the matching detail and Android Back restored the list. One online process restart retained all four entries and the original session. Native removal confirmed each item and reduced the list from four to zero. All120 protected table fingerprints and every auth-field fingerprint match the baseline; original settings, other interactions, admins, sessions, schema and schedules are unchanged. No timestamp/auth rewrite.",
+  "fixture": {
+    "setup": "Four temporary private saves through native UI, on existing marked synthetic test entities. No created content/account.",
+    "remainingInteractions": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false,
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/final.json"
+  },
+  "preservation": {
+    "priorEvidence": [
+      "N145/N151/N152 saved/liked post evidence",
+      "N146-N150 own-grid evidence",
+      "N118 access/chat/admin"
+    ],
+    "newAccount": false,
+    "newAdmin": false,
+    "providerChange": false,
+    "externalCommunication": false,
+    "productionOrStorePublication": false
+  },
+  "boundaries": [
+    "One original account, four existing marked synthetic entities, EN/light at the unchanged emulator geometry. One composite case/one execution; entity types, restart, return and cleanup are subphases. Prior N145/N151/N152 post/offline/language evidence is retained without repeated acceptance.",
+    "Member-owned saved entities use a separate data path and are not accepted by synthetic fixtures. Access revocation, account switching, cache/concurrency/pagination, remaining language/theme and assistive states remain open. Whole S07, fulltest, M1/M2/M3 and publication are not accepted.",
+    "The first question detail snapshot preceded saved-state hydration; a subsequent read showed Remove saved question. Initial loading snapshots are retained separately from loaded acceptance. The restart PID was not yet returned immediately after launch; one later read confirmed a new process, with no repeated restart. No performance claim."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/intent.json",
+    "sourceBinding": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/source-binding.json",
+    "retainedApkBinding": "docs/verification/c04-emulator-full-test-2026-11-24/collectionvariants166-20261207/installed-binding.json",
+    "baseline": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/baseline.json",
+    "allSaved": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/all-saved.json",
+    "restart": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/restart.json",
+    "restartReadback": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/restart-readback.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/visual-review.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/native-assertions.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T10:46:36.293Z",
+    "endedAt": "2026-12-07T10:57:51.344Z",
+    "activeMinutes": 18,
+    "preparationReviewMinutes": 6,
+    "totalBefore": 520,
+    "totalAfter": 538,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Rounded elapsed native/evidence work plus six conservative initial plan/procedure review minutes. One composite case and one EN/light execution."
+  },
+  "planCheck": {
+    "at": "2026-12-07T10:58:14.319Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1532,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

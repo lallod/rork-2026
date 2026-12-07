@@ -1,0 +1,56 @@
+{
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "ADMIN_POST_HIDE_READ_GAP_REPRODUCED_CANDIDATE_REHEARSED_NOT_INSTALLED",
+  "supersedes": "The potential post_hides admin-read gap recorded in c03-profile-hide-2026-10-20/completion.json is now reproduced with actual installed RLS, not yet through a normally authenticated hosted browser/API session.",
+  "finding": {
+    "table": "public.post_hides",
+    "normalAdminReadPath": "apps/web/app/admin/page.tsx directly selects post_hides with its normal authenticated client",
+    "installedPolicy": "Only post_hides_manage_own, ALL, user_id=auth.uid() for USING and WITH CHECK",
+    "reproduction": "An ordinary member test context inserts one inactive own row. The owner sees 1 row; an existing active admin with is_admin()=true sees 0 rows. Other members and anonymous contexts see 0. The entire transaction is rolled back.",
+    "effect": "A member's post-hide row cannot appear through the admin queue's existing read path, preventing the positive queue workflow.",
+    "evidence": "current.json"
+  },
+  "candidate": {
+    "source": "supabase/candidates/c03-post-hide-admin-read/policy.sql",
+    "change": "One SELECT-only policy for authenticated active admins using the existing is_admin() predicate. The owner policy and all write grants remain unchanged.",
+    "rehearsal": "The candidate policy was tested only inside an uncommitted staging transaction and rolled back. Active admin can read the row; owner access is preserved; other-member and anonymous reads stay denied. Direct admin UPDATE, DELETE and INSERT as another member remain denied.",
+    "evidence": "candidate.json",
+    "checksPassed": 9,
+    "installed": false,
+    "hostedAcceptance": false
+  },
+  "preservation": {
+    "unchangedTableFingerprintsAfterEachRehearsal": 111,
+    "postHidesRemaining": 0,
+    "auditRows": 25,
+    "receipts": 8,
+    "administrators": 1,
+    "existingDeletedQaPost": "43a5e365-aae5-41e1-8318-62da1cfc7c63 remained deleted and unchanged",
+    "policyBeforeAfterIdentical": true,
+    "profilesAuthMfaRolesVisibilityAndPriorHistoryUnchanged": true,
+    "commitExecuted": false
+  },
+  "authorizationPending": {
+    "requested": "Install only the staging SELECT policy and then use C05 for one private QA post, one clearly labeled report and one inactive own post hide. Verify normal admin reads and positive actions, leave the post soft-deleted, report rejected and hide deactivated, and preserve history.",
+    "riskExplained": "This gives the existing active admin read access to which members have hidden which posts; member access and all writes are unchanged.",
+    "responseReceived": false,
+    "productionNewAdminMfaPublishingOrPurchasesIncluded": false
+  },
+  "localCloseoutChecks": {
+    "rehearsalScriptSyntax": "PASS: node --check scripts/c03-post-hide-read-rehearsal.cjs",
+    "adminPlanProjection": "PASS: 9 checks; locked task IDs, scope and remainder retained",
+    "stagingRlsReproduction": "PASS: 9 checks reproduce the installed-policy read gap; rolled back",
+    "stagingRlsCandidate": "PASS: 9 checks verify SELECT-only candidate; rolled back",
+    "sourceInventory": "PASS: 950 files, 207114 occurrences, 71790 translation decisions, 44779 exclusions; 10 historical CSV inputs unchanged",
+    "inventoryReview": "docs/verification/c03-post-hide-read-2026-10-20/inventory-review.json",
+    "scopedDiffWhitespace": "PASS: git diff --check for this step; PLAN.md line-ending warning only"
+  },
+  "limits": [
+    "SQL role/JWT-claim contexts test actual RLS, not normal Auth login or browser acceptance.",
+    "The temporary inactive row references an already deleted QA post only to exercise read isolation. It was not restored, published, or used to claim a successful post-hide restore operation.",
+    "Positive report-target and post-hide acceptance still require suitable newly isolated content and hosted actions after approval.",
+    "Expired-role Auth and two independently normally authenticated admin-session conflict/retry remain open.",
+    "Delivered profile-hide, block, report-status, ordinary-member denial and account-cancellation portions remain closed."
+  ]
+}

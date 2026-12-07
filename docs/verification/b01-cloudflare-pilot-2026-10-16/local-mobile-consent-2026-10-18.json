@@ -1,0 +1,319 @@
+{
+  "recordedAt": "2026-10-17T22:18:52.210Z",
+  "taskId": "B01",
+  "status": "LOCAL_MOBILE_FLOW_PASS",
+  "results": [
+    {
+      "name": "Default-off session performs no status, consent or translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "Reading status or a legacy autoTranslate value never grants consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Explicit current localized review, receipt and readback are required before enabling display",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid version disclosure cannot create consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid provider disclosure cannot create consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid locale disclosure cannot create consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid empty disclosure cannot create consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid long disclosure cannot create consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid many disclosure cannot create consent",
+      "status": "PASS"
+    },
+    {
+      "name": "Review is snapshotted; dismissing it or changing session invalidates approval",
+      "status": "PASS"
+    },
+    {
+      "name": "PostgreSQL UTC microseconds work without permissive native date parsing",
+      "status": "PASS"
+    },
+    {
+      "name": "Server disabled status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Server privacy status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Server quality status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Server foreign status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Server minor status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Server receipt status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Server stale status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Server provider status cannot authorize translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate grant taps are single-flight; no optimistic enable while a write is pending",
+      "status": "PASS"
+    },
+    {
+      "name": "Unknown grant outcome remains disabled and does not retry automatically",
+      "status": "PASS"
+    },
+    {
+      "name": "Withdrawal immediately clears displayed and pending text before server confirmation",
+      "status": "PASS"
+    },
+    {
+      "name": "Failed withdrawal remains blocked through status refresh and can be explicitly retried",
+      "status": "PASS"
+    },
+    {
+      "name": "Disabled processing still permits withdrawal of an existing receipt",
+      "status": "PASS"
+    },
+    {
+      "name": "A concurrent newer grant is not reported as successful withdrawal or re-enabled",
+      "status": "PASS"
+    },
+    {
+      "name": "Account change during status cannot leak a late result",
+      "status": "PASS"
+    },
+    {
+      "name": "Account change during grant cannot leak a late result",
+      "status": "PASS"
+    },
+    {
+      "name": "Account change during revoke cannot leak a late result",
+      "status": "PASS"
+    },
+    {
+      "name": "A hanging port is bounded; background and disposal abort without resurrecting state",
+      "status": "PASS"
+    },
+    {
+      "name": "Consent freshness expiry removes translations; it does not auto-send or cut off disclosure reading",
+      "status": "PASS"
+    },
+    {
+      "name": "One selected reference is sent, with no original text, email, consent override or access key",
+      "status": "PASS"
+    },
+    {
+      "name": "post.body: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "comment.body: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "message.body: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "profile.bio: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "profile.about: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "event.title: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "event.description: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "service.title: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "service.description: mobile allowlist agrees with server; sibling fields never substituted",
+      "status": "PASS"
+    },
+    {
+      "name": "Unconnected/private profile.display_name makes no translation call",
+      "status": "PASS"
+    },
+    {
+      "name": "Unconnected/private profile.email makes no translation call",
+      "status": "PASS"
+    },
+    {
+      "name": "Unconnected/private post.title makes no translation call",
+      "status": "PASS"
+    },
+    {
+      "name": "Unconnected/private story.body makes no translation call",
+      "status": "PASS"
+    },
+    {
+      "name": "Unconnected/private constructor.body makes no translation call",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with review-required mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with approval mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with project mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with member mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with version mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with receipt mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with kind mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with id mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with field mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with target mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with original mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with source mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with empty mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with long mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Response with control mismatch keeps the exact original",
+      "status": "PASS"
+    },
+    {
+      "name": "Late translation cannot survive account",
+      "status": "PASS"
+    },
+    {
+      "name": "Late translation cannot survive session",
+      "status": "PASS"
+    },
+    {
+      "name": "Late translation cannot survive background",
+      "status": "PASS"
+    },
+    {
+      "name": "Late translation cannot survive access",
+      "status": "PASS"
+    },
+    {
+      "name": "Late translation cannot survive revoke",
+      "status": "PASS"
+    },
+    {
+      "name": "Late translation cannot survive cancel",
+      "status": "PASS"
+    },
+    {
+      "name": "Late translation cannot survive dispose",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate translate taps make one call; cancellation does not imply a provider refund",
+      "status": "PASS"
+    },
+    {
+      "name": "Cancellation before dispatch prevents even an abort-ignoring port from being invoked",
+      "status": "PASS"
+    },
+    {
+      "name": "Input is immutable and component lifecycle cannot reuse a different text as the original",
+      "status": "PASS"
+    }
+  ],
+  "passedGroups": 70,
+  "totalGroups": 70,
+  "sources": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "ba7f5c24b4c7cd684f930dc4ebc438131e87c4aeb1baa80225aedcbcf0fbd116"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "d8ec8ecb9a2d49fc6a677f9d578b150da9307f86188713265dea34a2a1a6cb01"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "1d2d38ff13ccc108f9e4b7a47015605c1646806542ffa51b355ddbf64ea475ac"
+    }
+  ],
+  "testSha256": "afa479215494e6232c52c25a4360bee8e7301ddc3b8c5c056cd1a618980463d5",
+  "liveRequests": 0,
+  "realMemberData": false,
+  "activation": false,
+  "deployment": false,
+  "limits": [
+    "Ports and identity are synthetic. No gateway, real session, consent RPC or provider was called.",
+    "Components are not mounted in routes. Account, AppState, access invalidation and reviewed localized disclosure must be wired before activation.",
+    "A future gateway must bind approved output to authenticated member, receipt, policy, field and original text. Pilot review-required output remains blocked.",
+    "Withdrawal is confirmed only by a verified receipt/readback. A lost write response remains visibly unconfirmed; no cross-device atomicity is claimed.",
+    "Consent/disclosure language and native accessibility require human review. No physical mobile or general Sorani acceptance."
+  ]
+}

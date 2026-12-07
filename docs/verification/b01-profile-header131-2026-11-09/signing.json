@@ -1,0 +1,28 @@
+{
+  "task": "B01",
+  "at": "2026-11-09T03:24:36.679Z",
+  "localBuildAttempt": "01",
+  "apk": "tmp/b01-profile-header131-20261109.apk",
+  "sha256": "6c52a00e11f6b0a218bcdfd01e146d26e3cda6170863d6d40742d647d6c1a192",
+  "bytes": 101222173,
+  "versionCode": 131,
+  "package": "com.kurdlove.app",
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "existingIdentityPreserved": true,
+  "providerMutation": false,
+  "cloudBuildStarted": false,
+  "privateKeyTemporarilyRead": true,
+  "privateFileAclVerified": true,
+  "privateFileRemoved": true,
+  "sixteenKbZipAlignment": true,
+  "installed": false,
+  "physicalAcceptance": false,
+  "permissionsUnchanged": true,
+  "permissionCount": 38,
+  "backupGuardsPreserved": true,
+  "debuggable": false
+}

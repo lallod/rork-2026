@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { assertSupabaseServiceRoleKey } from "./supabase-service-role.js";
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -116,6 +117,15 @@ function parseMediaUploadDir(value: string | undefined) {
   return resolvedPath;
 }
 
+function parseMediaStorageProvider(value: string | undefined) {
+  const normalized = value?.trim().toLowerCase() || "local";
+  if (normalized !== "local" && normalized !== "supabase") {
+    throw new Error("MEDIA_STORAGE_PROVIDER must be either local or supabase.");
+  }
+
+  return normalized;
+}
+
 export const env = {
   port: parsePort(process.env.PORT),
   databaseUrl: process.env.DATABASE_URL ?? "",
@@ -125,8 +135,16 @@ export const env = {
   mediaUploadDir: parseMediaUploadDir(process.env.MEDIA_UPLOAD_DIR),
   mediaPublicBaseUrl: process.env.MEDIA_PUBLIC_BASE_URL ?? "",
   mediaUploadMaxBytes: parsePositiveInteger(process.env.MEDIA_UPLOAD_MAX_BYTES, 5 * 1024 * 1024, 10 * 1024 * 1024),
+  mediaStorageProvider: parseMediaStorageProvider(process.env.MEDIA_STORAGE_PROVIDER),
+  supabaseUrl: process.env.SUPABASE_URL ?? "",
+  supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  supabaseStorageBucket: process.env.SUPABASE_STORAGE_BUCKET ?? "media",
   expoPushDeliveryEnabled: parseBoolean(process.env.EXPO_PUSH_DELIVERY_ENABLED, process.env.NODE_ENV === "production"),
-  expoPushAccessToken: process.env.EXPO_PUSH_ACCESS_TOKEN ?? process.env.EXPO_ACCESS_TOKEN ?? ""
+  expoPushAccessToken: process.env.EXPO_PUSH_ACCESS_TOKEN ?? process.env.EXPO_ACCESS_TOKEN ?? "",
+  allowProductionDemoSeed: parseBoolean(process.env.ALLOW_PRODUCTION_DEMO_SEED, false),
+  googleWebClientId: process.env.GOOGLE_WEB_CLIENT_ID ?? "",
+  googleIosClientId: process.env.GOOGLE_IOS_CLIENT_ID ?? "",
+  googleAndroidClientId: process.env.GOOGLE_ANDROID_CLIENT_ID ?? ""
 };
 
 const DEV_JWT_SECRET = "dev-only-change-before-production";
@@ -178,6 +196,14 @@ export function validateRuntimeEnv() {
     throw new Error("DATABASE_URL must be set in production.");
   }
 
+  if (env.allowPreviewMembershipCheckout) {
+    throw new Error("ALLOW_PREVIEW_MEMBERSHIP_CHECKOUT must be false in production.");
+  }
+
+  if (env.allowProductionDemoSeed) {
+    throw new Error("ALLOW_PRODUCTION_DEMO_SEED must be false in production.");
+  }
+
   if (getCorsOrigins().length === 0) {
     throw new Error("CORS_ORIGIN must be set in production.");
   }
@@ -187,11 +213,26 @@ export function validateRuntimeEnv() {
     throw new Error(`CORS_ORIGIN contains an invalid origin: ${invalidCorsOrigin}`);
   }
 
-  if (!env.mediaPublicBaseUrl.trim()) {
-    throw new Error("MEDIA_PUBLIC_BASE_URL must be set in production.");
+  if (env.mediaStorageProvider === "local") {
+    if (!env.mediaPublicBaseUrl.trim()) {
+      throw new Error("MEDIA_PUBLIC_BASE_URL must be set in production when MEDIA_STORAGE_PROVIDER=local.");
+    }
+
+    if (!isHttpBaseUrl(env.mediaPublicBaseUrl.trim())) {
+      throw new Error("MEDIA_PUBLIC_BASE_URL must be a valid http:// or https:// URL.");
+    }
   }
 
-  if (!isHttpBaseUrl(env.mediaPublicBaseUrl.trim())) {
-    throw new Error("MEDIA_PUBLIC_BASE_URL must be a valid http:// or https:// URL.");
+  if (env.mediaStorageProvider === "supabase") {
+    if (!isHttpBaseUrl(env.supabaseUrl.trim())) {
+      throw new Error("SUPABASE_URL must be set to a valid Supabase project URL when MEDIA_STORAGE_PROVIDER=supabase.");
+    }
+    if (!env.supabaseServiceRoleKey.trim()) {
+      throw new Error("SUPABASE_SERVICE_ROLE_KEY must be set when MEDIA_STORAGE_PROVIDER=supabase.");
+    }
+    assertSupabaseServiceRoleKey(env.supabaseServiceRoleKey);
+    if (!env.supabaseStorageBucket.trim()) {
+      throw new Error("SUPABASE_STORAGE_BUCKET must be set when MEDIA_STORAGE_PROVIDER=supabase.");
+    }
   }
 }

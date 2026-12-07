@@ -1,0 +1,93 @@
+{
+  "format": "kurdlove.c04-fresh-session-prerequisite.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedAt": "2026-11-19T04:41:39Z",
+  "date": "2026-11-19",
+  "result": "JAVASCRIPT_INITIALIZATION_RECOVERED_BROWSER_UNAVAILABLE_NATIVE_NOT_RETESTED",
+  "authorization": "One ordinary initialization in a fresh chat explicitly authorized by owner; no reset or retry loop.",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "observation": {
+    "runtime": {
+      "tool": "mcp__node_repl__js",
+      "setup": "One direct import of @oai/sky using the installed computer-use initialization instructions.",
+      "initializationAttempts": 1,
+      "initializationSucceeded": true,
+      "kernelResets": 0,
+      "windowsEnumerationSucceeded": true,
+      "returnedWindows": 3,
+      "androidEmulatorWindows": 0,
+      "interpretation": "The earlier kernel-assets OS error 3 did not recur in this session; the cause is not established."
+    },
+    "browser": {
+      "tool": "mcp__cua_repl.js",
+      "supportedBrowserInventoryCount": 0,
+      "ordinaryOpenAttempts": 1,
+      "browserId": "iab",
+      "requestedUrl": "about:blank",
+      "error": "Browser is not available: iab",
+      "tabCreated": false,
+      "pageLoaded": false
+    },
+    "native": {
+      "emulatorWindowObserved": false,
+      "screenshotAttempts": 0,
+      "screenshotRecoveryEstablished": false,
+      "priorStopEvidence": "docs/verification/c04-consolidated-package-2026-11-18/native-entrance-prerequisite.json",
+      "interpretation": "Successful JavaScript initialization and window enumeration do not prove that the earlier native FrameArrived capture timeout is resolved. No prior window IDs, indirect capture or input were used."
+    }
+  },
+  "changedEvidence": "Only the prior JavaScript-initialization failure is superseded for this session. Prior hosted, native-capture, build and acceptance evidence is preserved.",
+  "preservedEvidence": [
+    "docs/verification/c04-final-entrances-2026-11-19/prerequisites.json",
+    "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+    "docs/verification/c04-final-entrances-2026-11-19/completion.json",
+    "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json",
+    "docs/verification/c04-web-entry-2026-11-18/completion.json"
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "buildPerformed": false,
+    "ciStarted": false,
+    "nativeScreenshotAttempted": false,
+    "emulatorInput": false,
+    "apkInstalled": false,
+    "login": false,
+    "accountDataRead": false,
+    "accountCreated": false,
+    "sessionCopied": false,
+    "hostedHttpProbe": false,
+    "email": false,
+    "payment": false,
+    "subscription": false,
+    "providerMutation": false,
+    "securityChanged": false,
+    "publication": false,
+    "productionChange": false,
+    "dataDeletion": false,
+    "privateSourceUpload": false,
+    "commitOrPush": false
+  },
+  "acceptance": {
+    "newAppTests": 0,
+    "newUserJourneysApproved": [],
+    "nativeFinalEntrance": "NOT_TESTED",
+    "hostedCandidateBinding": "UNCHANGED_UNRESOLVED",
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "next": "Continue only the uncovered C04 final entrances when a supported browser or relevant working native observation path is available. Hosted acceptance still requires an independently authorized exact-candidate deployment. Preserve the existing stop limits and external platform gates.",
+  "governance": {
+    "taskIdsAndStatusesUnchanged": true,
+    "deliveredEvidenceUnchanged": true,
+    "onlyCurrentC04RemainderChanged": true,
+    "lockedScopeUnchanged": true,
+    "planLockFileChanged": false,
+    "documentationValidation": {
+      "snapshot": "node scripts/admin-plan-snapshot.cjs: PASS; PLAN.md v1.2, 32 tasks, M1 still open.",
+      "planCheck": "pnpm plan:check: PASS; one locked plan, 32 fixed tasks, 1217 plan/evidence links checked.",
+      "acceptanceLimit": "Plan governance only; no application readiness or user-journey acceptance."
+    }
+  }
+}

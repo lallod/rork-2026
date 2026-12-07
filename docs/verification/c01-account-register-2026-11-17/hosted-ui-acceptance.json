@@ -1,0 +1,239 @@
+{
+  "task": "C01",
+  "observedAt": "2026-11-17T21:37:17.252Z",
+  "host": "kurdlove-admin-staging.pages.dev",
+  "project": "jajzwkfwuoxkvisvznet",
+  "deployment": "aa44444f-bdab-4b23-8a2b-2d9a9ef696e1",
+  "method": "Existing normal superadmin UI session, form saves, Reload account records and rendered form/table readback",
+  "records": 19,
+  "providerCategories": 18,
+  "revision": 20,
+  "historyEntriesObserved": 20,
+  "formFieldsCompared": 293,
+  "emailRowsCompared": 19,
+  "mismatches": 0,
+  "saveReceipts": [
+    {
+      "key": "supabase-staging",
+      "revision": 2,
+      "normalSave": true,
+      "dateCorrectedWithKeyboard": true
+    },
+    {
+      "key": "cloudflare",
+      "revision": 3,
+      "normalSave": true
+    },
+    {
+      "key": "expo",
+      "revision": 4,
+      "normalSave": true
+    },
+    {
+      "key": "github",
+      "revision": 5,
+      "normalSave": true
+    },
+    {
+      "key": "google",
+      "revision": 6,
+      "normalSave": true
+    },
+    {
+      "key": "firebase",
+      "revision": 7,
+      "normalSave": true
+    },
+    {
+      "key": "firebase-service-account",
+      "revision": 8,
+      "normalSave": true
+    },
+    {
+      "key": "sentry",
+      "revision": 9,
+      "normalSave": true
+    },
+    {
+      "key": "revenuecat",
+      "revision": 10,
+      "normalSave": true
+    },
+    {
+      "key": "mail",
+      "revision": 11,
+      "normalSave": true
+    },
+    {
+      "key": "render",
+      "revision": 12,
+      "normalSave": true
+    },
+    {
+      "key": "apple",
+      "revision": 13,
+      "normalSave": true
+    },
+    {
+      "key": "appstore",
+      "revision": 14,
+      "normalSave": true
+    },
+    {
+      "key": "play",
+      "revision": 15,
+      "normalSave": true
+    },
+    {
+      "key": "translation",
+      "revision": 16,
+      "normalSave": true
+    },
+    {
+      "key": "maps",
+      "revision": 17,
+      "normalSave": true
+    },
+    {
+      "key": "drive",
+      "revision": 18,
+      "normalSave": true
+    },
+    {
+      "key": "microsoft",
+      "revision": 19,
+      "normalSave": true
+    },
+    {
+      "key": "font",
+      "revision": 20,
+      "normalSave": true
+    }
+  ],
+  "readbacks": [
+    {
+      "key": "supabase-staging",
+      "fieldCount": 19,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "cloudflare",
+      "fieldCount": 17,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "expo",
+      "fieldCount": 17,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "github",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "google",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "firebase",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "firebase-service-account",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "sentry",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "revenuecat",
+      "fieldCount": 17,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "mail",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "render",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "apple",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "appstore",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "play",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "translation",
+      "fieldCount": 13,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "maps",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "drive",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "microsoft",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    },
+    {
+      "key": "font",
+      "fieldCount": 15,
+      "mismatchedFields": [],
+      "emailMatchedInRenderedTable": true
+    }
+  ],
+  "productionReferenceImported": false,
+  "credentialValuesStored": false,
+  "providerRightsChanged": false,
+  "limitations": [
+    "Metadata catalogue and normal save/read acceptance, not provider operational acceptance",
+    "Unknown facts retained as unknown",
+    "One native keyboard adjustment was needed for date input change event; first Supabase record corrected at revision 2",
+    "Email inputs are privacy-redacted by the browser tool; identities compared in the rendered account table"
+  ],
+  "screenshot": "hosted-account-register.jpg"
+}

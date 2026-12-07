@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "taskIds": [
+    "B01",
+    "B02",
+    "C02"
+  ],
+  "executionStep": 16,
+  "status": "LOCAL_FIX_AND_BOUNDED_BROWSER_PRESENTATION_VERIFIED",
+  "affectedPriorEvidence": "docs/verification/rea-security-2026-10-22/review.json",
+  "reason": "The two recently changed recovery completion messages had source checks but no rendered narrow-screen check. This is a bounded follow-up, not a reopened full scan.",
+  "defect": {
+    "reproduced": true,
+    "before": "Completed recovery simultaneously displayed Password updated and Set a new password here.",
+    "beforeSourceTest": {
+      "status": "FAIL",
+      "assertion": "Completed recovery must not ask for another password",
+      "actualHeaderTextCount": 2,
+      "expectedHeaderTextCount": 1
+    },
+    "change": "Hide the existing request/update instruction only when recoveryStep is complete. Keep heading and context-specific completion guidance.",
+    "productFilesChangedThisTurn": [
+      "rork-2026-main/expo/app/auth.tsx"
+    ],
+    "authenticationOrSecurityBehaviorChanged": false,
+    "newTranslationKeys": 0,
+    "translationValuesChanged": 0,
+    "productStylesChanged": false
+  },
+  "identity": {
+    "source": "rork-2026-main/expo/app/auth.tsx",
+    "beforeSha256": "2fa0a8b3fb752028a2987e4568fa73d03a6ae848d6e6e3dbf0a9d173e8470837",
+    "afterSha256": "3d5e188df2d32814fb619166ca102271694c781aec88bc35889744de313c2975",
+    "beforeRenderSha256": "94dc711ffd58dba1ab0be9a50d47eb394f7b6bb785c06a1b3efcb3e8059f23a7",
+    "afterRenderSha256": "bf4bf27a05aa262a6603d2598435dbe62a31cec22c216a7737940e492b3df6fb",
+    "unchangedStylesSha256": "4c442b4321f9e7d2ef7c0161f2bd7998a36f8c29ab67a690da9702f977fcab4d",
+    "preservationCheck": "Undoing the single conditional wrapper and restoring that edited line's original LF ending reconstructs the exact before hash; all other bytes preserved.",
+    "preservationCheckSetup": "Initial reconstruction omitted the edited LF-to-CRLF difference, then tried the opposite direction; neither was accepted. Correct original line ending reconstructed the exact baseline.",
+    "scripts": [
+      {
+        "path": "scripts/recovery-completion-presentation-check.cjs",
+        "sha256": "ed846fe8a49df09dbd3637055a3f8189a058b126364d3c77c451b78bbce54272"
+      },
+      {
+        "path": "scripts/recovery-completion-preview.cjs",
+        "sha256": "b34692bf76b113521b403d7b706d4cc62fd15cc4897530845a8bfb6128bc9d63"
+      }
+    ],
+    "observedUneditedSources": [
+      {
+        "path": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+        "sha256": "e0c103b4e00e5c4a495e7e14e313b4432736f74fdfe998cb8ddf244889e06e86"
+      },
+      {
+        "path": "rork-2026-main/expo/lib/i18n/typography.ts",
+        "sha256": "239fcf82e50371404ca649958ad346311d5804acd932f8d4abd1376e4b86b84d"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "command": "node scripts/recovery-completion-presentation-check.cjs",
+      "status": "PASS",
+      "cases": 6,
+      "scope": "Actual header JSX, member/admin request/update/complete states."
+    },
+    {
+      "command": "pnpm active-app:password-recovery-check",
+      "status": "PASS",
+      "scope": "Existing callback, redirect, role-display and copy assertions plus 15 isolated initialization cases; no real email or password change."
+    },
+    {
+      "command": "pnpm exec tsc --noEmit",
+      "workingDirectory": "rork-2026-main/expo",
+      "status": "PASS"
+    },
+    {
+      "command": "pnpm exec eslint app/auth.tsx",
+      "workingDirectory": "rork-2026-main/expo",
+      "status": "PASS"
+    }
+  ],
+  "browser": {
+    "status": "PASS",
+    "cases": 24,
+    "renderer": "Exact current AuthScreen return JSX and createStyles extracted by TypeScript AST, with real bundled LocalizedText, translations, theme and font assets.",
+    "isolation": "Fixed completed state; no Auth hooks/effects/clients or router runtime. Downloaded language packs disabled. Loopback GET-only server; CSP connect-src none, form-action none.",
+    "matrices": [
+      {
+        "widths": [
+          320,
+          390
+        ],
+        "heightsByWidth": {
+          "320": 568,
+          "390": 844
+        },
+        "languages": [
+          "en",
+          "ckb"
+        ],
+        "contexts": [
+          "member",
+          "admin"
+        ],
+        "themes": [
+          "kurdlove",
+          "midnight"
+        ],
+        "textScale": 1,
+        "cases": 16,
+        "passed": 16
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "languages": [
+          "en",
+          "ckb"
+        ],
+        "contexts": [
+          "member",
+          "admin"
+        ],
+        "theme": "midnight",
+        "textScale": 1.5,
+        "cases": 4,
+        "passed": 4
+      },
+      {
+        "width": 844,
+        "height": 390,
+        "languages": [
+          "en",
+          "ckb"
+        ],
+        "contexts": [
+          "member",
+          "admin"
+        ],
+        "theme": "kurdlove",
+        "textScale": 1,
+        "cases": 4,
+        "passed": 4
+      }
+    ],
+    "assertions": [
+      "No document horizontal overflow.",
+      "Completion header contains only its context-specific heading, not stale update instructions.",
+      "Visible text boxes fit horizontally, with no observed overflow-hidden/clip truncation.",
+      "Sorani text selects SoraniBold; English selects the existing system font stack.",
+      "Body text is 13px with 20px line height, or 19.5px with 30px line height in the fixture's 150% text variant."
+    ],
+    "verticalScroll": {
+      "scope": "Additional actual scroll of the tallest observed case: 320x568, Sorani, admin, midnight, 150% text.",
+      "scrollHeight": 728,
+      "viewportHeight": 568,
+      "scrollTop": 160,
+      "completionBottomAfterScroll": 527.1666717529297,
+      "lastTextBottomAfterScroll": 515.1666870117188,
+      "finalTextReachable": true
+    },
+    "screenshotObservations": [
+      "Before: English member at 320px",
+      "After: Sorani admin dark at 320px",
+      "After: Sorani admin large text after scroll",
+      "After: Sorani landscape"
+    ],
+    "screenshotFilesSaved": false,
+    "screenshotsLocation": "Inline tool images in the task conversation only.",
+    "consoleErrorEntriesAtFinalRead": 0,
+    "measurementCorrection": {
+      "preliminaryCases": 8,
+      "preliminaryFlags": 4,
+      "cause": "Sorani glyph metrics exceeded line-box height by 3-11px while overflow remained visible; the initial scrollHeight-only predicate incorrectly called this clipping.",
+      "correction": "Inspected computed overflow, bounds and screenshots; final predicate requires actual hidden/clip overflow or horizontal out-of-viewport bounds. No font/layout code changed.",
+      "unsupportedFontApiAttempt": "The read-only DOM proxy did not expose iterable document.fonts. No load-state claim relies on it; computed font selection and rendered screenshots were inspected."
+    },
+    "harnessSetupFailures": [
+      "Sandbox denied esbuild child process before server start.",
+      "First isolated bundle included an unsupported Expo BlobManager dependency; downloaded-pack lookup was explicitly stubbed, without changing product code."
+    ]
+  },
+  "cleanup": {
+    "previewTabClosed": true,
+    "viewportReset": true,
+    "localServersStopped": true,
+    "buildAssetsOnlyInMemory": true
+  },
+  "limits": [
+    "Isolated browser presentation only, not actual recovery completion or an Auth/HTTP end-to-end test.",
+    "No native iOS/Android, physical device, native Dynamic Type, keyboard or safe-area acceptance.",
+    "No human Sorani proofreading or font-rights approval.",
+    "No deployment, app activation, production access, real credential handling, password change, email or provider settings.",
+    "Existing published app candidate and Android 35 do not contain this new local conditional.",
+    "C02 Excel download/full-cell/import and hosted least-privilege provider boundary remain open. No unchanged blocked path was retried this turn."
+  ],
+  "milestoneAchieved": false
+}

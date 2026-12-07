@@ -1,0 +1,73 @@
+{
+  "recordedAt": "2026-10-18T04:21:50Z",
+  "taskId": "B01",
+  "status": "LIVE_RETEST_BLOCKED_BY_SUPPORTED_AUTHORIZATION_ACCESS",
+  "browser": {
+    "inventory": {
+      "apps": 0,
+      "browsers": 0
+    },
+    "openInCodex": {
+      "url": "https://dash.cloudflare.com/",
+      "status": "queued",
+      "openedOrAuthenticated": false
+    },
+    "nativeSecurityStopBypassed": false,
+    "unsupportedBrowserAutomation": false
+  },
+  "cli": {
+    "command": "pnpm dlx wrangler@4.151.1 whoami",
+    "exitCode": 0,
+    "version": "4.151.1",
+    "existingProfile": "default",
+    "authenticated": true,
+    "credentialStorage": "Encrypted Wrangler file with Windows Credential Manager key; values not read",
+    "grantedScopes": [
+      "user:read",
+      "offline_access",
+      "account:read",
+      "workers_scripts:write"
+    ],
+    "requiredAiWritePresent": false,
+    "newLoginStarted": false,
+    "defaultProfileReplaced": false,
+    "aiSchemaFailureRepeated": false
+  },
+  "connectorDiscovery": {
+    "providerQuery": "Cloudflare",
+    "relevantResults": 0,
+    "exhaustive": false,
+    "installedOrSuggested": false
+  },
+  "approvedLiveTrial": {
+    "separateScopedAuthorizationApproved": true,
+    "maximumNewSyntheticAttempts": 6,
+    "attemptsUsed": 0,
+    "approvalAskedAgain": false,
+    "memberDataAllowed": false
+  },
+  "temporaryApiTokenCleanup": {
+    "name": "KurdLove B01 synthetic translation pilot",
+    "localProtectedFilePreviouslyRemoved": true,
+    "providerDeactivationVerified": false,
+    "configuredExpiryUtc": "2026-10-18T21:59:00Z",
+    "expiryNotYetReachedAtCheck": true
+  },
+  "preservation": {
+    "productCodeEdited": false,
+    "inferenceCalls": 0,
+    "sqlApplied": false,
+    "deployment": false,
+    "memberTranslationActivated": false,
+    "providerMfaChanged": false,
+    "purchaseOrPaymentCard": false,
+    "completedLocalEvidenceReopened": false
+  },
+  "resumeCondition": "The current Codex task needs a connected, supported browser surface before the already approved separate scoped Workers AI authorization can complete. Keep the default build login unchanged. Only then perform the at-most-six synthetic v2 trials and named-credential cleanup; no new consent request for the same scoped trial.",
+  "limits": [
+    "A queued browser-open request is not proof of an opened or authenticated dashboard.",
+    "The valid existing build login does not grant Workers AI access and does not prove the old temporary token was revoked.",
+    "No live v2 response, Sorani quality approval, hosted acceptance or physical mobile acceptance was obtained.",
+    "An unavailable supported browser is an access blocker, not a new app defect or a reason to restart completed scans."
+  ]
+}

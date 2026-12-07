@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Modal, Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Platform, StyleSheet, View } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
 import { AlertCircle, CheckCircle2 } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { subscribeAppAlerts, type AppAlertRequest } from "@/lib/ui/alerts";
@@ -42,15 +43,14 @@ export default function AppAlertHost() {
     };
   }, [activeAlert]);
 
-  if (Platform.OS !== "web") {
+  if (Platform.OS !== "web" || !activeAlert) {
     return null;
   }
 
   const isConfirm = activeAlert?.kind === "confirm";
 
   return (
-    <Modal visible={Boolean(activeAlert)} transparent animationType="fade" onRequestClose={closeActive}>
-      <View style={styles.backdrop} testID="app-alert-backdrop">
+      <View style={[StyleSheet.absoluteFill, styles.backdrop]} testID="app-alert-backdrop">
         <TouchableOpacity style={StyleSheet.absoluteFill} activeOpacity={1} accessibilityRole="button" accessibilityLabel="Dismiss alert" onPress={closeActive} />
         <View
           testID="app-alert-dialog"
@@ -91,22 +91,22 @@ export default function AppAlertHost() {
           </View>
         </View>
       </View>
-    </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   backdrop: {
+    zIndex: 10_000,
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
     padding: 22,
-    backgroundColor: "rgba(40,25,44,0.42)",
+    backgroundColor: "rgba(16,23,19,0.56)",
   },
   card: {
     width: "100%",
     maxWidth: 360,
-    borderRadius: 24,
+    borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 20,
     alignItems: "center",
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     minHeight: 46,
-    borderRadius: 23,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 14,

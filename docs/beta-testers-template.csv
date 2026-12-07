@@ -1,0 +1,11 @@
+email,note,required_actions,paired_with
+replace-with-real-email-01@example.invalid,QA-01 dating flow A,"Complete onboarding, upload approved photo, swipe QA-02, send first match message",QA-02
+replace-with-real-email-02@example.invalid,QA-02 dating flow B,"Complete onboarding, upload approved photo, swipe QA-01, reply to match message",QA-01
+replace-with-real-email-03@example.invalid,QA-03 community author,"Complete onboarding, upload approved photo, create two posts and one story",
+replace-with-real-email-04@example.invalid,QA-04 community responder,"Complete onboarding, upload approved photo, comment on a post, react to a post, answer a question",QA-03
+replace-with-real-email-05@example.invalid,QA-05 Q&A author,"Complete onboarding, upload approved photo, create one question for QA-04 to answer",QA-04
+replace-with-real-email-06@example.invalid,QA-06 event organizer,"Complete onboarding, upload approved photo, create one future event for QA-07",QA-07
+replace-with-real-email-07@example.invalid,QA-07 event attendee,"Complete onboarding, upload approved photo, RSVP to QA-06 event",QA-06
+replace-with-real-email-08@example.invalid,QA-08 service provider,"Complete onboarding, upload approved photo, create provider profile, service and live listing",QA-09
+replace-with-real-email-09@example.invalid,QA-09 service customer,"Complete onboarding, upload approved photo, contact QA-08 service and leave review",QA-08
+replace-with-real-email-10@example.invalid,QA-10 native push and safety QA,"Complete onboarding on real device, enable push, trigger notification, submit agreed safety/report test",

@@ -1,0 +1,7 @@
+{
+  "platforms": ["ios"],
+  "apple": {
+    "modules": ["PrivateDeviceBackupModule"],
+    "appDelegateSubscribers": ["PrivateDeviceBackupAppDelegateSubscriber"]
+  }
+}

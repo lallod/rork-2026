@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-06T03:18:42.556Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_NATIVE",
+  "versionCode": 121,
+  "apkSha256": "e4b82f5ccc42fe3b6b88bb9c92787cb7c56aa7aefa16060cd2fff13dab880d4f",
+  "sourceFilesUnchanged": 517,
+  "actualPartialTransfer": true,
+  "actualProcessDeath": true,
+  "noAutomaticPublication": true,
+  "missingPhotoExplained": true,
+  "confirmedRemovalSurvivesRestart": true,
+  "replacementPhotoSelectable": true,
+  "durableLocalPhotoRecoveryClaimed": false,
+  "all119TablesUnchanged": true,
+  "schemaAndSecurityUnchanged": true,
+  "deviceRestored": true,
+  "relayStopped": true,
+  "excluded": [
+    "natural full 24-hour lifetime",
+    "real second native recipient",
+    "other account-switch boundaries",
+    "native admin moderation",
+    "screen reader",
+    "iOS",
+    "physical device acceptance"
+  ],
+  "applicationCodeChanged": false,
+  "newBuild": false,
+  "productionChanged": false,
+  "emailSent": false,
+  "purchases": false
+}

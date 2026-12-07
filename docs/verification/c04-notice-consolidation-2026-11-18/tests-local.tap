@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: preserves all component metadata and every original document/binding
+ok 1 - preserves all component metadata and every original document/binding
+  ---
+  duration_ms: 62.0315
+  ...
+# Subtest: 208 verified full-text mappings are present, without closing 48 root gaps or 20 contracts
+ok 2 - 208 verified full-text mappings are present, without closing 48 root gaps or 20 contracts
+  ---
+  duration_ms: 36.4386
+  ...
+# Subtest: eight source notices keep their original bytes and additional replay condition
+ok 3 - eight source notices keep their original bytes and additional replay condition
+  ---
+  duration_ms: 33.4497
+  ...
+# Subtest: unresolved provider declarations and the standard-navigation gap are not rewritten
+ok 4 - unresolved provider declarations and the standard-navigation gap are not rewritten
+  ---
+  duration_ms: 32.3844
+  ...
+# Subtest: generation is deterministic and merging twice adds no duplicate text or references
+ok 5 - generation is deterministic and merging twice adds no duplicate text or references
+  ---
+  duration_ms: 99.9536
+  ...
+# Subtest: rejects corrupt supplemental bytes before producing a payload
+ok 6 - rejects corrupt supplemental bytes before producing a payload
+  ---
+  duration_ms: 28.2295
+  ...
+# Subtest: rejects unknown component identities and changed declarations
+ok 7 - rejects unknown component identities and changed declarations
+  ---
+  duration_ms: 16.918
+  ...
+# Subtest: rejects missing documents, unrecognized statuses and invented text on unresolved items
+ok 8 - rejects missing documents, unrecognized statuses and invented text on unresolved items
+  ---
+  duration_ms: 48.2
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 424.3392

@@ -1,0 +1,105 @@
+{
+  "at": "2026-11-03T20:56:23.680Z",
+  "taskId": "B01",
+  "result": "PARTIAL_SERVICE_RECOVERY_NATIVE_UPLOAD_PASS_DUPLICATE_FIX_LOCAL",
+  "milestoneAchieved": false,
+  "workPackage": "Tjenester og arrangementer",
+  "sourceChanges": {
+    "total": 488,
+    "changed": [
+      {
+        "file": "app/create-service-profile.tsx",
+        "before": "a1bef95945cb8b69950fc5006f4b31e43e6879959b0f81b54326a29cba3e1ca0",
+        "after": "9b6db363ad6f6dc7c1dd47c35640112639cd73019e7c519e2e275ab867e421a0"
+      },
+      {
+        "file": "lib/api/services.ts",
+        "before": "e073b49aed8eef0c8741ab6824687d74c271bfdcd1a157e708f13df755a3ad50",
+        "after": "67b885526bcc7f0d7bf95545c8e2d25a7c9139fc147f2fe693b5ed1883388c8d"
+      }
+    ],
+    "unchanged": 486
+  },
+  "nativeImageInterruption": "upload-routed/completion.json",
+  "duplicateReproduction": "ack/completion.json",
+  "localFix": {
+    "stableAttemptPerMountedForm": true,
+    "authenticatedOwnerBoundReadback": true,
+    "idempotentSqlOverload": true,
+    "legacyOverloadPreserved": true,
+    "firstCommitIsNotEditedByRetry": true,
+    "databaseTests": 15,
+    "suites": [
+      {
+        "name": "service-creation-idempotency",
+        "exitCode": 0,
+        "resultFile": "fix/local-tests/service-creation-idempotency.json"
+      },
+      {
+        "name": "creation-draft-safety",
+        "exitCode": 0,
+        "resultFile": "fix/local-tests/creation-draft-safety.json"
+      },
+      {
+        "name": "publication-confirmation",
+        "exitCode": 0,
+        "resultFile": "fix/local-tests/publication-confirmation.json"
+      },
+      {
+        "name": "publication-account-recovery",
+        "exitCode": 0,
+        "resultFile": "fix/local-tests/publication-account-recovery.json"
+      },
+      {
+        "name": "event-service-upload-recovery",
+        "exitCode": 0,
+        "resultFile": "fix/local-tests/event-service-upload-recovery.json"
+      },
+      {
+        "name": "service-image-picker-state",
+        "exitCode": 0,
+        "resultFile": "fix/local-tests/service-image-picker-state.json"
+      },
+      {
+        "name": "service-preview-status",
+        "exitCode": 0,
+        "resultFile": "fix/local-tests/service-preview-status.json"
+      }
+    ],
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "migration": {
+      "file": "supabase/migrations/202611030001_service_creation_idempotency.sql",
+      "sha256": "363dc1fdd0a4ef4ee3fa5e483f9e366933b84e4b5812b04041df16d46a4b0ae0",
+      "appliedToStaging": false
+    },
+    "durableProcessRestartJournal": false,
+    "installedInAndroid91": false
+  },
+  "preflight": "fix/staging-readonly-preflight.json",
+  "cleanup": "final-state.json",
+  "testHarnessCorrections": [
+    "Initial upload test did not route the existing connection; retained as NOT_AN_INTERRUPTION_TEST, not accepted.",
+    "First local test-runner launch could not start its children; nine failed runner records are retained under fix/. Authoritative successful rerun is fix/local-tests/.",
+    "Publication-confirmation test fixtures were updated for previously delivered event pending/reused-cover behavior; event application code was not changed."
+  ],
+  "boundaries": {
+    "productionChanged": false,
+    "stagingSchemaChanged": false,
+    "newNativeBuild": false,
+    "appStoreOrOtaPublication": false,
+    "emailsSent": 0,
+    "purchases": 0,
+    "accountOrAdminChanges": false,
+    "securityRuleChanges": false,
+    "appDataCleared": false,
+    "emulatorLeftOpen": true
+  },
+  "remainingWithinB01": [
+    "Scoped activation and hosted aftertest of the one service retry overload, pending explicit approval.",
+    "Grouped new native candidate and the same lost-acknowledgement retry aftertest.",
+    "Service recovery across process death/remount is not implemented by the stable in-memory attempt ID.",
+    "Other current service/event chains and historical picker ANR remain as listed in PLAN.md; no completed unrelated work is reopened."
+  ],
+  "wholePackageComplete": false
+}

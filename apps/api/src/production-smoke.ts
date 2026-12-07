@@ -29,6 +29,7 @@ process.env.PORT = process.env.PORT ?? String(await findAvailablePort());
 process.env.JWT_SECRET = process.env.JWT_SECRET ?? "production-smoke-secret-value-at-least-32-chars";
 process.env.DATABASE_URL = process.env.DATABASE_URL ?? "postgresql://smoke:smoke@127.0.0.1:5432/smoke";
 process.env.CORS_ORIGIN = process.env.CORS_ORIGIN ?? "https://kurdlove.example";
+process.env.MEDIA_STORAGE_PROVIDER = "local";
 process.env.MEDIA_PUBLIC_BASE_URL = process.env.MEDIA_PUBLIC_BASE_URL ?? "https://kurdlove.example";
 
 const { createApp } = await import("./app.js");
@@ -91,6 +92,7 @@ try {
   assert(apiHealthBody.service === "kurdlove-api", "Production API health did not return service name");
   assert(typeof apiHealthBody.timestamp === "string", "Production API health did not return timestamp");
   assert(apiHealthBody.status === "ok" || apiHealthBody.status === "degraded", "Production API health returned invalid status");
+  assert(!("demoStoreFile" in apiHealthBody), "Production API health exposed demo store file path");
 
   const allowedCorsHealth = await request("/health", {
     headers: { Origin: "https://kurdlove.example" },
@@ -142,6 +144,9 @@ try {
     request("/api/profiles/u2/follow", { method: "POST", body: JSON.stringify({ userId: "u1", following: true }) }),
     request("/api/profiles/u2/connect", { method: "POST", body: JSON.stringify({ userId: "u1" }) }),
     request("/api/feed", { method: "POST", body: JSON.stringify({ userId: "u1", caption: "Should be rejected" }) }),
+    request("/api/feed/hidden"),
+    request("/api/feed/p1/hide", { method: "POST", body: JSON.stringify({}) }),
+    request("/api/feed/p1/hide", { method: "DELETE" }),
     request("/api/feed/p1/comments", { method: "POST", body: JSON.stringify({ userId: "u1", body: "Should be rejected" }) }),
     request("/api/feed/p1/comments/pc1/like", { method: "POST", body: JSON.stringify({ userId: "u1", liked: true }) }),
     request("/api/feed/p1/like", { method: "POST", body: JSON.stringify({ userId: "u1", liked: true }) }),

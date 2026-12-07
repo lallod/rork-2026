@@ -1,0 +1,78 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["H07", "H09"],
+  "observedAt": "2026-10-19T20:07:13Z",
+  "status": "REAL_STORE_BINDING_BLOCKED_BY_EXTERNAL_ACCOUNT_PREREQUISITES",
+  "method": "Read-only authenticated browser UI. No credentials, secret keys or mailbox contents were read.",
+  "observations": [
+    {
+      "service": "RevenueCat",
+      "project": "KurdLove",
+      "projectId": "3906f7c9",
+      "url": "https://app.revenuecat.com/projects/3906f7c9/apps",
+      "result": "The fully loaded Apps page shows the existing Test Store and asks to set up a real store configuration. No Apple or Google app configuration is present.",
+      "visibleEvidence": [
+        "Get started with a Test Store",
+        "Ready to test with a real store? Set up a configuration first...",
+        "App stores and providers New app configuration"
+      ],
+      "publicSdkKeyRevealed": false,
+      "configurationCreated": false
+    },
+    {
+      "service": "Google Play Console",
+      "account": "lalo.peshawa@gmail.com",
+      "url": "https://play.google.com/console/u/0/signup",
+      "result": "Existing Google login reaches developer-account signup, not a developer console.",
+      "visibleEvidence": ["Creating a developer account", "To get started, choose an account type"],
+      "accountTypeSelected": false,
+      "signupStarted": false
+    },
+    {
+      "service": "Google Play Console",
+      "account": "kurdish.designer@gmail.com",
+      "url": "https://play.google.com/console/u/1/signup",
+      "result": "Existing Google login reaches developer-account signup and requires two-step verification before account creation.",
+      "visibleEvidence": ["Opprett en utviklerkonto", "Slå på totrinnsbekreftelse"],
+      "securitySettingsOpened": false,
+      "signupStarted": false
+    }
+  ],
+  "interpretationLimits": [
+    "This checks only the existing RevenueCat project and the two named Google accounts. It does not establish absence of a developer account on any other identity.",
+    "Apple developer access was last unavailable in H09. It was not rechecked or assumed resolved here.",
+    "A Google login, OAuth client, Firebase project or RevenueCat Test Store is not an Apple/Google store subscription configuration.",
+    "No actual store price point, product ID, native purchase, restore, server membership activation or T17 acceptance is established."
+  ],
+  "resumeConditions": [
+    "An existing approved Apple/Google developer account with access to the com.kurdlove.app record, or a separate owner-approved account setup. Keep the no-purchase/no-card boundary.",
+    "Exact store-backed monthly and annual products and verified localized price points for the approved NOK 69 / NOK 499 base prices.",
+    "Supported native input/screen access or a physical tester for the remaining purchase/restore/member acceptance."
+  ],
+  "stopRule": "Do not repeat the same signup pages, Test Store purchases, local payment checks or native-control failures without a relevant access or execution-surface change. Do not replace store acceptance with another simulated transaction.",
+  "preservedEvidence": [
+    "docs/verification/h07-launch-contract-2026-10-19/contract.json",
+    "docs/verification/h07-signed-replay-2026-10-19/live-result.json",
+    "docs/verification/a01-release-scope-2026-10-19/completion.json"
+  ],
+  "sourceCheck": {
+    "result": "PASS",
+    "basis": "Recomputed all four UI and eight non-UI hashes from the previous scope-reduction completion evidence; all 12 are unchanged.",
+    "planLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+  },
+  "boundaries": {
+    "accountsCreated": 0,
+    "termsAccepted": 0,
+    "credentialsCreated": 0,
+    "mfaChanged": false,
+    "cardsAdded": false,
+    "purchases": 0,
+    "storeProductsCreated": 0,
+    "providerConfigurationChanged": false,
+    "appOrBackendChanged": false,
+    "featureFlagsChanged": false,
+    "deployments": 0,
+    "productionChanged": false,
+    "milestoneM1Achieved": false
+  }
+}

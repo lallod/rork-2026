@@ -1,0 +1,46 @@
+{
+  "at": "2026-11-07T16:42:42.458Z",
+  "taskId": "B01",
+  "related": [
+    "B02",
+    "H05",
+    "T04-T07"
+  ],
+  "androidBuild": 124,
+  "result": "PASS_SCOPED_SORANI_GBOARD_INPUT",
+  "actualKeyboard": "Existing Gboard, temporarily added Kurdish (Iraq)",
+  "enteredByObservedScreenKeys": true,
+  "noPastedOrInjectedUnicode": true,
+  "exactSoraniText": true,
+  "hamzaInitialIsolatedMedialFinalSamples": true,
+  "multilineAndMixedLatinDigits": true,
+  "deleteAndRetype": true,
+  "textSurvivedKeyboardDismissal": true,
+  "visualReview": [
+    "22-sorani-typed.png",
+    "25-current-keyboard.png",
+    "29-keyboard-hidden.png"
+  ],
+  "visualScope": "Sample glyph joining and right-aligned mixed-script text in the unsent post field; not a linguistic signoff for all fonts/screens.",
+  "cleanup": "Own test text cleared, submit disabled at 0/500, empty composer exited; English app language and original English-only keyboard restored.",
+  "backendTablesUnchanged": 119,
+  "ordinaryLanguagePreferenceRoundTrip": true,
+  "memberLanguageRestoredToEnglish": true,
+  "securityAndAppIdentityUnchanged": true,
+  "mobileSourcesUnchanged": 517,
+  "noAppOrBackendCodeChange": true,
+  "limitations": [
+    "Only this Android emulator/build and Gboard layout",
+    "No post submitted",
+    "Actual iOS keyboard and physical devices remain",
+    "Other native language/accessibility coverage and H05 linguistic review remain"
+  ],
+  "harnessNotes": [
+    "Early welcome/deep-link route did not provide the intended Sorani screen; normal profile settings used and verified instead.",
+    "UI dumps briefly failed during cleanup; fresh screenshot and later fresh UI evidence used, no cached XML accepted.",
+    "The existing member display name was verified read-only; no account switch occurred."
+  ],
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noEmailPurchaseProductionOrPublication": true
+}

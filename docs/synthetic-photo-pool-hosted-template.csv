@@ -1,0 +1,5 @@
+filename,identity_key,image_slot,category,presentation_gender,country_scope,tags,max_profile_assignments
+bt-01-1-primary.webp,bt-01,0,portrait,female,global,synthetic|identity_locked|portrait,80
+bt-01-2-lifestyle.webp,bt-01,1,lifestyle,female,global,synthetic|identity_locked|lifestyle,80
+bt-01-3-activity.webp,bt-01,2,full_body,female,global,synthetic|identity_locked|activity,80
+bt-01-4-travel.webp,bt-01,3,travel,female,global,synthetic|identity_locked|travel,80

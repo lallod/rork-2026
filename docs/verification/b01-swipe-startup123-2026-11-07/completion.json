@@ -1,0 +1,518 @@
+{
+  "at": "2026-11-07T13:23:19.785Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S06"
+  ],
+  "status": "SCOPED_FUNCTIONAL_PASS_WITH_EMULATOR_LIMIT",
+  "versionCode": 123,
+  "apkSha256": "397c294ebce85e98207da80bf4ef3f76de89a0ce06aada81fcdad105b3341449",
+  "productCodeChanged": false,
+  "backendChanged": false,
+  "timedInputObservation": {
+    "moves": 5,
+    "lastMoveX": 446.5714,
+    "moveDistancePixels": 176.57139999999998,
+    "swipeThresholdPixels": 270,
+    "finalMoveFinishedMs": 1007,
+    "budgetMs": 350,
+    "measuredTestInputDidNotCrossThreshold": true,
+    "everyHistoricalOccurrenceExplained": false
+  },
+  "cases": [
+    {
+      "name": "cold-4",
+      "mode": "stepped",
+      "firstCompleteGesturePassed": true,
+      "moveEvents": 20,
+      "actualInjectionMs": 3847,
+      "exactlyOneLike": true,
+      "undone": true,
+      "uninterruptedOsBoot": null
+    },
+    {
+      "name": "cold-5",
+      "mode": "stepped",
+      "firstCompleteGesturePassed": true,
+      "moveEvents": 20,
+      "actualInjectionMs": 2791,
+      "exactlyOneLike": true,
+      "undone": true,
+      "uninterruptedOsBoot": null
+    },
+    {
+      "name": "reboot-1",
+      "mode": "stepped",
+      "firstCompleteGesturePassed": true,
+      "moveEvents": 20,
+      "actualInjectionMs": 5710,
+      "exactlyOneLike": true,
+      "undone": true,
+      "uninterruptedOsBoot": false
+    }
+  ],
+  "allSuccessfulTestActionsUndone": 4,
+  "all119TablesRestored": true,
+  "securityAndPermissionsUnchanged": true,
+  "temporaryInputHelperRemoved": true,
+  "finalEnglishFeedVisuallyReviewed": true,
+  "runtimeStabilityAccepted": false,
+  "systemUiAnrRecoveredWithOneWaitSelection": true,
+  "oldWindowsCrashCauseResolved": false,
+  "fastSwipePerformanceAccepted": false,
+  "physicalAcceptance": false,
+  "fullS06Accepted": false,
+  "milestoneAchieved": false,
+  "published": false,
+  "nextRunnableRemainder": "Existing B01 recipient and account-switch boundaries; emulator stability remains a documented environment limitation.",
+  "files": [
+    {
+      "file": "01-ready.json",
+      "sha256": "58af40ff39b3bdfe01d024a6c83efb8b44f4fa521d82e3e297314a00241bea5f"
+    },
+    {
+      "file": "01-ready.png",
+      "sha256": "2d4e01bb231ce4ccb6130ca44fa55f2f1ba69f4d3349ce1b1e296c16ce26c092"
+    },
+    {
+      "file": "99-restored-feed.png",
+      "sha256": "7bb19c0f99b65f222c0f81bc82ac6a7ecdca1129dded4c3440df785b32dcd3c2"
+    },
+    {
+      "file": "README.md",
+      "sha256": "7a597a0e099d57170614faa919c397495b77de27a3326881de96f511d4fac8ee"
+    },
+    {
+      "file": "baseline.json",
+      "sha256": "446213918d1e924ed0d715a051ee1025ff0a95a3a955e9bddc3208ec46729b3b"
+    },
+    {
+      "file": "before-cleanup.json",
+      "sha256": "f3c5d120db309e0d14fc085edfed131f8b5582dc8debc9296a5527b2add5395b"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "c29cacf4897521f0ae6afe1a9ac6b41578508fcc3a60b69d3e60a90da574242e"
+    },
+    {
+      "file": "cold-1-before.json",
+      "sha256": "4b709e05b1b83ca080b5bcfe1baee366b5a48d48b843ab398cd08f9ffa8dee1c"
+    },
+    {
+      "file": "cold-1-first-before.png",
+      "sha256": "3eb2079fca7c8f98463b4ca0c2253c2d3567f878b773a1ffa2a49c715f27191f"
+    },
+    {
+      "file": "cold-1-first-intent.json",
+      "sha256": "57f8cab9d9d61ef3fe3d8bd032d528c710c71216d49bdd0d06bbfda9994fe056"
+    },
+    {
+      "file": "cold-1-first.json",
+      "sha256": "4459af7fe1adc347f62c3f6d5ca2b5331b65489a4cb122586d96fb0117d1e8b0"
+    },
+    {
+      "file": "cold-1-first.png",
+      "sha256": "3eb2079fca7c8f98463b4ca0c2253c2d3567f878b773a1ffa2a49c715f27191f"
+    },
+    {
+      "file": "cold-1-no-action.json",
+      "sha256": "0722789df4d54dbc9a8eeece2aa864d644f51a0683b3b82bf612f0099e01a478"
+    },
+    {
+      "file": "cold-1-ready.json",
+      "sha256": "d459b9fefa4573d29398e5566612c0b8dd344849abbe913e8c8f0a5c5c1272f7"
+    },
+    {
+      "file": "cold-1-ready.png",
+      "sha256": "8405450cab51410c0f2afe2f19cc8f69ef92b4b8aa9a7da49094018267e1963f"
+    },
+    {
+      "file": "cold-1-result.json",
+      "sha256": "9722801e1346195dc306e655a00108a3ea705f2e2e7aea2b77641ab07a103062"
+    },
+    {
+      "file": "cold-1-retry-first-before.png",
+      "sha256": "a6b6e958c8cb360fbb1cb30d08d8ac658d2c26bd3d0adf36e83ad209292ec66d"
+    },
+    {
+      "file": "cold-1-retry-first-intent.json",
+      "sha256": "b97f0996dbb44bdde7e6cb744efbb64783736dd5ec8bbdda2b9d89e38c9667a1"
+    },
+    {
+      "file": "cold-1-retry-first.json",
+      "sha256": "24aacb80dbf8ae2f08859d4b8b9337b162476dc5a8e31d3ea6695077c686b084"
+    },
+    {
+      "file": "cold-1-retry-first.png",
+      "sha256": "24eecbcae10abc6491402f7ff242d26eaa5a4b7e9d1c9332435450b127bd0ace"
+    },
+    {
+      "file": "cold-1-retry-result.json",
+      "sha256": "dacd7d7d237b9571f1951befc7220dde562a6145484f9a6a98a24ef98159aabc"
+    },
+    {
+      "file": "cold-1-retry-rewind-before.png",
+      "sha256": "63218b28a8a5824351f2fe3e8e06597b139fb689b18754463ea6041f74579439"
+    },
+    {
+      "file": "cold-1-retry-rewind-intent.json",
+      "sha256": "c10e0238ba04249e677d046d47aa4d60e9070e2fbdd3e257faa10d5a9bc4dded"
+    },
+    {
+      "file": "cold-1-retry-rewind.json",
+      "sha256": "ca79dc55f38d800f14cccbaac0599041bf9fb3a90d052d3323c0a8a989798b7d"
+    },
+    {
+      "file": "cold-1-retry-rewind.png",
+      "sha256": "518bdc3faab8d85691cfa19b8c46907715729fafd4a0061294eb3c496d0ed237"
+    },
+    {
+      "file": "cold-1-retry-saved.json",
+      "sha256": "5917add36e6f359011d0ad2e942290942a573c3aec62b9239143fd020ed4c56a"
+    },
+    {
+      "file": "cold-1-retry-undone.json",
+      "sha256": "45fa03d063e8eda1ea1143697bc21cb6a9f65c7c543a7387b16d2575971d8cea"
+    },
+    {
+      "file": "cold-1-startup.json",
+      "sha256": "d96e41414b3cbd8795d3a44416d553240e1c3f5d7f83ebbc9e71d5db8e7bb0cd"
+    },
+    {
+      "file": "cold-2-before.json",
+      "sha256": "26c3d411f5307a6167b06d6bdcecb7d7e2e619042e1080722469cbe140172f0b"
+    },
+    {
+      "file": "cold-2-first-before.png",
+      "sha256": "9ab05c9bec5f193830ddb004451da91ea227185d737f7eda1b08652c18e99872"
+    },
+    {
+      "file": "cold-2-first-intent.json",
+      "sha256": "a1bb1e26d63494bb4fe584a026639abfc63a87870e27aa75422601f6f7d5fc83"
+    },
+    {
+      "file": "cold-2-first.json",
+      "sha256": "4c6be60e71b2235007d33c369d7bd4334baf054dc24672fc0302866c12d3b043"
+    },
+    {
+      "file": "cold-2-first.png",
+      "sha256": "b34e6e8cc39b3f86ef088f67a311c1c78482efbf35c62f15cf6030930296d392"
+    },
+    {
+      "file": "cold-2-pointer-baseline.json",
+      "sha256": "299b8576df133e346714533a8d5a6f0f3581254ea446208e03ef908d63676198"
+    },
+    {
+      "file": "cold-2-pointer-restored.json",
+      "sha256": "bf95f7e17d7d7dacdba93007eb84b774c2b6df947e867a63e03cc562497d7117"
+    },
+    {
+      "file": "cold-2-ready.json",
+      "sha256": "8aad16477e8a0f685ba6893f583015e333ce58428dd8dc609ab522b6cf3d5e09"
+    },
+    {
+      "file": "cold-2-ready.png",
+      "sha256": "26d48472d3ba9dbe0ef62738a8a1de761b5029ca11d5c05312d327a33cb94b6f"
+    },
+    {
+      "file": "cold-2-result.json",
+      "sha256": "05dc8b2e5d8c05441e13b87ff9d3723f1abd5358e18d5a589e47fbce650d7595"
+    },
+    {
+      "file": "cold-2-saved.json",
+      "sha256": "fd78f47182f7c5ab5d4c1edf963c627bd5a999fa45beb5e7275ad9997fe5cb35"
+    },
+    {
+      "file": "cold-2-startup.json",
+      "sha256": "69d82ecc368751ce8ca4eb938c3e1365d1973db006cd863d17000c5410a0687a"
+    },
+    {
+      "file": "cold-3-before.json",
+      "sha256": "a94b94e2686ebb0babe6eeacc3d2c4cba725b288cb744c08e76da26cbb4f564e"
+    },
+    {
+      "file": "cold-3-input-events.json",
+      "sha256": "5a75123c175ab208e1c5a0791208e51a3b503d8efd3f7e7848a7ce4aca9dfee7"
+    },
+    {
+      "file": "cold-3-measured-after.json",
+      "sha256": "62a5a731757108b4b967b08ea15d4c7ebf734326bc87faee12a015035c42f0fc"
+    },
+    {
+      "file": "cold-3-measured-after.png",
+      "sha256": "f68d59f88f3a5dd8301b7ccb8065b6b0e79de8bec480235dda6eeecbd379dfe6"
+    },
+    {
+      "file": "cold-3-measured-before.png",
+      "sha256": "8aa7d6d66a2b92f21585e2c575dd7d29a79457e78242baacbfff838b93e445aa"
+    },
+    {
+      "file": "cold-3-measured-intent.json",
+      "sha256": "d2e735aa03003029e8029a926ebeea06a2a74e9db72ae59f697d022bb3df5ecd"
+    },
+    {
+      "file": "cold-3-ready.json",
+      "sha256": "6e8d4613a331307dac06fc2f9c01600958d2038ea98bd2d07c4d5a89eb1fb43a"
+    },
+    {
+      "file": "cold-3-ready.png",
+      "sha256": "8aa7d6d66a2b92f21585e2c575dd7d29a79457e78242baacbfff838b93e445aa"
+    },
+    {
+      "file": "cold-3-result.json",
+      "sha256": "e2152951da8cb471c3f6bb0c681fac6a9e69ab893c9a639aea00f10ed7708f49"
+    },
+    {
+      "file": "cold-3-saved.json",
+      "sha256": "211a4301918e5fa16f7bfc175a70314aa43da2bb10e8375609bda69e8ea62055"
+    },
+    {
+      "file": "cold-3-startup.json",
+      "sha256": "2682816fd9a05573e4a9e98b9f025d65e20c229a73487c15a2b249c5d507a664"
+    },
+    {
+      "file": "cold-4-before.json",
+      "sha256": "74da3c9bb17b12c3f8417f202eab75e840878ec1834f5812240e5bc5d8e57b15"
+    },
+    {
+      "file": "cold-4-input-events.json",
+      "sha256": "26d0d9878767d8a69c687ccb499fb5ac433063f222c663658adcf49586467060"
+    },
+    {
+      "file": "cold-4-measured-after.json",
+      "sha256": "29072133e98dc89c87f72b00fa43cfa708d4a033efeede779d4c355b7f8b2a5d"
+    },
+    {
+      "file": "cold-4-measured-after.png",
+      "sha256": "ea9b78215c414431f70d0e1353a0c11ca3c60136566f01583cae0f823caefa93"
+    },
+    {
+      "file": "cold-4-measured-before.png",
+      "sha256": "cc4e919d0c9e1543cd64dd9ed881469a7cbdc4c1f5f65258f4fa1b8966c4e683"
+    },
+    {
+      "file": "cold-4-measured-intent.json",
+      "sha256": "720b4efa11dcc283b3fa2d2596a4711988cd42bca83eb44725c2d0f0af753938"
+    },
+    {
+      "file": "cold-4-ready.json",
+      "sha256": "8cc2020b745ab87cfafc08fcdffe52b5fc9ab078705c3bffb5ac8b5688528250"
+    },
+    {
+      "file": "cold-4-ready.png",
+      "sha256": "cc4e919d0c9e1543cd64dd9ed881469a7cbdc4c1f5f65258f4fa1b8966c4e683"
+    },
+    {
+      "file": "cold-4-result.json",
+      "sha256": "8edf104450e6e8d7a599e367314baa4e3d24906f28624b28e60e4b1032e3879c"
+    },
+    {
+      "file": "cold-4-rewind-before.png",
+      "sha256": "1cc756d7ce93f877857523e0b10ba4e59b5484aa868f5a887891d9c601772bfd"
+    },
+    {
+      "file": "cold-4-rewind-intent.json",
+      "sha256": "aff0141136ddfc087a76fd024d1aa23940b6aa9310975bd9b3e8a0790612389c"
+    },
+    {
+      "file": "cold-4-rewind.json",
+      "sha256": "d7c0e3e00b68b637346883e94b08cfe5a7ebd88da0de81350ca6f25798fc6bd3"
+    },
+    {
+      "file": "cold-4-rewind.png",
+      "sha256": "d8647c717b3fe12a385b6ba37e9d43c41c98edf843b1dd6982b89b800a79b52c"
+    },
+    {
+      "file": "cold-4-saved.json",
+      "sha256": "4dddebeff31248e140e8ea1efa328bc7db35648348b5f8fba457cf3b980ec020"
+    },
+    {
+      "file": "cold-4-startup.json",
+      "sha256": "39268444728c037884db52b3d2ba8b165412cde1eb63fba143f06f282d918eb7"
+    },
+    {
+      "file": "cold-4-undone.json",
+      "sha256": "090a0aadcbe0351b2ceb515bb0dea462029a8954a5f3bf4c41634b56a576ad1e"
+    },
+    {
+      "file": "cold-5-before.json",
+      "sha256": "ae3f2cfa88098af036b6fe1a2d445fc62d052b4393ba160d326c90dc94d6d9a7"
+    },
+    {
+      "file": "cold-5-input-events.json",
+      "sha256": "dac72903f3066249a861cee56873e763e9eea7644cd37df7600736f0de2b132d"
+    },
+    {
+      "file": "cold-5-measured-after.json",
+      "sha256": "eadd5fda27d7eb532e77410db09e1a1981cbbecefc34e6e11cb649e417b9e577"
+    },
+    {
+      "file": "cold-5-measured-after.png",
+      "sha256": "8fc15bb60ab719bee99d121c242fc99967a944142db198363ea757bcc6f33693"
+    },
+    {
+      "file": "cold-5-measured-before.png",
+      "sha256": "10dd43b4c4e19727a2bf86ef338a1459b648cc1397d7c284a8d05b8aa15bb7c0"
+    },
+    {
+      "file": "cold-5-measured-intent.json",
+      "sha256": "6efa65c4b7f9419ac1599e2c2cb33f55c9c9f3630688d856f69762ae77629778"
+    },
+    {
+      "file": "cold-5-ready.json",
+      "sha256": "a70c4eed71f4a33c30f4345c60a7a3d2e28c8998737fb8a278463eb0feed2d00"
+    },
+    {
+      "file": "cold-5-ready.png",
+      "sha256": "337e72c050907b8951f41aca320f9ed7b542eb5b8dceba7c8cc2ff1c6e3dabb6"
+    },
+    {
+      "file": "cold-5-result.json",
+      "sha256": "e846d4b62dab97b335a82561545d02bfa8f12527b4089b429ec13727ff4e3b74"
+    },
+    {
+      "file": "cold-5-rewind-before.png",
+      "sha256": "751dd2d095a91a6fd63d41da76ce3dc182fff77845af6fd23e957c1918640fae"
+    },
+    {
+      "file": "cold-5-rewind-intent.json",
+      "sha256": "6a59d64af506856145c19375edf64d2f930fa1040d7acae45f6ab1055b60d540"
+    },
+    {
+      "file": "cold-5-rewind.json",
+      "sha256": "7b553d959e53b8fcd401df75f717f6fd871491bf1ab8be6e31f7403ffb1b3c18"
+    },
+    {
+      "file": "cold-5-rewind.png",
+      "sha256": "f2d2c1df395e5d75e10f5ecb0f3b495daaf0a78e7c2c2a77f45309be9bde3448"
+    },
+    {
+      "file": "cold-5-saved.json",
+      "sha256": "696bf72d415bca675f8a5656e8404eb4e29e96d873d43acb3e52f03c3f4be7ad"
+    },
+    {
+      "file": "cold-5-startup.json",
+      "sha256": "526ce3fd639962e90a24453fef7a502a6dfe262fa4db7d1b977bf61ecaecb168"
+    },
+    {
+      "file": "cold-5-undone.json",
+      "sha256": "de16946b2004e67d044aa6fffae8c60f83fdc2cafdb425c0fa389f054c30aa23"
+    },
+    {
+      "file": "final-feed.png",
+      "sha256": "ae78bd8638733976bc971b17a16eb648afa84057eed67407d2386d02add2bb1d"
+    },
+    {
+      "file": "host-final.json",
+      "sha256": "0a68fe6c6a083951e38e25df8c7bae872553c1f080fb06ab4109c048d2f64d3a"
+    },
+    {
+      "file": "host-runtime.json",
+      "sha256": "dcc304f294a12cd6fec4080339e5f8d3bd3eb5adc350bce8bace9897883aa755"
+    },
+    {
+      "file": "input-geometry.json",
+      "sha256": "5ddec58102f1d300f2990ae0dcd55c452a9304523a962d2f5ac0cac94746792b"
+    },
+    {
+      "file": "input-helper.json",
+      "sha256": "fa14b988579c59eb9776d6bb05fefc0afac1c84801a2745b57c75f988b3ce8eb"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "06deed97d33559e6a3ee83076ba5d61174cb5c273164ba19b358f19415a408ea"
+    },
+    {
+      "file": "reboot-1-before.json",
+      "sha256": "d599db2d2718f14124412d70717c06202ae47e049a2b264572c491f7eb543c2a"
+    },
+    {
+      "file": "reboot-1-input-events.json",
+      "sha256": "e79ea776a669d43fe800f5ffcdff8b0c5b20b98b7f564b11d1051cfe5feb8620"
+    },
+    {
+      "file": "reboot-1-intent.json",
+      "sha256": "4a088189ad67b6eebc675a7e3d0cf0c8a8f02361558c27677fdc4ca02c68b01c"
+    },
+    {
+      "file": "reboot-1-measured-after.json",
+      "sha256": "13ab36d871980e0f5cf434d47ffedb344574e860f9decb878ecb5b5ca4fb481f"
+    },
+    {
+      "file": "reboot-1-measured-after.png",
+      "sha256": "b385e0abaa0a964c07cbf4b8a313a95b885e2e66922611402052a2d1cc7bb910"
+    },
+    {
+      "file": "reboot-1-measured-before.png",
+      "sha256": "ae199b9b81eb370413cc9c1bcaeb9070298ce74be0a6c858fcd6e2e8029f5aac"
+    },
+    {
+      "file": "reboot-1-measured-intent.json",
+      "sha256": "075a6c92e3ddd0dbc32bb32bcbb658d789a89e522a14648062b48f59a21e2263"
+    },
+    {
+      "file": "reboot-1-ready.json",
+      "sha256": "6d1bdfaf2deb28b4c70b4fbaa01f88dc71d0aabb51e30d4e0c633abcd315956c"
+    },
+    {
+      "file": "reboot-1-ready.png",
+      "sha256": "ae199b9b81eb370413cc9c1bcaeb9070298ce74be0a6c858fcd6e2e8029f5aac"
+    },
+    {
+      "file": "reboot-1-result.json",
+      "sha256": "9d05e093375e7a9a600e91a7915fd4ea7bd43f85e3e498b622760aee86b2926b"
+    },
+    {
+      "file": "reboot-1-rewind-before.png",
+      "sha256": "ddf7ec75a5bffbdb156496c4ce472749f202523afcdcddd69fc23083ce6168d9"
+    },
+    {
+      "file": "reboot-1-rewind-intent.json",
+      "sha256": "bbb66a508f753cd66bd750ff80d5537b0fe4024d0d4073c91713e83407780ba6"
+    },
+    {
+      "file": "reboot-1-rewind-settled.json",
+      "sha256": "396fee4815f4560df673076ff6aea5588d3218e496ff36bc5f1635cb93dacdea"
+    },
+    {
+      "file": "reboot-1-rewind-settled.png",
+      "sha256": "ffed4559228bc7f31ada04ace93581a007b5ef6dbddfaace5a1ad9fd6fd507fe"
+    },
+    {
+      "file": "reboot-1-rewind.json",
+      "sha256": "e0b8b0e5e402bd429bdfdd2a6cec77a7af3ca2061807fe3ff69b6a6c070f8e31"
+    },
+    {
+      "file": "reboot-1-rewind.png",
+      "sha256": "8be2cde47f4f1cb55d50d80dd47679e9d727e09e683c26684405706ead1a0039"
+    },
+    {
+      "file": "reboot-1-saved.json",
+      "sha256": "881a9933dabc819282705e918114e4c1ccf057becd84baac1aa20a42831a435a"
+    },
+    {
+      "file": "reboot-1-startup.json",
+      "sha256": "1ffe2ea15474acb3e7a5496c4d47539fd8c332cd1372714545d08500407958cd"
+    },
+    {
+      "file": "reboot-1-undone.json",
+      "sha256": "94082766b993b9b6dbc009ea10aa046419013f0f1f14f926fa17b2d16efa8ee4"
+    },
+    {
+      "file": "reboot-after-load.png",
+      "sha256": "b62d5a8e914958162f22d4d4432512c46a4195329b84a9c29cd33d17030fc131"
+    },
+    {
+      "file": "reboot-progress.png",
+      "sha256": "053007413c42718625cad1c4f7884c2acb65f760ced92d8786eb808649d0df59"
+    },
+    {
+      "file": "reboot-system-ui-anr.json",
+      "sha256": "299c8e8090a00e2cad36d765a72edc0b9cfa87b875780e00f678a3bb083e3124"
+    },
+    {
+      "file": "setup.json",
+      "sha256": "f3bcd07d891549fdf31de97c105f3a38bec59314be83befbbf16e3e3e13a066c"
+    }
+  ]
+}

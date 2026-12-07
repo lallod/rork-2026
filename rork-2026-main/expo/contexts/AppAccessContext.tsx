@@ -1,159 +1,265 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import createContextHook from '@nkzw/create-context-hook';
-import { AppRole, DataSourceMode, ROLE_DEFINITIONS } from '@/constants/access-control';
+import { useQueryClient } from '@tanstack/react-query';
+import { AppRole, DataSourceMode } from '@/constants/access-control';
 import { subscribeToAuthSessionExpired } from '@/lib/api/authSessionEvents';
-import { fetchStoredApiAuthUser, getApiAuthToken, setApiAccessRole, setApiAuthToken } from '@/lib/api/client';
-
-const ACCESS_STATE_STORAGE_KEY = 'kurdlove_access_state';
-const ALLOW_DEMO_ACCESS = process.env.EXPO_PUBLIC_ALLOW_DEMO_ACCESS === "true";
-const CAN_PERSIST_PREVIEW_ACCESS = process.env.NODE_ENV !== 'production' || ALLOW_DEMO_ACCESS;
-const APP_ROLES: AppRole[] = ['member', 'editor', 'admin', 'super_admin'];
-const DATA_SOURCE_MODES: DataSourceMode[] = ['demo', 'live'];
+import { captureApiAuthScope, fetchStoredApiAuthUser, getApiAuthToken, setApiAuthToken } from '@/lib/api/client';
+import { fetchSupabaseAuthUser, signOutSupabase } from '@/lib/supabase/auth';
+import { captureSupabaseAccount } from '@/lib/supabase/accountScope';
+import { runAuthMutation, waitForAuthMutations } from '@/lib/auth/authMutations';
+import { isSupabaseAuthEnabled, isSupabasePasswordRecoveryPage, supabase } from '@/lib/supabase/client';
+import { authEventAction, classifyAuthRecoveryError } from '@/lib/auth/sessionRecovery';
 
 interface AccessState {
   role: AppRole;
   dataSourceMode: DataSourceMode;
-  isAdmin: boolean;
-  isSuperAdmin: boolean;
+  authUserId: string | null;
+  verifiedAuthUserId: string | null;
+  hasLiveAuthSession: boolean;
+  requiresLegalConsent: boolean;
   hasLoadedStoredAccess: boolean;
-  availableRoles: { id: AppRole; label: string; description: string }[];
+  hasSessionRestoreError: boolean;
   setRole: (nextRole: AppRole) => void;
-  setDataSourceMode: (nextMode: DataSourceMode) => void;
-  cycleAdminRole: () => void;
-}
-
-function parseStoredAccessState(rawValue: string | null): Partial<{ role: unknown; dataSourceMode: unknown }> {
-  if (!CAN_PERSIST_PREVIEW_ACCESS || !rawValue) {
-    return {};
-  }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-      ? parsed as Partial<{ role: unknown; dataSourceMode: unknown }>
-      : {};
-  } catch {
-    return {};
-  }
-}
-
-function isAppRole(value: unknown): value is AppRole {
-  return typeof value === 'string' && APP_ROLES.includes(value as AppRole);
-}
-
-function isDataSourceMode(value: unknown): value is DataSourceMode {
-  return typeof value === 'string' && DATA_SOURCE_MODES.includes(value as DataSourceMode);
+  activateLiveSession: (role?: string | null, requiresLegalConsent?: boolean) => void;
+  markLegalConsentComplete: () => void;
+  retryStoredAccess: () => Promise<void>;
 }
 
 function appRoleFromApiRole(role?: string | null): AppRole {
   return String(role ?? "").toLowerCase() === "admin" ? "admin" : "member";
 }
 
+const E2E_AUTH_ENABLED = (process.env.EXPO_PUBLIC_ENABLE_E2E_AUTH ?? "false").toLowerCase() === "true";
+
 export const [AppAccessProvider, useAppAccess] = createContextHook<AccessState>(() => {
   const [role, setRoleState] = useState<AppRole>('member');
-  const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('demo');
+  const [dataSourceMode, setDataSourceModeState] = useState<DataSourceMode>('live');
+  const [authUserId, setAuthUserId] = useState<string | null>(null);
+  const [verifiedAuthUserId, setVerifiedAuthUserId] = useState<string | null>(null);
+  const [hasLiveAuthSession, setHasLiveAuthSession] = useState(false);
+  const [requiresLegalConsent, setRequiresLegalConsent] = useState(false);
   const [hasLoadedStoredAccess, setHasLoadedStoredAccess] = useState(false);
+  const [hasSessionRestoreError, setHasSessionRestoreError] = useState(false);
+  const restoreAttemptRef = useRef(0);
+  const activeAuthUserIdRef = useRef<string | null>(null);
+  const mountedRef = useRef(true);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    let isMounted = true;
+  const resetAccess = useCallback(() => {
+    queryClient.clear();
+    activeAuthUserIdRef.current = null;
+    setAuthUserId(null);
+    setVerifiedAuthUserId(null);
+    setRoleState("member");
+    setDataSourceModeState("live");
+    setHasLiveAuthSession(false);
+    setRequiresLegalConsent(false);
+    setHasSessionRestoreError(false);
+  }, [queryClient]);
 
-    Promise.all([AsyncStorage.getItem(ACCESS_STATE_STORAGE_KEY), getApiAuthToken()])
-      .then(async ([rawValue, authToken]) => {
-        if (!isMounted) {
+  const adoptAuthenticatedUser = useCallback((userId: string) => {
+    const previousUserId = activeAuthUserIdRef.current;
+    if (previousUserId !== userId) setVerifiedAuthUserId(null);
+    if (previousUserId && previousUserId !== userId) {
+      queryClient.clear();
+    }
+    activeAuthUserIdRef.current = userId;
+    setAuthUserId(userId);
+  }, [queryClient]);
+
+  const restoreStoredAccess = useCallback(async (showLoading = true) => {
+    if (!mountedRef.current) return;
+    if (isSupabasePasswordRecoveryPage) {
+      resetAccess();
+      setHasLoadedStoredAccess(true);
+      return;
+    }
+    const attempt = restoreAttemptRef.current + 1;
+    restoreAttemptRef.current = attempt;
+    const current = () => mountedRef.current && restoreAttemptRef.current === attempt;
+    if (showLoading) setHasLoadedStoredAccess(false);
+    setHasSessionRestoreError(false);
+    try {
+      if (isSupabaseAuthEnabled()) {
+        await waitForAuthMutations();
+        if (!current()) return;
+        const { data, error } = await supabase.auth.getSession();
+        if (!current()) return;
+        if (error) throw error;
+        if (!data.session) {
+          await runAuthMutation(async () => {
+            const latest = await supabase.auth.getSession();
+            if (!current()) return;
+            if (latest.error) throw latest.error;
+            if (latest.data.session) return;
+            await setApiAuthToken(null);
+            if (current()) resetAccess();
+          });
           return;
         }
-
-        const parsed = parseStoredAccessState(rawValue);
-
-        const storedMode = isDataSourceMode(parsed.dataSourceMode) ? parsed.dataSourceMode : null;
-        const requestedMode = storedMode ?? (authToken ? "live" : "demo");
-        if (requestedMode !== "live" && isAppRole(parsed.role)) {
-          setRoleState(parsed.role);
-        } else {
-          setRoleState("member");
-        }
-
-        if (requestedMode !== "live" || !authToken) {
-          setDataSourceModeState("demo");
-          return;
-        }
-
-        const authUser = await fetchStoredApiAuthUser();
-        if (isMounted && authUser) {
+        const account = await captureSupabaseAccount(data.session.user.id);
+        try {
+          if (!current()) return;
+          const authUser = await fetchSupabaseAuthUser(account.userId);
+          if (!current()) return;
+          account.assertCurrent();
+          if (!authUser) throw new Error("Not signed in");
+          const latest = await supabase.auth.getSession();
+          if (!current()) return;
+          account.assertCurrent();
+          if (latest.error) throw latest.error;
+          if (latest.data.session?.user.id !== authUser.id) throw new Error("Not signed in");
+          await setApiAuthToken(latest.data.session.access_token);
+          if (!current()) return;
+          account.assertCurrent();
+          adoptAuthenticatedUser(authUser.id);
           setRoleState(appRoleFromApiRole(authUser.role));
           setDataSourceModeState("live");
-          return;
+          setHasLiveAuthSession(true);
+          setRequiresLegalConsent(authUser.requiresLegalConsent);
+          setVerifiedAuthUserId(authUser.id);
+        } catch (restoreError) {
+          if (!current() || !account.isCurrent()) return;
+          if (classifyAuthRecoveryError(restoreError) === "signed_out") {
+            const apiScope = await captureApiAuthScope();
+            if (!current() || !account.isCurrent()) return;
+            const signedOut = await signOutSupabase(account.userId, () => current() && account.isCurrent(), "local");
+            if (signedOut && apiScope.token === account.accessToken) await apiScope.clear();
+          } else {
+            throw restoreError;
+          }
+        } finally {
+          account.dispose();
         }
+        return;
+      }
 
-        if (isMounted) {
-          setDataSourceModeState("demo");
-        }
-      })
-      .catch(() => undefined)
-      .finally(() => {
-        if (isMounted) {
-          setHasLoadedStoredAccess(true);
-        }
-      });
+      const authToken = await getApiAuthToken();
+      if (!current()) return;
+      if (!authToken) {
+        resetAccess();
+        return;
+      }
+      const authUser = await fetchStoredApiAuthUser();
+      if (!current()) return;
+      if (!authUser) {
+        resetAccess();
+        return;
+      }
+      adoptAuthenticatedUser(authUser.id);
+      setRoleState(appRoleFromApiRole(authUser.role));
+      setDataSourceModeState("live");
+      setHasLiveAuthSession(true);
+      setRequiresLegalConsent(false);
+      setVerifiedAuthUserId(authUser.id);
+    } catch (error) {
+      if (!current()) return;
+      if (!isSupabaseAuthEnabled() && classifyAuthRecoveryError(error) === "signed_out") {
+        resetAccess();
+      } else {
+        setHasSessionRestoreError(true);
+      }
+    } finally {
+      if (current()) setHasLoadedStoredAccess(true);
+    }
+  }, [adoptAuthenticatedUser, resetAccess]);
 
+  useEffect(() => {
+    mountedRef.current = true;
     return () => {
-      isMounted = false;
+      mountedRef.current = false;
+      restoreAttemptRef.current += 1;
     };
   }, []);
 
   useEffect(() => {
-    setApiAccessRole(role);
-  }, [role]);
-
-  useEffect(() => {
-    return subscribeToAuthSessionExpired(() => {
-      setRoleState("member");
-      setDataSourceModeState("demo");
-    });
-  }, []);
-
-  useEffect(() => {
-    if (!CAN_PERSIST_PREVIEW_ACCESS || !hasLoadedStoredAccess) {
-      return;
+    if (E2E_AUTH_ENABLED && typeof window !== "undefined") {
+      try {
+        const stored = JSON.parse(window.localStorage.getItem("kurdlove_access_state") ?? "{}") as {
+          role?: string;
+          dataSourceMode?: string;
+        };
+        setRoleState(appRoleFromApiRole(stored.role));
+        setDataSourceModeState(stored.dataSourceMode === "local" ? "local" : "live");
+        setHasLiveAuthSession(true);
+        setRequiresLegalConsent(false);
+        setHasLoadedStoredAccess(true);
+        return;
+      } catch {
+        // Fall through to the real session loader when the explicit E2E state is invalid.
+      }
     }
+    void restoreStoredAccess();
+  }, [restoreStoredAccess]);
 
-    void AsyncStorage.setItem(ACCESS_STATE_STORAGE_KEY, JSON.stringify({ role, dataSourceMode }));
-  }, [dataSourceMode, hasLoadedStoredAccess, role]);
+  useEffect(() => {
+    if (!isSupabaseAuthEnabled() || E2E_AUTH_ENABLED || isSupabasePasswordRecoveryPage) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!mountedRef.current) return;
+      const action = authEventAction(event, Boolean(session));
+      if (action !== "signed_out" && action !== "restore") return;
+      // Invalidate immediately, before any deferred restoration can run.
+      const eventAttempt = ++restoreAttemptRef.current;
+      clearTimeout(timer);
+      if (action === "signed_out") resetAccess();
+      if (action === "restore" && session) {
+        adoptAuthenticatedUser(session.user.id);
+        void setApiAuthToken(session.access_token).catch(() => {
+          if (mountedRef.current && restoreAttemptRef.current === eventAttempt) setHasSessionRestoreError(true);
+        });
+      }
+      timer = setTimeout(() => {
+        if (mountedRef.current && restoreAttemptRef.current === eventAttempt) void restoreStoredAccess(false);
+      }, 0);
+    });
+    return () => { clearTimeout(timer); subscription.unsubscribe(); };
+  }, [adoptAuthenticatedUser, resetAccess, restoreStoredAccess]);
 
-  const isAdmin = role === 'admin' || role === 'super_admin';
-  const isSuperAdmin = role === 'super_admin';
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const unsubscribe = subscribeToAuthSessionExpired(() => {
+      const eventAttempt = ++restoreAttemptRef.current;
+      clearTimeout(timer);
+      if (isSupabaseAuthEnabled()) {
+        timer = setTimeout(() => {
+          if (mountedRef.current && restoreAttemptRef.current === eventAttempt) void restoreStoredAccess(false);
+        }, 0);
+        return;
+      }
+      resetAccess();
+      setHasLoadedStoredAccess(true);
+    });
+    return () => { clearTimeout(timer); unsubscribe(); };
+  }, [resetAccess, restoreStoredAccess]);
 
   const setRole = useCallback((nextRole: AppRole) => {
     setRoleState(nextRole);
   }, []);
 
-  const setDataSourceMode = useCallback((nextMode: DataSourceMode) => {
-    if (nextMode === 'demo') {
-      void setApiAuthToken(null);
-    }
-    if (nextMode === 'live') {
-      setRoleState('member');
-    }
-    setDataSourceModeState(nextMode);
+  const activateLiveSession = useCallback((nextRole?: string | null, nextRequiresLegalConsent = false) => {
+    setRoleState(appRoleFromApiRole(nextRole));
+    setDataSourceModeState("live");
+    setHasLiveAuthSession(true);
+    setRequiresLegalConsent(nextRequiresLegalConsent);
   }, []);
 
-  const cycleAdminRole = useCallback(() => {
-    const roleOrder: AppRole[] = ['member', 'editor', 'admin', 'super_admin'];
-    const currentIndex = roleOrder.indexOf(role);
-    const nextRole = roleOrder[(currentIndex + 1) % roleOrder.length] ?? 'member';
-    setRoleState(nextRole);
-  }, [role]);
+  const markLegalConsentComplete = useCallback(() => {
+    setRequiresLegalConsent(false);
+  }, []);
 
   return useMemo(() => ({
     role,
     dataSourceMode,
-    isAdmin,
-    isSuperAdmin,
+    authUserId,
+    verifiedAuthUserId,
+    hasLiveAuthSession,
+    requiresLegalConsent,
     hasLoadedStoredAccess,
-    availableRoles: ROLE_DEFINITIONS,
+    hasSessionRestoreError,
     setRole,
-    setDataSourceMode,
-    cycleAdminRole,
-  }), [role, dataSourceMode, isAdmin, isSuperAdmin, hasLoadedStoredAccess, setRole, setDataSourceMode, cycleAdminRole]);
+    activateLiveSession,
+    markLegalConsentComplete,
+    retryStoredAccess: () => restoreStoredAccess(true),
+  }), [role, dataSourceMode, authUserId, verifiedAuthUserId, hasLiveAuthSession, requiresLegalConsent, hasLoadedStoredAccess, hasSessionRestoreError, setRole, activateLiveSession, markLegalConsentComplete, restoreStoredAccess]);
 });

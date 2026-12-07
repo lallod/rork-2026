@@ -1,0 +1,77 @@
+{
+  "format": "kurdlove.c01-h02-supabase-access-metadata.v1",
+  "recordedAt": "2026-10-17T16:24:59Z",
+  "tasks": ["C01", "H02"],
+  "method": "Read-only existing Supabase browser session; account menu, preferences navigation and access-token list only.",
+  "providerAccount": "peshawanou2b@gmail.com",
+  "sourceUrl": "https://supabase.com/dashboard/account/tokens",
+  "searchWasBlank": true,
+  "listedTokenCount": 3,
+  "visibleScopeExplanation": "Tokens with full account access show a LEGACY badge and keep working until they expire or you delete them.",
+  "tokens": [
+    {
+      "name": "cli_Lallo@Lallo_1785771885",
+      "scopeLabel": "LEGACY",
+      "scopeInterpretation": "Full account access according to the provider's visible explanation",
+      "lastUsedUi": "7 days ago",
+      "expiresUi": "Never",
+      "configuredExpiryState": "no_expiry_displayed_by_provider",
+      "consumerBindingEstablished": false
+    },
+    {
+      "name": "Codex KurdLove migration 2026-07-29",
+      "scopeLabel": "LEGACY",
+      "scopeInterpretation": "Full account access according to the provider's visible explanation",
+      "lastUsedUi": "3 months ago",
+      "expiresUi": "Expired",
+      "configuredExpiryState": "expired",
+      "consumerBindingEstablished": false
+    },
+    {
+      "name": "cli_Lallo@Lallo_1782512862",
+      "scopeLabel": "LEGACY",
+      "scopeInterpretation": "Full account access according to the provider's visible explanation",
+      "lastUsedUi": "3 months ago",
+      "expiresUi": "Never",
+      "configuredExpiryState": "no_expiry_displayed_by_provider",
+      "consumerBindingEstablished": false
+    }
+  ],
+  "interpretation": {
+    "legacyWithoutConfiguredExpiryCount": 2,
+    "expiredCount": 1,
+    "exactLastUseTimesEstablished": false,
+    "credentialValidityActivelyTested": false,
+    "useByKurdLoveCliOrCiEstablished": false,
+    "compromiseOrMisuseObserved": false,
+    "configurationNotIndefiniteValidityGuarantee": true,
+    "currentSessionIsNotNecessarilyOneOfListedTokens": true
+  },
+  "secretHandling": {
+    "fullValuesRevealedOrCopied": false,
+    "maskedLabelsVisibleInProviderUi": true,
+    "maskedLabelsSavedInThisReceipt": false,
+    "tokenActionMenuOpened": false,
+    "browserSessionOrHiddenStateExtracted": false
+  },
+  "boundaries": {
+    "credentialsCreatedRotatedRevoked": false,
+    "rolesOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "projectDatabaseOrAuthOpened": false,
+    "otherOrganizationsInspected": false,
+    "supportInboxOrCaseInspected": false,
+    "normalAppAdminLoginAttempted": false,
+    "hostedAssuranceRecordsWritten": false,
+    "operationalOwnerAssigned": false,
+    "purchaseOrBillingChange": false,
+    "buildOrDeploymentTriggered": false,
+    "recoveryAndBetaTabsInteractedWith": false,
+    "temporaryTabClosed": true
+  },
+  "existingTaskRemainder": "C01/H02: establish actual consumers and required project/organization permissions for the two legacy non-expiring entries before any concretely authorized scoped replacement, verification and retirement. Last-used labels do not prove safe deletion; no automatic revocation or broad replacement.",
+  "supersedes": "Only the unknown personal-access-token scope/expiry portion of the October 12 Supabase account metadata. Existing role, organization, FCM and application evidence remain intact.",
+  "repeatOnlyAfterRelevantChange": true,
+  "nextTaskUnchanged": "B01",
+  "milestoneAchieved": false
+}

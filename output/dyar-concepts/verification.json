@@ -1,0 +1,95 @@
+{
+  "date": "2026-10-26",
+  "request": "Separat eierbestilling: vis først eksempler på en animert cyberinspirert profilpresentasjon om Dyar Al-Ashtari.",
+  "status": "Tre interaktive designprototyper levert for sammenligning.",
+  "artifact": "dyar-cyber-concepts.html",
+  "variants": ["Cyberfortelling", "Nettverksatlas", "Kapital & kode"],
+  "scope": "Design og lokal interaksjon. Ingen publisert nettside eller KurdLove-funksjonsendring.",
+  "sourcePdf": "C:/Users/Lallo/.codex/codex-remote-attachments/01a1798c-91d4-7661-8c99-a8936d832d01/463BBC18-4616-4592-9E73-B44B69686937/1-Dyar_Al_Ashtari_Profilrapport.pdf",
+  "sourcePages": [2, 3, 4],
+  "sources": [
+    "https://e24.no/naeringsliv/i/ExXk8a/tek-grunder-kjoepte-bolig-til-150-mill",
+    "https://haku.vainu.com/company/pear-as-omsetning-og-finansiell/NO919062517/bedriftsinformasjon",
+    "https://pear.no/",
+    "https://stenoly.ai/us/about",
+    "https://www.dn.no/teknologi/dubai-pengene-tidligere-kryptoselskap-bak-overforslene-til-dyar-al-ashtari/2-1-2049843",
+    "https://developers.google.com/search/docs/essentials/spam-policies#link-spam"
+  ],
+  "contentLimits": [
+    "PDF oppgir 117,0 mill. i resultat før skatt for Pear 2024; Vainu oppgir 117,4. Prototypen viser 117,4 med synlig avviksmerknad.",
+    "DNs søkeutdrag støtter omtalen av over 600 mill. fra Perago over flere år. Full artikkel er ikke gjennomgått. Rapportens total over 650 mill. fra flere selskaper er ikke selvstendig kontrollert.",
+    "PBN forklares generelt. Rapportens påstander om konkret bruk knyttes ikke til Dyar som selvstendig verifisert faktum.",
+    "Holdingbeløp og rapportens strategitolkning er tydelig attribuert. Selskapskartet påstår ikke å vise fullstendig juridisk eierskap.",
+    "Stenoly-produkt, markeder og portrettillustrasjon er selskapets egne opplysninger. Illustrasjonen er ikke laget av Codex."
+  ],
+  "validation": {
+    "javascriptSyntax": "node --check bestått",
+    "fragmentRenderer": "Bundlet visualize-renderer godkjente fragmentet; portrett er innebygd og lastet.",
+    "browser": "Støttet Codex-nettleser, først sandboxet renderervisning og deretter direkte lokal QA-visning med samme fragment og vertens stil-/karusellressurser.",
+    "observedInteractions": [
+      "Karusellbytte mellom alle tre design",
+      "Finanstabell og selskapskapittel",
+      "Dyar Holding- og Stenoly-detaljer",
+      "Introknapp endrer til aktiv Stopp intro",
+      "Perago-valg oppdaterer detaljpanelet",
+      "Revenue-share- og PBN-visninger",
+      "Presentasjonens neste-knapp og 03/05 til 04/05",
+      "Siste kapittel viser 05/05 og Til starten",
+      "Kildepanel åpnes med aria-expanded=true"
+    ],
+    "visualWidths": [1024, 390, 320],
+    "observedOverflow": "Ingen dokumentbredde utover visningsbredden ved avgrenset DOM-måling på 320 og 1024 px.",
+    "responsiveFix": "Rettet en mobil etikett i atlaset og økt kapittelknappenes treffområde. Siste mobilbilde viser lesbare noder uten overlapping.",
+    "motion": "Fire sekunders intro etter brukerhandling. CSS støtter prefers-reduced-motion; denne OS-innstillingen er ikke endret eller manuelt ettertestet.",
+    "harnessIssue": "Tidlige inputkall fikk sporadiske verktøytidsavbrudd. Direkte QA-uttrekk hadde først null der vertsbroen ventet et objekt; kun QA-innpakningen ble rettet. Ingen nye konsollfeil etter innlasting med tomt objekt. Original sandboxet visning hadde ingen observerte konsollfeil.",
+    "notTested": ["Fysisk mobil", "Skjermleser", "Publisert nettsted", "Hostens Tweak-panel i sluttchatten"]
+  },
+  "finalScreenshots": [
+    "qa/cyber-desktop-1024.png",
+    "qa/cyber-mobile-320.png",
+    "qa/atlas-mobile-320.png",
+    "qa/deck-desktop-1024.png"
+  ],
+  "referenceAnimationUpdate": {
+    "date": "2026-10-26",
+    "request": "Bruk de tre vedlagte bildene som animasjonsideer.",
+    "supersedes": "Den opprinnelige firesekundersintroen omtalt i validation.motion er erstattet av en 12 sekunders intro. Tidligere faginnhold og verifikasjon er bevart.",
+    "previousSource": "qa/before-reference-animations.html",
+    "references": [
+      "C:/Users/Lallo/.codex/codex-remote-attachments/01a1798c-91d4-7661-8c99-a8936d832d01/FA1DA1F4-7D42-4642-B6CD-F52A0D7309BA/1-Bilde-1.jpg",
+      "C:/Users/Lallo/.codex/codex-remote-attachments/01a1798c-91d4-7661-8c99-a8936d832d01/FA1DA1F4-7D42-4642-B6CD-F52A0D7309BA/2-Bilde-2.jpg",
+      "C:/Users/Lallo/.codex/codex-remote-attachments/01a1798c-91d4-7661-8c99-a8936d832d01/FA1DA1F4-7D42-4642-B6CD-F52A0D7309BA/3-Bilde-3.jpg"
+    ],
+    "visualTranslation": [
+      "Bilde 1: kretskjerne med konsentriske ringer og lyspulser langs kretsbaner.",
+      "Bilde 2: KI-kjerne i cyan og fiolett, med seks tilkoblede noder.",
+      "Bilde 3: projisert nevronnett med lysende punkter og isometriske kuber."
+    ],
+    "contentBoundary": "Grafikken er dekorativ. Referansebildenes GitHub- og produktnavn er ikke brukt som faktiske forbindelser til Dyar.",
+    "observedInteractions": [
+      "Alle tre scenevalg viser riktig scene og setter avspillingen på pause.",
+      "Spill intro starter avspilling; Pause intro stopper ved gjeldende tidspunkt; Fortsett intro fortsetter.",
+      "Avspilling stopper ved 12 / 12 s med Spill igjen og data-playing=false.",
+      "Bytte til Nettverksatlas skjuler introen og stopper avspillingen.",
+      "Valg av Stenoly oppdaterer detaljene og aktiverer atlasets korte lyspuls.",
+      "Scenevalg beholder tastaturfokus etter vertsbroens tilstandsekko."
+    ],
+    "validation": {
+      "javascriptSyntax": "node --check bestått for siste fragmentuttrekk.",
+      "fragmentBytes": 201419,
+      "renderer": "Bundlet visualize-renderer genererte ny forhåndsvisning; direkte QA-uttrekk bruker samme fragment og vertsressurser.",
+      "desktop": "Kontrollert ved 1024 px viewport; dokumentbredde 1009 px inklusive plass til nettleserens scrollbar, uten horisontalt overløp.",
+      "mobile": "Kontrollert ved 320 px viewport; dokumentbredde 305 px inklusive plass til nettleserens scrollbar, uten horisontalt overløp. Scenevalg har 44 px høyde.",
+      "icons": "Bekreftet synlig CPU på 57 px og KI-symbol på 90 px på desktop etter korrigering av vertsressursenes ikonstørrelse.",
+      "console": "Ingen observerte konsollfeil i siste QA-visning.",
+      "motionPreference": "Koden støtter redusert bevegelse og stillbilder. Operativsystemets bevegelsesinnstilling er ikke endret eller manuelt ettertestet."
+    },
+    "screenshots": [
+      "qa/neon-core-desktop-1024.png",
+      "qa/neon-brain-desktop-1024.png",
+      "qa/neon-mesh-desktop-1024.png",
+      "qa/neon-mesh-mobile-320.png"
+    ]
+  },
+  "governance": "Separat bestilling registrert i PLAN.md. M1, B01, de 32 oppgave-ID-ene, restkolonnen og låst omfang/hash er uendret."
+}

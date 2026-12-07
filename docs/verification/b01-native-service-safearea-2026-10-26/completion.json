@@ -1,0 +1,214 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T23:32:14.019Z",
+  "result": "PASS_NATIVE_SERVICE_DETAIL_SAFE_AREA",
+  "androidBuild": 57,
+  "environment": "Existing Android API36 emulator, portrait, English, light theme, ordinary staging member A. Not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "4f3fd6216b5b85553a7387d2e48f55b858914f7ea2aaffa20a982d3b7268e83d",
+  "sourceFilesVerified": 482,
+  "bundleMatchedSourceFiles": 379,
+  "changedAppFiles": [
+    "app/service-profile.tsx"
+  ],
+  "changedAppLines": 6,
+  "newBuild": true,
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Existing member A session remains loaded after data-preserving 56 to 57 upgrade",
+      "evidence": [
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-loaded-feed.png",
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-final-feed.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Same existing AI service cover, logo, title and local hero controls remain visible below the fixed native top inset",
+      "evidence": [
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/56-detail-top.png",
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-top.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Scrolled services and request form no longer intrude into the Android status bar",
+      "evidence": [
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/56-detail-scroll.png",
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-scroll.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Deeper location, gallery and review content remains clipped below the status bar",
+      "evidence": [
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-deep-scroll.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Focusing an empty request-time field opens the keyboard while preserving the top safe area; no typing or sending",
+      "evidence": [
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-keyboard.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Native Back returns to Services and the same service reopens with correct top spacing",
+      "evidence": [
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-native-back-services.png",
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-reopened.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "The relocated hero Back button returns to Services; Feed tab returns to loaded member feed",
+      "evidence": [
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-hero-back-services.png",
+        "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-final-feed.png"
+      ]
+    }
+  ],
+  "pixels": "native-pixels.json",
+  "codeChecks": {
+    "regressionBefore": "regression-confirmed-before.json",
+    "safeAreaCases": 15,
+    "previewStatusCases": 3,
+    "expoTypes": "PASS",
+    "evidence": "checks57-r2/results.json"
+  },
+  "resolvedObservation": {
+    "taskId": "B01",
+    "evidence": [
+      "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-gallery.png",
+      "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-lower-1.png"
+    ],
+    "observation": "Service detail scroll content passed under the native status bar.",
+    "previousWelcomeEvidenceReopened": false
+  },
+  "observations": [
+    "regression-before.json was an unsuccessful process-spawn attempt, not test acceptance. regression-confirmed-before.json is the real failing-before witness.",
+    "Initial checks57 typecheck caught an accidentally removed Platform import; it was restored before the successful checks57-r2 run and build.",
+    "UIAutomator could not obtain an idle dump. Its stale prior XML was ignored; native actions were grounded in fresh screenshots.",
+    "The completion comparison initially stopped on mixed Windows/Unix line endings. The six-line semantic comparison now normalizes line endings; all 482 raw source hashes remain separately verified against the built candidate.",
+    "57-after-launch.png shows the transient splash, not a loaded app. Only 57-loaded-feed.png and 57-final-feed.png establish the visible member session.",
+    "The known Map unavailable state remains within the already-open GPS/maps acceptance. This layout-only test does not claim map readiness."
+  ],
+  "preservation": {
+    "existingSessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "existingSigningIdentityPreserved": true,
+    "appProcessRestartedByUpgrade": true,
+    "networkRestoredToBaseline": true,
+    "backendCodeOrSchemaChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "contentActionsSubmitted": false,
+    "directDatabaseWrites": false,
+    "wholeDatabaseCompared": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T23:32:13.076Z",
+    "pid": "27881",
+    "focus": [
+      "  mCurrentFocus=Window{b643aac u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "emulatorLeftOpen": true,
+    "screen": "Loaded English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/56-before.png",
+      "sha256": "a16370b8636c815b102f5a71bbacd4676b615d22455d1228c3babf25f8958891",
+      "at": "2026-10-26T23:01:53.907Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/56-detail-scroll.png",
+      "sha256": "5f504f27dbfcc6342b2885bd1fc861a1653e1c4fdfab75c34bf5af801cfe2b52",
+      "at": "2026-10-26T23:08:04.297Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/56-detail-top.png",
+      "sha256": "7bfe240571c0104851e21a67fe912049f8c460aa9b174a6c7b5c848ed3489a9f",
+      "at": "2026-10-26T23:07:29.670Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/56-services.png",
+      "sha256": "f9c7cdd3cc22bce7b90f29d8fec330ffde8d9abe7dcbc510be802eee5072396a",
+      "at": "2026-10-26T23:05:32.790Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-after-launch.png",
+      "sha256": "33b51ebb4c2610b79f21640b90ac441cd9be1fea5b1c10e3452e4038ec6d488a",
+      "at": "2026-10-26T23:24:07.858Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-deep-scroll.png",
+      "sha256": "911626de6401f268ef71eb3856fa440ab9f60d5be07f0d6b6f45107a272fb6cd",
+      "at": "2026-10-26T23:27:21.017Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-keyboard.png",
+      "sha256": "5f851d0617091df938dd173f16300ea483b7ee0f12c84da2cf6077104c9ac6c4",
+      "at": "2026-10-26T23:26:56.601Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-reopened.png",
+      "sha256": "e9d62317fa6d6adadba7d517efcd39cdef1355515d3b859e3a03ad1262868840",
+      "at": "2026-10-26T23:28:13.859Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-scroll.png",
+      "sha256": "14d6eefdf0ecde72063daccb59f053d10465f1ec8c4ebe5556552fb5aac94148",
+      "at": "2026-10-26T23:26:13.212Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-detail-top.png",
+      "sha256": "0462546672110e8952b0a0059c109307deb24680a6afe12b56f54a84305199ee",
+      "at": "2026-10-26T23:26:10.083Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-final-feed.png",
+      "sha256": "023cce1d7ec7886d14c002cc3de3c39313aec91269184d464bcaab501511845f",
+      "at": "2026-10-26T23:29:05.276Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-hero-back-services.png",
+      "sha256": "8ec9ccd8e07de154163bc4e8e87de18d4c1a3c55dddbad748877acf3dff2f189",
+      "at": "2026-10-26T23:28:38.136Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-loaded-feed.png",
+      "sha256": "81a0d61bb4197847a2b842601cfaad2b6edf1e7f42858619e6ca801bcb7282c8",
+      "at": "2026-10-26T23:25:01.906Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-native-back-services.png",
+      "sha256": "d850779a906bffa29c3092b84cab1db387ade369548ced3832e0b965a4e2fb6c",
+      "at": "2026-10-26T23:27:48.146Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-safearea-2026-10-26/screenshots/57-services.png",
+      "sha256": "bd933369b66eaa66fbfc535d07333a2659bd491b5075a138c292740f58b2e549",
+      "at": "2026-10-26T23:25:40.117Z"
+    }
+  ],
+  "limits": [
+    "Only this reproduced service-profile status-bar defect is closed; whole B01 and M1 remain open.",
+    "No physical-device, iOS, landscape, dark-theme, Sorani, screen-reader or fresh full-app acceptance.",
+    "Missing-provider state and six inset sizes were covered by the code-level tests, not by additional native routes or device configurations.",
+    "No request, review, save, report or payment was submitted; no new service data was created."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

@@ -1,0 +1,311 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-27T02:53:52.265Z",
+  "result": "PASS_SCOPED_SERVICE_KEYBOARD_REVEAL",
+  "wholeTaskComplete": false,
+  "environment": "Installed Android 61, API 36 emulator, existing ordinary staging member, portrait 1080x2400 density 420",
+  "changedAppFiles": [
+    "app/service-profile.tsx"
+  ],
+  "sourceFilesVerified": 482,
+  "apk": "tmp/b01-service-keyboard61-20261027.apk",
+  "apkSha256": "2d3a28ed6569e701403ad851d3504b64d99a7d5dc2fe356d4b2e02e058c9292f",
+  "cause": "The service screen did not wire its text inputs to the existing measured keyboard-scroll helper.",
+  "implementation": "Reuse the unchanged shared hook for the three service form inputs and their existing ScrollView. No new timer, package, strings, backend or submit behavior.",
+  "checks": {
+    "checks": [
+      {
+        "name": "service-form-keyboard-check",
+        "exitCode": 0,
+        "at": "2026-10-27T02:28:05.823Z"
+      },
+      {
+        "name": "comment-keyboard-scroll-check",
+        "exitCode": 0,
+        "at": "2026-10-27T02:28:06.831Z"
+      },
+      {
+        "name": "service-member-display-check",
+        "exitCode": 0,
+        "at": "2026-10-27T02:28:07.713Z"
+      },
+      {
+        "name": "service-profile-safe-area-check",
+        "exitCode": 0,
+        "at": "2026-10-27T02:28:08.563Z"
+      },
+      {
+        "name": "service-contact-notice-check",
+        "exitCode": 0,
+        "at": "2026-10-27T02:28:09.252Z"
+      },
+      {
+        "name": "expo-types",
+        "exitCode": 0,
+        "at": "2026-10-27T02:28:43.605Z"
+      }
+    ],
+    "status": "PASS"
+  },
+  "targetedAssertions": 56,
+  "regressionBefore": {
+    "at": "2026-10-27T02:28:56.230Z",
+    "expectedFailure": true,
+    "versionCode": 60,
+    "test": "scripts/service-form-keyboard-check.cjs",
+    "reason": "Installed-source baseline lacks the shared keyboard reveal hook",
+    "exitCode": 1,
+    "baselineSourceSha256": "9c88e92e19ba5b43d6d7dd8123d2e83faadc8d2215901f72df0b6a976687a451"
+  },
+  "nativeCases": [
+    {
+      "name": "Preferred-time and request-details focus, Sorani/dark/130%",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-request-fields-ckb-dark-large.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-time-auto-reveal-ckb-dark-large.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-details-auto-reveal-ckb-dark-large.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-details-focus-switch-keyboard-open.png"
+      ],
+      "observation": "Both complete fields clear the keyboard automatically. Switching focus while the keyboard stays open preserves visibility; no request was sent."
+    },
+    {
+      "name": "Review field automatic reveal, Sorani/dark/130%",
+      "result": "PASS",
+      "before": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-review-keyboard-ckb-dark-large.png",
+      "evidence": [
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-before-focus-ckb-dark-large.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-auto-reveal-ckb-dark-large.png"
+      ],
+      "observation": "Only a tap followed the before image. The complete review input moved above the keyboard without manual scrolling after focus."
+    },
+    {
+      "name": "Multiline draft growth and removal",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-multiline-auto-reveal-ckb-dark-large.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-keyboard-dismissed-ckb-dark-large.png"
+      ],
+      "observation": "Four neutral Latin test lines enlarged the input; all lines remained visible above the keyboard. The draft was entirely cleared, with the original placeholder restored and submit disabled. No review was sent."
+    },
+    {
+      "name": "Keyboard dismissal and reopen",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-keyboard-dismissed-ckb-dark-large.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-keyboard-reopened-ckb-dark-large.png"
+      ],
+      "observation": "Dismissal restores the lower page and navigation; reopening leaves the empty field visible. Unit checks separately verify zero keyboard padding after hide."
+    },
+    {
+      "name": "English/light/100% settled-state regression",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-recheck-before-focus.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-recheck-keyboard-settled.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-recheck-dismissed.png"
+      ],
+      "observation": "After only a tap and an eight-second settling wait, the complete input was above the keyboard; dismissal restored lower content. The earlier capture with a shorter wait did not show reveal and is not accepted as proof of prompt response."
+    },
+    {
+      "name": "Restoration and session preservation",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-theme-restored-light.png",
+        "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-final-feed-settled.png"
+      ],
+      "observation": "English/light/1.0 restored, ordinary member session retained, no content submissions. Two member fingerprints and 13 content table fingerprints match baseline."
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-27T02:24:33.037Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/60-before.png",
+      "sha256": "351c44117390cf4daf990844997dae5623b6befe88202d4e295d5c84be70c0f8"
+    },
+    {
+      "at": "2026-10-27T02:36:47.681Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/60-ckb-dark-large-settings.png",
+      "sha256": "f498f469111131171f71d6a843c7f32147f335ea8f13520824882035b2df399d"
+    },
+    {
+      "at": "2026-10-27T02:31:04.373Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/60-language-before-test.png",
+      "sha256": "214728dcf3c4b1763df6f94b32936f64ea755c899629bdd8915f998db593238c"
+    },
+    {
+      "at": "2026-10-27T02:36:10.635Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/60-language-stable.png",
+      "sha256": "148fa201cba9de0868a0fae006c1dd50812993c1f32246b94f3eca8fa927e97d"
+    },
+    {
+      "at": "2026-10-27T02:30:31.548Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/60-settings-before-test.png",
+      "sha256": "140e38afb05c27acf87b328f29a559ff6e9855351f3dc231bbc0005213e00f41"
+    },
+    {
+      "at": "2026-10-27T02:40:47.421Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-details-auto-reveal-ckb-dark-large.png",
+      "sha256": "beda107ca228092046b7d5b827b13197ad7bf811e8563e55b25fe016ae23223c"
+    },
+    {
+      "at": "2026-10-27T02:41:30.198Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-details-focus-switch-keyboard-open.png",
+      "sha256": "9e9c91c7f9ab2f71b91f19e7ce3820715138df66ec2322996cf4fc1aef7ec565"
+    },
+    {
+      "at": "2026-10-27T02:50:40.079Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-final-feed-settled.png",
+      "sha256": "fe255de33ce96527c76d13cd13d2022331f7d2e90b5fed5188c5b095e427bd5c"
+    },
+    {
+      "at": "2026-10-27T02:47:24.492Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-final-feed.png",
+      "sha256": "40ac4c6334626548593d8fa641160d10d26fb2447bcc2bcd32bcea8dfaf006f2"
+    },
+    {
+      "at": "2026-10-27T02:44:25.358Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-language-restore-ready.png",
+      "sha256": "54e2c38726fc1b05c2a9d869170f9dca4761dc2c0b0a5d9fbc60ea181c448839"
+    },
+    {
+      "at": "2026-10-27T02:45:00.803Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-language-restored-en.png",
+      "sha256": "ba35bb63001c2e2b00a4b536c725c971bd1c0b68ad664bdf19bdfaae79ff4576"
+    },
+    {
+      "at": "2026-10-27T02:48:44.138Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-recheck-before-focus.png",
+      "sha256": "16c16b6a5f42c6169450cbb2e41e87c9fe4b689edb504f95b15b4ce7435b5825"
+    },
+    {
+      "at": "2026-10-27T02:50:18.483Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-recheck-dismissed.png",
+      "sha256": "5a33d831043234a643289c3b62731b9fb96ac661b003dc40e6dc76e7ffca385b"
+    },
+    {
+      "at": "2026-10-27T02:49:18.795Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-recheck-keyboard-settled.png",
+      "sha256": "8639f14100766e047903642a279e0446034ba386fffcb62724a05df6f0f9a148"
+    },
+    {
+      "at": "2026-10-27T02:48:09.519Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-recheck-start.png",
+      "sha256": "e6f62a3c7c8a73148dd10c633de415b6c604f91f6a142481542de61ff6f36b69"
+    },
+    {
+      "at": "2026-10-27T02:45:40.470Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-normal-service-mid.png",
+      "sha256": "aa5d8ca6ed4e7953f40537ff8d627e0e4f2032c8e1f010b96c2db051fc2a3868"
+    },
+    {
+      "at": "2026-10-27T02:39:50.239Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-request-fields-ckb-dark-large.png",
+      "sha256": "ac3c639e9e26b2053d6d95f5a12f30cf54bac8922eb68f2b95dbe9a8566bcd96"
+    },
+    {
+      "at": "2026-10-27T02:42:03.264Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-auto-reveal-ckb-dark-large.png",
+      "sha256": "4a74afc136ac1e706e33cba6e4d937f250d337e949c2a9e6dc2781760fe00aee"
+    },
+    {
+      "at": "2026-10-27T02:47:03.029Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-auto-reveal-en-light-normal.png",
+      "sha256": "ec2303272a624a0f902bed459e5b94f54ac3ad45fa2db7bc77dd1389596f0437"
+    },
+    {
+      "at": "2026-10-27T02:41:36.900Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-before-focus-ckb-dark-large.png",
+      "sha256": "a2bad33fda777cc8eab0ea5cb1ba7331a593f1a74e18375f8ffd56ba55aee617"
+    },
+    {
+      "at": "2026-10-27T02:46:30.410Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-before-focus-en-light-normal.png",
+      "sha256": "986a4cc5a58c94d19ce29cb8c7d18045590adbfab79b2b727b82fcabafb8f4bb"
+    },
+    {
+      "at": "2026-10-27T02:42:56.472Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-draft-cleared-ckb-dark-large.png",
+      "sha256": "8b5be342795f83c589a8689f8d790c96098a429081893f1f272bc51913dd3138"
+    },
+    {
+      "at": "2026-10-27T02:42:59.065Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-keyboard-dismissed-ckb-dark-large.png",
+      "sha256": "d63340b5ce8c1828b48f1d7dee5bf2d6f45ef64bfe80b3ca688cd7daaad0dd18"
+    },
+    {
+      "at": "2026-10-27T02:47:06.196Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-keyboard-dismissed-en-light-normal.png",
+      "sha256": "cd3f29b44b326fd0511ec6b8fd035a0f92b16b69743ee10cdc3ea6262aa29366"
+    },
+    {
+      "at": "2026-10-27T02:44:03.974Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-keyboard-reopened-ckb-dark-large.png",
+      "sha256": "9e36ba008736ae5d569c23b41c0ab1d827afb05d8872f53c44791e1e1cad8a80"
+    },
+    {
+      "at": "2026-10-27T02:42:47.889Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-review-multiline-auto-reveal-ckb-dark-large.png",
+      "sha256": "c33cc466f7120f7d04e1065f2900871bf87dccc27abf30690e239e4b6fef3aed"
+    },
+    {
+      "at": "2026-10-27T02:39:20.312Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-service-loaded-ckb-dark-large.png",
+      "sha256": "b7833a0ee4cd56abbfc688673d5b7cb0dbb97f518f5a3a16480ff49f5e9cc42c"
+    },
+    {
+      "at": "2026-10-27T02:38:32.124Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-service-start-ckb-dark-large.png",
+      "sha256": "0a626aa9ce87073bb9a4a4f59a3d0471e7d1a60c8490530848b0100ec70d9ecb"
+    },
+    {
+      "at": "2026-10-27T02:45:04.356Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-theme-restore-ready.png",
+      "sha256": "c2df17b7665f3c8070c41952653693a9c21fbd406096bc234746248e4c1888d7"
+    },
+    {
+      "at": "2026-10-27T02:45:32.370Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-theme-restored-light.png",
+      "sha256": "0ab62e8d2beab799e704b377ceaa990545f86bb4648a8055d15b1e63e2df8bf4"
+    },
+    {
+      "at": "2026-10-27T02:40:17.594Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-time-auto-reveal-ckb-dark-large.png",
+      "sha256": "289a3405e3b1b423afc6ae59d52b20a88ea32d2b33eb5aae1bcf1a1df91a7a8f"
+    },
+    {
+      "at": "2026-10-27T02:40:44.287Z",
+      "screenshot": "docs/verification/b01-native-service-keyboard-2026-10-27/screenshots/61-time-dismissed-ckb-dark-large.png",
+      "sha256": "e95c58b62b4fba7454daaa9eff8e2c05c4aaf765da302142938c7bbcd814cf3e"
+    }
+  ],
+  "supersedesOnly": {
+    "evidence": "docs/verification/b01-native-member-display-2026-10-27/screenshots/60-review-keyboard-ckb-dark-large.png",
+    "portion": "The previously open service review keyboard auto-reveal observation; earlier business/display deliveries remain delivered."
+  },
+  "preservation": {
+    "uid": "10217",
+    "firstInstall": "2026-10-14 23:15:18",
+    "dataPreservingUpgrade": true,
+    "existingMemberSessionPreserved": true,
+    "memberProfileSettingsLocationFingerprints": 2,
+    "unchangedContentTableFingerprints": 13,
+    "noSubmittedMessagesRequestsReviews": true,
+    "reviewTestDraftCleared": true,
+    "languageThemeFontRestored": true,
+    "networkAndRotationSettingsRestored": true,
+    "emulatorLeftOpen": true
+  },
+  "limitations": [
+    "The short-wait English frame did not show input reveal; settled-state recheck passed. No latency or performance acceptance is claimed.",
+    "Not a whole-app keyboard, linguistic or screen-reader acceptance. Keyboard input itself was Latin, not a Sorani keyboard test.",
+    "No iOS, physical device, landscape, GPS/maps, paid-service, login/recovery, release or whole B01 acceptance.",
+    "Only nativeCases above are acceptance evidence; bootstrap/transition/early captures remain observations."
+  ],
+  "noBackendChanges": true,
+  "noAdminOrMfaChanges": true,
+  "noPurchasesOrEmail": true,
+  "noProductionChanges": true,
+  "published": false,
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+}

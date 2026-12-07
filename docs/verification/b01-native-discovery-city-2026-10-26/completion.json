@@ -1,0 +1,397 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T16:14:30.830Z",
+  "result": "PASS_MANUAL_DISCOVERY_CITY_AND_NATIVE_PRIORITY",
+  "environment": "Existing Android API 36 emulator; ordinary staging member A. No physical-device acceptance.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "androidBuild": 53,
+  "signedApk": "tmp/b01-discovery-city53-20261026.apk",
+  "apkSha256": "3eec54c9591fa1e6dace80119e86f15d764918701d39c9d3a6f42a5fe52b522c",
+  "sourceFilesVerified": 481,
+  "changedAppFiles": [
+    "app/(tabs)/(feed)/discover.tsx",
+    "app/(tabs)/(feed)/index.tsx",
+    "app/(tabs)/swipe/index.tsx",
+    "app/events.tsx",
+    "lib/api/events.ts",
+    "lib/api/services.ts",
+    "types/domain.ts"
+  ],
+  "addedAppFiles": [
+    "lib/settings/discoveryCity.ts",
+    "lib/settings/useDiscoveryCity.ts"
+  ],
+  "sourceLock": "fix/source-lock.json",
+  "bundleAudit": "fix/bundle-audit.json",
+  "signing": "fix/signing.json",
+  "installation": "fix/install/installed.json",
+  "reproducedDefect": "The existing manual discovery-city preference persisted, but feed, services, events and swipe did not consume it despite the existing location screen promising prioritization. Existing preferences storage and backend were already working.",
+  "correction": "Apply exact normalized city/country priority only to already loaded, authorized and filtered results. Keep stable order inside each partition; reuse account-scoped preferences and preserve filters, residence, distance and privacy behavior.",
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Manual city saves, persists after reopening, rolls back after offline save failure and retries online",
+      "build": 52,
+      "evidence": [
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-confirmed.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-reopened.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-offline-result.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-retry.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-cleared.png"
+      ],
+      "database": [
+        "database-oslo-saved.json",
+        "database-after-offline.json",
+        "database-after-retry.json",
+        "database-final.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Feed priority and clear restoration",
+      "build": 53,
+      "selectedCity": "Sulaymaniyah, Iraq",
+      "observed": "Rojda initially; Dilan first after the city choice; Rojda first again after clearing.",
+      "evidence": [
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-loaded.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-priority-settled.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-restored.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-final-feed.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Event priority and clear restoration",
+      "build": 53,
+      "selectedCity": "Sulaymaniyah, Iraq",
+      "observed": "Shilan in Erbil initially; Azad in Sulaymaniyah first after the choice; Shilan again after clearing. Seven other events remain.",
+      "evidence": [
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-events-original.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-events-prioritized.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-events-restored.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Service priority and clear restoration",
+      "build": 53,
+      "selectedCity": "Halabja, Iraq",
+      "observed": "Zakho Home Kitchen initially; Halabja Language Support first after the choice; Zakho Home Kitchen again after clearing. Eight providers and eight services remain.",
+      "evidence": [
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-services-original.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-services-prioritized.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-services-restored.png"
+      ]
+    },
+    {
+      "result": "FILTER_STATE_PRESERVED_SORT_ORDER_NOT_PROVEN",
+      "name": "Swipe under original filters",
+      "build": 53,
+      "observed": "No profiles matched before or after the city choice. Original filters were not loosened to manufacture a positive result. Native populated-card ordering remains unproven.",
+      "evidence": [
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-swipe-loaded.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-swipe-filter-preserved.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Clear temporary discovery city without changing profile residence or other preferences",
+      "build": 53,
+      "evidence": [
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-city-restored.png",
+        "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-profile-return.png"
+      ],
+      "database": [
+        "database-baseline.json",
+        "database-prioritized53.json",
+        "database-final53.json"
+      ]
+    }
+  ],
+  "localChecks": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "discovery-city-priority-check",
+        "exitCode": 0,
+        "at": "2026-10-26T15:39:14.035Z"
+      },
+      {
+        "name": "preferences-write-safety-check",
+        "exitCode": 0,
+        "at": "2026-10-26T15:39:19.406Z"
+      },
+      {
+        "name": "preference-identity-timeout-check",
+        "exitCode": 0,
+        "at": "2026-10-26T15:39:24.845Z"
+      },
+      {
+        "name": "discovery-pagination-safety-check",
+        "exitCode": 0,
+        "at": "2026-10-26T15:39:47.211Z"
+      },
+      {
+        "name": "discovery-refresh-behavior-check",
+        "exitCode": 0,
+        "at": "2026-10-26T15:39:55.365Z"
+      },
+      {
+        "name": "expo-types",
+        "exitCode": 0,
+        "at": "2026-10-26T15:41:58.989Z"
+      }
+    ],
+    "newUnitAndWiringCases": 25,
+    "evidence": "checks/results.json",
+    "notNativeUiCases": true
+  },
+  "preservation": {
+    "bothAccountsRestoredToBaseline": true,
+    "profileResidenceAndCoordinatesUnchanged": true,
+    "otherPreferencesUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "previousSignedApkPreserved": true,
+    "backendChanged": false,
+    "roleOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "newAccounts": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T16:14:28.976Z",
+    "pid": "14042",
+    "focus": [
+      "  mCurrentFocus=Window{fb64d23 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "proxies": {
+      "http_proxy": "null",
+      "global_http_proxy_host": "",
+      "global_http_proxy_port": "0"
+    },
+    "reversePorts": "",
+    "emulatorLeftOpen": true,
+    "screen": "English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-before.png",
+      "sha256": "a9d326866bbfc6075bf4c13e622690705f643b5a8afff5c7981f1dfd388a9792",
+      "at": "2026-10-26T15:13:12.391Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-cleared.png",
+      "sha256": "a6353c0318df237bab735513912f7396737bd5857f0d87f40ff78c5833ac475f",
+      "at": "2026-10-26T15:22:19.205Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-confirmed.png",
+      "sha256": "f7025bb9f85987100d2f998e13c1682a8a0504b48fefb9a9344666d0af25c8ab",
+      "at": "2026-10-26T15:17:20.780Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-entry.png",
+      "sha256": "d62036f435a355f3d1e8063c5cced77ce000f4d8c9fc9fbdd69566c86ce62adc",
+      "at": "2026-10-26T15:16:46.668Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-offline-entry.png",
+      "sha256": "cb3da0f1f1b4b06f360b4d258424604f848edf817c00e0dd972a0ccd944ccdc7",
+      "at": "2026-10-26T15:19:51.997Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-offline-result.png",
+      "sha256": "cad40ef92ad81d1ef9d271a84f515733d944453bc68eecca3bf55f9ce78d04d2",
+      "at": "2026-10-26T15:20:11.736Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-reconnected.png",
+      "sha256": "84eb0acf516755b9df9109d6973b20da127fdf855ae63de3782eb273ee351337",
+      "at": "2026-10-26T15:20:18.462Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-reopened.png",
+      "sha256": "f1df6435544131086e722665ab6d4993ddfbd99d3e45640e296a6ea095183d15",
+      "at": "2026-10-26T15:19:10.878Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-retry.png",
+      "sha256": "48812f31b1878513beb14faf66ab73b343f9a56ffbc9460ec0635bedfa9722ee",
+      "at": "2026-10-26T15:21:27.948Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-city-saved.png",
+      "sha256": "e2a2c51e80057de5e9d870ec2a14d2355a0201557f6fd9901a4b1ecde6e1d0cb",
+      "at": "2026-10-26T15:16:49.736Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-location-empty.png",
+      "sha256": "edc60babd1ac506eebbc4fe7ec87b4f385c86b24b70d11f14ed8ef9ef71f046d",
+      "at": "2026-10-26T15:16:06.726Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-preferences.png",
+      "sha256": "1089e76d466d9725a626d046a6c5ae216d5225899fa3928605cf447db27b06bb",
+      "at": "2026-10-26T15:15:40.688Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-profile.png",
+      "sha256": "b20424b0823547e9dde3289784755f43c2798e3a6fde8873384d23b7769c993f",
+      "at": "2026-10-26T15:14:50.650Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-settings-oslo.png",
+      "sha256": "a3ad452c5c0dc0582560280275048831480e0367e2226a50691d29638baed70a",
+      "at": "2026-10-26T15:17:50.329Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-settings-restored.png",
+      "sha256": "dcc8c3f7a9cdddc1ddd3abfa6d443e10eb796eb4da54344844c5326cabfe1c4d",
+      "at": "2026-10-26T15:22:20.620Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/52-settings.png",
+      "sha256": "90aa875e2ce93add986567f9a12a1479e2b5523dca7bf9c96fe695c4162a007f",
+      "at": "2026-10-26T15:15:15.077Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-city-edit-services.png",
+      "sha256": "e27bbc3137bc714d02f96e21766a53407d9e0a2c8c15ba7374ba50c67e813e4b",
+      "at": "2026-10-26T15:58:39.481Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-city-halabja.png",
+      "sha256": "498af9b1eda752c9717ba8550225e682f2bfbca21f880942785b4a594cbde9ff",
+      "at": "2026-10-26T15:59:23.480Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-city-reopen-sulaymaniyah.png",
+      "sha256": "e819350d858f4c7aa6467021292f6c10b064129df03402b3876ef1c6b0e80be1",
+      "at": "2026-10-26T15:57:56.681Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-city-restored.png",
+      "sha256": "55492a61afc4a5d97c1f6cfa0416658d6324e8a647ceb3f1e109947fa19d05fb",
+      "at": "2026-10-26T16:01:05.848Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-city-sulaymaniyah.png",
+      "sha256": "e7bc7690e4a580dc93f8e9cb2246d228c61052ce3d7c0c21a801c7203b8a7ffc",
+      "at": "2026-10-26T15:54:56.270Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-events-original.png",
+      "sha256": "d1155f7b2cfe017988dfdacb67c5169efa7e65514770e58f9b10fe3923667786",
+      "at": "2026-10-26T15:51:33.753Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-events-prioritized.png",
+      "sha256": "cd6f96f5bddf460cd90f037a2a8ddfcee9b1d283d5f52766c12e997b29589351",
+      "at": "2026-10-26T15:55:52.081Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-events-restored.png",
+      "sha256": "630a9af4106ad053ac5f7fd879017e7c52a6d1306486b5aff64bc089a59e6b71",
+      "at": "2026-10-26T16:06:22.396Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-loaded.png",
+      "sha256": "3460be70687dbe59d5587f87371e9caf47dd9135fac418546bf3628fe7cf37ce",
+      "at": "2026-10-26T15:50:53.063Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-original.png",
+      "sha256": "201bda639fc8e6242f71d6c1796ee5968819bd01f4951dfa3a92f69aba97967c",
+      "at": "2026-10-26T15:50:24.902Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-prioritized.png",
+      "sha256": "5eacfcbf03078c213b684c8d4d1c9c3582cd436f1c1b31e8348e0ac3ce209e7c",
+      "at": "2026-10-26T15:54:59.651Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-priority-settled.png",
+      "sha256": "2d62ae9ed9cc2ac6cfb1cd0522326e4c4bde781c3c42bcd0819c31cb42f61dff",
+      "at": "2026-10-26T15:55:41.434Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-feed-restored.png",
+      "sha256": "8a6abb56c038cc4bb3763fca96927d137b1fbccb9e7b0280248dcb716e7a773e",
+      "at": "2026-10-26T16:01:09.696Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-final-feed.png",
+      "sha256": "20a9899ea7bbd51e4b7f8d2ea61e21e4c47dd1906a3fdb21f65561b2aae710cb",
+      "at": "2026-10-26T16:07:35.982Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-location-before-choice.png",
+      "sha256": "fa03aca1558193538bd726b5ac99ac2862fe453d08bb193460f2931a9e91b783",
+      "at": "2026-10-26T15:54:20.613Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-profile-return.png",
+      "sha256": "426d83788d6ac1ea5c0af2f88219510fd74b7737d1503f8b40974f7887aeda9c",
+      "at": "2026-10-26T15:57:10.725Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-services-original.png",
+      "sha256": "bb92cc568b131394fbab44b673811d908603dc24a7b70d75db83c76423c82a7b",
+      "at": "2026-10-26T15:52:11.776Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-services-prioritized.png",
+      "sha256": "bfee9c9f6d30066fde3ad6cc15835382b9d7aff5219285af5026781706c20ebd",
+      "at": "2026-10-26T15:59:32.069Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-services-restored.png",
+      "sha256": "2a481bc4ad0a6ca96ed6166f785f5fb1ab8a82c2f9091633a5a1b8941863b79e",
+      "at": "2026-10-26T16:07:01.268Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-settings-before-restore.png",
+      "sha256": "b493f285b8755225c4a5f5d6cfca2c8d5a495fb2cdcf1ffe382598d57c7533ad",
+      "at": "2026-10-26T16:00:20.101Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-settings-navigation.png",
+      "sha256": "4b8c09d353aa754376f61e85b23205bcabd5fef66d24ad08a20e3254fa6afe03",
+      "at": "2026-10-26T15:53:53.024Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-swipe-filter-preserved.png",
+      "sha256": "ac46e398abc767e47182c95e96c868e623b6ceef8d2f480d0074c3854405aced",
+      "at": "2026-10-26T15:57:08.874Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-swipe-loaded.png",
+      "sha256": "6991a789bbe741a9deea8f10298c59fdc7daeca9dad5f7e2bf3972cef8b930b1",
+      "at": "2026-10-26T15:53:16.086Z"
+    },
+    {
+      "path": "docs/verification/b01-native-discovery-city-2026-10-26/screenshots/53-swipe-original.png",
+      "sha256": "b4cfe4ec10e842af84190d09d6ca6344bd5c47f7ab190bd65c188fc79310c1e7",
+      "at": "2026-10-26T15:52:45.777Z"
+    }
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "limits": [
+    "Manual discovery preference only, not GPS, geocoding or map rendering.",
+    "No claim of native swipe ordering with populated cards under this account filter state.",
+    "English native city flow; Sorani Unicode matching has a local test, not new native Sorani acceptance.",
+    "No iOS or physical-phone acceptance.",
+    "Only affected city-discovery criteria are closed; remaining B01 flows stay open."
+  ],
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

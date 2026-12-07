@@ -1,0 +1,20 @@
+[
+  {
+    "id": "60-story",
+    "label": "Storyvisning",
+    "url": "http://127.0.0.1:8492/story-viewer?storyId=s1",
+    "capturedAtUtc": "2026-10-24T23:44:57.022Z",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "region": null,
+    "panels": [
+      {
+        "file": "60-story-part-0.jpg",
+        "scrollTop": 0
+      }
+    ],
+    "fullScroll": true
+  }
+]

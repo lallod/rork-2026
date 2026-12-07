@@ -1,0 +1,168 @@
+{
+  "at": "2026-12-07T07:14:58.599Z",
+  "status": "PASS_SCOPED_N144_NATIVE_ADVANCED_FILTERS",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "caseId": "N144",
+  "group": "S06",
+  "candidate": 160,
+  "language": "en",
+  "theme": "light",
+  "accountAlias": "A",
+  "controlledTarget": "Existing fictional adult staging member B",
+  "scope": "Native EN/light four existing discovery filters: language, dialect, education, smoking. One controlled fictional B target; positive AND selection, individual mismatches, reopened preferences, exact restoration.",
+  "observed": [
+    {
+      "phase": "all-four",
+      "filters": {
+        "language": "English",
+        "dialect": "Sorani",
+        "education": "Bachelor's degree",
+        "smoking": "never"
+      },
+      "result": "Correct marked B visually present",
+      "databaseAndUnrelatedPreferences": "PASS",
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/all-four-deck.png"
+    },
+    {
+      "phase": "language-mismatch",
+      "filters": {
+        "language": "German",
+        "dialect": "Sorani",
+        "education": "Bachelor's degree",
+        "smoking": "never"
+      },
+      "result": "No profiles match",
+      "databaseAndUnrelatedPreferences": "PASS",
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/language-mismatch-deck.png"
+    },
+    {
+      "phase": "dialect-mismatch",
+      "filters": {
+        "language": "English",
+        "dialect": "Feyli",
+        "education": "Bachelor's degree",
+        "smoking": "never"
+      },
+      "result": "No profiles match",
+      "databaseAndUnrelatedPreferences": "PASS",
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/dialect-mismatch-deck.png"
+    },
+    {
+      "phase": "second-dialect",
+      "filters": {
+        "language": "English",
+        "dialect": "Kurmanji",
+        "education": "Bachelor's degree",
+        "smoking": "never"
+      },
+      "result": "Correct marked B visually present",
+      "databaseAndUnrelatedPreferences": "PASS",
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/second-dialect-deck.png"
+    },
+    {
+      "phase": "education-mismatch",
+      "filters": {
+        "language": "English",
+        "dialect": "Kurmanji",
+        "education": "Master's degree",
+        "smoking": "never"
+      },
+      "result": "No profiles match",
+      "databaseAndUnrelatedPreferences": "PASS",
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/education-mismatch-deck.png"
+    },
+    {
+      "phase": "smoking-mismatch",
+      "filters": {
+        "language": "English",
+        "dialect": "Kurmanji",
+        "education": "Bachelor's degree",
+        "smoking": "regularly"
+      },
+      "result": "No profiles match",
+      "databaseAndUnrelatedPreferences": "PASS",
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/smoking-mismatch-deck.png"
+    },
+    {
+      "phase": "matched-restored",
+      "filters": {
+        "language": "English",
+        "dialect": "Kurmanji",
+        "education": "Bachelor's degree",
+        "smoking": "never"
+      },
+      "result": "Correct marked B visually present",
+      "databaseAndUnrelatedPreferences": "PASS",
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/matched-restored-deck.png"
+    }
+  ],
+  "resultAnalysis": "All four existing filters combine in the native Android flow. Each individual mismatch excludes B. Both stored dialects can match. Restoring the matching values brings B back. All eight normal saves returned Filters saved and reopened the form; seven result phases have exact persisted preference checks, followed by original-value readback.",
+  "fixture": {
+    "priorProcedure": "scripts/b01-integrated-filter-fixture.cjs",
+    "baseline": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/baseline.json",
+    "prepared": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/prepared.json",
+    "restored": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/restored.json",
+    "normalUiSaves": 8,
+    "protectedTablesCompared": 120,
+    "changedTablesAfterRestore": [],
+    "allOriginalBusinessValuesRestored": true,
+    "onlyFixtureUpdatedAtMayDiffer": true,
+    "originalPairLikesAndUnmatchedHistoryRestored": true,
+    "accountSessionsAdminSchemaSchedulesUnchanged": true,
+    "noNewDatingActionOrMessage": true,
+    "all120ProtectedTablesIdentical": true
+  },
+  "preservation": {
+    "originalAge": [
+      18,
+      60
+    ],
+    "originalDistanceKm": 80,
+    "originalAdvancedFilters": {
+      "dialect": "",
+      "smoking": "",
+      "language": "",
+      "education": ""
+    },
+    "priorEvidence": [
+      "docs/verification/b01-discovery-completion-2026-10-20/integrated-filters/completion.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/age157-20261207/completion.json"
+    ],
+    "installedAndroid": 160,
+    "originalAStillSignedIn": true,
+    "finalScreen": "Dating",
+    "newProductCode": false,
+    "newBuild": false,
+    "providerChanges": false,
+    "publication": false
+  },
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/intent.json",
+    "visualReview": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/visual-review.json",
+    "sourceBinding": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/source-binding.json",
+    "restoredNativePreferences": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/original-filters-readback.json",
+    "finalScreen": "docs/verification/c04-emulator-full-test-2026-11-24/advanced160-20261207/final-dating.png"
+  },
+  "boundaries": [
+    "One newly covered native EN/light filter criterion; earlier web evidence and N142/N143 remain delivered.",
+    "B setup is controlled staging data, not B native profile-edit acceptance or simultaneous two-client testing.",
+    "Filters narrow the loaded candidate set; no exhaustive backend search/pagination, match/unmatch, account-switch, other language/theme, physical-device or full S06/M1/publication acceptance.",
+    "No new accounts, admins, likes, matches, messages, reports or external communications. Two handled historical test likes were temporarily removed as fixture and restored exactly."
+  ],
+  "accounting": {
+    "startedAt": "2026-12-07T07:00:20Z",
+    "endedAt": "2026-12-07T07:14:58.599Z",
+    "activeMinutes": 15,
+    "totalBefore": 358,
+    "totalAfter": 373,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "diagnosisMinutes": 0,
+    "codingMinutes": 0,
+    "method": "Conservative rounded session duration including evidence reconciliation, native test, cleanup and documentation."
+  },
+  "planCheck": "PASS"
+}

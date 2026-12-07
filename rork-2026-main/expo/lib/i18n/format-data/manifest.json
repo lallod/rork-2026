@@ -1,0 +1,26 @@
+{
+  "packages": {
+    "intl-datetimeformat": "7.8.0",
+    "intl-numberformat": "9.4.3"
+  },
+  "files": [
+    {
+      "package": "intl-datetimeformat",
+      "source": "locale-data/ckb.js",
+      "target": "ckb-date.json",
+      "sha256": "32d266af09267e0dcb4cc0db1c153316749a592948395f157c86a2422a5a5fa5"
+    },
+    {
+      "package": "intl-datetimeformat",
+      "source": "add-all-tz.js",
+      "target": "time-zones.json",
+      "sha256": "2975179b3b8d744374906c7ab29dbb2053aa3ebeb3235a2574eb34102369041a"
+    },
+    {
+      "package": "intl-numberformat",
+      "source": "locale-data/ckb.js",
+      "target": "ckb-number.json",
+      "sha256": "9b7d0b9edc66c6142afecf8aebe18e35b8ffef838976837ed538551229f5abc6"
+    }
+  ]
+}

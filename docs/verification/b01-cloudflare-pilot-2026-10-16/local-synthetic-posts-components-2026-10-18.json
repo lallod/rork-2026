@@ -1,0 +1,763 @@
+{
+  "recordedAt": "2026-10-18T02:29:21.565Z",
+  "taskId": "B01",
+  "status": "LOCAL_SYNTHETIC_POST_COMPONENTS_PASS",
+  "passedChecks": 120,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Shipping-off retains original text, image and hashtag with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Post translation sends only four reference fields and keeps AI marker, actor, hashtag and image size",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "48px independent translation control does not replace original post navigation data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Comment translation retains AI marker and long-press uses original comment/parent IDs and text",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Non-source/ineligible comment remains original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Non-source/ineligible comment remains original: synthetic",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Non-source/ineligible comment remains original: pending",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Non-source/ineligible comment remains original: idOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Non-source/ineligible comment remains original: parentId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Non-source/ineligible comment remains original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Non-source/ineligible comment remains original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "review cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "wrong-original cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "parent cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "text cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "actor cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "account cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "unmount cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "sourceDenied removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "hiddenId removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Source requests abort and exact member text is removed from ephemeral query cache on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Shipping-off retains original text, image and hashtag with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Post translation sends only four reference fields and keeps AI marker, actor, hashtag and image size",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "48px independent translation control does not replace original post navigation data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Comment translation retains AI marker and long-press uses original comment/parent IDs and text",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: synthetic",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: pending",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: idOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: parentId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "review cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "wrong-original cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "parent cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "text cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "actor cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "account cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "unmount cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "sourceDenied removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "hiddenId removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Source requests abort and exact member text is removed from ephemeral query cache on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Shipping-off retains original text, image and hashtag with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Post translation sends only four reference fields and keeps AI marker, actor, hashtag and image size",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "48px independent translation control does not replace original post navigation data",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Comment translation retains AI marker and long-press uses original comment/parent IDs and text",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: synthetic",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: pending",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: idOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: parentId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "review cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "wrong-original cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "parent cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "text cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "actor cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "account cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "unmount cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "sourceDenied removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "hiddenId removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Source requests abort and exact member text is removed from ephemeral query cache on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Shipping-off retains original text, image and hashtag with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Post translation sends only four reference fields and keeps AI marker, actor, hashtag and image size",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "48px independent translation control does not replace original post navigation data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Comment translation retains AI marker and long-press uses original comment/parent IDs and text",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Non-source/ineligible comment remains original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Non-source/ineligible comment remains original: synthetic",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Non-source/ineligible comment remains original: pending",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Non-source/ineligible comment remains original: idOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Non-source/ineligible comment remains original: parentId",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Non-source/ineligible comment remains original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Non-source/ineligible comment remains original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "review cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "wrong-original cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "parent cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "text cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "actor cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "account cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "unmount cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "sourceDenied removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "hiddenId removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Source requests abort and exact member text is removed from ephemeral query cache on departure",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Shipping-off retains original text, image and hashtag with zero auth/source/provider reads",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Post translation sends only four reference fields and keeps AI marker, actor, hashtag and image size",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "48px independent translation control does not replace original post navigation data",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Comment translation retains AI marker and long-press uses original comment/parent IDs and text",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: live",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: synthetic",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: pending",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: idOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: parentId",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: ownerId",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Non-source/ineligible comment remains original: captionOverride",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "review cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "wrong-original cannot display an unapproved translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "parent cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "text cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "actor cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "account cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "unmount cancels pending work and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "sourceDenied removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "hiddenId removes translation access",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Source requests abort and exact member text is removed from ephemeral query cache on departure",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-synthetic-posts.tsx",
+      "sha256": "c30fa761164d312dade0a5d13ea036b9ee58882ba24c8cd251630bc8c4d27a24"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-synthetic-posts-ports.tsx",
+      "sha256": "b120f4cfcf42479fd0b20116d24747bcb68207269f299aabcfc2b3144c3e3b41"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-service-secondary-ports.tsx",
+      "sha256": "3bb6d90398bc5e9815daa7630cea76734470c518ccb4b82b11f562f4335420b5"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-context-ports.tsx",
+      "sha256": "e8097dc2fa92dce78ba5c37d5d39a2873eb5226c60e206e993d7877fc5a309d4"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/components/PostCard.tsx",
+      "sha256": "00e8fe09bdb075d6dcd0f448784e780f2a0b4a8f4433b402c7c24692a0d379d2"
+    },
+    {
+      "path": "rork-2026-main/expo/components/CommentsSheet.tsx",
+      "sha256": "96bdc0475156a433c7a8743fca60793de315375e4d5c6a974340fa61f1fdeb9a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticPostTranslationSource.ts",
+      "sha256": "a2d3cbf8f747da5b3b47c11e85a4df08574ccd47b0b6ecec4653d65543c07ae2"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticPostTranslation.tsx",
+      "sha256": "a35d7b1d14a14a9ffdc9ee148f5ef578e8874aca96fb4b36cde4167b777dcd93"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/components/LocalizedText.tsx",
+      "sha256": "94b256a385a22ba85144f81c3a953e20f1457d2b9b6b53af17343f98e5425441"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "2219c29f3bc603333cb9ce44ad2bfaa4f23df0626c3cd4734b3cc48a94c7ae91"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "85f7f2af893b596b590a2c409f4c9ca3a61b5dd7835675d32a7d6f892791fb42"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/settings/useSettingsAccount.ts",
+      "sha256": "2144087ee6c9bda0011fa6904de2ef2d8290942ec256626724c4e0e5fad28b81"
+    }
+  ],
+  "testSha256": "f1d97f2457247ce63fc6fbbbe2c20183fbeff8b31d850d190de31077aa5a1cd0",
+  "screenshots": [
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-320-ckb-dark-comment-translated.png",
+      "sha256": "f25466d8d87ee7685c4b5fff1016c5e6446ad2d11a1c662843ae58e0c0c1ffe3"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "8db7a390688da78cdda82a5e867fe75f76e74e2ce54631dfd5763f25b62d5f7d"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-320-ckb-dark-post-translated.png",
+      "sha256": "89c788f06c2a5e8f50d82a5f3ad7900fa3ae7a28bc943d0a7abb6f5a4e6e0a47"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-320-en-light-comment-translated.png",
+      "sha256": "6ba86a135cf16f18cd52d666927e4be30a18d740aa67efea9a5d503c1868e91f"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "048508a56dc01e44fd5a8da5950528b97974188bcf473414e8cd093091a36bbf"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-320-en-light-post-translated.png",
+      "sha256": "b62527f5d41c79483983ba22e9a60afb3923ad2b17572aef3b04edafe0093115"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-412-ckb-dark-comment-translated.png",
+      "sha256": "c0da16ccc44c3250e6e18815eb5b484c524c9a8268c2c8344a1c5746f0addf9d"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "181ffb58e892111e0812d386695a2a087d85a78176bee7139a2cd8f1a71ae20c"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/chromium-412-ckb-dark-post-translated.png",
+      "sha256": "fde1aeb8f4b862c5ee40e0e65866af44adce1576b12c92a7e691be48dae39aa6"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/webkit-390-ckb-dark-comment-translated.png",
+      "sha256": "4346f6d80af786f3b0affa24c0c9e2ff989475e250dbcead0aecc2149e523552"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "d1dd0b53714caad52596a80bc68370d38a6e7d2d33cb29a79c41a402186f55af"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/webkit-390-ckb-dark-post-translated.png",
+      "sha256": "cca5a6df8f5c1d7be5fc5df833554160cfe47aca57b35e1660f005bb807927bd"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/webkit-390-en-light-comment-translated.png",
+      "sha256": "0aef54a526c7fafe649e37cdf069302f094adad5ec8699c6d8902c2126b8c1a8"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "9f301c5f507c740437c532e6a7823f0ba5373f94e6ea329d069e447923b76859"
+    },
+    {
+      "path": "tmp/b01-synthetic-posts-2026-10-18/webkit-390-en-light-post-translated.png",
+      "sha256": "7682049f31a60f410655a0de915893731c0f8b84cefca62482f39073f589d318"
+    }
+  ],
+  "limits": [
+    "Actual post/comment binding JSX/styles/components/source reader/runtime with synthetic identity/database/gateway ports. Not full logged-in/native routes or hosted acceptance.",
+    "Shipping flags remain off. Synthetic translation is only a mechanics fixture, not provider or Sorani-language acceptance."
+  ]
+}

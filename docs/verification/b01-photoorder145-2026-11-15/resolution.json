@@ -1,0 +1,319 @@
+{
+  "at": "2026-11-15T21:51:06.972Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_SCOPED_NATIVE_CHANGED_PHOTO_ORDER_RETRY",
+  "accepted": true,
+  "androidBuild": 145,
+  "scope": "Change the first uncertain new photo to primary in the retained native draft, then explicitly retry once. Reuse the uncertain upload identity, add only the second new photo, and persist the requested order and both text fields.",
+  "existingRequirement": {
+    "evidence": "docs/verification/b01-package1-earlyphotos143-2026-11-11/resolution.json",
+    "previouslyCodeOnly": "Reordering after uncertain photo insertion.",
+    "test": "scripts/profile-photo-upload-ack-check.cjs:149",
+    "newTestFamily": false,
+    "previousFirstPhotoLossAcceptanceRepeatedAsNew": false
+  },
+  "stimulus": {
+    "photoRowsAtCut": 1,
+    "objectRowsAtCut": 1,
+    "encryptedResponseBytesWithheld": 373,
+    "rejectedRecoveryConnections": 5,
+    "tlsTerminated": false,
+    "payloadsRecorded": false
+  },
+  "native": {
+    "environment": "Android API 36 emulator, ordinary staging member A, English, light theme, standard text",
+    "errorDisplayed": true,
+    "noFalseSuccess": true,
+    "twoTextFieldsRetained": true,
+    "threePhotoDraftRetained": true,
+    "primaryPhotoChangedBeforeRetry": true,
+    "explicitRetryCount": 1,
+    "uncertainPhotoAssetAndObjectReused": true,
+    "onlySecondPhotoAdded": true,
+    "finalNewPhotos": 2,
+    "finalNewAssets": 2,
+    "finalNewObjects": 2,
+    "uncertainPhotoIsPrimary": true,
+    "previousPrimaryNowSecond": true,
+    "secondNewPhotoLast": true,
+    "twoTextFieldsPersisted": true,
+    "reopened": true
+  },
+  "visualReview": {
+    "accepted": true,
+    "files": [
+      "07a-reordered-draft.png",
+      "09-reopened-photos.png",
+      "10-reopened-text.png",
+      "11-restored-profile.png"
+    ],
+    "observations": [
+      "The uncertain neutral photo is selected as primary before retry.",
+      "Reopening shows the same requested order: neutral primary, original photo, second neutral photo.",
+      "Both edited text fields are present after reopening.",
+      "The final restored profile shows the original neutral staging photo and original profile text."
+    ],
+    "supersedesPendingVisualReview": "completion.json"
+  },
+  "cleanup": {
+    "originalProfileTextOrderPrimaryAndTimestampRestored": true,
+    "neutralPhotosSoftDeleted": 2,
+    "ordinaryRetentionDays": 14,
+    "physicalPurgeClaimed": false,
+    "localFixtureCopiesRemoved": true,
+    "proxyAndReverseRestored": true,
+    "networkPreserved": true,
+    "existingSessionsSettingsAndIdentitiesPreserved": true,
+    "compensatedTestDataRestorationNotNativeDeletionAcceptance": true,
+    "priorRowsPreserved": true,
+    "tablesChecked": 119,
+    "sourceFilesUnchanged": 517,
+    "permittedNeutralRows": [
+      {
+        "table": "public.media_assets",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "public.media_deletion_queue",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "public.profile_photos",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      },
+      {
+        "table": "storage.objects",
+        "neutralRows": 2,
+        "priorRowsUnchanged": true
+      }
+    ]
+  },
+  "lockedScopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "rawEvidence": [
+    {
+      "file": "01-before.json",
+      "sha256": "7859cbdefbb39f8e29feabee81a152ac532fbab3eae390dc14a43d3f496b116b"
+    },
+    {
+      "file": "01-before.png",
+      "sha256": "81c4595eb3fee1eb5652d9f008800425429f535949f2b41df98023b12395659c"
+    },
+    {
+      "file": "01a-editor.json",
+      "sha256": "2a60e02a4c1020cf3fa369869bd488568515bbdd80149a37ca6c46b028a8051e"
+    },
+    {
+      "file": "01a-editor.png",
+      "sha256": "7b01ffae21b27e08625f89f472945fa69d3c65e3d47c9c2da2be54583bdd316d"
+    },
+    {
+      "file": "02-text-draft.json",
+      "sha256": "c6e33bcd578e6a1bd3784afc9f8cb07da3cb39ccb962c9918f17fd2e00d6d200"
+    },
+    {
+      "file": "02-text-draft.png",
+      "sha256": "e39f6122289319809edb6e73ff7c367a3f74fd86b1dffaaac79da1d99dbbd77a"
+    },
+    {
+      "file": "03-picker.json",
+      "sha256": "e0d10584a0fc9037c57a3d557a5aab2b16eaaefd70d82ee36f7e12745e558311"
+    },
+    {
+      "file": "03-picker.png",
+      "sha256": "6265fc6c868d55edf6c37e842fe64cde29e794b8faece210cd14897519daacfa"
+    },
+    {
+      "file": "04-combined-draft.json",
+      "sha256": "e25180ffb744ab0c2d889559ffa6d4f5fa32f7544c5b83ab94e1671a65b578f9"
+    },
+    {
+      "file": "04-combined-draft.png",
+      "sha256": "a0b6f4eeab2c381ebd2404b59529640975c7e57f3ea2d13ee0b9ddfc97946491"
+    },
+    {
+      "file": "05-interrupted.json",
+      "sha256": "758c8e08caa9d3ceb8126525895b23fce27ef671e516b9bb09c8730045ff048f"
+    },
+    {
+      "file": "05-interrupted.png",
+      "sha256": "0fdd47c86eb8976e367a73613047baecf8e7f661745696d84d90a24faffd2f94"
+    },
+    {
+      "file": "06-draft-retained.json",
+      "sha256": "6be13dbb5cbb6c8a13b875b18c311ce4fa2cdea97d42ea121b290dcd3e4c92c6"
+    },
+    {
+      "file": "06-draft-retained.png",
+      "sha256": "4ac477af59babc0a8d297aa724414a98fb46ff8aa82fab155bc7db63ead9f229"
+    },
+    {
+      "file": "07-text-retained.json",
+      "sha256": "e77a19db17f9bddf53b628f1153446d8c86913574dc8b10a7e83be8c1e0d12fc"
+    },
+    {
+      "file": "07-text-retained.png",
+      "sha256": "5523a0137b55702f01691448b17e7de5a86826cb178bd9c64b1ff750aa93374b"
+    },
+    {
+      "file": "07a-reordered-draft.json",
+      "sha256": "a78f105730073f4656d1f5461bc0446af92d7c9e4d48f4d6e6e03313f12e827c"
+    },
+    {
+      "file": "07a-reordered-draft.png",
+      "sha256": "9da83e4f674572d8d4a671f4dd5bd2b8e326c090c622e7318a0bbe220f32bf30"
+    },
+    {
+      "file": "08-retry-result.json",
+      "sha256": "104f462bc7c2ef9121272fbabb483495ff1cf20a1ac803e9a4b031ca1f285de8"
+    },
+    {
+      "file": "08-retry-result.png",
+      "sha256": "85a6f10fd6c8cb38ec29ebfe0b0b6bb1b2c55e0883c5efe7b9921268393c40f1"
+    },
+    {
+      "file": "09-reopened-photos.json",
+      "sha256": "64379b30defc31206b530e0269466a15d68f09f77798ad5376a4a30db9acc5d2"
+    },
+    {
+      "file": "09-reopened-photos.png",
+      "sha256": "4e85cb9b961502c2c003ee2898ef94919dbcbcdb6c0c9259b8fddf282f160886"
+    },
+    {
+      "file": "10-reopened-text.json",
+      "sha256": "cb6ce30fe3a387caeb7fe3455a517da7af84299ab029f86233acfdafa16b22bc"
+    },
+    {
+      "file": "10-reopened-text.png",
+      "sha256": "35680644bf528bb9cff0588fc33d1e01448c6a74a78318471fbd1c132edf96de"
+    },
+    {
+      "file": "11-restored-profile.json",
+      "sha256": "8416102af2c8cfab10bb0688f851bcf2cced43e39a8bcfa90e3d24ddd3edb846"
+    },
+    {
+      "file": "11-restored-profile.png",
+      "sha256": "27219405074284540f67644c55339cca0297954a253d9e61792d5e05112f27e6"
+    },
+    {
+      "file": "ack-cut.json",
+      "sha256": "8372ac5f9ce54a1426de482507eac59cc7945b3f198e741aaade85d92065bd16"
+    },
+    {
+      "file": "before.json",
+      "sha256": "5241c784459a5aa537ee81b0f3222014b4fe79874a1e2ce577fc65a42f190047"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "6972af50ac3a517dfbbb1e2093966f9cc3725aefb987311b2d145465740372bd"
+    },
+    {
+      "file": "compensating-cleanup.json",
+      "sha256": "aada9ad6eb8975e3988d787ef0bf44c41666551c1c00f80959df40d170c20b6a"
+    },
+    {
+      "file": "completion.json",
+      "sha256": "bdd75d9e2b5bee7e16e0d9edf31c67771292da974505dad0816d2b2d2574c289"
+    },
+    {
+      "file": "draft-ready.json",
+      "sha256": "d228fe588caf64a6306e98702acf588a16ab8acff726dac02e91a35e106a33ac"
+    },
+    {
+      "file": "fixtures.json",
+      "sha256": "31248c4fc3c15bc6ae7927a04d103b19ce1da781941b7723112498bb9431baa6"
+    },
+    {
+      "file": "interrupted-readback.json",
+      "sha256": "50f5b87600b4e763e387098a9bb48d14e5151f7b31444a9ecf7727d821bcacbd"
+    },
+    {
+      "file": "order-readback.json",
+      "sha256": "1f2d5588b10469c08f53e6c086ea97346b162be8749b67c0d68a625aa2d69cfa"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "9c9e29552ae262311681e8029d1e30746e8807985e7113b6bb509ea0df49b62c"
+    },
+    {
+      "file": "relay-final.json",
+      "sha256": "2655e9ebfffae77d0e2b52b8c1c77ec9a1c6bd8cbea1f42dd1a20a584841cc05"
+    },
+    {
+      "file": "relay-start.json",
+      "sha256": "82ceeaa72cbce1a588e5c570e90d7191fabc8f0f05c517d4db8b8b242e2321fa"
+    },
+    {
+      "file": "reopened.json",
+      "sha256": "1afa1e1cb6b9ca7d7c21c36907b85a6ea3084c4cd4d1a7dc7e2fdf75cf1979e2"
+    },
+    {
+      "file": "reordered.json",
+      "sha256": "bd5e67abf9d161cbf5b265cb881b9425a72a11e0f86852e2598a530ae32e3a08"
+    },
+    {
+      "file": "retry-readback.json",
+      "sha256": "51041514590302070ffd416656b7b92886f3b4836d52724f2603a090e656b74f"
+    }
+  ],
+  "procedures": {
+    "archived": [
+      "fixture/b01-photoorder145-20261115.cjs",
+      "fixture/b01-photoorder145-relay-20261115.cjs"
+    ],
+    "sourceHashes": [
+      {
+        "file": "tmp/b01-photoorder145-20261115.cjs",
+        "sha256": "eb76b77cd61295199196b9fd88a90e035ddc0e663a85da6fa3778ec22c699220"
+      },
+      {
+        "file": "tmp/b01-photoorder145-relay-20261115.cjs",
+        "sha256": "2971abf6c6ef08c322f7dad373632591708c4a13087bd58741623d42e5df7250"
+      },
+      {
+        "file": "tmp/b01-secondphoto145-20261115.cjs",
+        "sha256": "9061d1ef79770ce77f941d54f1a2023a049b70c1905cf00e11a9c36a279564d0"
+      },
+      {
+        "file": "tmp/b01-package1-partial139-20261109.cjs",
+        "sha256": "8d70f528f2702bc565ee4ab7bf20c52d02d15f473b5a3d3af6a9eed56ef10b01"
+      },
+      {
+        "file": "tmp/b01-package1-earlyphotos141-relay-20261111.cjs",
+        "sha256": "b4e48e37447441d77b8165cc3bd5ee045812efe87ad2305bb971befa1dc73f5d"
+      },
+      {
+        "file": "tmp/b01-native-voice-ack-relay-20261026.cjs",
+        "sha256": "4d230fba01ae40f1858281939988258f7a9ea1c5161f4acb83b040350af210b3"
+      }
+    ],
+    "dependenciesRemainAtRecordedPaths": true
+  },
+  "limitations": [
+    "Only this already named changed-order retry boundary is accepted; not all ordering or partial-write combinations.",
+    "No new account-switch, process-death, export, iOS or physical-device acceptance.",
+    "Two removed neutral photos retain normal 14-day history; no physical deletion is claimed.",
+    "Package 1 remains open. Existing export prerequisites and other B01 remainder are unchanged."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "backendSchemaChanged": false,
+    "productionChanged": false,
+    "securityChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "commitOrPush": false,
+    "package1Complete": false,
+    "package2Started": false
+  }
+}
+

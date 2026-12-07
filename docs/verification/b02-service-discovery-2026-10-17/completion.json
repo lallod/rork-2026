@@ -1,0 +1,182 @@
+{
+  "at": "2026-10-17T07:27:23.500Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "screen": "S16",
+  "result": "TARGETED_MAP_FIXES_LOCALLY_AFTERTESTED",
+  "archive": {
+    "file": "tmp/b02-service-discovery-web-test-20261017.zip",
+    "bytes": 10939093,
+    "sha256": "21ebe8a44c4e9012be9717415f02a43e031772443ff7a666a9ca7a1b3e8bee21"
+  },
+  "productChanges": [
+    "app/service-map.tsx",
+    "lib/i18n/soraniDynamic.ts",
+    "lib/i18n/soraniManual.ts"
+  ],
+  "sourceCount": 440,
+  "mappedSourceCount": 335,
+  "reproducedBefore": [
+    {
+      "issue": "Map overview content clipped by its parent despite no document overflow",
+      "viewport": 320,
+      "contentWidth": 469.5,
+      "contentX": -74.75,
+      "backX": -58.75,
+      "backRight": -14.75
+    },
+    {
+      "issue": "Same map overview clipping at 390",
+      "viewport": 390,
+      "contentWidth": 469.5,
+      "contentX": -39.75,
+      "backX": -23.75,
+      "backRight": 20.25
+    },
+    {
+      "issue": "Sorani provider count retained a separate English plural s"
+    },
+    {
+      "issue": "Generic AI suffix translation took precedence over map action and translated original business names"
+    },
+    {
+      "issue": "Unknown-coordinate detail retained English Approximate"
+    }
+  ],
+  "acceptedLocal": {
+    "ordinaryMemberBGoogleLogin": true,
+    "mobileMeasurements": 10,
+    "widths": [
+      320,
+      390
+    ],
+    "languages": [
+      "en",
+      "ckb"
+    ],
+    "overviewAndKnownDetailBothLanguages": true,
+    "unknownCoordinateDetailSorani": true,
+    "fullOriginalBusinessNames": true,
+    "translatedCountAndActionLabels": true,
+    "approximateFallbackTranslated": true,
+    "searchSoranOneResult": true,
+    "unmatchedSearchZeroResults": true,
+    "travelCategoryZeroResults": true,
+    "clearingSearchAndAllCategoryRestoreEight": true,
+    "overviewBackAndDetailBack": true,
+    "correctProviderProfileNavigation": true,
+    "consoleErrors": 0
+  },
+  "checks": {
+    "runtimeLanguage": 126,
+    "originalTextGroups": 28,
+    "originalFields": 68,
+    "typecheck": true,
+    "scopedLint": true,
+    "initialSandboxSpawnDenied": true,
+    "unchangedRetrySucceeded": true,
+    "compiledCountVariants": [
+      0,
+      1,
+      8,
+      100
+    ]
+  },
+  "cleanup": {
+    "at": "2026-10-17T07:24:53.060Z",
+    "testLanguageRestored": "en",
+    "ordinaryMemberBLoggedOutFromBothOrigins": true,
+    "localTestTabClosed": true,
+    "viewportReset": true,
+    "publicBetaWelcomeRetained": true,
+    "recoveryHandoffUntouched": true,
+    "noServiceContactOrSubmission": true,
+    "noLocationPermissionRequested": true,
+    "testServerClosed": true,
+    "serverStop": "Verified own node PID 21796 and exact command before stopping; stdin was closed"
+  },
+  "android31AndPriorWebPreserved": true,
+  "backendChanged": false,
+  "adminChanged": false,
+  "published": false,
+  "serviceSubmissionOrContactSent": false,
+  "userLocationRead": false,
+  "newPermission": false,
+  "physicalDeviceAcceptance": false,
+  "mapBackgroundRenderedLocally": false,
+  "screenshots": [
+    {
+      "file": "after-known-map-ckb-320.png",
+      "sha256": "8b6d2f8a395c4dc59448f909cc448e72fafab97758221f75d9a0f1fe84275ada"
+    },
+    {
+      "file": "after-known-map-ckb-390.png",
+      "sha256": "913dcb2814b4957ff8e72429b3e389cdf28f974784139e77436f58a84a6c61aa"
+    },
+    {
+      "file": "after-known-map-en-320.png",
+      "sha256": "42afaba40994e2790b76d700d676965a600221913b711021872ad35491532202"
+    },
+    {
+      "file": "after-known-map-en-390.png",
+      "sha256": "148dd2f1ad123490e877482a4b4bb846a07b2e45b86688691c0eea83c917e1f8"
+    },
+    {
+      "file": "after-map-ckb-320.png",
+      "sha256": "cc7cfbeaf05e8ff5f6e6e493a23e294fab7b890125f59bf314bc50171c4a1e36"
+    },
+    {
+      "file": "after-map-ckb-390.png",
+      "sha256": "f8b9c6ea4cf93ac21519590e1a07d020f4269119235074039813fe08215959f8"
+    },
+    {
+      "file": "after-map-en-320-verified.png",
+      "sha256": "73e0df31835334136cca1211d16955a542143441adaaa98190a8ddb4d7a9353e"
+    },
+    {
+      "file": "after-map-en-320.png",
+      "sha256": "2001451427f6e5c7dd12926088187238d7a0fc129f75993d9200719276dd218d"
+    },
+    {
+      "file": "after-map-en-390.png",
+      "sha256": "bc0a85a60be330544c8e81842cab0d6f6890f420d8ebc7312d5c7492f85543f2"
+    },
+    {
+      "file": "after-map-en-desktop.png",
+      "sha256": "9d3765f54a4a396adc91cee9e7a4b8d175a642e2ed39f1d7d22cc20897969b2f"
+    },
+    {
+      "file": "after-unknown-map-ckb-320.png",
+      "sha256": "23d438fe898b2c2159146a94d7fac63298b0db88139fcfc64d4be2eceeccb718"
+    },
+    {
+      "file": "after-unknown-map-ckb-390.png",
+      "sha256": "8276194d85e93e93f4a7a6d99298043805d10547d8ad439e612f1aa03c9d9025"
+    },
+    {
+      "file": "before-map-320.png",
+      "sha256": "cf5bce53e6575bd23670822da9104069dce0c5cfb2ffd6d499b6e14e2d9ee1f1"
+    },
+    {
+      "file": "before-map-ckb-320.png",
+      "sha256": "c6297a0900dcf748c30217df7d010bd9b1821729a7c9ae85f967c15355ae4d4d"
+    },
+    {
+      "file": "before-unknown-map-ckb-320.png",
+      "sha256": "4a99c77fc90c497b44784951f7d7bbd743241dd103f55526456c2fa811c97679"
+    },
+    {
+      "file": "search-empty-en-390.png",
+      "sha256": "288a545bdc719a8afde437dbd1ccfe80d08148d3b02054ca226be71c2aff0d5a"
+    }
+  ],
+  "remainder": [
+    "Publish this exact staging-beta candidate and target the changed map UI plus map background",
+    "Relevant native packaging and supported native member acceptance for these three changed sources",
+    "S16 location permission/device position and ambiguous-city acceptance are not closed by this list test",
+    "Online-provider notice has code-level tests, not a live online-provider UI fixture",
+    "Owner recovery, human Sorani review and physical iPhone/Android acceptance remain separate"
+  ]
+}

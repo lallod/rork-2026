@@ -1,0 +1,133 @@
+{
+  "format": "kurdlove.c04-consolidated-notice-package.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "at": "2026-11-18T18:44:43.130Z",
+  "result": "LOCAL_ANDROID_AND_WEB_CONSOLIDATED_NOTICE_PACKAGE_PASS",
+  "candidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+  "productDelta": [
+    "rork-2026-main/expo/assets/legal/third_party_notices.json"
+  ],
+  "notices": {
+    "components": 404,
+    "documents": 129,
+    "bytes": 636902,
+    "sha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d"
+  },
+  "android": {
+    "versionCode": 148,
+    "apk": {
+      "file": "tmp/c04-notices148-20261118.apk",
+      "sha256": "d0c3d0fc8fba9ead05dcef93e9ea436d87b5e29745f3752b841f67e96017b72f"
+    },
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "architectures": [
+      "x86_64",
+      "arm64-v8a"
+    ],
+    "controlledSources": 518,
+    "boundAppSources": 412,
+    "nativeLibraries": 58,
+    "applicationAndDependencyModuleSourcesUnchanged": true,
+    "reusedNativeAlignmentChecks": 50,
+    "newNativeAlignmentChecks": 8,
+    "existingIdentityPreserved": true,
+    "signedPayloadMatchesUnsigned": true,
+    "sixteenKbZipAlignment": true,
+    "permissionsUnchanged": true,
+    "backupGuardsPreserved": true,
+    "privateSigningMaterialRemoved": true
+  },
+  "web": {
+    "package": "tmp/c04-consolidated-web-build-20261118/.tmp/kurdlove-beta-pages",
+    "exportedFiles": 50,
+    "packagedFiles": 51,
+    "stagingEnvironmentInBundle": true,
+    "sourceMapsPackaged": false,
+    "uniqueLocalAssetsReferenced": 40
+  },
+  "preservation": {
+    "frozenSourceFiles": 3164,
+    "oldAndroid147Unchanged": true,
+    "oldWebPackageUnchanged": true
+  },
+  "reusedAcceptance": [
+    "Prior Android147 and web functional/module-source evidence",
+    "Eight consolidated notice-data checks; no repeat of source collection or app flows"
+  ],
+  "limits": [
+    "Local packaging proof only, not hosted routing, live member flows, fresh mobile acceptance, independent clean-room build reproduction or full rights clearance.",
+    "Private CI/free-cost basis and exact-SHA submission authorization remain open.",
+    "iOS artifact and physical acceptance are not replaced by Android/web checks."
+  ],
+  "actions": {
+    "appRuntimeChanges": false,
+    "dependencyInstall": false,
+    "appUserJourneysRepeated": 0,
+    "newUserJourneysApproved": [],
+    "mobileInstall": false,
+    "providerMutation": false,
+    "push": false,
+    "ci": false,
+    "email": false,
+    "purchase": false,
+    "production": false,
+    "publication": false
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/source-candidate.json",
+      "sha256": "fc0a10fde8f5a041eab7733a746fcd0ef93354c2890988f0176154b04ba00c27"
+    },
+    {
+      "file": "tmp/c04-native-notices-source-20261118/source/rork-2026-main/expo/assets/legal/third_party_notices.json",
+      "sha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android.cjs",
+      "sha256": "c261f9f6ec032909848f5f3100392bb0f6f344caa0731d24a0f3c40376acca5a"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/web.cjs",
+      "sha256": "794f928c311ba36b379f762915592201c1374e336c13d23c26f981a5e4a5ecd2"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/complete.cjs",
+      "sha256": "55cddf80b9f0ebcf39cd67a460e63ba98fb65eac65e17562ff3adaf89154d3de"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/candidate.json",
+      "sha256": "b33a371c19692d6bd397c3648dc397c48ebabe5c798499d33f2ed8771897da07"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/build-01.json",
+      "sha256": "d85ac4f7f79fdb8356cc7932ba85a518caea70d9c91f2599e6b4a99a200063a0"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/artifact-check.json",
+      "sha256": "4860bb95da397a10c0ea0b46e0b3652c82a1159ac5dd864ea35c4444191519c2"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/signing.json",
+      "sha256": "f82ac6e53286262e50d7a50d1604a00e7b68c5944f5915875857f0abb1af26fc"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/signed-artifact-check.json",
+      "sha256": "266f2858a26717c7ce20975163d8636d4f2b79ba0abe07afee448c4d4a941151"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/web/completion.json",
+      "sha256": "12a26d9445b46c29ae8d5b68980a9449e50b8ef71483396c02053bb24f319835"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/web/artifact-manifest.json",
+      "sha256": "f2383b192b13e21103f373a27222adee8233856c713abe8ab5030762579be716"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/web/references.json",
+      "sha256": "c02617d4ce6d7a6f0547e576921fc32caf7eca3b61ae2c913ca4600ece696eca"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "at": "2026-11-01T01:00:29.963Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_SORANI_EVENT_CONTACT_AND_COMPOSER",
+  "androidBuild": 88,
+  "scope": "Existing ordinary recipient and AI event organizer drafts, ckb/night/130% text and en/light/100% text. No sends. Actual Android 36 emulator, not a physical phone or iOS.",
+  "fixes": [
+    {
+      "issue": "Context banners squeezed keyboard composer to 22 pixels in Android 86.",
+      "resolution": "Bounded scrollable context inside existing keyboard-aware frame preserves the composer and reachable AI notice.",
+      "evidence": [
+        "reproduced-defects.json",
+        "native88/88-organizer-keyboard.json",
+        "ui/88-organizer-context-scroll-final.json"
+      ]
+    },
+    {
+      "issue": "Shared-event accessible name was English and automatic second translation modified member-provided title.",
+      "resolution": "One explicit translated template with unchanged dynamic title. Android 87 partial failure retained; 88 and both title variants pass.",
+      "evidence": [
+        "native87/partial-retest.json",
+        "context-check-r2/result.json",
+        "ui/88-share-resumed.json",
+        "ui/88-organizer-seed.json"
+      ]
+    }
+  ],
+  "sourceChecks": {
+    "checks": 473,
+    "groups": [
+      {
+        "name": "chat-mobile-polish-check",
+        "total": 86,
+        "passed": 86
+      },
+      {
+        "name": "chat-composer-retry-check",
+        "total": 23,
+        "passed": 23
+      },
+      {
+        "name": "chat-draft-persistence-check",
+        "total": 27,
+        "passed": 27
+      },
+      {
+        "name": "chat-share-context-recovery-check",
+        "total": 36,
+        "passed": 36
+      },
+      {
+        "name": "ordinary-message-shares-check",
+        "total": 108,
+        "passed": 108
+      },
+      {
+        "name": "synthetic-message-shares-check",
+        "total": 112,
+        "passed": 112
+      },
+      {
+        "name": "member-translation-chat-context-check",
+        "total": 11,
+        "passed": 11
+      },
+      {
+        "name": "message-pagination-check",
+        "total": 38,
+        "passed": 38
+      },
+      {
+        "name": "chat-event-context-keyboard-check",
+        "total": 32,
+        "passed": 32
+      }
+    ],
+    "typecheckExitCode": 0,
+    "sourceControlsVerified": 488,
+    "changedMobileFiles": [
+      "app/(tabs)/messages/chat.tsx",
+      "lib/i18n/soraniManual.ts"
+    ]
+  },
+  "native": {
+    "shareDraftPreserved": true,
+    "correctEventTargetAndReturn": true,
+    "soraniOrganizerPrompt": true,
+    "organizerOwnDraftResumed": true,
+    "aiDisclosureReachable": true,
+    "minimumSendDp": 48,
+    "emptyDraftLibrary": true,
+    "englishNormalRegression": true,
+    "settingsRestored": true,
+    "sendPressed": false
+  },
+  "testHarnessNotes": [
+    "Initial bulk Android shell text injection was truncated; the slower attempt omitted the first character after clearing. Both failed assertions are retained. A bounded cursor correction produced the exact full marker before the independent persistence/restore test. No message was sent.",
+    "The first AI-notice scroll did not reveal its full bounds; the final fresh-UI bounded scroll did.",
+    "The first English empty-draft snapshot captured Loading. The final assertion waits for the visible controls to become enabled and verifies the empty state, without retrying a send or modifying app code."
+  ],
+  "cleanup": {
+    "changedTables": [],
+    "existingMatchEnded": true,
+    "profilesAndSecurityPreserved": true,
+    "originalNativeSessionPreserved": true,
+    "remainingWebSessions": 0,
+    "testMatchNotificationsRemoved": 2,
+    "newMessages": 0,
+    "newMessageReceipts": 0,
+    "externalPushQueuedOrAttempted": false,
+    "deviceSettingsRestored": true,
+    "emulatorLeftOpen": true
+  },
+  "preserved": {
+    "adminCount": 1,
+    "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "existingAccountSessions": {
+      "A": 1,
+      "B": 0,
+      "admin": 3
+    },
+    "productionUnchanged": true,
+    "noEmail": true,
+    "noPurchase": true,
+    "noPublication": true
+  },
+  "limitations": [
+    "No physical TalkBack or VoiceOver acceptance.",
+    "No iOS acceptance.",
+    "No final linguistic review or whole-app visual/accessibility acceptance.",
+    "No simultaneous native clients, real member-organizer event or untested event/report states accepted here."
+  ],
+  "wholeAppAccepted": false,
+  "planScopeExpanded": false,
+  "evidence": [
+    "checks-r2/results.json",
+    "checks-r2/typecheck.json",
+    "source-change-review.json",
+    "final-device.json",
+    "staging/final.json",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-drafts-final.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-en-drafts-empty-r2.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-en-drafts-empty.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-en-organizer-cleared.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-en-organizer-keyboard.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-event-current.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-language-restored.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-normal-settings-return.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-cleared.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-context-scroll-final.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-context-scroll.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-keyboard.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-own-draft-r2.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-own-draft-r3.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-own-draft.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-resumed.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-organizer-seed.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-share-cleared.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-share-drafts-empty.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-share-event-target.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-share-keyboard.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-share-resumed.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-share-returned.png",
+    "docs/verification/b01-event-contact-sorani-2026-11-01/screenshots/88-theme-restored.png"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "recordedOn": "2026-11-09",
+  "taskId": "B01",
+  "testId": "T20",
+  "result": "MEASURED_STARTUP_DELAY_CAUSE_OPEN",
+  "basis": "Slow first display observed during the existing client-2 build-124 preparation; this is the existing B01 startup/performance remainder, not a new test scope.",
+  "priorEvidence": "../b01-second-native124-2026-11-09/completion.json",
+  "candidate": {
+    "package": "com.kurdlove.app",
+    "versionCode": 124,
+    "apkSha256": "88ae84119f9ad156761e291d5ae6b0a0a118496df6100ab3cb1b4a9a5ef80eba",
+    "sourceControlCount": 517,
+    "androidApi": 36,
+    "avd": "B01Client236",
+    "serial": "emulator-5572",
+    "accountState": "logged out"
+  },
+  "observations": {
+    "firstDisplayAfterUpgrade": {
+      "processId": 3903,
+      "androidActivityLaunchTimeMs": 46525,
+      "reactMainToDisplayMs": 38817,
+      "gcEventsBeforeDisplayInRetainedProcessLog": 45,
+      "gcEventsTotalInRetainedProcessLog": 46,
+      "source": "initial-upgrade-runtime.json",
+      "qualification": "First activity display after an app upgrade; the process had already been started for a notifications-service broadcast. This is not a controlled steady-state cold-start baseline."
+    },
+    "controlledColdStart": {
+      "count": 1,
+      "processId": 5565,
+      "command": "adb -s emulator-5572 shell am start -W -S -n com.kurdlove.app/.MainActivity",
+      "commandReportedStatus": "timeout",
+      "commandWaitTimeMs": 12114,
+      "hostCommandElapsedMs": 13111,
+      "androidActivityLaunchTimeMs": 12825,
+      "reactMainToDisplayMs": 9207,
+      "gcEventsBeforeDisplayInRetainedProcessLog": 4,
+      "gcEventsTotalInRetainedProcessLog": 6,
+      "readyUiObservedByMs": 18057,
+      "uiCaptureDurationMs": 4944,
+      "readyScreen": "welcome-screen",
+      "screenshot": "after-cold-start.png",
+      "qualification": "The launch command timed out; subsequent Android display timing, UI hierarchy and screenshot established eventual readiness. The UI-observation time is an upper bound including capture overhead, not exact app readiness."
+    },
+    "sourceReview": "Read the existing root layout, language/startup and stored-access gates. No causal defect was established, so no speculative code change was made.",
+    "crashObservation": "No new app ANR/crash event was present in the collected relevant activity-event lines. This is not a whole-device or long-duration acceptance."
+  },
+  "restoration": {
+    "result": "PASS_RESTORED_EMPTY_LOGIN_ORIGINAL_CLIENT_UNCHANGED",
+    "evidence": "postflight.json",
+    "client2Screen": "auth-screen",
+    "client2EmailEmpty": true,
+    "client2DataInodeAndFirstInstallPreserved": true,
+    "client1ProcessIdentitySourcesSettingsNetworkPreserved": true,
+    "bothAvdConfigsPreserved": true,
+    "dataOrCacheClear": false,
+    "credentialsOrProviderAction": false,
+    "appOrBackendChange": false,
+    "emailPurchaseOrPublication": false
+  },
+  "limits": [
+    "The two timings have different starting conditions; no optimization or causal speedup is claimed.",
+    "GC frequency and emulator/host resource readings are observations, not a proven cause.",
+    "One emulator cold start is not a physical-device result, repeated-run benchmark or startup-performance acceptance.",
+    "The zero-frame gfxinfo sample does not support frame-time or jank acceptance.",
+    "Historical focus-ANR cause, physical resource/performance limits and the other existing B01 remainder stay open.",
+    "Client 2 remains logged out; no two-member flow, TalkBack test or B01/M1 completion is claimed."
+  ],
+  "evidence": [
+    "before.json",
+    "initial-upgrade-runtime.json",
+    "launch-intent.json",
+    "launch-result.json",
+    "ui-sample-0.json",
+    "after-cold-start.png",
+    "cold-runtime.json",
+    "restored-login.json",
+    "restored-login.png",
+    "postflight.json"
+  ]
+}

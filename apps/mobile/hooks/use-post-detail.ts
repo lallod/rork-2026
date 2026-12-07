@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { isBlockedComment, isBlockedFeedPost } from "@/lib/blocked-content";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { showAppAlert } from "@/lib/ui-alerts";
 import { handleTogglePostLike } from "@/services/actions";
 import { createFeedPostComment, fetchFeedPostComments, fetchFeedPostDetail } from "@/services/mock-api";
@@ -37,10 +38,11 @@ export function usePostDetail() {
     enabled: !!id
   });
 
-  const resolvedPost = id ? draftedPosts.find((item) => item.id === id) ?? postQuery.data : undefined;
+  const localDraftPost = ALLOW_LOCAL_DATA_FALLBACK && id ? draftedPosts.find((item) => item.id === id) : undefined;
+  const resolvedPost = localDraftPost ?? postQuery.data;
   const post = resolvedPost && !isBlockedFeedPost(blockedUserIds, resolvedPost) ? resolvedPost : undefined;
   const comments = useMemo(() => {
-    const local = draftedPostComments.filter((item) => item.postId === id);
+    const local = ALLOW_LOCAL_DATA_FALLBACK ? draftedPostComments.filter((item) => item.postId === id) : [];
     const remote = commentsQuery.data ?? [];
     const merged = [...local, ...remote];
     const seen = new Set<string>();
@@ -54,7 +56,7 @@ export function usePostDetail() {
   }, [blockedUserIds, commentsQuery.data, draftedPostComments, id]);
 
   const canSubmitComment = commentBody.trim().length > 3 && !isSubmitting && !!post;
-  const isLiked = post ? likedPostIds.includes(post.id) : false;
+  const isLiked = Boolean(ALLOW_LOCAL_DATA_FALLBACK && post && likedPostIds.includes(post.id));
   const visibleLikes = post ? post.likes + (isLiked ? 1 : 0) : 0;
   const visibleCommentCount = comments.length;
 
@@ -75,10 +77,12 @@ export function usePostDetail() {
 
     try {
       const comment = await createFeedPostComment(post.id, commentBody.trim());
-      addDraftPostComment({
-        ...comment,
-        author: profile
-      });
+      if (ALLOW_LOCAL_DATA_FALLBACK) {
+        addDraftPostComment({
+          ...comment,
+          author: profile
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["post-comments", post.id] }),
         appQueryClient.invalidateQueries({ queryKey: ["post-detail", post.id] }),

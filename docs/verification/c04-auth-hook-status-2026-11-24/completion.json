@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-24",
+  "observedAt": "2026-11-24T20:13:08.289Z",
+  "result": "SCOPED_PORTAL_HOOK_INACTIVITY_CONSISTENT_WITH_FROZEN_DECLARATION",
+  "scope": "The existing C04 remainder explicitly includes uncovered hook/configuration identity beyond the nine installed source packages and eight database bindings. This record covers only the registered activation state visible in the provider portal.",
+  "candidate": {
+    "commit": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+    "sourceFile": "tmp/c04-ci-passed-source-20261119/source/supabase/config.toml",
+    "sourceSection": "[auth.hook.before_user_created]\nenabled = false\nuri = \"pg-functions://postgres/public/hook_restrict_signup_to_pending_beta_invite\"",
+    "expectedBeforeUserCreatedEnabled": false,
+    "inactiveDeclaredUri": "pg-functions://postgres/public/hook_restrict_signup_to_pending_beta_invite",
+    "existingSourceAndArtifactEvidenceReused": true
+  },
+  "observation": {
+    "url": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/hooks",
+    "project": "jajzwkfwuoxkvisvznet",
+    "projectName": "kurdlove-staging",
+    "method": "Ordinary existing Supabase browser session; Authentication > Auth Hooks, one page load.",
+    "visibleState": "Create an auth hook",
+    "visibleRegisteredHookEntries": 0,
+    "interpretation": "The empty configured-hook list indicates no active before-user-created hook, consistent with the candidate disabled declaration.",
+    "screenshotVisuallyInspected": true,
+    "generalProviderIncidentBannerVisible": true,
+    "noHookSpecificErrorVisible": true,
+    "independentApiVerification": false
+  },
+  "affectedRound": {
+    "round": "B",
+    "criterion": "Remaining live runtime/backend/language identity",
+    "result": "BLOCKED",
+    "deliveredPortion": "Provider-portal activation-state comparison for before_user_created only",
+    "allRoundResults": {
+      "A": "BLOCKED",
+      "B": "BLOCKED",
+      "C": "BLOCKED"
+    },
+    "M1Achieved": false
+  },
+  "limits": [
+    "No installed PostgreSQL hook function body or permissions verified.",
+    "No real signup/invitation rejection or Auth-hook execution tested.",
+    "No new source bridge, full environment/runtime/backend pass or independent API verification.",
+    "The general provider incident banner was visible; this is a scoped portal observation."
+  ],
+  "boundaries": {
+    "hookChanges": 0,
+    "providerSettingsChanged": 0,
+    "applicationTests": 0,
+    "usersCreated": 0,
+    "userRecordsOpened": 0,
+    "keysShownOrCopied": 0,
+    "sourceUploads": 0,
+    "ciStarts": 0,
+    "builds": 0,
+    "deployments": 0,
+    "emails": 0,
+    "roleAssignments": 0,
+    "deletions": 0
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "changedRemainders": [
+      "C04"
+    ],
+    "statusesAndDeliveredColumnsPreserved": true,
+    "lockedScopeBytesPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "f8da19327c5f012b5c6b46fc4a1cb40703d27d6af80809d6afac9615125d42ed",
+    "planAfterSha256": "a3f5f25d251f2e4082d0a91688a41bdbccd9b811c6638ea42e8141d6ea2cf9bb",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40,
+    "workType": "Bounded read-only acceptance; no defect investigation or code change.",
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "checkScope": "Plan governance, not app readiness."
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json",
+      "sha256": "50b926ca377033f50ee0f4a72c7c7a0008d7ff453b8499b169ed0e779e9f5c45"
+    },
+    {
+      "file": "docs/verification/c04-rounds-reconciliation-2026-11-23/current-status.json",
+      "sha256": "9532a1a02792c1db8c6c2cdfc414c73cc8a5be2dee2e82e5965058c3b72b17f4"
+    },
+    {
+      "file": "docs/verification/c04-auth-hook-status-2026-11-24/hooks-state.txt",
+      "sha256": "9ce9d4ccf81770116338cbade223734d6def36fa4af00e798fc249b420239e43"
+    },
+    {
+      "file": "docs/verification/c04-auth-hook-status-2026-11-24/hooks-status.jpg",
+      "sha256": "5327442dae3ab05694ad4cd4adbd0697c12e0db2049ddecf1c320a93f5d0d9f3"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01"
+  ],
+  "date": "2026-10-25",
+  "recordedAt": "2026-10-25T03:21:28.493Z",
+  "result": "BLOCKED_RECORDER_KEYBOARD_ACTIVATION_NOT_CONFIRMED",
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "newAcceptanceCriteriaClosed": 0,
+  "criterion": "Actual visual acceptance of the short native splash transition on installed Android 39.",
+  "newBasis": "The prior attempt failed at coordinate input. This bounded attempt used the official Ctrl+Shift+R shortcut, Windows accessibility observations and keyboard navigation instead of repeating a coordinate click.",
+  "priorAttempt": "docs/verification/b01-welcome-large-text-2026-10-25/r2/before.json",
+  "officialProcedure": "https://developer.android.com/studio/run/emulator-record-screen",
+  "observed": [
+    "Ctrl+Shift+R opened Extended Controls with the Screen Record tab and Start Recording button exposed in its accessibility tree.",
+    "Tab navigation did not expose a focused Start Recording button. One attempted window image timed out with: window capture timed out: timed out waiting on channel.",
+    "After reopening the same recorder view, one Tab and Space activated the Displays view instead of starting recording; document text showed the existing primary 1080x2400 display and zero secondary displays. No display control was changed.",
+    "No Stop Recording state or saved video was observed. No app restart was performed, so the splash transition remains unaccepted.",
+    "The Extended Controls window was closed. A new emulator Ctrl+S capture confirms the app remains on its public English welcome screen, with the emulator open."
+  ],
+  "candidate": {
+    "package": "com.kurdlove.app",
+    "versionCode": 39,
+    "versionName": "1.0.0",
+    "minSdk": 24,
+    "targetSdk": 36,
+    "firstInstallTime": "2026-10-14 23:15:18",
+    "lastUpdateTime": "2026-10-25 00:09:02",
+    "metadataMethod": "Read-only adb dumpsys package fields; no adb input, capture, launch or setting writes."
+  },
+  "finalCapture": {
+    "path": "welcome-after.png",
+    "width": 1080,
+    "height": 2400,
+    "sha256": "342b576fa04ff264764d7b2f9a1a6da998dcd865fe9dcc79dcbeecca7cce0c19",
+    "originalBytesPreserved": true,
+    "visuallyInspected": true,
+    "qualification": "Static final-state evidence only, not a splash video or a new welcome-layout acceptance."
+  },
+  "appCodeChanged": false,
+  "appDataCleared": false,
+  "emulatorStopped": false,
+  "authenticationAutomated": false,
+  "sessionInjected": false,
+  "settingsChanged": false,
+  "backendChanged": false,
+  "providerChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "buildStarted": false,
+  "publication": false,
+  "independentRemainderReview": {
+    "source": "PLAN.md current remainder column",
+    "fontEvidence": "docs/kurdlove-sorani-rudaw-font-2026-09-12.md",
+    "fontMailboxOpened": false,
+    "qualification": "The 21 October font-thread read is preserved. It is not repeated without a new response or changed evidence; no claim is made about mail arriving since that read."
+  },
+  "resumeCondition": "A recorder whose target action and saved output can be controlled and verified, or a supported native capture/input surface. Do not repeat the unchanged coordinate, keyboard-focus or WGC attempts.",
+  "remainingUnchanged": [
+    "Native authenticated journeys and network/cache cases",
+    "Actual splash-transition acceptance",
+    "Other B01 and physical/mobile prerequisites"
+  ],
+  "scopeLockChanged": false,
+  "nextTaskUnchanged": "B01"
+}

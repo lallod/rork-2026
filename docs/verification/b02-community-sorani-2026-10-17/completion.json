@@ -1,0 +1,106 @@
+{
+  "date": "2026-10-17",
+  "taskIds": ["B01", "B02"],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "scope": "Targeted remaining S03 comments/reply, S13 questions/category/detail/create and S14 events/detail/create Sorani browser acceptance. Not a new full scan or full mobile acceptance.",
+  "baseline": {
+    "publishedBeta": "cae5e955-0f57-4c43-bacb-977f6b5a5e6a",
+    "webArchiveSha256": "52ae555e8db74410d2fd96145030544cdcc89cd18c35244c0795c34da5ca90bb",
+    "androidVersionCode": 29,
+    "androidSha256": "d895be7270b1e70ab8e2be1ee82197c9c7752b092cf80061073ea579bd008694",
+    "preserved": true
+  },
+  "reproducedAndFixed": [
+    "Missing Life and event-category translations in visible labels and composed actions.",
+    "Generic AI/comment suffix rules intercepted like/unlike/reply and event action labels, leaving English prefixes or translating original names.",
+    "Generic Events/category rules intercepted question/event category labels.",
+    "Raw web date/time input aria-label values did not use the app translator. Native platform date picker language remains controlled by the operating system."
+  ],
+  "changedProductFiles": [
+    "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+    "rork-2026-main/expo/lib/i18n/soraniDynamic.ts",
+    "rork-2026-main/expo/app/create-event.tsx"
+  ],
+  "checks": {
+    "runtimeLanguage": {"passed": 100, "newCases": 24, "runtimePatterns": 257, "evidence": "runtime-language-retry.log"},
+    "originalContent": {"passedGroups": 27, "protectedFields": 65, "evidence": "original-content-retry.log"},
+    "typecheck": "passed",
+    "scopedLint": "passed",
+    "runnerEvidence": "checks-retry.json",
+    "initialRunnerFailure": "Local process restriction prevented subprocesses; checks.json is retained, and all four checks completed successfully in the retry."
+  },
+  "candidate": {
+    "archive": "tmp/b02-community-web-test-20261017.zip",
+    "sha256": "228843f205fe7d9944a2d61f6d8225d4f4ed0a3fb3f6afb0997ed48393ac8908",
+    "productSources": 440,
+    "packagedFiles": 50,
+    "compiledSourceMatches": 335,
+    "httpByteCheckedAssets": 48,
+    "staticRoutes": 9,
+    "privateMapsExcluded": true,
+    "evidence": ["source.json", "source-map-check.json", "candidate.json", "local-http.json"],
+    "note": "Candidate and static HTTP receipts predate browser acceptance below; their browserVerified=false values are historical, not a failed later browser test."
+  },
+  "browser": {
+    "account": "Existing ordinary adult staging member B; normal Google login, no new grant or administrator used.",
+    "before": "browser-observations.json",
+    "after": "browser-aftertest.json",
+    "viewports": ["390x844", "320x740"],
+    "passed": [
+      "Event categories and open/image/details/RSVP accessible action labels use Sorani and preserve original titles.",
+      "Create-event categories and web date/time accessible names use Sorani at 320px; empty form remains unsent.",
+      "Life category filters correctly and is translated in list and detail; original questions and answers remain unchanged.",
+      "Create-question Events category no longer leaves an English action prefix; empty form remains unsent.",
+      "Comment like/reply prefixes use Sorani and preserve original names, AI labels and comment snippets.",
+      "Reply mention is preserved; cancellation empties the composer and disables sending.",
+      "Recorded aftertest views use ckb/rtl with scrollWidth equal to clientWidth."
+    ],
+    "screenshots": ["after-events-390.png", "after-create-event-categories-320.png", "after-create-event-fields-320.png", "after-questions-life-selected-390.png", "after-question-detail-320.png", "after-create-question-categories-320.png", "after-comment-reply-320.png"],
+    "captureNote": "after-questions-life-390 was before the filter became selected; after-questions-life-selected-390 is the selected-state evidence. Early beforetest screenshots may show a stale compositor width after resizing; no layout defect was inferred from those transitional images."
+  },
+  "preservation": {
+    "readback": ["before.json", "final.json", "aftertest-ckb.json", "aftertest-restored.json", "aftertest-final.json"],
+    "languageRestored": "en",
+    "normalLogoutConfirmed": true,
+    "sessions": {"ARecoveryPreserved": 1, "B": 0, "admin": 0},
+    "adminCount": 1,
+    "profilesMessagesSettingsDatingAndSecurityUnchanged": true,
+    "communityTableDigestsUnchanged": true,
+    "submittedCommentsAnswersQuestionsEventsReactionsRsvpsReports": false,
+    "providerConfigurationChanged": false,
+    "backendChanged": false,
+    "productionChanged": false
+  },
+  "cleanup": {
+    "testTabClosed": true,
+    "viewportReset": true,
+    "ownerRecoveryTabUntouchedAndRetained": true,
+    "localServerStopped": true,
+    "serverStopNote": "stdin was already closed; only the verified node process running tmp/b02-community-server-20261017.cjs (PID 24076) was stopped. Session 95526 then exited."
+  },
+  "notDelivered": [
+    "Controlled delivery and published aftertest of this new three-file correction; existing beta and Android 29 do not contain it.",
+    "Relevant native packaging and supported native/member screen acceptance of changed sources.",
+    "Human Sorani proofreading, physical iPhone/Android acceptance and other named current B01/B02 remainders.",
+    "Owner-only password submission and subsequent recovery completion checks."
+  ],
+  "inventoryAndGovernance": {
+    "evidence": "inventory-readback.json",
+    "activeSourcesMissing": 0,
+    "historicalExportsPreserved": true,
+    "humanLanguageAcceptance": false,
+    "planCheckPassed": true,
+    "lockedTaskIds": 32,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "planEvidenceLinksChecked": 311,
+    "adminSnapshotMatchesPlan": true,
+    "scopedDiffWhitespaceCheckPassed": true,
+    "note": "Catalog classification and plan governance do not prove app readiness or native acceptance."
+  },
+  "published": false,
+  "storeOrOtaRelease": false,
+  "newPurchase": false,
+  "plan": "PLAN.md remains the sole plan; B01/B02 stay DELLEVERT and M1 remains open."
+}

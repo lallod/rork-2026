@@ -1,0 +1,514 @@
+{
+  "format": "kurdlove.c04-android-license-resolution.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "checkedAt": "2026-11-17T22:56:47.007Z",
+  "result": "SCOPED_JS_LICENSE_TEXT_COLLECTION_PARTIAL",
+  "candidateCommit": "26ae97ca3f47752759bc33b620943f3f5f607575",
+  "android": {
+    "versionCode": 146,
+    "apk": "tmp/b01-feed-startup146-20261117.apk",
+    "sha256": "e96117120626265d50ad69bcc938b1dc9a976299323dd98577520b485429fc09",
+    "bundleSha256": "42c9f070b5aa8ce4c22fc0081583f4533fa88fc6d9dd57e6ca32a98474d6d550",
+    "bundleBytes": 12987840,
+    "sources": 4672,
+    "sourceMapCompositionMatches": true,
+    "sourceMapsPackaged": []
+  },
+  "summary": {
+    "lockedPackages": 118,
+    "localLicenseTexts": 106,
+    "upstreamLicenseTexts": 11,
+    "unresolvedPackages": 1,
+    "exactJavascriptSources": 4229,
+    "classifiedAssetEntries": 16,
+    "unexplainedJavascriptSourceDifferences": 0,
+    "anonymousPublicRequests": 22
+  },
+  "resolutions": [
+    {
+      "packagePath": "node_modules/@expo/metro/node_modules/metro-runtime",
+      "name": "metro-runtime",
+      "version": "0.84.5",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/metro-runtime/0.84.5",
+        "integrity": "sha512-U1m2+d1Pr+JO2/iVXBB2OfXXityz7tqwIorxfrT15IEgaHvpJBq/OHiqnOWPKJbUl3JcxjcdviZZOKk85oK4Qg==",
+        "gitHead": "b71015ef83904e7086342ddb72205b7242dcd129",
+        "repository": "react/metro",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/react/metro/b71015ef83904e7086342ddb72205b7242dcd129/LICENSE",
+          "file": "LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "gitBlobSha1": "b93be90515ccd0b9daedaa589e42bf5929693f1f",
+          "bytes": 1088
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/@expo/ui",
+      "name": "@expo/ui",
+      "version": "57.0.17",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/%40expo%2Fui/57.0.17",
+        "integrity": "sha512-cnenUTsfX78i/EfXhA81Zv48sOxRdIq4YWCggwgBiPoOyS8J5CP/6dGyKo26ZVtcIsogWR4aXywaripeRF+6Ng==",
+        "gitHead": "ee89f7c31877f111cb1705c8e5c2c8078fa80a03",
+        "repository": "expo/expo",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/expo/expo/ee89f7c31877f111cb1705c8e5c2c8078fa80a03/LICENSE",
+          "file": "LICENSE",
+          "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+          "gitBlobSha1": "30b20e3b5f0f470947ba9480d90587ba07c137b4",
+          "bytes": 1106
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/@react-native/assets-registry",
+      "name": "@react-native/assets-registry",
+      "version": "0.86.3",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/%40react-native%2Fassets-registry/0.86.3",
+        "integrity": "sha512-TDhgCZA4wjJg84d5A9swiOQYPIWSKEEVdg9IwMFZDupQzW/F3QoLUrfAJOcalgqTDA9/buTB8awhE3Whwg6u9Q==",
+        "gitHead": "4829a675c80e64f7c170b0f30d24b3808b7663d3",
+        "repository": "react/react-native",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/react/react-native/4829a675c80e64f7c170b0f30d24b3808b7663d3/LICENSE",
+          "file": "LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "gitBlobSha1": "b93be90515ccd0b9daedaa589e42bf5929693f1f",
+          "bytes": 1088
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/@react-native/js-polyfills",
+      "name": "@react-native/js-polyfills",
+      "version": "0.86.3",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/%40react-native%2Fjs-polyfills/0.86.3",
+        "integrity": "sha512-eYIJ0es967+tePBFQDnl/gidVFxLns3fnbiK6rxscQrGodvuUO6hwxpQnfNynJ8MjbbndImXihXjcnJdc7SzJg==",
+        "gitHead": "4829a675c80e64f7c170b0f30d24b3808b7663d3",
+        "repository": "react/react-native",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/react/react-native/4829a675c80e64f7c170b0f30d24b3808b7663d3/LICENSE",
+          "file": "LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "gitBlobSha1": "b93be90515ccd0b9daedaa589e42bf5929693f1f",
+          "bytes": 1088
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/@react-native/normalize-colors",
+      "name": "@react-native/normalize-colors",
+      "version": "0.86.3",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/%40react-native%2Fnormalize-colors/0.86.3",
+        "integrity": "sha512-Cv3CDkprb67GrzuaS9BGbBJC/6G4lIw3nyKOHRKTqTTum4bn37y5+R0Z04L8mcbQN85eEohNrRwb7IOM4j6uvg==",
+        "gitHead": "4829a675c80e64f7c170b0f30d24b3808b7663d3",
+        "repository": "react/react-native",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/react/react-native/4829a675c80e64f7c170b0f30d24b3808b7663d3/LICENSE",
+          "file": "LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "gitBlobSha1": "b93be90515ccd0b9daedaa589e42bf5929693f1f",
+          "bytes": 1088
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/@react-native/virtualized-lists",
+      "name": "@react-native/virtualized-lists",
+      "version": "0.86.3",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/%40react-native%2Fvirtualized-lists/0.86.3",
+        "integrity": "sha512-1j44NEyNn05Ut40vHAmoSWbsIcybFkMAOBTwQt1PrESyfSS+qBoyU1LGIogNva0VIa0rQyEC5PzbA7R4/7Nhyw==",
+        "gitHead": "4829a675c80e64f7c170b0f30d24b3808b7663d3",
+        "repository": "react/react-native",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/react/react-native/4829a675c80e64f7c170b0f30d24b3808b7663d3/LICENSE",
+          "file": "LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "gitBlobSha1": "b93be90515ccd0b9daedaa589e42bf5929693f1f",
+          "bytes": 1088
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/@revenuecat/purchases-js-hybrid-mappings",
+      "name": "@revenuecat/purchases-js-hybrid-mappings",
+      "version": "18.26.0",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/%40revenuecat%2Fpurchases-js-hybrid-mappings/18.26.0",
+        "integrity": "sha512-NzfKCJRFIlFbXzBUUHqIFJDt70wZqppEyrpb2WzGxLvGtW5I+iasRJ75eo+cCfgudvvT9O6mrltrUPdMwqbcgg==",
+        "gitHead": "d6c6fb2a1d65b5b4a4d222531e1634c13d4467ba",
+        "repository": "RevenueCat/purchases-hybrid-common",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/d6c6fb2a1d65b5b4a4d222531e1634c13d4467ba/LICENSE",
+          "file": "LICENSE",
+          "sha256": "77e57f8a31eb21899940135b8f3acba2b0fc1825cc07db66e7b63b2f936f35ff",
+          "gitBlobSha1": "128883bdff3696994faed4fce564ea7a37285e60",
+          "bytes": 1073
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/@revenuecat/purchases-typescript-internal",
+      "name": "@revenuecat/purchases-typescript-internal",
+      "version": "18.26.0",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/%40revenuecat%2Fpurchases-typescript-internal/18.26.0",
+        "integrity": "sha512-15vZSOL8equqGNLQkzy7zy1zKSIE9iOdrbKg3lB2lYyxP7I3k7s8usq+70KFIfqjjJTbokFr9GvX0DyUU8ITaA==",
+        "gitHead": "d6c6fb2a1d65b5b4a4d222531e1634c13d4467ba",
+        "repository": "RevenueCat/purchases-hybrid-common",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/RevenueCat/purchases-hybrid-common/d6c6fb2a1d65b5b4a4d222531e1634c13d4467ba/LICENSE",
+          "file": "LICENSE",
+          "sha256": "77e57f8a31eb21899940135b8f3acba2b0fc1825cc07db66e7b63b2f936f35ff",
+          "gitBlobSha1": "128883bdff3696994faed4fce564ea7a37285e60",
+          "bytes": 1073
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/expo-router",
+      "name": "expo-router",
+      "version": "57.0.20",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/expo-router/57.0.20",
+        "integrity": "sha512-pBY0Ek5opUgpUSdoX3bAmyd8mkGSeTIOEdIDdpSG/02owrrwpnaQuSn/XuwOtizoeFedAD3VgS5DDVSyQTdI7g==",
+        "gitHead": "ee89f7c31877f111cb1705c8e5c2c8078fa80a03",
+        "repository": "expo/expo",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/expo/expo/ee89f7c31877f111cb1705c8e5c2c8078fa80a03/LICENSE",
+          "file": "LICENSE",
+          "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+          "gitBlobSha1": "30b20e3b5f0f470947ba9480d90587ba07c137b4",
+          "bytes": 1106
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/expo-router/node_modules/standard-navigation",
+      "name": "standard-navigation",
+      "version": "0.0.5",
+      "status": "UNRESOLVED",
+      "registry": {
+        "url": "https://registry.npmjs.org/standard-navigation/0.0.5",
+        "integrity": "sha512-YAmzwAiiQVocZxO/VGPFiQHcu5pKiz09QIGC0MK6aRMoa3E0QkoTQgcqJr7ZZ3OMiNhu4DkaGElFI5htjOIDbw==",
+        "gitHead": "0016fae7800b9f27bab91326697b740a6d2266dc",
+        "repository": "react-navigation/standard-navigation",
+        "license": "MIT"
+      },
+      "reason": "No root license document in pinned upstream tree"
+    },
+    {
+      "packagePath": "node_modules/metro/node_modules/metro-runtime",
+      "name": "metro-runtime",
+      "version": "0.84.5",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/metro-runtime/0.84.5",
+        "integrity": "sha512-U1m2+d1Pr+JO2/iVXBB2OfXXityz7tqwIorxfrT15IEgaHvpJBq/OHiqnOWPKJbUl3JcxjcdviZZOKk85oK4Qg==",
+        "gitHead": "b71015ef83904e7086342ddb72205b7242dcd129",
+        "repository": "react/metro",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/react/metro/b71015ef83904e7086342ddb72205b7242dcd129/LICENSE",
+          "file": "LICENSE",
+          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+          "gitBlobSha1": "b93be90515ccd0b9daedaa589e42bf5929693f1f",
+          "bytes": 1088
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    },
+    {
+      "packagePath": "node_modules/react-native-nitro-modules",
+      "name": "react-native-nitro-modules",
+      "version": "0.37.1",
+      "status": "PINNED_UPSTREAM_LICENSE_TEXT_COLLECTED",
+      "registry": {
+        "url": "https://registry.npmjs.org/react-native-nitro-modules/0.37.1",
+        "integrity": "sha512-KpW6EQVQ/bfegpCGxN9Be+ndvsfj56t4IESEvCASu9gWpJa/NDfHpIeIwCOvZQ3eXmLEj6YD4wCLqcC1FJPr2w==",
+        "gitHead": "605017127c16f9d502f527097ffed77439d8ce6c",
+        "repository": "mrousavy/nitro",
+        "license": "MIT"
+      },
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/mrousavy/nitro/605017127c16f9d502f527097ffed77439d8ce6c/LICENSE",
+          "file": "LICENSE",
+          "sha256": "833ee7046f3908173364391ad4a2028560029503faf3a29e8acb77506dfe52ea",
+          "gitBlobSha1": "f8af7f546c69b0bbc8d6c02a7b52ee6a1600ecb9",
+          "bytes": 1068
+        }
+      ],
+      "limitation": "Root license text is attributed to the registered repository/commit. It does not establish exhaustive vendored-component licensing or distribution compliance."
+    }
+  ],
+  "assetEntries": [
+    {
+      "source": "/rork-2026-main/expo/node_modules/@expo-google-fonts/material-symbols/400Regular/MaterialSymbols_400Regular.ttf",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "53e4f7bd9f6ee6bbd8d428f2cb38a0e0036f1afa0d9731cf18eac75f6b59fca3",
+      "alias": false,
+      "package": "@expo-google-fonts/material-symbols",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.ttf",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "aa58f33f239a0fb02f5c7a6c45c043d7a9ac9a093335806694ecd6d4edc0d6a8",
+      "alias": false,
+      "package": "@expo/vector-icons",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/react-navigation/elements/back-icon-mask.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "9adb8c5efca932e2b732b293da813bd2e31952263056bce9e2517fec0f0b6a76",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/react-navigation/elements/back-icon.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "84cf5eb3b20250f69e0e4733beb4da5f417f0682892a5ad1b5e62570753c21b1",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/react-navigation/elements/clear-icon.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "c86bb485eee687e06c500fc4234f51a6784b4530c2ae11d0c76481110bce3105",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/react-navigation/elements/close-icon.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "2325c53a73e54c438cbbc60dffdd8b513d471ba42e2f56713ef404b95e0ca1fc",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/react-navigation/elements/search-icon.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "5d075e0c287c4f4441b5b5c8fc7ea5cd27c11bb617ecea09755955bcb1889083",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/error.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "c15ec72a74d13957211808313d5c35deb7f7606c6d22dbddceb0000d4e0547ad",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/file.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "a69a2edb5b6c60b8433d5b6d23c69f520ccd8a602f3f60e7996e489718bc175c",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/pkg.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "27f4d229d440925bf7212d5dfffa45d596b2c7b3bb2905c96b839b2081a1dbeb",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/forward.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "708a79cf561b8a2a4850ce0254584d3a5231046be08fb7fadf4b6edfdb31178b",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/sitemap.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "acf691957a3bcce7d195856dce98a5cf14dce10bea28aa5c10b3550c078e23b5",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/arrow_down.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "6deca32b56b97fa1fa87facd6996b46cc45190a553400e7febdf1d2093099b57",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/unmatched.png",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "efc79da3c4c97dfb1571bff6202958ab0529c5aa31e8392600578b3e359d1447",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/arrow_right.xml",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "e53f1e69f862e595f5d119c042863ff2a444fe42996d22bbab876b30073d0fba",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    },
+    {
+      "source": "/rork-2026-main/expo/node_modules/expo-router/assets/checkmark.xml",
+      "state": "DIFFERENT",
+      "sourceHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "localSha256": "fda3f183ae85e63bcbce70a74276ea220332ae841f746c370b0b2ab40355a357",
+      "alias": false,
+      "package": "expo-router",
+      "classification": "ASSET_WITH_EMPTY_TEXT_SOURCEMAP_ENTRY",
+      "javascriptMismatch": false,
+      "artifactBytesOrAssetRightsApproved": false
+    }
+  ],
+  "retainedGates": [
+    "B06/C04: final candidate distribution of notices, native/Maven and vendored-component inventory, other platforms and competent residual/legal acceptance remain open.",
+    "H05: existing Rudaw redistribution permission gate remains unchanged.",
+    "C04: GitHub CI remains blocked on verified free allowance; no repeated billing attempts."
+  ],
+  "inputs": [
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/android-license-inventory.json",
+      "sha256": "199870a9803322ee3f65841615edf5e90e213960ec6a79d006f520d6c5a7c5bc"
+    },
+    {
+      "file": "tmp/b01-location-alerts122-20261106/android/app/build/generated/sourcemaps/react/release/index.android.bundle.map",
+      "sha256": "c24601bcf6d8c8036f5e5677ae751db36bf4ffb8781583cf1c0024072b65425b"
+    }
+  ],
+  "notices": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/third-party-notices.android146-resolved.txt",
+    "sha256": "e7979045fbb705dfb595a6c6ef98c56875c0582c60d40af76caf95276e3a9a57",
+    "bytes": 195495,
+    "packagedInApk": false
+  },
+  "boundaries": {
+    "originalEvidencePreserved": true,
+    "appOrCandidateChanged": false,
+    "dependencyInstalled": false,
+    "credentialsUsed": false,
+    "appTestsRepeated": 0,
+    "newUserJourneysAccepted": [],
+    "pushOrCi": false,
+    "publication": false,
+    "email": false,
+    "purchase": false
+  },
+  "procedure": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/resolve-android-license-text.cjs",
+    "sha256": "d838ef8855df1d54b13c96e66c98de6d0aa3f3189cd25e9d189234087b25b9ba"
+  }
+}

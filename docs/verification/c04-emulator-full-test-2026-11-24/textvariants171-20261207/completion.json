@@ -1,0 +1,297 @@
+{
+  "at": "2026-12-07T13:32:52.658Z",
+  "status": "PASS_SCOPED_N162_LARGE_TEXT_LANGUAGE_THEME_VARIANTS",
+  "caseId": "N162",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 171,
+  "newBuild": false,
+  "productChanges": [],
+  "scope": "Three remaining populated Saved/Liked large-text variants at900x1600/font1.3: EN/dark, Sorani/dark, Sorani/light. One own private mixed Sorani/ASCII neutral post, both rows/detail/full text/return. Restore original EN/light, font/display and exact fixture.",
+  "native": {
+    "at": "2026-12-07T13:32:52.641Z",
+    "result": "PASS_SCOPED",
+    "variants": [
+      {
+        "key": "en-dark",
+        "language": "en",
+        "theme": "dark",
+        "candidate": 171,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "rowBounds": [
+              37,
+              1115,
+              863,
+              1317
+            ],
+            "backBounds": [
+              42,
+              128,
+              158,
+              243
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              1003
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-saved.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-saved-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-saved-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-saved-return.xml"
+            ]
+          },
+          {
+            "tab": "liked",
+            "rowBounds": [
+              37,
+              1115,
+              863,
+              1317
+            ],
+            "backBounds": [
+              42,
+              128,
+              158,
+              243
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              1040
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-liked.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-liked-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-liked-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/en-dark-liked-return.xml"
+            ]
+          }
+        ],
+        "pid": "22760"
+      },
+      {
+        "key": "ckb-dark",
+        "language": "ckb",
+        "theme": "dark",
+        "candidate": 171,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "rowBounds": [
+              37,
+              1022,
+              863,
+              1270
+            ],
+            "backBounds": [
+              42,
+              144,
+              158,
+              260
+            ],
+            "textBounds": [
+              43,
+              147,
+              857,
+              1139
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-saved.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-saved-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-saved-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-saved-return.xml"
+            ]
+          },
+          {
+            "tab": "liked",
+            "rowBounds": [
+              37,
+              1022,
+              863,
+              1270
+            ],
+            "backBounds": [
+              42,
+              144,
+              158,
+              260
+            ],
+            "textBounds": [
+              43,
+              112,
+              857,
+              1104
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-liked.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-liked-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-liked-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-dark-liked-return.xml"
+            ]
+          }
+        ],
+        "pid": "22760"
+      },
+      {
+        "key": "ckb-light",
+        "language": "ckb",
+        "theme": "light",
+        "candidate": 171,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "rowBounds": [
+              37,
+              1022,
+              863,
+              1270
+            ],
+            "backBounds": [
+              42,
+              144,
+              158,
+              260
+            ],
+            "textBounds": [
+              43,
+              132,
+              857,
+              1124
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-saved.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-saved-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-saved-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-saved-return.xml"
+            ]
+          },
+          {
+            "tab": "liked",
+            "rowBounds": [
+              37,
+              1022,
+              863,
+              1270
+            ],
+            "backBounds": [
+              42,
+              144,
+              158,
+              260
+            ],
+            "textBounds": [
+              43,
+              133,
+              857,
+              1125
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-liked.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-liked-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-liked-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/ckb-light-liked-return.xml"
+            ]
+          }
+        ],
+        "pid": "22760"
+      }
+    ],
+    "settingsChanges": [],
+    "settingsRestored": true,
+    "fixtureRemoved": true,
+    "sourceUnchanged": true
+  },
+  "resultAnalysis": "Unchanged Android171 passes populated Saved/Liked with enlarged text at900x1600/font1.3 in the three remaining variants EN/dark, Sorani/dark and Sorani/light. Each collection reaches the correct private mixed-script post, full text with final marker and Android Back return to the selected tab. Scrolling stays below the system status strip in all six detail visits. The fixture contains479 characters; existing detail whitespace normalization renders478 without losing words. Native theme/language selection and database readback confirm transitions. Exact post/save/like cleanup and cache restart show empty Saved/Liked/grid with original A. EN/light,1080x2400/font1.0 are restored. 119 of120 protected tables are identical. Only documented original-A auth/settings timestamp differences remain; original business settings and all other auth fields are preserved without rewriting timestamps.",
+  "fixture": {
+    "privatePostCount": 1,
+    "ordinaryLikeCount": 1,
+    "savedCount": 1,
+    "bodyLength": 479,
+    "displayBodyLength": 478,
+    "remainingFixtureRows": 0,
+    "memberBVisibleRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [
+      "auth.users"
+    ],
+    "changedAuthFields": [
+      {
+        "id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "column_name": "updated_at"
+      }
+    ],
+    "changedSettingsFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One composite case with three previously untested language/theme executions. Two tabs, detail/return, settings transitions and cleanup are subphases. EN/light N161 is retained without rerunning its accepted case; N128/N152 earlier evidence also retained.",
+    "One existing ordinary member and one own private neutral Sorani/ASCII post, save and like prepared through the existing member-role fixture procedure. Member B cannot read it. This is not native publication/save/like acceptance. No public content, messages, accounts/admins, provider/security change, auth rewrite, deployment or new build.",
+    "The two collection summaries use intentional one-line ellipsis; full content is reached in detail. Content is tested in its original mixed-script form. Visual review covers shaping, wrapping, final marker and controls; it is not a human Sorani linguistic certification.",
+    "Initial helper incorrectly compared raw479-character fixture text against the existing whitespace-normalized478-character detail. Only the harness expectation was corrected and the same already-open detail resumed. Earlier entry evidence retained. No app defect, extra native attempt or product change inferred.",
+    "Rows and header Back remain reachable. Actual return in this case uses Android Back for all six detail visits. Exact row/footer positions vary with scroll and text size; no general touch-target audit or keyboard/TalkBack acceptance.",
+    "No maximum-font, landscape, physical-device or whole-S07/fulltest/M1/M2/M3/publication acceptance. AI availability, concurrency/account/member-type and other assistive criteria retain their current remainder. N26 and N07/N38/N43 gates remain unchanged."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/intent.json",
+    "source": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/source-binding.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/visual-review.json",
+    "before": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/baseline.json",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/after-variants-readback.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/final.json",
+    "languageBefore": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/language-before.json",
+    "languageSorani": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/language-ckb.json",
+    "languageRestored": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/language-restored.json",
+    "displayRestored": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/device-restored.json",
+    "helperCorrection": "docs/verification/c04-emulator-full-test-2026-11-24/textvariants171-20261207/helper-normalization.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T13:17:11.490Z",
+    "endedAt": "2026-12-07T13:32:52.658Z",
+    "activeMinutes": 19,
+    "preparationReviewMinutes": 3,
+    "totalBefore": 672,
+    "totalAfter": 691,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Elapsed private fixture/native variants/restoration/evidence work plus three initial plan/procedure review minutes. One case, three variant executions."
+  },
+  "planCheck": {
+    "at": "2026-12-07T13:33:05.032Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1559,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "at": "2026-10-16T13:29:29.893Z",
+  "taskIds": [
+    "B01",
+    "H03",
+    "H04"
+  ],
+  "result": "LOCAL_UNMATCH_UI_DELIVERED_STAGING_ACCESS_DEFECT_REPRODUCED",
+  "complete": false,
+  "readyForPublication": false,
+  "project": "jajzwkfwuoxkvisvznet",
+  "currentWeb": {
+    "file": "tmp/b01-unmatch-web-test-20261016-r3.zip",
+    "bytes": 10937938,
+    "sha256": "eba6941b542c530506b97b3247ae9a2b29a89ac1026dc159eb1257a7e8e56c15"
+  },
+  "productSourceCount": 440,
+  "mappedSourceCount": 335,
+  "packagedFiles": 50,
+  "browserTestedWeb": {
+    "file": "tmp/b01-unmatch-web-test-20261016-r2.zip",
+    "bytes": 10937934,
+    "sha256": "1764021cea99da228f366222bcbc9299e987ee8f6959b6dfd2fbf10e52b33db6"
+  },
+  "finalCandidateDelta": "Only pending call-control accessibility labels/state changed after the browser test; source-tested, typechecked, linted, rebuilt and local HTTP-checked. No new signed-in runtime acceptance of this final candidate.",
+  "checks": [
+    {
+      "file": "docs/verification/b01-unmatch-2026-10-16/source-tests-r3.json",
+      "passed": 52,
+      "total": 52
+    },
+    {
+      "file": "docs/verification/b01-unmatch-2026-10-16/presentation-regression.json",
+      "passed": 50,
+      "total": 50
+    },
+    {
+      "file": "docs/verification/b01-unmatch-2026-10-16/sql-tests.json",
+      "passed": 19,
+      "total": 19
+    }
+  ],
+  "typecheck": {
+    "command": "pnpm exec tsc --noEmit",
+    "cwd": "rork-2026-main/expo",
+    "exitCode": 0
+  },
+  "lint": {
+    "command": "pnpm exec eslint app/(tabs)/messages/chat.tsx lib/messages/unmatchChat.ts",
+    "cwd": "rork-2026-main/expo",
+    "exitCode": 0
+  },
+  "browser": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "ordinaryAccount": "A",
+    "englishMenuAndConfirmation": true,
+    "cancelPreservesMatch": true,
+    "soraniRtlConfirmation": true,
+    "confirmationInvokedExistingRpc": true,
+    "activeMatchesAfter": 0,
+    "conversationStillReopened": true,
+    "visibleMessagesAfter": 6,
+    "postUnmatchMessageSent": false,
+    "screenshots": [
+      {
+        "file": "menu-mobile.png",
+        "sha256": "4a48cf44cf4814c8d9c73b7373c1396857059d84171744c3c729e08ce47f24df"
+      },
+      {
+        "file": "confirmation-mobile.png",
+        "sha256": "12da7e92b507ec57437ba6efa5e200669dcc52681a93900e123a21eea4b5ac8e"
+      },
+      {
+        "file": "confirmation-sorani-mobile.png",
+        "sha256": "2610399a6befdd06d10d18269dfc7c945d2539f63fc78fe55f4e92bfe25ac9cc"
+      }
+    ]
+  },
+  "stagingReadback": {
+    "databaseReadOnly": true,
+    "roleProbes": [
+      {
+        "alias": "A",
+        "readable": true,
+        "send_allowed": true,
+        "visible_messages": 6
+      },
+      {
+        "alias": "B",
+        "readable": true,
+        "send_allowed": true,
+        "visible_messages": 6
+      }
+    ],
+    "backendAccessDefectConfirmed": true,
+    "messagesPreserved": 6,
+    "profilesPreserved": 3,
+    "singleAdminPreserved": true,
+    "activeTestSessions": 0,
+    "blocks": 0,
+    "matchRemainsUnmatched": true
+  },
+  "preparedFix": {
+    "migration": "supabase/migrations/202610160001_unmatched_conversation_access.sql",
+    "sha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+    "liveApproved": false,
+    "liveApplied": false,
+    "scope": "One conversation access helper only. No data mutation, grants, admin, MFA or production changes.",
+    "rollback": "docs/verification/b01-unmatch-2026-10-16/conversation-access-before.sql",
+    "previousDefinitionSha256": "302c9078988623e15d426656f3544a63ca67bb564af734c4e497a6339d8cc104",
+    "observedAffectedConversations": {
+      "ended_linked_conversations": 1,
+      "ended_predating_conversations": 0,
+      "deleted_conversations": 0,
+      "active_linked_conversations": 0
+    },
+    "next": "Exact owner staging approval, fresh hash/grant check, one transaction plus migration-history entry, authenticated two-account chat/media aftercheck and logout. Roll back the helper/history entry if checks fail."
+  },
+  "cleanup": {
+    "englishRestored": true,
+    "appLogoutObserved": true,
+    "testTabClosed": true,
+    "viewportReset": true,
+    "testServerStopped": true
+  },
+  "boundaries": [
+    "Backend access remains unfixed until the precisely scoped staging change is approved/applied and aftertested.",
+    "No new signed-URL revocation claim. Existing URLs expire normally and own upload access is preserved.",
+    "Match creation/reactivation rules are unchanged; replay/rematch authorization is not accepted by this access-only package.",
+    "Android 26 remains unchanged and does not yet include this new unmatch UI. No native or physical acceptance.",
+    "No provider, production, hosted beta, hosted admin, active environment, payment or MFA change. No Git push or publication."
+  ]
+}

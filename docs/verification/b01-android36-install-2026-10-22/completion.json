@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-10-22",
+  "taskIds": [
+    "B01",
+    "B02",
+    "C04"
+  ],
+  "result": "LOCAL_ANDROID_36_DATA_PRESERVING_UPGRADE_VERIFIED_NO_APP_LAUNCH",
+  "candidate": "docs/verification/b01-recovery-mobile-2026-10-22/completion.json",
+  "artifact": {
+    "path": "tmp/b01-recovery-mobile-20261022.apk",
+    "sha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+    "versionCode": 36,
+    "package": "com.kurdlove.app"
+  },
+  "runtime": {
+    "kind": "retained_local_google_play_emulator",
+    "avd": "B01Google36",
+    "serial": "emulator-5570",
+    "previousVersion": 35,
+    "installedVersion": 36,
+    "uid": "10217",
+    "firstInstall": "2026-10-14 23:15:18",
+    "appLaunchAttempted": false,
+    "authenticationAttempted": false,
+    "physicalDevice": false
+  },
+  "verified": [
+    "Signed APK hash matches installed base.apk",
+    "Previous installation metadata matches the accepted Android35 receipt",
+    "UID and first installation time are unchanged by install -r",
+    "No uninstall, wipe, or application-data clearing was performed",
+    "Google Play services and Play Store packages were present",
+    "Unrelated AVD metadata and named earlier artifacts including Android35 are unchanged",
+    "The test emulator and the ADB service started for this run were stopped"
+  ],
+  "evidence": [
+    {
+      "path": "tmp/b01-android36-install-20261022.cjs",
+      "sha256": "6d58c9a40bf63dc837417a4289b9bc902967b26ab840b04d33fea035088d1438"
+    },
+    {
+      "path": "tmp/b01-android35-install-20261020.cjs",
+      "sha256": "84ee06e877dc3f91b01a42b63273d6103307302d5a30ca5dbc459114e057cf71"
+    },
+    {
+      "path": "tmp/b01-android25-install-20261016.ps1",
+      "sha256": "c854683bf0faddf056fd498a5da9e99edc598a1d62df0369556b4cf9cfa4eaf6"
+    },
+    {
+      "path": "docs/verification/b01-android36-install-2026-10-22/before.json",
+      "sha256": "f14b8691d3f8405b1cff7cd784865f6128aae98d428d0ac1e94e4fc170166f57"
+    },
+    {
+      "path": "docs/verification/b01-android36-install-2026-10-22/installed.json",
+      "sha256": "bea3b82e4ff2c9d5c5748050507a0d90eac8d3077c09d51c55c7687bbc0f5a00"
+    },
+    {
+      "path": "docs/verification/b01-android36-install-2026-10-22/cleanup.json",
+      "sha256": "47bd87e0bbde551fe4ec477ba081fa6a91148d40b06ebc0aa29ac8da8113aa09"
+    },
+    {
+      "path": "docs/plan-lock.json",
+      "sha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+    }
+  ],
+  "changes": {
+    "productSource": false,
+    "backend": false,
+    "providerSettings": false,
+    "accountOrMfa": false,
+    "hostSecurity": false,
+    "publication": false
+  },
+  "limits": [
+    "Installation metadata and binary identity only; not a byte-level inventory of private application data",
+    "No app startup, login, native UI, interrupted network or empty-image-cache acceptance",
+    "No iOS, physical mobile, language quality, final-candidate or M1 acceptance",
+    "C02 download and least-privileged provider-connection prerequisites are unchanged and were not retried"
+  ],
+  "next": "Retain Android36 for the named outstanding native/physical tests once supported input and screen access or a physical test device is available. Do not rebuild or reinstall the unchanged artifact.",
+  "milestoneAchieved": false,
+  "finalCandidate": false
+}

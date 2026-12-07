@@ -1,0 +1,98 @@
+{
+  "at": "2026-11-04T03:44:41.670Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_PENDING_SERVICE_CATALOGUE_EDIT",
+  "delivered": "Ordinary active owners can edit the category, subcategories and one to twenty offerings of their own pending service. Existing offering and root-service IDs remain stable, new offerings receive stable IDs, and removed offerings retain soft-deleted history.",
+  "safety": "Two additive invoker-only staging functions validate the complete revision snapshot and current master data. Exact retries are idempotent; different stale edits are rejected. The client pins the account, prevents double submission, reconciles one lost acknowledgement, and confirms draft discard. Foreign, approved, hidden, rejected or deleted providers cannot use this editor.",
+  "preservation": "The four previously delivered basic fields, media relationships, approval state and paid listing periods are untouched by catalogue editing. Existing custom tags are retained while category-derived tags are updated.",
+  "localChecks": 70,
+  "screenChecks": 25,
+  "regressionGroups": 10,
+  "stagingAftertestChecks": 23,
+  "nativeChecks": 23,
+  "androidVersion": 99,
+  "sourceControls": 496,
+  "apkSha256": "e56012b48e6fd5e95170226667d5290d84cf7055d673c32768900cf4da247d07",
+  "evidence": {
+    "local": "docs/verification/b01-service-catalogue-edit-2026-11-04/local-tests-01.json",
+    "screen": "docs/verification/b01-service-catalogue-edit-2026-11-04/ui-tests-02.json",
+    "regression": "docs/verification/b01-service-catalogue-edit-2026-11-04/build-checks.json",
+    "activation": "docs/verification/b01-service-catalogue-edit-2026-11-04/activation.json",
+    "staging": "docs/verification/b01-service-catalogue-edit-2026-11-04/staging-aftertest.json",
+    "native": "docs/verification/b01-service-catalogue-edit-2026-11-04/native/acceptance.json",
+    "preservation": "docs/verification/b01-service-catalogue-edit-2026-11-04/native/final-state.json",
+    "bundle": "docs/verification/b01-service-catalogue-edit-2026-11-04/native99/bundle-audit.json",
+    "inventory": "docs/verification/b01-service-catalogue-edit-2026-11-04/inventory-review.json",
+    "finalChecks": "docs/verification/b01-service-catalogue-edit-2026-11-04/postflight-r2.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/migrations/202611040004_pending_service_catalogue_edit.sql",
+      "sha256": "76c42906b03511da70bbe9112fbdc7fa42fe80cb541c9e4505394aca0d052491"
+    },
+    {
+      "file": "scripts/service-catalogue-edit-check.cjs",
+      "sha256": "0e1af99753aae87a00ebf1c16624332c54bc24f429d4b86c047133c6612a02f6"
+    },
+    {
+      "file": "scripts/service-catalogue-edit-ui-check.cjs",
+      "sha256": "b99483983378cb310399b797d41330c510d3a634c269c10fc7cfe1c821a6bdc4"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-service-catalogue.tsx",
+      "sha256": "b62436035238ba14913aea54c926df1af1e417ce536cdd98001fbd026a79fbaf"
+    },
+    {
+      "file": "rork-2026-main/expo/app/edit-service-profile.tsx",
+      "sha256": "08b9eb93f9c345392624cd493ed19309f0686410fdad12136bddbf8d45cd586f"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/serviceCatalogueEditing.ts",
+      "sha256": "793766aa6e5b993faff9c60ae8e71ec3e3ccabe0123cf6469dd007e8d6802b13"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/services.ts",
+      "sha256": "3c9621799720ad742f8e8ed7c0b9b4647a0cf9a4557375056f28428e8393daaa"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "c2b5db90ca6bc7793a1a296a8740e3aeac569e2fba5ce5325b8c7bf431e96afd"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "17d0ca03fdb093b9b273556e162d537286bca6fb968337a077db1935318e1e73"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "730d22a0fee7d1d1fa53f9173e41985ecb6aa213d580e56fdd103ea8d50c222d"
+    },
+    {
+      "file": "package.json",
+      "sha256": "6afc8a5372a1802fe81f406293c709cdbcb614d551c75fbd1a439018837b6682"
+    }
+  ],
+  "newSoraniPhrases": 3,
+  "oldDictionaryEntriesPreserved": true,
+  "existingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "onlyMarkedUnpublishedSoftDeletedQaHistoryRetained": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "firstCheckCorrections": [
+    "Expo typed-route declarations were regenerated with the installed SDK tooling after the first type check correctly reported the new route missing.",
+    "The native fixture was changed to use the existing active master-data categories after the absent hard-coded wellness option was rejected before creation.",
+    "The read-only fixture preparation attempt was refused without data changes; the bounded existing member fixture procedure was then used."
+  ],
+  "limitations": [
+    "This editor is for a pending provider with one live root service, matching the existing creation flow, and one to twenty pending offerings. Legacy multi-root or larger catalogues are not enabled by this change.",
+    "Native category selection used the current leaf-only master data; multiple-subcategory validation is covered by the isolated database and screen checks, not claimed as an additional native execution.",
+    "Gallery editing, approved-service resubmission, renewal, real payment-provider acceptance and remaining event/host flows remain open under B01.",
+    "Android emulator acceptance is not physical Android or iPhone acceptance.",
+    "Production, public/admin deployments, provider-account security settings and app stores are unchanged."
+  ],
+  "nextConcreteRemainder": "B01 pending-service media editing, approved/paid services, renewal and uncovered event/host flows. Preserve completed portions unless a relevant change or defect is documented.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false
+}

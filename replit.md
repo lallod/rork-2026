@@ -1,66 +1,59 @@
-# Kurdish Dating & Social App
+# Replit API deployment
 
-## Overview
-A Kurdish Dating & Social mobile app built with Expo / React Native (web preview via Metro + proxy). The app is a feature-rich social platform with feeds, swipe discovery, messaging, notifications, and admin tools.
+This Replit configuration deploys the KurdLove API, not the Expo preview app.
 
-## Architecture
+## What the Run button does
 
-- **Framework**: Expo SDK 54 with Expo Router (file-based routing)
-- **Language**: TypeScript
-- **Package Manager**: bun
-- **UI**: React Native + React Native Web (for browser preview)
-- **State Management**: React Query (@tanstack/react-query) + React Context (Zustand available)
-- **Styling**: React Native StyleSheet with theme system
+`.replit` runs:
 
-## Project Structure
-
-```
-expo/                    # Main Expo app
-  app/                   # Expo Router file-based routes
-    (tabs)/              # Tab layout
-      (feed)/            # Feed tab (index + discover)
-      swipe/             # Swipe/discover tab
-      messages/          # Chat/messages tab
-      notifications/     # Notifications tab
-      profile/           # Profile tab
-    admin/               # Admin panel screens
-    admin-dashboard.tsx  # Admin dashboard
-  components/            # Shared UI components
-  constants/             # Colors, access-control, profile configs
-  contexts/              # React context providers (Theme, AppAccess, AppData)
-  mocks/                 # Mock data (users, posts, stories, events, groups, etc.)
-  assets/images/         # App icons and splash screen
-  proxy.js               # HTTP proxy: port 5000 -> 8081 (for Replit preview)
-  start.sh               # Startup script: launches Expo web + proxy
+```bash
+bash /home/runner/workspace/scripts/replit-api-start.sh
 ```
 
-## Running the App
+The script:
 
-The workflow `Start application` runs `bash /home/runner/workspace/expo/start.sh` which:
-1. Starts Expo web dev server on port 8081 (Metro bundler)
-2. Waits for Metro to be ready
-3. Starts a Node.js HTTP proxy on port 5000 → 8081
+1. Enables Corepack.
+2. Installs dependencies with `pnpm install --frozen-lockfile`.
+3. Builds `@kurdlove/api`.
+4. Starts `node dist/index.js`.
 
-The Replit preview pane connects to port 5000.
+The API listens on `PORT`, defaulting to `4000`.
 
-## Key Features
+## Required Replit Secrets
 
-- **Feed**: Social feed with stories, posts, trending topics, suggested groups
-- **Swipe/Discover**: Tinder-style profile swiping
-- **Messages**: Chat conversations
-- **Notifications**: Activity alerts
-- **Profile**: User profile management
-- **Admin**: Admin dashboard with groups, events, users, and moderation management
-- **Themes**: Multiple color themes (Friendzy, etc.)
-- **Roles**: Role-based access (member, editor, admin, super_admin)
+Set these in Replit Secrets before deploying:
 
-## Shared Components
+```env
+DATABASE_URL="postgresql://postgres.wufxbhlxtocleksbvvho:[SUPABASE_DATABASE_PASSWORD]@aws-0-eu-west-2.pooler.supabase.com:5432/postgres?connection_limit=1"
+DIRECT_URL="postgresql://postgres:[SUPABASE_DATABASE_PASSWORD]@db.wufxbhlxtocleksbvvho.supabase.co:5432/postgres"
+JWT_SECRET="[LONG_RANDOM_PRODUCTION_SECRET]"
+CORS_ORIGIN="https://[YOUR_APP_HOST]"
+MEDIA_STORAGE_PROVIDER="supabase"
+SUPABASE_URL="https://wufxbhlxtocleksbvvho.supabase.co"
+SUPABASE_SERVICE_ROLE_KEY="[SUPABASE_SERVICE_ROLE_KEY]"
+SUPABASE_STORAGE_BUCKET="media"
+ALLOW_PREVIEW_MEMBERSHIP_CHECKOUT=false
+ALLOW_PRODUCTION_DEMO_SEED=false
+EXPO_PUSH_DELIVERY_ENABLED=false
+```
 
-- **`expo/components/KurdLoveHeader.tsx`** — Unified header used on Feed, Messages, Marketplace, and Events. Handles safe-area insets internally. Accepts an optional `right` prop for action buttons (used by Marketplace for the "Legg ut" button). All per-page header variants have been removed.
+Do not put `SUPABASE_SERVICE_ROLE_KEY` in Expo, Rork, GitHub, or public frontend variables.
 
-## Development Notes
+## After deployment
 
-- Hot Module Reloading (HMR) is enabled — code changes auto-reload in browser
-- The app uses mock data by default (`dataSourceMode: 'demo'`)
-- Web-specific insets: 67px top, 34px bottom (per Expo skill guidelines)
-- Assets are served directly from Metro bundler
+When Replit gives you the deployed API URL, set:
+
+```env
+EXPO_PUBLIC_API_URL="https://[YOUR_REPLIT_API_URL]"
+EXPO_PUBLIC_RORK_API_BASE_URL="https://[YOUR_REPLIT_API_URL]"
+EXPO_PUBLIC_REQUIRE_AUTH=true
+```
+
+Then run:
+
+```powershell
+pnpm production:status
+pnpm production:check
+```
+
+Production is complete only when both commands pass.

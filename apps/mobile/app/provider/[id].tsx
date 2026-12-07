@@ -14,6 +14,7 @@ import { useSavedItems } from "@/hooks/use-saved-items";
 import { useServices } from "@/hooks/use-services";
 import { openMapsForServiceLocation } from "@/lib/maps";
 import { useTheme } from "@/hooks/use-theme";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { getServiceStatusBadges } from "@/lib/status-badges";
 import { handleToggleSavedEntry } from "@/services/actions";
 import { fetchServiceDetail } from "@/services/mock-api";
@@ -33,7 +34,7 @@ export default function ProviderProfileScreen() {
   const country = useAppStore((state) => state.country);
   const draftedServices = useAppStore((state) => state.draftedServices);
   const savedServiceIds = visibleSavedItems?.filter((item) => item.entityType === "service").map((item) => item.entityId) ?? [];
-  const draftedServiceIds = draftedServices.map((item) => item.id);
+  const draftedServiceIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedServices.map((item) => item.id) : [];
 
   const providerServices = useMemo(() => {
     const allServices = services ?? [];

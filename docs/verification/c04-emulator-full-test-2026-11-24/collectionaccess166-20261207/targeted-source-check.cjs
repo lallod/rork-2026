@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const {evaluate,variableInitializer,loadSource}=require('./lib/isolated-source-test.cjs');
+const file='rork-2026-main/expo/app/(tabs)/profile/index.tsx';
+const {PostAccessStore}=loadSource('rork-2026-main/expo/lib/feed/postAccessStore.ts');
+const post={entityType:'post',entityId:'15516600-0000-4000-8000-202612070001',entityTitle:'Protected caption'};
+const tests=[];async function check(name,fn){try{await fn();tests.push({name,status:'PASS'});}catch(e){tests.push({name,status:'FAIL',error:e.message});}}
+function filter(store,viewer='A',mode='live',supabase=true){const x=variableInitializer(file,'canShowSavedItem');return evaluate('exports.canShow='+x.node.getText(x.source),file,{globals:{dataSourceMode:mode,isSupabaseAuthEnabled:()=>supabase,savedPostAccess:{allowed:id=>store.allowed(viewer,id)},canShowProfileId:()=>true,localEventReadBlocked:false}}).canShow;}
+function fixture(){let now=1000,granted=true;const store=new PostAccessStore(async user=>({ids:granted?[post.entityId]:[],accessToken:user+'-credential'}),()=>now);store.configure('A',true);store.watch('A',[post.entityId]);return{store,time:t=>now=t,deny:()=>granted=false,allow:()=>granted=true};}
+(async()=>{
+ await check('Cached saved post is hidden before access is established',()=>{const f=fixture();assert.equal(filter(f.store)(post),false);});
+ await check('Remote omission hides a cached caption and regrant restores it without replacing the row',async()=>{const f=fixture(),canShow=filter(f.store);await f.store.tick();assert.equal(canShow(post),true);f.deny();f.time(21000);await f.store.tick();assert.equal(canShow(post),false);f.allow();f.time(41000);await f.store.tick();assert.equal(canShow(post),true);});
+ await check('Lease expiry and background both hide the saved preview',async()=>{const f=fixture(),canShow=filter(f.store);await f.store.tick();f.time(31001);assert.equal(canShow(post),false);await f.store.tick();assert.equal(canShow(post),true);f.store.configure('A',false);assert.equal(canShow(post),false);});
+ await check('Another account cannot display the cached saved post',async()=>{const f=fixture();await f.store.tick();assert.equal(filter(f.store,'B')(post),false);f.store.configure('B',true);assert.equal(filter(f.store,'A')(post),false);});
+ await check('Saved hook watches ordinary posts only, without polling other saved entity types',()=>{const x=variableInitializer(file,'savedPostAccess');const run=(live,supabase)=>{let ids;evaluate('exports.access='+x.node.getText(x.source),file,{globals:{isLiveMode:live,isSupabaseAuthEnabled:()=>supabase,savedItems:[post,{...post,entityId:'ai:test'},{...post,entityType:'profile'}],usePostAccessIds:values=>{ids=[...values];return{};}}});return ids;};assert.deepEqual(run(true,true),[post.entityId]);assert.deepEqual(run(false,true),[]);assert.deepEqual(run(true,false),[]);});
+ await check('Synthetic posts, other saved types and non-Supabase/local modes retain their prior path',()=>{const f=fixture();for(const item of [{...post,entityId:'ai:test'},{...post,entityType:'question'},{...post,entityType:'profile'},{...post,entityType:'event'},{...post,entityType:'service'}])assert.equal(filter(f.store)(item),true);assert.equal(filter(f.store,'A','live',false)(post),true);assert.equal(filter(f.store,'A','local')(post),true);});
+ const failed=tests.filter(t=>t.status==='FAIL').length;console.log(JSON.stringify({result:failed?'FAIL':'PASS',passed:tests.length-failed,failed,tests},null,2));if(failed)process.exitCode=1;
+})();

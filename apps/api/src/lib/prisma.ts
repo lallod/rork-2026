@@ -28,6 +28,15 @@ export function getPrisma() {
   return prisma;
 }
 
+export async function disconnectPrisma() {
+  if (!prisma) {
+    return;
+  }
+
+  await prisma.$disconnect();
+  prisma = null;
+}
+
 export async function withDatabase<T>(operation: (client: PrismaClient) => Promise<T>) {
   const client = getPrisma();
 

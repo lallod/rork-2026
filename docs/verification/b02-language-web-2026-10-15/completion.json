@@ -1,0 +1,167 @@
+{
+  "at": "2026-10-15T21:23:23.835Z",
+  "taskIds": [
+    "B01",
+    "B02",
+    "B05",
+    "B06",
+    "H04"
+  ],
+  "result": "LOCAL_CURRENT_WEB_CANDIDATE_AND_GUEST_RUNTIME_DELIVERED",
+  "sourceCount": 439,
+  "sameSourceAsAndroid24": true,
+  "mappedCodeSources": 334,
+  "packagedFiles": 50,
+  "archive": {
+    "file": "tmp/b02-language-web-test-20261015.zip",
+    "bytes": 10937175,
+    "sha256": "7d7e0664e82a9e0057666d33ceb654b186b8222ea1121805ebb021d0996de3f2"
+  },
+  "actualBundleTranslations": [
+    {
+      "id": "runtime.54738121ab72eac877f070c613b67af6ca6b2a426083c5d0ec014048e7402775",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.cee5ae1b74438ca985b182bef81e856a9c20b31c304b2d399c048180cf66966e",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.005c60062e5e80053f1e5205949be9a07fbd101f242c3c8390ea47de7cb616e7",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.ffabcf903dd5f14737499e522e7dac6acea4b4f114de0827e2f36550c09459a1",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.0e5dd78e3ab8d91f88c0ccccc9a2194c356a6a65008dd9fe51708c18232cc290",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.6519b86fdfc9aca731b2e616eafcaca1e388b1899060374037d640234a1e1c03",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.c94f6e694b0b847adb45d3ec3d6edf30fd81bff7cc5cdc4899f0d54c08dd16ad",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.aab06118acd3ea71ff20fb622c8b62861d395002d661fe0a325a330b60299d28",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.553be9d9d8671ba9b7545f46b5b7f46fc6aac4cc9052f5c73040c1baa81ddf0b",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.72b4b63a8482da75d443f5695be92f9fced02e46e021a57b56d643deb2cf5af7",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.a207f0793d0db679bdccbc29843c267102fbd4dc237ba4b069ef31c26d62fcc8",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.cb583d3b0bda893e9f904c4db17d95d643e851a3cd09bfeb1bff3075fd780be7",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.f90129e2aa7709d9fda2b36223caa35a8d21fea270283f81ca29fec5c6af4f3b",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.f8d63a6c0716b5ff011d162f8feb6b038ef96cf420b8774e253d038d1104c55d",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.48e88521f7fde4590d99cddccc69078a55fbf8bc4d2ae99192cecad30bf11010",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.c9d759aba1897c927679baf307a5de579b1ac796fcf1371be2547df98e67229b",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    },
+    {
+      "id": "runtime.b68f0fa1f9ea1e2af91896ca6ec3fa2cb3ac377f770e5a2281e731d970de0939",
+      "sourceInBundle": true,
+      "translationInBundle": true
+    }
+  ],
+  "assetResponses": 48,
+  "routeResponses": 9,
+  "guestVisualCaptures": [
+    {
+      "file": "runtime-01/01-welcome-en-390.png",
+      "sha256": "0f14161d12e434d41ce9be586b4206e19cd328525c783c6dd00d28527d4a8696",
+      "visuallyInspected": true
+    },
+    {
+      "file": "runtime-01/02-welcome-ckb-390.png",
+      "sha256": "bac07d50edecd899fedde5caf4390ed2d47b08690e63e0463142a3dc19f1c48c",
+      "visuallyInspected": true
+    },
+    {
+      "file": "runtime-01/03-login-ckb-390.png",
+      "sha256": "1be5b383b47c70cda8bd91855656d3bcc43262047794f64a397f1eb9a0e8baff",
+      "visuallyInspected": true
+    },
+    {
+      "file": "runtime-01/04-registration-ckb-390.png",
+      "sha256": "dc001b9dc008678bd8997490277f914c8333490ca09c1ee50685ea699d28d9eb",
+      "visuallyInspected": true
+    },
+    {
+      "file": "runtime-01/05-login-ckb-360.png",
+      "sha256": "4bc5e984c81e559408063978c14810563618a4b42b404888e11bd7076e8f6545",
+      "visuallyInspected": true
+    },
+    {
+      "file": "runtime-01/06-login-en-1440.png",
+      "sha256": "a0a7ef06a3a62d74dcba3eddf0c74ec8cc68c5df10109306c9f057ff96a0fe3b",
+      "visuallyInspected": true
+    }
+  ],
+  "visualObservation": "Six guest frames checked at 390x844, 360x800 and 1440x900: assets and text visible, no observed new text overlap or horizontal overflow. Sorani joined; credentials remain LTR. Not a complete design, accessibility, linguistic or native acceptance.",
+  "fontInvestigation": {
+    "originalObservation": "English text appeared different in the wide screenshot after a Sorani reload and return.",
+    "resolution": "No reproduced defect: computed families/weights restored at 390px, and actual Chromium platform fonts match before and after language/reload/resize at 1440px.",
+    "actualFonts": "font-resize-01/platform-fonts.json",
+    "productFixRequired": false
+  },
+  "outboundBoundary": "All external requests blocked in isolated contexts; public content-block GET failures are expected and retained. No backend responses mocked, credentials entered or consent submitted.",
+  "browserExecution": "Local isolated headless Chromium, not the user browser connection and not native iOS/Android.",
+  "sourceChanges": [],
+  "activeConfigPreserved": true,
+  "earlierArtifactsPreserved": true,
+  "browserAndServersClosed": true,
+  "privateMapsExcluded": true,
+  "sourceMapsUploaded": false,
+  "published": false,
+  "backendChanged": false,
+  "accountCreated": false,
+  "authBypass": false,
+  "remainder": [
+    "Ordinary provider success, selected-account rejection, account separation and live return",
+    "Authenticated member-content language display",
+    "Hosted corrected-candidate acceptance and public delivery",
+    "Human Sorani review/font rights",
+    "Native iOS and physical mobile acceptance"
+  ]
+}

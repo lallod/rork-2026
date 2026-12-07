@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["B01"],
+  "date": "2026-10-25",
+  "result": "PASS_BOUNDED_AUTHENTICATED_FEED_AND_OVERVIEW_RETURN",
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "newWholeTaskAcceptances": 0,
+  "newBasis": "The owner explicitly reported signing in to the Android app. No automated authentication, password entry or session injection was performed.",
+  "candidate": {
+    "package": "com.kurdlove.app",
+    "versionCode": 39,
+    "versionName": "1.0.0",
+    "minSdk": 24,
+    "targetSdk": 36,
+    "firstInstallTime": "2026-10-14 23:15:18",
+    "lastUpdateTime": "2026-10-25 00:09:02",
+    "metadataMethod": "Read-only adb dumpsys package fields; no adb input, launch, capture, settings change or credential reads."
+  },
+  "testSurface": {
+    "windowTitle": "Android Emulator - B01Google36:5570",
+    "windowId": 393384,
+    "locale": "en",
+    "screenSize": { "width": 1080, "height": 2400 },
+    "accountObservation": "The own-story and composer avatar display the existing STAGING TEST A marker. The exact email, role and authentication method were not independently inspected in this test.",
+    "captureMethod": "Existing emulator Ctrl+S through @oai/sky. Original PNGs were visually inspected and copied without image editing."
+  },
+  "acceptedSubcases": [
+    {
+      "name": "Authenticated English feed display after owner sign-in",
+      "expected": "The installed app shows its member feed rather than the welcome or login screen, with loaded post media and story entries.",
+      "observed": "The English member feed displayed the STAGING TEST A marker, labeled AI-test story entries, a loaded Rojda post with media and counters, the next post, and Feed/Swipe/Chat/Alerts/Profile navigation.",
+      "evidence": "feed-before.png",
+      "qualification": "Display acceptance only. Story playback, content actions, other routes, account identity, role enforcement and the sign-in mechanism are not accepted by this image."
+    },
+    {
+      "name": "Short warm return from Android Overview to the authenticated feed",
+      "expected": "Returning from the Android app overview restores the member feed without an observed login redirect or blank/error screen.",
+      "steps": [
+        "Open Android Overview with the existing emulator Ctrl+O shortcut.",
+        "Observe the KurdLove feed in the app overview card.",
+        "Return with the emulator Ctrl+Backspace shortcut.",
+        "Observe the full-size feed again."
+      ],
+      "observed": "The same test marker, English feed, post media, counters and bottom navigation were visible after return. No new login prompt, blank screen or error banner was observed.",
+      "evidence": ["app-overview.png", "feed-after.png"],
+      "qualification": "One short English Android-emulator warm return, not cold start, process death, token expiry/refresh, deep links, network recovery, Sorani, physical-device or iOS acceptance. No claim about a fresh server fetch is made."
+    }
+  ],
+  "navigationLimit": {
+    "keyboardProbe": "One Tab produced no unambiguous focus marker for a member-route target and exposed an input overlay. Escape did not close it; Ctrl+Backspace restored the original feed and bottom navigation. No text was entered or submitted.",
+    "freshCaptureAfterOwnerSignIn": "window capture timed out: timed out waiting on channel",
+    "newCaptureAttempts": 1,
+    "directPointerNavigationEstablished": false,
+    "otherMemberRoutesAccepted": false,
+    "nextCondition": "A usable supported native navigation/input surface. Do not repeat unchanged window-capture, recorder or blind keyboard-activation attempts. The owner sign-in is no longer the blocker for this observed session."
+  },
+  "captures": [
+    { "path": "feed-before.png", "bytes": 1284283, "sha256": "3b598837c6a030eb59c26b0c866b867a32b1fea8f37af4780784fc66f9de3dce", "capturedAt": "2026-10-25T16:26:28.5438619Z" },
+    { "path": "app-overview.png", "bytes": 781779, "sha256": "e628816ef25b8f61c17eda5878d564c67dbcefd01b81189f8b2b2ed8aa3505ae", "capturedAt": "2026-10-25T16:33:19.2883610Z" },
+    { "path": "feed-after.png", "bytes": 1289407, "sha256": "ffed5d3301717c251b153fb9c4025eb5c4462a095f8a8f23e0c84c2fb43e663c", "capturedAt": "2026-10-25T16:34:12.7593618Z" }
+  ],
+  "boundaries": {
+    "appOrBackendCodeChanged": false,
+    "explicitMemberContentWrites": false,
+    "authenticationAutomated": false,
+    "sessionInjected": false,
+    "credentialsReadOrWritten": false,
+    "settingsChanged": false,
+    "appDataCleared": false,
+    "emulatorStopped": false,
+    "adminTouched": false,
+    "emailSent": false,
+    "purchase": false,
+    "buildStarted": false,
+    "publication": false
+  },
+  "cleanup": "The temporary input overlay and app overview were closed. The emulator remains open on the authenticated feed; no sign-out or test-content mutation was performed.",
+  "remaining": "All other current B01 remainders remain open. Preserve earlier public-screen, language, scaling and package evidence; do not restart those tests.",
+  "nextTaskUnchanged": "B01",
+  "scopeLockChanged": false
+}

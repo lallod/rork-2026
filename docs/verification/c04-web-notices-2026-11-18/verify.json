@@ -1,0 +1,78 @@
+{
+  "format": "kurdlove.c04-web-notice-packaging.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "at": "2026-11-18T00:18:11.020Z",
+  "mode": "verify",
+  "result": "TARGETED_WEB_PACKAGING_CHECKS_PASS",
+  "results": [
+    {
+      "name": "plain-export",
+      "result": "PASS",
+      "noticeBytes": 282348,
+      "noticeSha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149"
+    },
+    {
+      "name": "already-exported",
+      "result": "PASS",
+      "noticeBytes": 282348,
+      "noticeSha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149"
+    },
+    {
+      "name": "missing-payload",
+      "result": "PASS",
+      "invalidInputRejectedBeforeOutputReplacement": true
+    },
+    {
+      "name": "invalid-payload",
+      "result": "PASS",
+      "invalidInputRejectedBeforeOutputReplacement": true
+    },
+    {
+      "name": "stale-exported-payload",
+      "result": "PASS",
+      "invalidInputRejectedBeforeOutputReplacement": true
+    },
+    {
+      "name": "Actual existing export packaged with byte-identical notice and local HTTP retrieval",
+      "result": "PASS",
+      "sourceFiles": 49,
+      "manifest": "docs/verification/c04-web-notices-2026-11-18/existing-export-manifest.json",
+      "manifestSha256": "d1279eb921bd8894fb92ce45e2bef2348814c135080cd71af9e14ae084ec4a3e",
+      "currentCandidateWebBuildAcceptance": false,
+      "note": "Existing web export reused as packaging input, not rebuilt or asserted to be the current source candidate. Local HTTP proves file bytes, not hosted Cloudflare routing."
+    }
+  ],
+  "inputs": [
+    {
+      "file": "scripts/build-kurdlove-beta-pages.cjs",
+      "sha256": "15d2c249eed678bec5062b22ffdb2195f81b211593af3e6c39791d210984f1dc"
+    },
+    {
+      "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+      "sha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/source-candidate.json",
+      "sha256": "0b2405b56673b6ddbde1bf054877ca3600fe329964f20aacc28253999f9cb241"
+    }
+  ],
+  "retainedCandidate": "05c6ea0510974e0ab0b81a2f1d3a13903bd23492",
+  "androidCandidateUnchanged": true,
+  "limits": [
+    "No current-candidate web build or hosted deployment acceptance.",
+    "No IPA or physical iOS acceptance.",
+    "Existing notice payload is not full license clearance; unresolved license/terms and platform-specific contents remain open."
+  ],
+  "boundaries": {
+    "production": false,
+    "upload": false,
+    "purchase": false,
+    "email": false,
+    "providerAccess": false,
+    "appUserJourneysRepeated": 0,
+    "newUserJourneysApproved": []
+  }
+}

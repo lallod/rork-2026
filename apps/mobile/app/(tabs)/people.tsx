@@ -16,6 +16,7 @@ import { usePeople } from "@/hooks/use-people";
 import { useSavedItems } from "@/hooks/use-saved-items";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { getPersonStatusBadges } from "@/lib/status-badges";
 import { handleToggleProfileConnect, handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
@@ -62,7 +63,9 @@ export default function PeopleScreen() {
   const nextPeople = visiblePeople.slice(activeIndex + 1, activeIndex + 4);
   const savedProfileIds =
     visibleSavedItems?.filter((item) => item.entityType === "person" || item.entityType === "profile").map((item) => item.entityId) ?? [];
-  const deckDetail = `${sameCityCount} in ${city} - ${likedDeckPersonIds.length} liked - ${connectedProfileIds.length} connected`;
+  const visibleFollowedProfileIds = ALLOW_LOCAL_DATA_FALLBACK ? followedProfileIds : [];
+  const visibleConnectedProfileIds = ALLOW_LOCAL_DATA_FALLBACK ? connectedProfileIds : [];
+  const deckDetail = `${sameCityCount} in ${city} - ${likedDeckPersonIds.length} liked - ${visibleConnectedProfileIds.length} connected`;
 
   useEffect(() => {
     setActiveIndex(0);
@@ -189,12 +192,12 @@ export default function PeopleScreen() {
                   city,
                   country,
                   language,
-                  followedProfileIds,
-                  connectedProfileIds,
+                  followedProfileIds: visibleFollowedProfileIds,
+                  connectedProfileIds: visibleConnectedProfileIds,
                   savedProfileIds
                 })}
-                isConnected={connectedProfileIds.includes(currentPerson.profile.id)}
-                isFollowed={followedProfileIds.includes(currentPerson.profile.id)}
+                isConnected={visibleConnectedProfileIds.includes(currentPerson.profile.id)}
+                isFollowed={visibleFollowedProfileIds.includes(currentPerson.profile.id)}
                 isSaved={savedProfileIds.includes(currentPerson.profile.id)}
                 onPress={() => router.push({ pathname: "/person/[id]", params: { id: currentPerson.id } })}
               />
@@ -228,7 +231,7 @@ export default function PeopleScreen() {
                   },
                   {
                     id: "connect",
-                    label: connectedProfileIds.includes(currentPerson.profile.id) ? "Connected" : "Connect",
+                    label: visibleConnectedProfileIds.includes(currentPerson.profile.id) ? "Connected" : "Connect",
                     icon: "sparkles",
                     onPress: () => {
                       void handleToggleProfileConnect(currentPerson.profile.id);

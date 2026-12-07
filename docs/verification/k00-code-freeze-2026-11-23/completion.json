@@ -1,0 +1,62 @@
+{
+  "format": 1,
+  "taskIds": [
+    "K00",
+    "B01",
+    "C04"
+  ],
+  "at": "2026-11-23T01:34:58.088Z",
+  "result": "EXECUTION_RULES_UPDATED_CODING_FROZEN_ACCEPTANCE_OPEN",
+  "ownerRequest": "Lag en ny plan til resten med sterke begrensninger. Det er på tide å bli ferdig med koding",
+  "canonicalPlan": "PLAN.md",
+  "changeBoundary": "Execution constraints, current work selection and historical classification only; no locked scope or acceptance changes.",
+  "codeAllowance": {
+    "maximumCorrections": 3,
+    "maximumActiveMinutes": 360,
+    "usedCorrections": 0,
+    "usedActiveMinutes": 0,
+    "cumulativeAcrossTurns": true,
+    "includes": "debugging, implementation, affected tests and active build work",
+    "expansion": "Explicit owner decision required; Neste does not reset or expand the limit."
+  },
+  "preservation": {
+    "stableTaskIds": 32,
+    "statusesUnchanged": true,
+    "deliveredColumnsUnchanged": true,
+    "remainderIdsChanged": [
+      "K00",
+      "B01",
+      "C04"
+    ],
+    "otherRemaindersUnchanged": true,
+    "allOriginalEvidenceLinksRetained": true,
+    "previousC04RemainderRetainedVerbatimInPlan": true,
+    "previousB01WorkSelectionRetainedVerbatimInPlan": true,
+    "lockedScopeUnchanged": true,
+    "lockedScopeCanonicalSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "lockedScopeRawWithMarkersSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "beforePlanSha256": "ca078ac74c5499af2c96e1e034901b6f29e266fac3ecd8f788a55d23fb402745",
+    "afterPlanSha256": "560e9b89c1470bfd23aa853f1c39e0ba6f13c1beebcf5d2a83180d90b4a390cc"
+  },
+  "currentMilestone": {
+    "id": "M1",
+    "achieved": false,
+    "currentTask": "C04"
+  },
+  "notPerformed": [
+    "app code changes",
+    "new tests of the application",
+    "new build or CI",
+    "provider or account changes",
+    "deployment",
+    "scope reduction"
+  ],
+  "verification": {
+    "required": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "output": "plan-check.txt",
+    "meaning": "Plan governance only; no new app readiness or acceptance claimed."
+  }
+}

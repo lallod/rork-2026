@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { fetchServices } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 
@@ -13,6 +14,6 @@ export function useServices() {
 
   return {
     ...query,
-    data: [...draftedServices, ...(query.data ?? [])].filter((service, index, services) => services.findIndex((item) => item.id === service.id) === index)
+    data: [...(ALLOW_LOCAL_DATA_FALLBACK ? draftedServices : []), ...(query.data ?? [])].filter((service, index, services) => services.findIndex((item) => item.id === service.id) === index)
   };
 }

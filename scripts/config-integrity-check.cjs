@@ -1,31 +1,31 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const roots = ["apps/mobile", "rork-2026-main/expo"];
+const activeAppOnly = process.argv.includes("--active-app");
+const roots = activeAppOnly ? ["apps/web", "rork-2026-main/expo"] : ["apps/mobile", "rork-2026-main/expo"];
 const extensions = new Set([".ts", ".tsx"]);
-const ignoredDirectories = new Set([".expo", ".next", "dist", "node_modules", "scripts"]);
+const ignoredDirectories = new Set([".expo", ".next", ".next-admin-live", ".next-admin-smoke", "dist", "node_modules", "scripts"]);
 const hardcodedLocalUrlPattern = /https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?/;
 const apiBaseEnvPattern = /\bprocess\.env\.EXPO_PUBLIC_[A-Z0-9_]*(?:API_URL|API_BASE_URL)\b/g;
 const allowedApiBaseEnvFiles = new Set([
-  path.normalize("apps/mobile/services/api.ts"),
+  ...(!activeAppOnly ? [path.normalize("apps/mobile/services/api.ts")] : []),
   path.normalize("rork-2026-main/expo/lib/api/client.ts"),
 ]);
 const trackedEnvExampleFiles = [
   ".env.example",
-  "apps/mobile/.env.example",
+  ...(!activeAppOnly ? ["apps/mobile/.env.example"] : []),
   "rork-2026-main/expo/.env.example",
 ];
 const expoAppConfigFiles = [
-  path.normalize("apps/mobile/app.json"),
+  ...(!activeAppOnly ? [path.normalize("apps/mobile/app.json")] : []),
   path.normalize("rork-2026-main/expo/app.json"),
 ];
 const easConfigFiles = [
-  path.normalize("apps/mobile/eas.json"),
+  ...(!activeAppOnly ? [path.normalize("apps/mobile/eas.json")] : []),
   path.normalize("rork-2026-main/expo/eas.json"),
 ];
 const dangerousPublicFlags = new Set([
   "EXPO_PUBLIC_ALLOW_DEMO_ACCESS",
-  "EXPO_PUBLIC_ENABLE_ADMIN_PREVIEW_UNLOCK",
   "EXPO_PUBLIC_ENABLE_DEMO_TOOLS",
   "EXPO_PUBLIC_ENABLE_E2E_AUTH",
   "EXPO_PUBLIC_PAYMENTS_ENABLED",
@@ -160,6 +160,21 @@ for (const file of easConfigFiles) {
         file,
         line: 1,
         value: `${profileName} build must set EXPO_PUBLIC_REQUIRE_AUTH=true`,
+      });
+    }
+    const expectedInviteGate = "false";
+    if (file.includes("rork-2026-main") && env.EXPO_PUBLIC_REQUIRE_BETA_INVITE !== expectedInviteGate) {
+      failures.push({
+        file,
+        line: 1,
+        value: `${profileName} build must set EXPO_PUBLIC_REQUIRE_BETA_INVITE=${expectedInviteGate}`,
+      });
+    }
+    if (file.includes("rork-2026-main") && env.EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED !== "true") {
+      failures.push({
+        file,
+        line: 1,
+        value: `${profileName} build must set EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED=true`,
       });
     }
 

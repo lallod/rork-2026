@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { fetchEvents } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 
@@ -14,8 +15,8 @@ export function useEvents() {
 
   return {
     ...query,
-    data: [...draftedEvents, ...(query.data ?? [])]
+    data: [...(ALLOW_LOCAL_DATA_FALLBACK ? draftedEvents : []), ...(query.data ?? [])]
       .filter((event, index, events) => events.findIndex((item) => item.id === event.id) === index)
-      .map((event) => ({ ...event, isRsvp: event.isRsvp || rsvpedEventIds.includes(event.id) }))
+      .map((event) => ({ ...event, isRsvp: event.isRsvp || (ALLOW_LOCAL_DATA_FALLBACK && rsvpedEventIds.includes(event.id)) }))
   };
 }

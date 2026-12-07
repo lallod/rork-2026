@@ -1,0 +1,90 @@
+{
+  "taskId": "B01",
+  "criteria": [
+    "S13",
+    "A03 retry"
+  ],
+  "at": "2026-10-27T13:48:36.066Z",
+  "result": "PASS_LOCAL_FIX_PENDING_SCOPED_STAGING_APPROVAL",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "defect": "The synthetic answer API discarded its clientActionId. A committed answer followed by a lost acknowledgement and explicit retry created two isolated server rows. Pending attempts were also not scoped to the captured question/member.",
+  "delivered": [
+    "Stable attempt ID passed to an additive RPC overload",
+    "Expected member checked through the existing account-scoped client",
+    "Returned answer identity, target, owner and body validated",
+    "Pending attempts retain their captured question/member and successful answers update their actual target cache",
+    "Concurrent retry, collision, hidden/deleted replay and permission checks pass in isolated PostgreSQL",
+    "No automatic fallback to the unsafe legacy writer"
+  ],
+  "sourceTests": 15,
+  "isolatedDatabaseTests": 17,
+  "verificationCommands": 7,
+  "originalStagingFunctionSha256": "407619f5e429f526e8f8ecc5eeb8f71bf5826c6a53adc31699b91f0693974f84",
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "files": [
+    {
+      "file": "rork-2026-main/expo/lib/api/questions.ts",
+      "sha256": "a2dba8e9776c403573530bc25a6b259d5932e335d94f751982d62060c761c9ca"
+    },
+    {
+      "file": "rork-2026-main/expo/app/question-detail.tsx",
+      "sha256": "e9523bf55149207b84b0f5450c1c554605d478fbe140885963a94ac9fba926dd"
+    },
+    {
+      "file": "supabase/migrations/202610270001_synthetic_question_answer_idempotency.sql",
+      "sha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605"
+    },
+    {
+      "file": "scripts/question-answer-idempotency-check.cjs",
+      "sha256": "040573a308a56d9b76382fbbfc8520d95189cf37fd6e9bfd1d178e4e37979e87"
+    },
+    {
+      "file": "scripts/question-answer-idempotency-database-check.cjs",
+      "sha256": "eeb6a890ec911070cfc1d0d9dfedc62b292bf2eadf971a0aa25983c589baa938"
+    },
+    {
+      "file": "scripts/admin-language-draft-concurrency-check.ps1",
+      "sha256": "de3c71b592e4a24575f9f00544a0c7558974a000e3827c4acfbb9225754f8ffb"
+    }
+  ],
+  "existingEvidence": [
+    "docs/verification/b01-native-questions-2026-10-27/completion.json",
+    "docs/verification/b01-native-question-discovery-2026-10-27/completion.json",
+    "docs/verification/b01-native-question-reports-2026-10-27/completion.json"
+  ],
+  "affectedAcceptance": "Prior Android 63 offline-before-write and normal answer/delete observations remain valid for that build; they never proved committed-write/lost-acknowledgement retry. The changed answer write path needs narrow native after-testing in a new build.",
+  "staging": {
+    "readOnlyInspection": true,
+    "applied": false,
+    "schemaChanged": false,
+    "memberDataChanged": false,
+    "package": "supabase/migrations/202610270001_synthetic_question_answer_idempotency.sql",
+    "migrationSha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+    "approval": "Precise staging-only approval requested; not inferred from a previous package.",
+    "forwardEffect": "Adds the (uuid,text,uuid) overload only; writes use the existing answer primary key, no data rewrite, new table or RLS change. Installed two-argument clients remain unchanged.",
+    "rollback": "Before any rollback, restore the earlier app writer if a new build has been installed. Drop only public.create_beta_synthetic_question_answer(uuid,text,uuid), reload the API schema, and verify the original two-argument definition and rows. Preserve all answer data."
+  },
+  "remaining": [
+    "Scoped staging activation and real PostgreSQL/PostgREST after-test with unchanged existing guards",
+    "A new signed Android candidate with targeted real lost-acknowledgement retry, offline retry and own-answer deletion tests",
+    "Other current B01 remainder, iOS and physical-device checks remain as already recorded in PLAN.md"
+  ],
+  "boundaries": {
+    "appInstalled": false,
+    "emulatorChanged": false,
+    "productionChanged": false,
+    "adminChanged": false,
+    "emailsSent": false,
+    "paymentOrPurchase": false,
+    "releasePublished": false,
+    "fixtureClusterStoppedAndRemoved": true
+  },
+  "finalDatabaseEvidence": "database-tests-final.json",
+  "finalDatabaseCleanup": "database-tests-final.json.cleanup.json",
+  "limitations": [
+    "Isolated SQL tests use synthetic records and simplified guard prerequisites; they are not live guard or native acceptance.",
+    "Attempt IDs are retained for the open draft; no new across-process draft persistence is claimed.",
+    "No whole-task or whole-app completion claimed."
+  ]
+}

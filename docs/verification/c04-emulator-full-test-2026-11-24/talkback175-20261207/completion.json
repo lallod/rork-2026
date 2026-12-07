@@ -1,0 +1,99 @@
+{
+  "at": "2026-12-07T16:09:39.163Z",
+  "status": "PASS_SCOPED_N169_COLLECTION_ACCESSIBLE_NAMES",
+  "caseId": "N169",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 176,
+  "newBuild": true,
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx"
+  ],
+  "scope": "Uncovered native screen-reader collection boundary: two distinct private posts by the same author, both saved/liked. Verify distinguishable accessibility names and focus/activation with the already installed TalkBack service in EN/light. Exact fixture cleanup and restoration of prior accessibility/network/display settings; no audio/physical-device/full-assistive acceptance.",
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N169",
+    "candidateBefore": 175,
+    "candidateAfter": 176,
+    "language": "en",
+    "theme": "light",
+    "duplicateLikedNamesCorrected": true,
+    "distinctLikedNames": [
+      "Open liked post by Lallo D: Evening walk through the old city. N169 private fictional test.",
+      "Open liked post by Lallo D: Morning coffee by the river. N169 private fictional test."
+    ],
+    "distinctSavedNames": [
+      "Open saved post: Morning coffee by the river. N169 private fictional test.",
+      "Open saved post: Evening walk through the old city. N169 private fictional test."
+    ],
+    "likedEveningDetailAndReturn": true,
+    "savedMorningDetailAndReturn": true,
+    "priorServiceSettingsRestored": true,
+    "fixtureRowsRemaining": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "productFilesChanged": 1,
+    "behaviorChecksPassed": 87,
+    "boundary": "Names, observed focus and ADB activation with installed TalkBack only. No captured speech, pronunciation, certified gesture, physical-device or full-assistive acceptance. Prior completed evidence retained."
+  },
+  "resultAnalysis": "Android175 exposed identical accessible names for two different liked posts by one author. One label in ProfileLikedRow now includes the currently displayed body, including a displayed translation, with the existing author fallback for an empty caption. Native176 exposes distinct names matching both private test posts. Saved already has distinct names. Exact Liked evening and Saved morning details and returns pass. TalkBack binding and observed focus/ADB actions are documented separately; no audio or complete gesture acceptance is claimed. Two private posts, two likes and two saves are removed; prior accessibility/display/network settings and original A retained. All120 protected tables and auth fields are identical.",
+  "boundaries": [
+    "Names, observed focus and ADB activation with installed TalkBack only. No captured speech, pronunciation, certified gesture, physical-device or full-assistive acceptance. Prior completed evidence retained.",
+    "Existing B01/C04/S07 assistive remainder; one same-author two-post EN/light fixture. No new account/admin, public content, messages, global AI/security/provider/MFA changes or deployment.",
+    "Names and bounded focus/activation only. Other assistive states, languages/themes, translated native speech, keyboard traversal completeness, simultaneous clients, in-flight page changes, account/member transitions and other AI surfaces remain open.",
+    "Only one accessibilityLabel changed; existing rendering/paging/Saved/account/network logic unchanged.87 focused checks/typecheck/lint pass. N157-N168 and prior delivered evidence retained.",
+    "Whole S07/fulltest/M1/M2/M3/publication remain incomplete. N26, blocked N07/N38/N43 and N118233/270 unchanged."
+  ],
+  "fixture": {
+    "temporaryPrivatePosts": 2,
+    "temporaryLikes": 2,
+    "temporarySaves": 2,
+    "remainingFixtureRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/intent.json",
+    "failure": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/failure175.json",
+    "regressionBefore": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/regression-before.json",
+    "validation": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/repair-validation.json",
+    "source": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/android176/candidate.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/android176/installation.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/visual-review.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/final.json",
+    "accessibilityRestoration": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/restored176.json",
+    "deviceAfter": "docs/verification/c04-emulator-full-test-2026-11-24/talkback175-20261207/device-after.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T15:52:44.947Z",
+    "endedAt": "2026-12-07T16:09:39.163Z",
+    "activeMinutes": 23,
+    "preparationReviewMinutes": 6,
+    "totalBefore": 802,
+    "totalAfter": 825,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Rounded elapsed fixture/reproduction/repair/check/build/native/restoration/evidence time plus six initial review minutes. One composite case,175 failing names and176 corrected names; setup/focus/detail/cleanup are subphases."
+  },
+  "planCheck": {
+    "at": "2026-12-07T16:09:51.628Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1581,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

@@ -1,19 +1,23 @@
 import React from "react";
-import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
+import { View, StyleSheet } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
+
 import { Stack, router } from "expo-router";
 import { MapPinOff, Home } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import AppBottomNav from "@/components/AppBottomNav";
+import { useMobileLayout } from "@/contexts/MobileLayoutContext";
 
 export default function NotFoundScreen() {
+  const { topInset } = useMobileLayout();
   const { colors } = useTheme();
 
   return (
     <>
       <Stack.Screen options={{ title: "Not Found", headerShown: false }} />
       <View style={[styles.screen, { backgroundColor: colors.background }]}>
-        <View style={styles.brandWrap}>
+        <View style={[styles.brandWrap, { top: topInset + 18 }]}>
           <AppBrandBadge />
         </View>
         <View style={styles.content}>
@@ -24,7 +28,7 @@ export default function NotFoundScreen() {
           <Text style={[styles.code, { color: colors.primary }]}>404</Text>
           <Text style={[styles.title, { color: colors.foreground }]}>Page Not Found</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            The page you{"'"}re looking for doesn{"'"}t exist or has been moved.
+            {"The page you're looking for doesn't exist or has been moved."}
           </Text>
           <TouchableOpacity testID="not-found-home" accessibilityRole="button" accessibilityLabel="Go home" style={[styles.homeBtn, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => router.replace("/")}>
             <Home size={18} color={colors.primaryButtonText} />
@@ -46,6 +50,6 @@ const styles = StyleSheet.create({
   code: { fontSize: 56, fontWeight: "900" as const, letterSpacing: 0, marginBottom: 4 },
   title: { fontSize: 22, fontWeight: "700" as const, marginBottom: 8 },
   subtitle: { fontSize: 14, textAlign: "center", lineHeight: 22, marginBottom: 32 },
-  homeBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 24 },
+  homeBtn: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 8 },
   homeBtnText: { fontSize: 15, fontWeight: "700" as const },
 });

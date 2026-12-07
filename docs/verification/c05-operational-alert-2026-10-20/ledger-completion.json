@@ -1,0 +1,55 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T10:27:39.219Z",
+  "status": "SCOPED_STAGING_LEDGER_DELIVERED",
+  "planScopeChanged": false,
+  "milestoneAchieved": false,
+  "authorization": {
+    "basis": "Owner's fortsett/neste after the specifically proposed bounded staging installation and verification.",
+    "target": "jajzwkfwuoxkvisvznet",
+    "scope": "One additive delivery table, three candidate functions and one retained test-only acceptance row. No provider sends or schedules.",
+    "earlierProbeApprovalReused": false
+  },
+  "evidence": {
+    "localInstaller": "ledger-installer-local-checks.json",
+    "readOnlyPreflight": "ledger-preflight.json",
+    "rolledBackRehearsal": "ledger-rehearsal.json",
+    "installation": "ledger-install.json",
+    "independentStagingAcceptance": "ledger-acceptance.json"
+  },
+  "results": {
+    "localInstallerChecksPassed": 21,
+    "rehearsalFullyRolledBack": true,
+    "installationCommittedOnce": true,
+    "independentReadback": true,
+    "existingTablesPreserved": 116,
+    "existingCatalogRowsPreserved": 8172,
+    "independentStagingLockWaitsObserved": 1,
+    "duplicateReservationBlocked": true,
+    "freshConnectionBlocksResend": true,
+    "retainedQaRows": 1,
+    "qaEnvironment": "test",
+    "qaAlertCode": "observation_invalid",
+    "qaOutcome": "uncertain",
+    "qaContainsMemberData": false,
+    "newProviderCalls": 0,
+    "newEmailSent": false,
+    "emailReceiptConfirmed": false
+  },
+  "sourceHashes": {
+    "scripts/c05-operational-alert-stage.cjs": "48001223575a6c4ab99d789d381b5eeca558b35416ec50fe0fe99e1858d54d2a",
+    "scripts/c05-operational-alert-stage-check.cjs": "0749f9035c0410dc69ebc38c1fb4bfe0a89c98db3e7c1a3339c5e703d1ec610a",
+    "supabase/candidates/c05-operational-alert/delivery.sql": "9915006f9ac218b21740a6a88e97c0fa4e0cf4f64bc0a563063140306c7426c9",
+    "supabase/candidates/c05-operational-alert/evaluate.cjs": "75d7d38c19012ed3b91939efbb16d7dad438179a8a207382d5c4137d91fd076d",
+    "supabase/candidates/c05-operational-alert/dispatch.cjs": "3b47e11e55b0b356167519b55e649f95ebd90ed3f5cd0e78c44247aeaf052c65"
+  },
+  "limits": [
+    "The QA row is deliberately retained as uncertain; it was never sent and is not a delivery receipt.",
+    "Access checks used real database roles with synthetic claims, not actual client JWT sessions.",
+    "No observation/transport worker has been installed and no automatic monitoring is enabled.",
+    "Existing operational jobs, Auth/Storage, the sole admin, sessions and schedules were preserved.",
+    "No production, mobile, OTA, payment, new key, Gmail access, deletion job or new Sentry event.",
+    "The previous KURDLOVE-ADMIN-4 email receipt is still unconfirmed; generic next is not proof of receipt.",
+    "Existing C05/H08 restore, Windows protection, retention and operational ownership remainder is unchanged."
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "at": "2026-11-15T21:16:22Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "C_BOUNDED_NATIVE_FAULT_PATH_NOT_ESTABLISHED",
+  "nativeAppExportAccepted": false,
+  "package1Complete": false,
+  "package2Started": false,
+  "purpose": "Resolve the already documented native partial-write/low-storage test prerequisite without filling the shared data volume, enabling debug access or copying a member session.",
+  "tested": {
+    "runtime": "Existing emulator-5570/API 36; KurdLove release candidate 145 retained.",
+    "helper": "com.kurdlove.qa.exportproxycapability",
+    "scope": "Self-targeted instrumentation; synthetic 65536-byte input; no app or account data; no network permission.",
+    "mechanism": "Android StorageManager.openProxyFileDescriptor with one callback bounded to 17 bytes, exposed through a helper-owned cache symlink for the FileOutputStream(path, false) shape used by the app.",
+    "attempts": 1,
+    "observed": "The proxy appeared as a readable/writable regular file, but FileOutputStream opening the path returned EACCES before any write callback.",
+    "acceptedBytes": 0,
+    "writeCallbacks": 0,
+    "conclusion": "The intended partial native write was not reached. This is a test-mechanism limitation, not a reproduced KurdLove product defect. Do not relabel it as ENOSPC or partial-write acceptance.",
+    "noIdenticalRetry": true,
+    "evidence": [
+      "build.json",
+      "result.json",
+      "cleanup.json"
+    ]
+  },
+  "newInformation": {
+    "candidateNonDebuggable": true,
+    "debugOrRootChangesAttempted": false,
+    "browserInventory": "Local browser use is disabled in Work settings",
+    "browserMeaning": "The normal host-browser login route for a recoverable isolated member installation is currently unavailable through the approved browser tool. No browser setting, account selection, password, cookie or token was changed/read.",
+    "browserInputActions": 0
+  },
+  "preserved": {
+    "appApkIdentity": true,
+    "originalAppProcessNotInstrumented": true,
+    "noKurdLoveAppCodeChanges": true,
+    "noAppDataCredentialOrBackendAccess": true,
+    "noRealAccountExportCreatedReadOrTransferred": true,
+    "noDiskPressureOrProcessWideLimits": true,
+    "temporaryHelperUninstalled": true,
+    "temporarySigningKeyAndSignedApkRemoved": true,
+    "helperFixtureRemoved": true,
+    "helperWorkerStopped": true,
+    "noEmailCloudUploadPaymentProductionOrPublication": true,
+    "completedTestsRepeated": 0,
+    "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+    "allTaskStatusesUnchanged": true
+  },
+  "nextPrerequisite": "A genuinely bounded native per-export fault or a separate recoverable ordinary-member test installation/storage. The latter still needs supported normal login access; current browser automation is explicitly disabled. Existing member/admin sessions must not be cloned or reset to work around this.",
+  "notPerformed": [
+    "No protected-share component retry",
+    "No TalkBack retry",
+    "No new warm 24-hour run",
+    "No early physical media deletion",
+    "No new task or scope expansion"
+  ],
+  "references": [
+    "https://developer.android.com/reference/android/os/storage/StorageManager#openProxyFileDescriptor(int,%20android.os.ProxyFileDescriptorCallback,%20android.os.Handler)",
+    "https://developer.android.com/reference/android/os/ProxyFileDescriptorCallback#onWrite(long,%20int,%20byte[])",
+    "docs/verification/b01-export-remainder144-2026-11-12/disposition.json",
+    "docs/verification/b01-image-renewal145-2026-11-15/export-reconciliation.json",
+    "docs/verification/b01-package1-gates145-2026-11-15/completion.json"
+  ],
+  "governance": {
+    "status": "PASS_DOCUMENTATION_ONLY",
+    "notAppReadiness": true,
+    "onlyB01RowChanged": true,
+    "all32TaskStatusesUnchanged": true,
+    "scopeLockUnchanged": true,
+    "fourRelevantProductFilesUnchanged": true,
+    "helperKeyAbsent": true,
+    "helperSignedApkAbsent": true,
+    "updatedPlanSha256": "987c3975e8151175e4689c7e0c6a9e69430d5b7e9572b6321c97610ca0d34adc",
+    "commands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check",
+      "git diff --check -- PLAN.md apps/web/app/admin/launch-status.generated.json docs/verification/b01-export-proxy-capability145-2026-11-15"
+    ],
+    "allExitCodes": 0,
+    "planCheckSummary": "32 fixed tasks; 39 source mappings; 22 screen groups; 20 physical tests; 23 retired files absent; 1035 links checked."
+  },
+  "fixtureSources": [
+    {
+      "source": "tmp/b01-export-proxy-capability-20261115/AndroidManifest.xml",
+      "evidence": "fixture/AndroidManifest.xml",
+      "sha256": "f8c3cbdcfe06ea8e3da411e6c58df6ce411033a9ba9889fc59e14264375a740b"
+    },
+    {
+      "source": "tmp/b01-export-proxy-capability-20261115/ProxyWriteProbe.java",
+      "evidence": "fixture/ProxyWriteProbe.java",
+      "sha256": "bf37c89f65375f966cea7f00e9ae54b17394b7fc579c9787748be827f315d344"
+    },
+    {
+      "source": "tmp/b01-export-proxy-capability-20261115.cjs",
+      "evidence": "fixture/driver.cjs",
+      "sha256": "d6304a663c62aa1acb4d5194fb4b43be9e0d810c670e40ef0eb16f12b5a95f24"
+    }
+  ],
+  "buildHistory": {
+    "attempts": 2,
+    "first": "Compile-only failure: Os.unlink is not exposed by the public Android SDK. No app was installed at this point.",
+    "correction": "Use java.nio.file.Files.deleteIfExists for the helper-owned synthetic link.",
+    "second": "Successful build; one actual device test only."
+  }
+}

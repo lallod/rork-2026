@@ -8,9 +8,13 @@ const UNSUPPORTED_MUTATION_ROUTE_PATTERN = /\b(?!apiRouter\b)([A-Za-z_$][\w$]*)\
 const PUBLIC_ROUTE_PATTERNS = [
   /^\/auth\/login$/,
   /^\/auth\/register$/,
+  /^\/auth\/google$/,
 ];
 const PUBLIC_READ_ROUTES = new Set([
   "/health",
+]);
+const ADMIN_ONLY_ROUTES = new Set([
+  "GET /reports",
 ]);
 const REQUIRED_GUARDS = [
   "requireAuthenticatedUser(",
@@ -68,6 +72,13 @@ for (const publicReadRoute of PUBLIC_READ_ROUTES) {
   }
 }
 
+for (const adminOnlyRoute of ADMIN_ONLY_ROUTES) {
+  const [, routePath] = adminOnlyRoute.split(" ");
+  if (!routePaths.has(routePath)) {
+    failures.push(`${API_FILE}: admin-only route ${adminOnlyRoute} does not match any API route`);
+  }
+}
+
 let bodyOwnershipMatch;
 while ((bodyOwnershipMatch = BODY_OWNERSHIP_FIELD_PATTERN.exec(text))) {
   failures.push(`${API_FILE}:${lineForIndex(bodyOwnershipMatch.index)}: mutation ownership field ${bodyOwnershipMatch[0]} must come from authenticated context, not request body`);
@@ -100,6 +111,10 @@ for (let index = 0; index < routes.length; index += 1) {
   const hasGuard = REQUIRED_GUARDS.some((guard) => handlerBody.includes(guard));
 
   if (route.route.startsWith("/admin/") && !handlerBody.includes("requireAdminRequest(")) {
+    failures.push(`${API_FILE}:${route.line}: ${route.method} ${route.route} must call requireAdminRequest`);
+  }
+
+  if (ADMIN_ONLY_ROUTES.has(`${route.method} ${route.route}`) && !handlerBody.includes("requireAdminRequest(")) {
     failures.push(`${API_FILE}:${route.line}: ${route.method} ${route.route} must call requireAdminRequest`);
   }
 

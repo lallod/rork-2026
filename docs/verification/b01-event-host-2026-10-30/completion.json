@@ -1,0 +1,228 @@
+{
+  "at": "2026-10-30T21:16:52.990Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_HOST_TRUTHFUL_STATE",
+  "androidBuild": 73,
+  "environment": "Existing Android API 36 emulator and ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "10a66b7c6a00a2f7766dc7fc19caf1b657e47edd633d8d5cb6230054683171cb",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [
+    "app/event-detail.tsx"
+  ],
+  "procedureHashes": {
+    "scripts/event-host-integrity-check.cjs": "775f4dc3d2a0df94b11c6dcead1e374f8715697365da60c4b56a6fccf836addf",
+    "rork-2026-main/expo/scripts/web-interaction-smoke.cjs": "f689e356f525c1194a1516afe993f7100b5e0643d43a392d93ae6e3193095743",
+    "tmp/b01-event-host-20261030.cjs": "11c09e8c22813cbace47c2d0585bd24f4b826a6b6ce1c84da9554ca429b985a1",
+    "tmp/b01-event-host-ui-native-20261030.ps1": "9cae38757dad718d28dc8432994304c2c80940250315e84fff923a30a37d155a",
+    "tmp/b01-event-host-native-check-20261030.cjs": "ba112c7357fdf5ccc3a95ec6f794e7130e5312f79251cc10060193747cf280ca",
+    "tmp/b01-event-host-readback-20261030.cjs": "cd12ae7dc4850c86db1b5062642ee773cc70a0544f3e29e6b4d40187ea944bc7",
+    "tmp/b01-event-host-complete-20261030.cjs": "741d26399225829ba1d5bc74c185d4092d57f81cfe596e06406316b6037e8630"
+  },
+  "reproducedDefect": "Screen invented checked-in values as 35% of RSVPs; check-in and waitlist only changed React state, displayed success, and reset on remount. No hosted storage/API exists for these actions.",
+  "fixes": [
+    "Replace invented checked-in count with unknown value and translated unavailable accessibility label.",
+    "Disable unsupported host actions and remove false success notices.",
+    "Preserve real RSVP-derived counts and existing message-draft behavior; no new backend function."
+  ],
+  "localChecks": {
+    "distinctChecks": 577,
+    "typecheck": true,
+    "evidence": "checks/results.json",
+    "componentCases": 8,
+    "componentEvidence": "component-check/results.json",
+    "locales": [
+      "en",
+      "ckb"
+    ],
+    "themes": [
+      "kurdlove",
+      "midnight"
+    ],
+    "widths": [
+      320,
+      390
+    ]
+  },
+  "nativeChecks": [
+    {
+      "name": "One ordinary-member pending event with no cover, 0 going and 50 open spots",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-host-2026-10-30/screenshots/73-created.png"
+      ],
+      "database": "database-created.json"
+    },
+    {
+      "name": "Unknown check-in count and actual disabled native host controls",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-host-2026-10-30/screenshots/host-before.png"
+      ],
+      "detail": "native-host-integrity.json"
+    },
+    {
+      "name": "Both disabled controls leave UI and scoped database state unchanged without success notices",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-host-2026-10-30/screenshots/host-after-check-in-tap.png",
+        "docs/verification/b01-event-host-2026-10-30/screenshots/host-after-waitlist-tap.png"
+      ],
+      "database": "database-after-host-taps.json"
+    },
+    {
+      "name": "QA event removed through the member app; owner list is empty",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-host-2026-10-30/screenshots/cleanup-confirmation.png",
+        "docs/verification/b01-event-host-2026-10-30/screenshots/cleanup-empty.png"
+      ],
+      "database": "database-after.json"
+    },
+    {
+      "name": "Member feed remains open with original installation, session and device settings",
+      "result": "PASS",
+      "evidence": [
+        "docs/verification/b01-event-host-2026-10-30/screenshots/final-feed.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-30T20:43:54.029Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/72-before.png",
+      "sha256": "f3f252d04adcacae94d3a2fd7f6cb38961d4ad9e714613c7db98cfec04020378"
+    },
+    {
+      "at": "2026-10-30T21:09:06.583Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/73-create-date-fields.png",
+      "sha256": "558731adbd3ba6826a03364a0ff73bcab2e748e4bb7ced8c1d678cbfb74ed853"
+    },
+    {
+      "at": "2026-10-30T21:08:20.731Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/73-create-draft.png",
+      "sha256": "af13dfc97b05a9a75312b7070f548507e59280c7a3c3927ce9521dc17a0b6d82"
+    },
+    {
+      "at": "2026-10-30T21:05:31.861Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/73-create-start.png",
+      "sha256": "ad317199397dfa1f9f17134ba4bdc8cca786790b76a3edc5ff2bed71859579f9"
+    },
+    {
+      "at": "2026-10-30T21:11:38.743Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/73-created.png",
+      "sha256": "c5c85232a2b9d81a935943ee53541a64b8d2d244c5029ef7c726b7e95402ce27"
+    },
+    {
+      "at": "2026-10-30T21:09:37.625Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/73-date-options.png",
+      "sha256": "8419ec5332a388bcb2b7b83a81131bdc4e170cbc441382d0884a327685081d90"
+    },
+    {
+      "at": "2026-10-30T21:11:02.950Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/73-ready-to-submit.png",
+      "sha256": "fa8e94e85eb0d38838dee78abdf208988cf511c3690b28fa245d2a720fefb32d"
+    },
+    {
+      "at": "2026-10-30T21:10:27.308Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/73-time-options.png",
+      "sha256": "47bbe44b39260a9cd37a7bc3decfe9e7b2246bc470bbf00f1d61082101d0911f"
+    },
+    {
+      "at": "2026-10-30T21:13:56.921Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/cleanup-confirmation.png",
+      "sha256": "d7242ab9d50cc354f89e0e52a10df5bbb46f0c64af29b9bcf3fdf2ed0fc499e8"
+    },
+    {
+      "at": "2026-10-30T21:14:32.455Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/cleanup-empty.png",
+      "sha256": "de3e06c59d74c895698ef1c254f03bc1987032b0dba6cad7c1e319417535c311"
+    },
+    {
+      "at": "2026-10-30T21:15:21.131Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/final-feed.png",
+      "sha256": "4a1f5344ec86cb8435ff017ddae930967b71290262faf27372562a321bf32cdf"
+    },
+    {
+      "at": "2026-10-30T21:12:36.899Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/host-after-check-in-tap.png",
+      "sha256": "a53cdefe7aeb18d9a6edd7873c328cc48f1b4d387f3e63f544be2a97f09c5a5d"
+    },
+    {
+      "at": "2026-10-30T21:12:44.130Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/host-after-waitlist-tap.png",
+      "sha256": "e32bed058a526d2289ff10fb03192f66582cdd63de75b095ac31f302d2e8b49b"
+    },
+    {
+      "at": "2026-10-30T21:12:29.639Z",
+      "screenshot": "docs/verification/b01-event-host-2026-10-30/screenshots/host-before.png",
+      "sha256": "a53cdefe7aeb18d9a6edd7873c328cc48f1b4d387f3e63f544be2a97f09c5a5d"
+    }
+  ],
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "createdEvents": 1,
+    "softDeletedEvents": 1,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 0,
+    "newStorageObjects": 0,
+    "retainedHistory": "One marked pending soft-deleted QA event; no approval or public listing."
+  },
+  "preservation": {
+    "otherEventsUnchanged": 9,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "scopedOtherDataFingerprintsUnchanged": true,
+    "policiesAndTriggersUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "backendOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "observations": [
+    "First signing invocation omitted its required attempt number and stopped at preflight before key access; the corrected invocation passed signing and cleanup checks.",
+    "Native acceptance uses fresh uniquely named UI dumps and PNGs. The older baseline UI helper can return stale feed XML; its baseline XML is not used as screen-state evidence.",
+    "Native taps cover disabled controls on one pending owner event; no real guest check-in, waitlist mutation or message send was attempted."
+  ],
+  "limits": [
+    "Persistent check-in and waitlist are still not implemented; this fix does not remove them from the existing host-flow remainder.",
+    "Existing Update opens a draft to one eligible chat match; participant broadcasts are not proved or implemented here.",
+    "Approved attendee/host flows, capacity concurrency and remaining S14 criteria stay open.",
+    "Sorani/two-theme/small-width proof is component-level RN Web, not full native or physical-device acceptance.",
+    "No new physical iOS/Android, TalkBack, store or full-route acceptance."
+  ],
+  "finalDevice": {
+    "at": "2026-10-30T21:16:50.967Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-30T21:16:51.534Z",
+      "pid": "7446",
+      "focus": [
+        "  mCurrentFocus=Window{29c7eda u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "emulatorLeftOpen": true
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

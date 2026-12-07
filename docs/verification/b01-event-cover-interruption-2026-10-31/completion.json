@@ -1,0 +1,280 @@
+{
+  "at": "2026-10-31T00:21:22.221Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_COVER_TRANSFER_INTERRUPTION",
+  "androidBuild": 75,
+  "environment": "Existing Android API 36 emulator, ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "ab8fe918982409fa65602673f60a53a828ca39011b7cd766214159031e7f4dba",
+  "sourceFilesVerified": 483,
+  "changedAppFiles": [],
+  "newBuild": false,
+  "localChecks": {
+    "distinctChecks": 190,
+    "suites": 3,
+    "typecheck": true,
+    "evidence": "checks/r1/results.json"
+  },
+  "nativeChecks": [
+    {
+      "name": "Actual native upload interrupted before full JPEG transfer, no TLS decryption",
+      "result": "PASS",
+      "evidence": [
+        "r2/transfer-relay-cut.json",
+        "r2/submit-interrupted.json"
+      ]
+    },
+    {
+      "name": "Upload failure safely reported; title, description, place, time, capacity and visible cover retained",
+      "result": "PASS",
+      "evidence": [
+        "r2/ui/transfer-result.json",
+        "r2/ui/draft-retained-upper.json",
+        "r2/ui/draft-retained-lower.json",
+        "r2/screenshots/draft-retained-upper.png"
+      ]
+    },
+    {
+      "name": "Interrupted request created zero events, assets and storage objects; existing storage unchanged",
+      "result": "PASS",
+      "evidence": [
+        "r2/database-interrupted.json"
+      ]
+    },
+    {
+      "name": "Restored network did not automatically replay before explicit retry",
+      "result": "PASS",
+      "evidence": [
+        "r2/release-observed.json",
+        "r2/database-restored-no-replay.json",
+        "r2/submit-explicit-retry.json"
+      ]
+    },
+    {
+      "name": "One explicit retry created one pending event with one owned JPEG and matching media reference",
+      "result": "PASS",
+      "evidence": [
+        "r2/database-retried.json"
+      ]
+    },
+    {
+      "name": "Saved and reopened owner detail show the neutral cover; one owner-list entry",
+      "result": "PASS",
+      "evidence": [
+        "r2/screenshots/saved-detail.png",
+        "r2/screenshots/my-events.png",
+        "r2/screenshots/reopened.png"
+      ]
+    },
+    {
+      "name": "Both marked test events removed using ordinary member UI; no active test event remains",
+      "result": "PASS",
+      "evidence": [
+        "database-first-removed.json",
+        "r2/ui/remove-confirmation.json",
+        "r2/ui/removed.json",
+        "r2/database-final.json"
+      ]
+    },
+    {
+      "name": "Original candidate, member session, account identity, controls and network preserved; emulator open",
+      "result": "PASS",
+      "evidence": [
+        "baseline.json",
+        "r2/final-device.json",
+        "r2/transfer-relay-final.json",
+        "r2/screenshots/final-feed.png"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-30T23:49:06.428Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/75-before.png",
+      "sha256": "27640dc3198eec13c9c4ab08a37200fa92d27e0d4bc462e42b898ef703712ac1"
+    },
+    {
+      "at": "2026-10-30T23:51:34.105Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/create-event.png",
+      "sha256": "0efb94097ba9b615ff9fd9a8a10dd721217771a18c9abd6f8cd113b95f167567"
+    },
+    {
+      "at": "2026-10-30T23:57:04.826Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/crop-ready.png",
+      "sha256": "d7ab4fca7a491b8a8c4e325ec962066d666d02b3126f5f3646b3f83920968d06"
+    },
+    {
+      "at": "2026-10-30T23:53:00.510Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/draft-details.png",
+      "sha256": "0955218c7bf48311a3f6ac5678644ddcd5770bf47aa2060523ded3159db1dda8"
+    },
+    {
+      "at": "2026-10-30T23:57:33.878Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/draft-ready.png",
+      "sha256": "000558c33cc2e7f09c04e54c68fd39dd6ef850bfa5346c92249a78c035845839"
+    },
+    {
+      "at": "2026-10-31T00:00:09.061Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/draft-returned.png",
+      "sha256": "5587f5163c81e9cf2c81cfa95a453be91f262a0dc306b89deff2e59f1192b226"
+    },
+    {
+      "at": "2026-10-31T00:04:55.686Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/first-remove-confirmation.png",
+      "sha256": "98bb0a01aa34f6fefad7502b25f2a5c78e57e36b8f2972849168064f3c3028d4"
+    },
+    {
+      "at": "2026-10-31T00:05:23.488Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/first-removed.png",
+      "sha256": "8cfeae84a87df580a7784efc3a2cee53791751c50ceb7cc40a1fe1007a1b41ce"
+    },
+    {
+      "at": "2026-10-30T23:56:38.647Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/picker-ready.png",
+      "sha256": "dc122decb06bdb0698b64858ddf9897a9525239d73c23ebcddd538373e0e741c"
+    },
+    {
+      "at": "2026-10-30T23:56:01.882Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/picker-transition.png",
+      "sha256": "6d84214c1e0ece6e735f9fde4a36001ab15e275e52387a3dd75458a6300be46b"
+    },
+    {
+      "at": "2026-10-31T00:03:12.617Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/screenshots/transfer-result.png",
+      "sha256": "3ce284c8edc2c49f4fc07dc1cf3fe058f360e17799f8837e2b0bb86956876deb"
+    },
+    {
+      "at": "2026-10-31T00:06:21.919Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/75-before.png",
+      "sha256": "1f96a25b6be9cb8f7e17da773837148cc0768457b48aca4705c56978c3ad3436"
+    },
+    {
+      "at": "2026-10-31T00:09:30.166Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/draft-details.png",
+      "sha256": "bcc35b8219e912ad400090b3e3f8054960176b509e7646028d23400aaee81b15"
+    },
+    {
+      "at": "2026-10-31T00:11:18.145Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/draft-ready.png",
+      "sha256": "bddb194c168a3cd09058a926375b48b5aa0cfe1257c1db499d5cacf2133db17c"
+    },
+    {
+      "at": "2026-10-31T00:13:12.960Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/draft-retained-lower.png",
+      "sha256": "c8bef547c136d988d25fdc8f2f1c54eec6b589eba59fdab7b824a1245be7300d"
+    },
+    {
+      "at": "2026-10-31T00:13:18.248Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/draft-retained-upper.png",
+      "sha256": "8a1098d536a0601eb3536bd38923ce49eab3460c3a3e151f79f8ec38e82770fe"
+    },
+    {
+      "at": "2026-10-31T00:18:27.441Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/final-feed.png",
+      "sha256": "dcb04a0708ace1f49adde800e0fffc029660de3fe750a863e92929af9ef3fa97"
+    },
+    {
+      "at": "2026-10-31T00:07:57.743Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/form-ready.png",
+      "sha256": "451edde9b7a02de7bb4475df6f3cba870c9556b4642fb6495d4c29ca52b7e9dc"
+    },
+    {
+      "at": "2026-10-31T00:07:16.214Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/fresh-create-event.png",
+      "sha256": "5788019026962b36a8bca68e57e50ff959c54c3452fe5975db893687d77b1358"
+    },
+    {
+      "at": "2026-10-31T00:16:25.063Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/my-events.png",
+      "sha256": "e06b8aafc06336654262f5b5f2e6ec2fd265c7af4b2d413110305795b9f6b4c8"
+    },
+    {
+      "at": "2026-10-31T00:17:03.709Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/remove-confirmation.png",
+      "sha256": "62e86c9d1a15be36ec67347d0304d92fb5280706f4ce238db21c653be0dc2b7e"
+    },
+    {
+      "at": "2026-10-31T00:17:36.915Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/removed.png",
+      "sha256": "7b03457e4dbc3e3161042c1e3bdc1ac5e37c94d606ec0583c448c247d06feb36"
+    },
+    {
+      "at": "2026-10-31T00:16:56.586Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/reopened.png",
+      "sha256": "c5253a7be36d935c8f29878b723eb20f192fdeb916d5ae9ff98fbb47c7c3e535"
+    },
+    {
+      "at": "2026-10-31T00:14:05.761Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/restored-before-retry.png",
+      "sha256": "ae36b9fcaa236c2dd8a4e6129d60b8a9bdbffe3276b334d74b0636c0cd00c307"
+    },
+    {
+      "at": "2026-10-31T00:14:48.315Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/retry-result.png",
+      "sha256": "7a68c52c1951e4b23c319ea9220418d1e3cb33e98d5ebf341e61e7d228f917c2"
+    },
+    {
+      "at": "2026-10-31T00:15:39.970Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/saved-detail.png",
+      "sha256": "562688c5080d971d6ffd1273e5a3e01e36fb00ff3a4fc53b2af558c878fc27e9"
+    },
+    {
+      "at": "2026-10-31T00:12:30.204Z",
+      "screenshot": "docs/verification/b01-event-cover-interruption-2026-10-31/r2/screenshots/transfer-result.png",
+      "sha256": "897aea7c4c18baa6de9bb0dd877e51050a91ac5ff8257cc41d80a89303a47dc7"
+    }
+  ],
+  "transfer": {
+    "encryptedUploadBytesForwardedBeforeCut": 98304,
+    "eventualJpegBytes": 660813,
+    "quietAfterReleaseMilliseconds": 33876,
+    "tlsTerminated": false,
+    "payloadsLogged": false,
+    "appRestartedBeforeTestToReplaceExistingConnection": true
+  },
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "createdEvents": 2,
+    "softDeletedEvents": 2,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 2,
+    "retainedNeutralObjects": 2,
+    "retainedHistory": "One uncut preparation attempt and one completed interrupted-transfer retry remain only as marked, soft-deleted pending event history with neutral JPEGs. Event removal does not hard-purge media. No media-retention acceptance is claimed.",
+    "neutralDeviceDownloadRemoved": true,
+    "appPrivateCacheUntouched": true
+  },
+  "preservation": {
+    "otherScopedDatabaseRowsUnchanged": true,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "eventPoliciesAndTriggersUnchanged": true,
+    "sourceAndInstalledCandidateUnchanged": true,
+    "uidAndFirstInstallPreserved": true,
+    "sessionPreserved": true,
+    "emulatorLeftOpen": true,
+    "backendCodeOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "observations": [
+    "First attempt used a pre-existing app connection and was not interrupted; its outcome is not counted as transfer-failure evidence. It was removed through the app before r2.",
+    "One picker UI inspection happened during a system transition and failed; fresh screenshots/UI confirmed the actual picker. No app defect was inferred.",
+    "The time-picker narrow-space label needed direct tapping based on fresh UI bounds because the PowerShell argument encoding changed the label.",
+    "r2 retry-result is an intermediate busy state, not the settled result; saved-detail and database-retried are the final acceptance evidence."
+  ],
+  "limits": [
+    "Warm same-form image retry after transfer interruption only. No process-death recovery of an incomplete image transfer or unsent-keystroke autosave is claimed.",
+    "No new accepted attendee/host flows, concurrent native clients, iOS, physical-device, screen-reader or Sorani acceptance. Other B01/S14 remainder stays open.",
+    "Opaque byte counts prove a partial encrypted transfer, not the exact number of plaintext JPEG bytes received by storage."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

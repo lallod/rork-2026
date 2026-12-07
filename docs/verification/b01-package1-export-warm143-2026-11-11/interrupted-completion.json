@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-12T02:48:11.580Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A05",
+    "B05"
+  ],
+  "package": 1,
+  "status": "INTERRUPTED_WARM_LIFETIME_TEST_CLEANED",
+  "accepted": false,
+  "androidBuild": 143,
+  "measuredPresenceHours": 14.118596944444445,
+  "lastObservationUtc": "2026-11-11T16:37:49.100Z",
+  "sourceAbsenceObserved": false,
+  "causeKnown": false,
+  "requiredMissingEvidence": "An uninterrupted original runtime through the full natural post-share day and observed source expiry.",
+  "helperCleanupPassed": true,
+  "previousAcceptedTestsPreserved": true,
+  "automaticRepeatStarted": false,
+  "evidence": [
+    "runtime-loss-recovery.json",
+    "recovery-launched.json",
+    "recovered-metadata.json",
+    "interrupted-cleanup.json",
+    "interrupted-controls.json"
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "securityChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "fullPackage1Accepted": false,
+    "package2Started": false
+  }
+}

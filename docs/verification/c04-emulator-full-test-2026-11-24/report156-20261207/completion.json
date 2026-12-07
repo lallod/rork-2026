@@ -1,0 +1,90 @@
+{
+  "at": "2026-12-07T00:46:29.709Z",
+  "status": "PASS_SCOPED_N140",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "caseId": "N140",
+  "group": "S19",
+  "candidate": 156,
+  "scope": "One ordinary native A report of an existing disclosed AI question, receipt, exact report/target in hosted sole-admin UI, rejected resolution/audit and read-only visible target after a narrow admin fix.",
+  "originalAttempts": [
+    {
+      "result": "FAILED_TARGET_DETAIL",
+      "evidence": "ui-observation-log.json:initialTargetFailure",
+      "submissionAndResolutionPassed": true
+    },
+    {
+      "result": "FAILED_PRIVATE_TABLE_ACCESS",
+      "evidence": "ui-observation-log.json:firstFixAccessError",
+      "deployment": "d1e3a992-bc8e-47b7-ac47-92b3b00eb807"
+    },
+    {
+      "result": "PASS_SCOPED",
+      "evidence": "hosted-acceptance.json",
+      "deployment": "ee855492-5b8e-4f72-8019-f5107f91f062"
+    }
+  ],
+  "rootCause": "Question detail read only ordinary questions. Direct seed-table SELECT is denied despite its admin RLS policy. Final fix uses the existing exact-ID visible-content RPC without changing table grants or policies.",
+  "productFiles": [
+    "apps/web/app/admin/page.tsx"
+  ],
+  "checks": {
+    "command": "node scripts/admin-question-report-check.cjs",
+    "passed": 7,
+    "failed": 0,
+    "productionBuildAndTypecheck": "PASS"
+  },
+  "reportId": "2444878d-5990-4e48-bae4-e250dfbda19f",
+  "targetId": "fa90f1e7-916f-4ccd-a95a-f58310f567b0",
+  "disposition": "One clearly marked rejected staging test report and its audit intentionally retained; zero pending reports from this test. No new content, file or account created; no target status action performed.",
+  "boundaries": {
+    "priorDeliveredEvidencePreserved": true,
+    "scopeLockUnchanged": true,
+    "backendOrPermissionsChanged": false,
+    "oneExistingAdminPreserved": true,
+    "providerAndLanguageMfaUnchanged": true,
+    "nativeSubmissionRetried": false,
+    "reportAttachmentsAccepted": false,
+    "ordinaryMemberTargetModerationAccepted": false,
+    "hiddenSyntheticContentAccepted": false,
+    "twoNativeClientsAccepted": false,
+    "fullS19Accepted": false,
+    "fullTestAccepted": false,
+    "M1Achieved": false,
+    "appPublicationReady": false
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T00:24:00Z",
+    "endedAt": "2026-12-07T00:46:29.709Z",
+    "activeMinutes": 23,
+    "fixMinutes": 12,
+    "fixMaximumMinutes": 35,
+    "totalBefore": 268,
+    "totalAfter": 291,
+    "n118MinutesUnchanged": 233
+  },
+  "evidence": [
+    "intent.json",
+    "native-ready.png",
+    "native-submitted.png",
+    "native-submitted.xml",
+    "native-returned.png",
+    "submitted.json",
+    "admin-pending.txt",
+    "admin-target.txt",
+    "admin-resolved.txt",
+    "target-diagnosis.json",
+    "resolved.json",
+    "checks.json",
+    "admin-final-build.json",
+    "admin-final-binding.json",
+    "admin-final-deployment.json",
+    "hosted-acceptance.json",
+    "admin-target-fixed.jpg",
+    "ui-observation-log.json"
+  ],
+  "planCheck": "PASS:32 locked tasks,39 mappings,22 groups,20 physical tests,1486 evidence links; governance only",
+  "evidenceCaptureLimit": "The first four text exports used default AX diffing after the display call, so contain no-change markers rather than complete snapshots. They are retained and are not relied on as standalone content evidence. admin-target-fixed.txt and admin-signed-out.txt use disableDiffing and contain complete final snapshots."
+}

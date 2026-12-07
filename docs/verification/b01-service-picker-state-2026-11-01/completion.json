@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-01T12:39:10.478Z",
+  "taskId": "B01",
+  "result": "PASS_NATIVE_SERVICE_PICKER_BUSY_REGRESSION_WITH_HISTORICAL_ANR_OPEN",
+  "androidBuild": 90,
+  "change": "ImagePickButton receives a separate busy flag for its own active picker. Full capacity, saving and another active picker still disable the correct controls without falsely claiming that this picker is busy.",
+  "codeChecks": {
+    "stateCases": 24,
+    "rejectsOldSource": {
+      "failed": 22,
+      "passed": 2
+    },
+    "draftSafetyCases": 67,
+    "previewSafetyCases": 3,
+    "mediaUploadIntegrity": "PASS",
+    "mobileTypes": "PASS",
+    "fixedTestChain": "active-app:settings-account-check"
+  },
+  "nativeChecks": [
+    "Eight selected images rendered in order; Gallery full disabled with no busy suffix.",
+    "Removing one enables the picker. Cancelling replacement preserves exactly seven images and a usable non-busy button.",
+    "Normal back confirms discard and returns to My services. No service or server image was submitted.",
+    "Fifteen pixel checks confirm actual previews and order, not just labels.",
+    "Eight exact synthetic media rows/files removed; twelve staging tables, account/session summaries and settings unchanged."
+  ],
+  "changedMobileFiles": [
+    "app/create-service-profile.tsx"
+  ],
+  "sourceFilesPreserved": 487,
+  "sameSigningIdentity": true,
+  "oldLoginPreserved": true,
+  "evidence": {
+    "fullGallery": "ui/08-gallery-full.json",
+    "previews": "screenshots/09-eight-previews.png",
+    "cancel": "screenshots/14-cancel-preserves-seven.png",
+    "pixels": "visual-checks.json",
+    "returns": "native90/return-observations.json",
+    "cleanup": "fixture-cleanup.json",
+    "finalState": "final-state.json",
+    "local": "checks/results.json",
+    "build": "native90/signing.json"
+  },
+  "setupNotes": [
+    "A first local child-test invocation was denied before execution and rerun with approved local process access.",
+    "The pre-install APK read timed out during building; the bounded read succeeded after building. The existing app was not running at baseline.",
+    "Initial app navigation reached session loading; normal session recovery subsequently reached My services without login injection or account changes.",
+    "The picker exposes Photos/Albums rather than the old Photo picker label. The test resumed from the observed native screen without repeating the eight-image case."
+  ],
+  "remaining": [
+    "Historical focus-timeout ANR at 04:45:29 UTC remains unresolved; successful returns are not proof of a fix.",
+    "Full service-gallery server upload, camera/HEIC, other locales, TalkBack, iOS and physical-device acceptance are outside this targeted regression."
+  ],
+  "boundaries": {
+    "backendChanges": false,
+    "securityChanges": false,
+    "newAccounts": 0,
+    "emailsSent": 0,
+    "purchases": 0,
+    "production": false,
+    "publication": false,
+    "serverSubmissions": 0,
+    "serverImageUploads": 0,
+    "newExports": 0,
+    "appCacheCleared": false
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "at": "2026-10-17T08:36:16.365Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "scenario": "S16",
+  "milestoneComplete": false,
+  "result": "PASS for scoped local location boundary and accurate map count correction; not full S16 or native/device acceptance.",
+  "defect": "Provider overview claimed nearby without user position/distance filtering and counted unpinned providers. Reproduced in five actual-component cases; replaced with mapped/total count and Sorani equivalent.",
+  "affectedPriorEvidence": "docs/verification/b02-service-discovery-public-2026-10-17/completion.json: only proximity/count wording reopened; prior routing, layout, source and hosted map-background evidence preserved.",
+  "productChanges": [
+    "app/service-map.tsx",
+    "lib/i18n/soraniDynamic.ts"
+  ],
+  "sourceCount": 440,
+  "mappedSourceCount": 335,
+  "webCandidate": {
+    "file": "tmp/b02-map-location-web-test-20261017.zip",
+    "bytes": 10939112,
+    "sha256": "e8e3cb062f7991bd1e0b2e776900feecb15f129e3b665f4b0222f10d40e56a07"
+  },
+  "tests": {
+    "mapBoundariesBefore": "24/29",
+    "mapBoundariesAfter": "29/29",
+    "runtimeLanguage": 130,
+    "originalContent": "28 groups / 68 fields",
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "responsiveMeasurements": 4,
+    "observedPlottedTotal": "6/8"
+  },
+  "reusedLocationEvidence": {
+    "file": "docs/verification/c05-location-lookup-2026-10-11/verification.json",
+    "unchangedSource": {
+      "file": "rork-2026-main/expo/lib/onboarding/cityLookup.ts",
+      "sha256": "fa2caa427acb91e1ddae69f8f1c7c242476914fe581cee9331130be9bb78ce9d",
+      "currentSha256": "fa2caa427acb91e1ddae69f8f1c7c242476914fe581cee9331130be9bb78ce9d",
+      "unchanged": true
+    },
+    "boundary": "Only prior permission, refusal, timeout and account-boundary cases for identical cityLookup.ts are reused. The historical worker/check scripts changed later; this is not a fresh whole-provider or device test."
+  },
+  "console": {
+    "errorsObserved": 0,
+    "warning": "Multiple GoTrueClient instances observed. Current unchanged client.ts creates explicit-token verification clients with persistence, automatic refresh and URL detection disabled. No session mixing was reproduced; this is not a fresh auth acceptance or a claim of warning-free console."
+  },
+  "browser": {
+    "ordinaryGoogleMember": "B",
+    "languages": [
+      "en",
+      "ckb"
+    ],
+    "widths": [
+      320,
+      390
+    ],
+    "backTarget": "44x44",
+    "captionFits": true,
+    "mapBackgroundAccepted": false,
+    "note": "Local OSM iframe blank; only caption and responsive geometry accepted here. Prior published background evidence unchanged, not newly accepted."
+  },
+  "cleanup": {
+    "englishRestored": true,
+    "normalLogout": true,
+    "memberBSessions": 0,
+    "memberARecoverySessions": 1,
+    "adminSessions": 0,
+    "protectedDataUnchanged": true,
+    "browserTabClosed": true,
+    "viewportReset": true,
+    "localServerStopped": true,
+    "stoppedProcessId": 24700
+  },
+  "protectedArtifacts": {
+    "tmp/b02-service-discovery-mobile-20261017.apk": "ec914ae34fdba88214a6b0a9c95f80dca0341c27679e60966a81bbc3d9689228",
+    "tmp/b02-service-discovery-web-test-20261017.zip": "21ebe8a44c4e9012be9717415f02a43e031772443ff7a666a9ca7a1b3e8bee21",
+    "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+  },
+  "boundaries": {
+    "stagingOnly": true,
+    "backendChanged": false,
+    "published": false,
+    "androidRebuilt": false,
+    "deviceGpsRequested": false,
+    "physicalDeviceAccepted": false,
+    "newCredentialsOrPermissions": false,
+    "purchases": false
+  },
+  "remainingWithinExistingPlan": [
+    "Controlled delivery of this exact correction to beta and native test package; Android 32 and beta 704e2d8f remain the earlier accepted artifacts.",
+    "Supported signed-in native and physical/iOS location permission/device-position acceptance.",
+    "Live online-provider scenario lacks staging fixture; source boundary cases pass but are not live UI acceptance.",
+    "Owner recovery and other previously named B01/B02 remainder stay separate; do not repeat completed full scans."
+  ],
+  "evidence": [
+    {
+      "file": "before.json",
+      "sha256": "9c41e6db364efcaa5b00427f6195219d097157b597096e053b43ee3ee4610948"
+    },
+    {
+      "file": "checks-before-retry.json",
+      "sha256": "1890e9dd51e13d89712b9d52dceda59e6c7c1f1705609d03bb3de1102f81a7ab"
+    },
+    {
+      "file": "map-boundaries-before-retry.json",
+      "sha256": "2136bd73b41d7298ea440a4cb31c50d0861b35ae5184a9580cf8a54816580dc8"
+    },
+    {
+      "file": "checks-after.json",
+      "sha256": "a8ac7e1cce56634ecfca064387c246e7cd5bf3ba06b6c4b5766135ee1ae8787a"
+    },
+    {
+      "file": "map-boundaries-after.json",
+      "sha256": "d85fdae3b1e2bc8fbdd256f70a9e5df6c92f21a326f28dbb90e00cb47698e277"
+    },
+    {
+      "file": "source.json",
+      "sha256": "cc8a1c9ca62867153c500c558ea5e687bcc94df271f7a05adbbe583cdd6e8141"
+    },
+    {
+      "file": "source-map-check.json",
+      "sha256": "d09ad64381340417eaab33a54789ca25e31184a83367200bf1a3db397a04b411"
+    },
+    {
+      "file": "candidate.json",
+      "sha256": "4b89b90501d701355dd8340997955e8b86801f10a84eb9c070924a0dcfd77f48"
+    },
+    {
+      "file": "ui.json",
+      "sha256": "add3421ebbac121347a634d34aa5fa39029d13777219f898af133795d9bcd7aa"
+    },
+    {
+      "file": "logout.json",
+      "sha256": "afdc5de7a0525f2ee1c08b14042b5f9b8d714a3ed47059e4a3e60aa2a0c8b359"
+    },
+    {
+      "file": "member/before.json",
+      "sha256": "e62e4c7780008cb162028c7c840687abfc9e34200a9de30bc6b276928c5e23bf"
+    },
+    {
+      "file": "member/signed-in.json",
+      "sha256": "570ef77ad13f6bc3b82dd2a311c4519ddc9c940ff3f4e28995c73bbfea3b5c0e"
+    },
+    {
+      "file": "member/ckb.json",
+      "sha256": "bb1baca8506395b49bf7daa316d2c5bae70ecd142f8c27ed8b7944cb556b05f2"
+    },
+    {
+      "file": "member/final.json",
+      "sha256": "74d4a1cf68ad121ab3fb68f07d9f62f82bab1381461f91ce1407213fe005b287"
+    },
+    {
+      "file": "en-390.png",
+      "sha256": "ead4ef7fec765b8a60bc4d91269d1d8bedbf8e19dbfe8b56b755331d3c0adf3f"
+    },
+    {
+      "file": "en-320-settled.png",
+      "sha256": "d21bbfdcaec5ac50a2eb9222419481974b75e0f090d8a13e3aaf9b439b90f2ea"
+    },
+    {
+      "file": "ckb-320-settled.png",
+      "sha256": "0d0b50810a294f0dc06cb01d95fcc54d10bb3504ea12f8cc539dc4ff1aff85b1"
+    },
+    {
+      "file": "ckb-390-settled.png",
+      "sha256": "355b12d7751ab23e1c2309e7d92758e849b17a2cebed570d261ed4dd81ac65ed"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "at": "2026-11-09T22:30:04.297Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_BOUNDED_NATIVE_PROFILE_REBUILD_AND_SAVE",
+  "androidBuilds": [
+    139,
+    129
+  ],
+  "closesOnly": "Rebuild the cleared editable profile draft after Start profile over, save, re-read and reopen on the existing ordinary adult staging member A.",
+  "priorOpenBoundary": "docs/verification/b01-profile-reset131-2026-11-09/completion.json",
+  "passed": [
+    "Original neutral text, four required choices and three interests re-entered through native controls.",
+    "New neutral gallery image selected; native Save enabled only after the complete draft.",
+    "Native Save returned to the profile; four non-photo rowsets matched the original and one new image became the sole active primary.",
+    "Editor reopened with the persisted image, original neutral texts and valid required selections.",
+    "Exact prior profile/media restored; only this test image remains soft-deleted under the unchanged 14-day retention.",
+    "The exact added local gallery copy was removed; other gallery metadata, sessions, devices, settings and source controls were preserved."
+  ],
+  "controls": {
+    "tables": 119,
+    "unchangedTables": 115,
+    "controlledNeutralAdditions": [
+      {
+        "table": "public.media_assets",
+        "neutralTestRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "table": "public.media_deletion_queue",
+        "neutralTestRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "table": "public.profile_photos",
+        "neutralTestRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "table": "storage.objects",
+        "neutralTestRows": 1,
+        "originalRowsUnchanged": true
+      }
+    ],
+    "sourceFiles": 517,
+    "newBuild": false,
+    "apkSha256": "37c1063609d6306045d26361cf5d73af378ab862d802a7913006d7001bce104c"
+  },
+  "screenshots": [
+    {
+      "file": "01-entry.png",
+      "sha256": "1342ddf0105db0d7363cbcdb2d5fe47b098c4afe1ad26dd4bbe9eff9bde9554e"
+    },
+    {
+      "file": "02-editor-baseline.png",
+      "sha256": "ae667db8369c26be6245c7bb51d7a836ed365caec96b32c11fa014e3873391ce"
+    },
+    {
+      "file": "04-rebuilt-fields-no-photo.png",
+      "sha256": "a0a3cec1a417298037fe3a888f904e385d21fd4e0d8c5cc1bf9b065692b8cb41"
+    },
+    {
+      "file": "05-draft-navigation-observation.png",
+      "sha256": "b580e908e68760f99ed0425955bf76769c19b49b2183d8c720743925c983c1a2"
+    },
+    {
+      "file": "06-rebuild-photo-picker.png",
+      "sha256": "6accf3ffbc0012f2862175d3b15e9fcb9a8c0fad0c510728773e99719f2ea938"
+    },
+    {
+      "file": "07-kurdish-navigation-boundary.png",
+      "sha256": "797a4aa831b631fee1608ead936b2a94248aa85649a9be4d0ccb8bd56679013e"
+    },
+    {
+      "file": "07-rebuilt-photo-selected.png",
+      "sha256": "5e243e6ae39be4461295f19d02e5aa70e07441edc65d8d318f7a6d569af4658a"
+    },
+    {
+      "file": "08-complete-rebuilt-draft.png",
+      "sha256": "5e243e6ae39be4461295f19d02e5aa70e07441edc65d8d318f7a6d569af4658a"
+    },
+    {
+      "file": "09-rebuilt-save-result.png",
+      "sha256": "fc0d0a99ddc058fc6c82900282552aa7401dde2de8b3860a21bff5131c1b9144"
+    },
+    {
+      "file": "10-rebuilt-photo-reopened.png",
+      "sha256": "9fc5ba2ad9acbd3c37635cf1c1d1926abdd25e3f916e6c8dddcc301dba29709b"
+    },
+    {
+      "file": "11-rebuilt-text-reopened.png",
+      "sha256": "53dda24173dac2270afc0448747dda579476c229eddea8951f3d36208ff03a04"
+    },
+    {
+      "file": "12-restored-original-editor.png",
+      "sha256": "15c56887e888ebb19b35b397e346b0dcb1954f8ae79b80b01cdfe2f4cef54ff2"
+    },
+    {
+      "file": "section-account.png",
+      "sha256": "4ee835885d81b02f046052a71a3bae6a3b83ad2b065de895d0d15a7ddb8dd6f9"
+    }
+  ],
+  "cleanup": {
+    "directDatabaseWritesUsedOnlyForExactStagingFixtureRestoration": true,
+    "retainedNeutralMedia": 1,
+    "pending14DayDeletionEntries": 1,
+    "hardPurge": false
+  },
+  "harnessNotes": [
+    "Feed UI hierarchy could not reach idle; the existing editor route exposed fresh controls. No stale XML was used.",
+    "The old test navigator assumed a fixed header height and scroll position across section changes; only the temporary test procedure was corrected.",
+    "Bulk Android text entry was incomplete and was replaced with the existing per-character input routine. A redundant test Back opened Discard; Cancel preserved the draft. These are not claimed as app defects."
+  ],
+  "limitations": [
+    "English/light/default text on API 36 emulator only. No physical Android, iOS, Sorani correctness or screen-reader acceptance.",
+    "This is not acceptance of mid-save partial writes, earlier lost upload acknowledgement, unavailable readback/retry, process death or account switching.",
+    "No exact save-latency or profile-photo cache/expiry/deletion-worker lifetime acceptance.",
+    "The service-payment dependency was source-confirmed separately; no payment or provider test passed."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "schemaOrAccessChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullPackage1Accepted": false,
+    "fullM1Accepted": false
+  }
+}

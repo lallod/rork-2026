@@ -1,0 +1,196 @@
+{
+  "taskIds": [
+    "B01"
+  ],
+  "at": "2026-10-26T14:58:01.434Z",
+  "result": "PASS_NATIVE_EXPORT_CHOOSER_CANCEL_AND_COOLDOWN",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "candidate": {
+    "versionCode": 52,
+    "apiLevel": 36,
+    "emulator": "B01Google36",
+    "physicalDevice": false,
+    "apkSha256": "bef3ec4849778d751f5eb2275706312e4511a85264092af77d4337fe5190a3d6",
+    "sourceFiles": 479,
+    "sourceChanged": false,
+    "rebuilt": false,
+    "reinstalled": false,
+    "uid": 10217,
+    "firstInstall": "2026-10-14 23:15:18"
+  },
+  "account": {
+    "alias": "A",
+    "role": "member",
+    "source": "Existing ordinary signed-in staging session",
+    "project": "jajzwkfwuoxkvisvznet",
+    "sessionInjected": false,
+    "signOutUsed": false
+  },
+  "cases": [
+    {
+      "name": "ordinary-navigation",
+      "result": "PASS",
+      "frame": "docs/verification/b01-native-export-2026-10-26/screenshots/52-data-access.png",
+      "actual": "Actual taps from member feed through Profile, Settings, Data & Access. Download action available with complete visible explanation."
+    },
+    {
+      "name": "native-export-handoff",
+      "result": "PASS_BOUNDED_NATIVE",
+      "frame": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-request.png",
+      "actual": "Download My Data opens Android ChooserActivityLauncher, Sharing 1 file, date-stamped .json export. No recipient selected. Filename and chooser are visible; file bytes are not read."
+    },
+    {
+      "name": "chooser-back",
+      "result": "PASS",
+      "frame": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-cancelled.png",
+      "actual": "Android Back dismisses the chooser. Download action enabled; Working cleared. Existing ready notice means generated export, not successful delivery to a recipient."
+    },
+    {
+      "name": "native-cooldown-en",
+      "result": "PASS",
+      "frame": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-cooldown.png",
+      "actual": "Immediate repeat shows the existing 15-minute cooldown; no chooser or indefinite Working state."
+    },
+    {
+      "name": "native-cooldown-ckb",
+      "result": "PASS_BOUNDED_NATIVE",
+      "frame": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-cooldown-ckb.png",
+      "actual": "Sorani data page, button and server cooldown message render with the existing translation and no observed overlap. This is visual/interaction evidence, not competent linguistic signoff."
+    },
+    {
+      "name": "server-receipt-no-duplicates",
+      "result": "PASS",
+      "evidence": "database-final.json",
+      "actual": "Read-only staging metadata: exactly one completed JSON generation for A since baseline; no additional record for English or Sorani retries and none for B. No export payload read."
+    },
+    {
+      "name": "restore-and-session",
+      "result": "PASS",
+      "frame": "docs/verification/b01-native-export-2026-10-26/screenshots/52-final-feed.png",
+      "actual": "Language restored to English, confirmed in user_settings; loaded STAGING TEST A feed visible. Same app PID throughout; no account logout, reinstall or process restart."
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-before.png",
+      "sha256": "c0699264270116bc5c159ffa604e3ac2d9afba68e2eb2bdc34682a811699ad51",
+      "at": "2026-10-26T14:39:10.666Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-data-access.png",
+      "sha256": "1718fc9375cf233dff96fbb9d21095ba40cde152fd9b0202e7b98c94ba8f93f3",
+      "at": "2026-10-26T14:40:47.741Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-data-ckb.png",
+      "sha256": "308c4f28ae91481803497dbd42fd7d280859a934f4844e8cecd45d58365a9da9",
+      "at": "2026-10-26T14:47:38.820Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-cancelled.png",
+      "sha256": "b55e4330e0a799f281ec41800bc6f7286750a153f1a5aa62c45ce3612d067243",
+      "at": "2026-10-26T14:42:10.775Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-cooldown-ckb.png",
+      "sha256": "b034a7a56d20c726792a4832ebb187ed99b11833d63711e27d8fb1b8ce29c4b8",
+      "at": "2026-10-26T14:48:21.822Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-cooldown.png",
+      "sha256": "e642c08516a2efeaa05bb1457e0b727506095291e30037648388a074518e6ac9",
+      "at": "2026-10-26T14:42:49.515Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-export-request.png",
+      "sha256": "6835d314e73cdcaf6d2d693334668c3ef93665641b13e9c7091042c997fc0fae",
+      "at": "2026-10-26T14:41:21.634Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-final-feed.png",
+      "sha256": "b986bf8e38deccb1347e0337029d9f7b83c323fe07245619130b4057ec0ecc41",
+      "at": "2026-10-26T14:54:42.041Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-language-before.png",
+      "sha256": "e458b15da9185033c2a2e4ac5ab81de2319ea49d787489c1b231e1c7aff332bc",
+      "at": "2026-10-26T14:46:06.817Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-language-ckb.png",
+      "sha256": "0093566ad64f3efffbabbb4f28046a2bbb6bd85912f5918e4adbc4a13e90337a",
+      "at": "2026-10-26T14:46:37.499Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-language-restore-ready.png",
+      "sha256": "9055c7707c9f488c05393d48ef99ff254f830190cfb9fbb0d4db0d93881376c3",
+      "at": "2026-10-26T14:50:52.496Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-language-restored.png",
+      "sha256": "7d117b1bff0096d2dc806869a6330a4b1ca46cedf0888ee746abbd8f6d081cd5",
+      "at": "2026-10-26T14:52:41.561Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-preferences.png",
+      "sha256": "8b0f5da164d3981d8d7c59ab5a6ae071d50d8026d22683823edd11f7976a2293",
+      "at": "2026-10-26T14:45:36.614Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-profile.png",
+      "sha256": "1eaac5aa9c3d80c8dc444a010acb3f29a78ea7b00a5d98dbfe758c6112009542",
+      "at": "2026-10-26T14:39:48.525Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-settings-ckb-return.png",
+      "sha256": "6efc289ec8aefe2e098371a0c67c8100528a80a5e4dbff8d311fa702555a8374",
+      "at": "2026-10-26T14:49:48.405Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-settings-ckb.png",
+      "sha256": "3fa725fbc27c2b2b2a1d744c65e9fc3990e2b0a3210c78bd65c1482ad9f3e14d",
+      "at": "2026-10-26T14:47:06.419Z"
+    },
+    {
+      "path": "docs/verification/b01-native-export-2026-10-26/screenshots/52-settings.png",
+      "sha256": "60a5324872eafcd08f4fd01a3488f643d1b47cf3d5d5cfb3b6d36ed169ad9823",
+      "at": "2026-10-26T14:40:15.573Z"
+    }
+  ],
+  "deviceAfter": {
+    "at": "2026-10-26T14:58:00.449Z",
+    "pid": "8360",
+    "focus": [
+      "  mCurrentFocus=Window{87e2e9 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+  },
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "cleanup": {
+    "languageRestored": true,
+    "appLeftOnMemberFeed": true,
+    "emulatorLeftOpen": true,
+    "exportAuditRetained": true,
+    "recipientSelected": false,
+    "sharedExternally": false,
+    "exportPayloadCopiedToWorkspace": false,
+    "privateAppFilesRead": false,
+    "note": "The generated app-owned temporary file remains subject to the existing 24-hour cache retention. No broad cache/data deletion was used, and natural retention expiry was not tested in this run."
+  },
+  "limits": [
+    "No actual transfer or saving by a chosen receiving app; external recipients, cloud upload and email were not selected.",
+    "The generated file payload, natural 24-hour file expiry and physical-device behavior were not inspected or accepted by this test.",
+    "No new offline export, expired-session, account-switch, iOS or system-share unavailability acceptance.",
+    "Full Google login, Apple, genuine recovery completion and the other locked B01 remainder remain open."
+  ],
+  "appCodeChanged": false,
+  "backendCodeOrSecurityChanged": false,
+  "administratorTouched": false,
+  "emailSent": false,
+  "purchases": false,
+  "productionChanged": false,
+  "published": false
+}

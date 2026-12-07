@@ -1,0 +1,11 @@
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+let source = fs.readFileSync(path.join(__dirname, 'b01-package1-earlyphotos141-relay-20261111.cjs'), 'utf8');
+const replace = (a, b) => { assert(source.includes(a), a); source = source.replaceAll(a, () => b); };
+replace("require('./b01-package1-earlyphotos141-20261111.cjs')", "require('./b01-secondphoto145-20261115.cjs')");
+replace('state.photos!==1', 'state.photos!==2');
+replace('assert.equal(state.objects,1)', 'assert.equal(state.objects,2)');
+replace('recoveryReadAvailable:true', 'recoveryReadAvailable:false');
+replace("log('firstPhotoResponseDiscarded');done", "mode='hold';for(const s of sockets)s.destroy();log('secondPhotoResponseDiscardedRecoveryUnavailable');done");
+replace('nativeSaveArmedForFirstPhotoAcknowledgement', 'nativeSaveArmedForSecondPhotoAcknowledgement');
+replace('Bounded first-photo response loss', 'Bounded second-photo response loss');
+module._compile(source, __filename);

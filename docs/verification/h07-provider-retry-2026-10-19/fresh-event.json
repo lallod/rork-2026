@@ -1,0 +1,219 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "ACTUAL_SAME_EVENT_DELAYED_RETRY_PASSED_PRE_DATABASE_CLEANED",
+  "authorization": {
+    "source": "Owner replied neste to the exact scoped fresh-event test question.",
+    "scope": "One Sandbox/Test Store integration, one synthetic identity and one free simulated monthly purchase; at most one manual retry after 301 seconds; four temporary staging settings for at most 20 minutes.",
+    "providerDeletion": "Owner replied neste to the exact action-time question to permanently delete only whintgr7e55df8b74 and its delivery history, preserving customers, products and test purchase history. Completed."
+  },
+  "staging": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "functionVersion": 6,
+    "verifyJwt": false,
+    "deploymentPerformed": false,
+    "sourceParity": {
+      "allMatchLocalAndReviewedDeployment": true,
+      "files": [
+        {
+          "path": "supabase/functions/payment-webhook/index.ts",
+          "sha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706"
+        },
+        {
+          "path": "supabase/functions/_shared/supabase.ts",
+          "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9"
+        },
+        {
+          "path": "supabase/functions/_shared/cors.ts",
+          "sha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286"
+        }
+      ]
+    },
+    "deploymentBundleSha256": "70597ebf72e2f79cab173313520ab69c3fa80d2e86ea311377437aa5537577b2",
+    "accessStartedAt": "2026-10-19T03:08:48.504Z",
+    "settingsRemovedBy": "2026-10-19T03:16:00Z",
+    "maximumAccessMinutes": 20,
+    "actualAccessLessThanMinutes": 8,
+    "temporarySettingNames": [
+      "REVENUECAT_WEBHOOK_AUTHORIZATION",
+      "REVENUECAT_WEBHOOK_SIGNING_SECRET",
+      "REVENUECAT_ALLOWED_APP_IDS",
+      "REVENUECAT_ALLOWED_ENVIRONMENTS"
+    ],
+    "originalAndFinalSecretNames": [
+      "SUPABASE_ANON_KEY",
+      "SUPABASE_DB_URL",
+      "SUPABASE_JWKS",
+      "SUPABASE_PUBLISHABLE_KEYS",
+      "SUPABASE_SECRET_KEYS",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "finalInventory": {
+      "at": "2026-10-19T03:16:12.6715751Z",
+      "count": 7,
+      "revenueCatCount": 0
+    },
+    "closedProbe": {
+      "at": "2026-10-19T03:16:15.8969128Z",
+      "status": 503,
+      "message": "RevenueCat webhook security is not fully configured",
+      "authenticated": false,
+      "syntheticOnly": true
+    }
+  },
+  "provider": {
+    "projectId": "3906f7c9",
+    "webhookId": "whintgr7e55df8b74",
+    "name": "H07 fresh-event retry - temporary staging 2026-10-19",
+    "url": "https://jajzwkfwuoxkvisvznet.supabase.co/functions/v1/payment-webhook",
+    "savedFilters": {
+      "environment": "Sandbox only",
+      "app": "Test Store (Test Store)",
+      "appId": "appdaa2f89acd",
+      "eventTypes": [
+        "INITIAL_PURCHASE"
+      ],
+      "allOtherEventSwitchesOff": true
+    },
+    "hmacEnabled": true,
+    "freshAuthorizationAndSigningSecret": true,
+    "syntheticCustomerId": "H07_WEB_20261019_394039540dbeb29e2e47ad7c",
+    "eventId": "7BD496CF-D20D-4626-9F24-CB5F9AEA341D",
+    "uiEventId": "7bd496cf-d20d-4626-9f24-cb5f9aea341d",
+    "eventType": "INITIAL_PURCHASE",
+    "eventTimestampMs": 1792379360335,
+    "store": "TEST_STORE",
+    "environment": "SANDBOX",
+    "productId": "monthly",
+    "originalTransactionId": "test_1792379357951_6ce6fa1d-8c5b-4f6e-967b-c27b310d3eaf",
+    "simulatedPurchases": 1,
+    "manualRetries": 1,
+    "manualRetryClickedAt": "2026-10-19T03:14:47.770Z",
+    "manualRetrySecondsAfterInitialResponse": 327,
+    "observedAttemptCount": 3,
+    "automaticAdditionalRetriesObserved": 1
+  },
+  "deliveries": [
+    {
+      "attempt": 1,
+      "kind": "Initial automatic provider delivery",
+      "responseDate": "2026-10-19T03:09:20Z",
+      "status": 400,
+      "message": "RevenueCat billing event is missing required identity fields",
+      "requestId": "01a15222-9529-723b-ac2b-a01ff44b7b52",
+      "executionId": "34c3e783-af18-41bb-a323-37ca0b170085"
+    },
+    {
+      "attempt": 2,
+      "kind": "Automatic provider retry; no manual action before this delivery",
+      "responseDate": "2026-10-19T03:11:07Z",
+      "status": 400,
+      "message": "RevenueCat billing event is missing required identity fields",
+      "requestId": "01a15224-3612-7619-b2be-fc331aa8c333",
+      "executionId": "2e5d0e61-2df9-4d76-b413-494c1f7c40ff"
+    },
+    {
+      "attempt": 3,
+      "kind": "Provider delivery observed after one manual Retry request",
+      "responseDate": "2026-10-19T03:15:26Z",
+      "secondsAfterInitialResponse": 366,
+      "status": 400,
+      "message": "RevenueCat billing event is missing required identity fields",
+      "requestId": "01a15228-29bb-7e6a-864f-5afa91a439a1",
+      "executionId": "9a7a383f-cd87-47eb-afa7-d75d66c15c77"
+    }
+  ],
+  "sdk": {
+    "name": "@revenuecat/purchases-js",
+    "version": "1.71.0",
+    "isolatedLoopbackProbe": true,
+    "connectedAt": "2026-10-19T03:08:02.854Z",
+    "premiumBefore": false,
+    "purchaseReceiptAt": "2026-10-19T03:09:18.896Z",
+    "premiumAfter": true,
+    "sandbox": true,
+    "store": "test_store",
+    "product": "monthly",
+    "initialExpiresAt": "2026-10-19T03:14:20.000Z",
+    "sessionClosedAt": "2026-10-19T03:09:40.254Z",
+    "serverStoppedBy": "2026-10-19T03:12:34Z",
+    "probeTabClosed": true,
+    "publicKeyFieldCleared": true,
+    "publicKeyNeverConfiguredInMemberApp": true,
+    "pricesAreSimulatedNotLaunchPrices": true
+  },
+  "interpretation": {
+    "sameEventIdAndTimestampPreserved": true,
+    "authorizationHmacAndAppEnvironmentPassed": true,
+    "expected400NotProductFailure": true,
+    "databaseClientNotReached": "Reviewed identical version 6 returns this exact 400 before createServiceClient and service_record_revenuecat_transaction. TEST_STORE and non-UUID synthetic identity remain rejected.",
+    "delayBeyondConfiguredSignatureWindowSeconds": 366,
+    "signatureWindowSeconds": 300,
+    "renewedSigningInference": "The same original event was accepted by the unchanged timestamped HMAC guard on delayed delivery, consistent with provider fresh delivery signing. Raw signature headers were not exposed; their exact timestamps/signatures were not captured or compared.",
+    "rawRequestBytesCaptured": false,
+    "rawProviderSignatureHeaderCaptured": false,
+    "requestBodyEvidence": "Provider-rendered request JSON; do not claim byte-for-byte wire capture.",
+    "automaticVsManualAttribution": "The third attempt followed the only manual Retry; provider UI does not separately label attempt trigger."
+  },
+  "cleanup": {
+    "fourServerSettingsRemoved": true,
+    "originalSevenSettingsVerified": true,
+    "closed503Verified": true,
+    "inMemorySecretsCleared": true,
+    "secretsWrittenToRepository": false,
+    "providerWebhookDeleted": true,
+    "providerDeletionDialogOpen": false,
+    "providerDeletionConfirmationRequested": true,
+    "localSdkSessionClosed": true,
+    "localServerStopped": true,
+    "localProbePort": 60049,
+    "localProbeListenersAfterStop": 0,
+    "localProbePortCheckedAt": "2026-10-19T03:20:02.8892005Z",
+    "syntheticCustomerAndPurchaseHistoryPreserved": true,
+    "providerDeletionConfirmed": true,
+    "completedAt": "2026-10-19T03:21:38.924Z",
+    "deletedWebhookId": "whintgr7e55df8b74",
+    "providerWebhookListUrl": "https://app.revenuecat.com/projects/3906f7c9/integrations/webhooks",
+    "completedWebhookListEmpty": true,
+    "providerCleanupTabClosed": true,
+    "serverProbeNotRepeated": "No staging settings or receiver changes in this cleanup-only follow-up. Earlier seven-name inventory and closed 503 remain evidence; provider deletion only reduced configuration."
+  },
+  "acceptance": {
+    "actualSameEventDelivery": true,
+    "actualDelayedProviderRetry": true,
+    "validHmacOnDelayedDelivery": true,
+    "actualStaleSignedReplay": false,
+    "rawSignatureFreshnessComparison": false,
+    "databasePersistence": false,
+    "databaseIdempotency": false,
+    "nativeMemberApp": false,
+    "realStores": false,
+    "T17": false
+  },
+  "verification": {
+    "protectedProductAndPlanLockSourcesUnchanged": 12,
+    "receiverSourcesUnchanged": 3,
+    "hashCheckAt": "2026-10-19T03:15:06.036Z",
+    "documentationChecks": "PASS: one locked plan, 32 fixed tasks, 741 evidence links and matching generated admin snapshot.",
+    "sourceInventory": "PASS: 950 files, 206647 occurrences, 71637 translation decisions, 44699 exclusions. Current reviewed fingerprint matches; ten historical CSV inputs unchanged.",
+    "inventoryReview": "docs/verification/h07-provider-retry-2026-10-19/fresh-event-inventory-review.json",
+    "historicalAndPriorAcceptedFingerprintsVerified": 12,
+    "onlyGeneratedAdminStatusOccurrencesChanged": true,
+    "scopedWhitespaceCheck": "PASS",
+    "evidenceConsistencyCheck": "PASS: one simulated purchase, one manual retry, three distinct request IDs, 366-second delayed delivery, less than 20-minute access window, closed 503 and explicit non-acceptance boundaries.",
+    "launchReadinessImplied": false,
+    "cleanupFollowup": "PASS: one locked plan, 32 fixed tasks, 742 evidence links and matching generated admin snapshot; source inventory 950 files, 206647 occurrences, 71637 translation decisions, 44699 exclusions; all 12 historical/prior accepted fingerprints verified. Twelve protected product/plan-lock and three receiver hashes remain unchanged. Only five generated admin status strings changed; scoped whitespace and cleanup-evidence consistency pass.",
+    "cleanupInventoryReview": "docs/verification/h07-provider-retry-2026-10-19/fresh-event-cleanup-inventory-review.json"
+  },
+  "boundaries": [
+    "No product code change or backend deployment.",
+    "No real member account or database entitlement changed by this pre-database rejection.",
+    "No production activation, publication, card, actual charge or paid subscription.",
+    "Only one simulated monthly purchase and one manual retry in this scope.",
+    "No unchanged native tool retry, emulator test or full app rescan.",
+    "Existing earlier local concurrency/idempotency and Web SDK lifecycle acceptance remain preserved."
+  ],
+  "nextAction": "Do not repeat delivered transport or completed cleanup. Native SDK/restore and member-app/real-store acceptance still require working supported device control or a physical tester, exact store/product and price/benefit decisions. Actual stale signed replay/raw-header evidence and accepted server lifecycle/T17 remain open; local concurrency and Web SDK acceptance are preserved."
+}

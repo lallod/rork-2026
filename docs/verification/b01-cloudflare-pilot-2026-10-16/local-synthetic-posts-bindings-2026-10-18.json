@@ -1,0 +1,85 @@
+{
+  "recordedAt": "2026-10-18T02:29:39.726Z",
+  "taskId": "B01",
+  "status": "LOCAL_SYNTHETIC_POST_BINDINGS_PASS",
+  "passedGroups": 11,
+  "results": [
+    {
+      "name": "Generated posts and comments read exact member-scoped fields from distinct RPC sources",
+      "status": "PASS"
+    },
+    {
+      "name": "Ordinary/member/local IDs, wrong parents, self-parenting and unknown types never open an account",
+      "status": "PASS"
+    },
+    {
+      "name": "Projection ID/type/parent/actor/disclosure/date/text errors fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "A missing/mismatched parent cannot authorize a generated comment",
+      "status": "PASS"
+    },
+    {
+      "name": "Both child and parent require exact visible engagement without duplicates",
+      "status": "PASS"
+    },
+    {
+      "name": "Every source stage is cancelled on account, access or abort changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Matching binds member, actor, parent, exact prefixed original and source kind",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated fields are separate from ordinary comments and require resolved UUID context",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual post binding excludes non-live/non-synthetic identities and hidden authors/posts",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual comment binding keeps thread access, optimistic and real-member sources distinct",
+      "status": "PASS"
+    },
+    {
+      "name": "Default-off, ephemeral sources and original long-press/report/share behavior are retained",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/syntheticPostTranslationSource.ts",
+      "sha256": "a2d3cbf8f747da5b3b47c11e85a4df08574ccd47b0b6ecec4653d65543c07ae2"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SyntheticPostTranslation.tsx",
+      "sha256": "a35d7b1d14a14a9ffdc9ee148f5ef578e8874aca96fb4b36cde4167b777dcd93"
+    },
+    {
+      "path": "rork-2026-main/expo/components/PostCard.tsx",
+      "sha256": "00e8fe09bdb075d6dcd0f448784e780f2a0b4a8f4433b402c7c24692a0d379d2"
+    },
+    {
+      "path": "rork-2026-main/expo/components/CommentsSheet.tsx",
+      "sha256": "96bdc0475156a433c7a8743fca60793de315375e4d5c6a974340fa61f1fdeb9a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "2219c29f3bc603333cb9ce44ad2bfaa4f23df0626c3cd4734b3cc48a94c7ae91"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "85f7f2af893b596b590a2c409f4c9ca3a61b5dd7835675d32a7d6f892791fb42"
+    }
+  ],
+  "testSha256": "52e4ca9891f681577bf7c2430264856d47cfd463a15fa8798b7bb67bec215b46",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual source readers and route binding expressions with synthetic account/database ports. Not hosted/native acceptance."
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "format": "kurdlove-final-root-text-bindings-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T17:06:15.104Z",
+  "result": "THREE_REMAINING_MAVEN_ROOT_TEXT_BINDINGS_DELIVERED_LOCALLY",
+  "artifact": {
+    "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+    "sha256": "07f9c44d0de7841841e9989a110b9fa0d62e674e856b4d59084ad46b7f041a49",
+    "bytes": 363289
+  },
+  "prior": {
+    "artifactSha256": "6fac44d582bd4d380ce741f4d8c0e7d92a58063a47a720440c92c4e5b10753de",
+    "receipt": "docs/verification/c04-pinned-root-licenses-2026-11-18/completion.json",
+    "preserved": true
+  },
+  "summary": {
+    "components": 403,
+    "documents": 92,
+    "newRootBindings": 3,
+    "newDocuments": 1,
+    "technicalFullTextBindings": 256,
+    "unresolvedMavenRootBindings": 0,
+    "unchangedProviderContractReferences": 20,
+    "passedDeltaTests": 8
+  },
+  "mappings": [
+    {
+      "coordinate": "com.facebook.hermes:hermes-android:250829098.0.17",
+      "documentId": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+      "basis": "Exact version tag and matching root Git blob; existing identical notice reused"
+    },
+    {
+      "coordinate": "androidx.datastore:datastore-preferences-external-protobuf:1.1.7",
+      "documentId": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+      "commit": "420da5f291449f11801e378c6789a328a06ec6cb",
+      "upstreamCommit": "9fff46d7327c699ef970769d5c9fd0e44df08fc7",
+      "upstreamVersion": "4.28.2",
+      "basis": "Official release section -> repackage build -> parsed version catalog -> protobuf Java POM and root license"
+    },
+    {
+      "coordinate": "org.brotli:dec:0.1.2",
+      "documentId": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+      "commit": "4363f2d74b8af198f78b08e10cd0b3ead48af590",
+      "basis": "All 15 published Java source files byte-identical to pinned Git tree; matching root license"
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/verification/c04-final-root-bindings-2026-11-18/requests.json",
+      "sha256": "520726caec90a0b3e90b2e56fe827b3c6491de524c83c37d02456bcc14205550"
+    },
+    {
+      "file": "docs/verification/c04-final-root-bindings-2026-11-18/androidx-catalog-binding.json",
+      "sha256": "82f8858c4bad68da40e7338d9ddeadfaf3b2428abab61d5f4d7e534ded6825aa"
+    },
+    {
+      "file": "docs/verification/c04-final-root-bindings-2026-11-18/brotli-source-binding.json",
+      "sha256": "10798a752cbb15e557b794fd0e5440f7f01f9ad7d38379de71a10002a698d29f"
+    },
+    {
+      "file": "docs/verification/c04-final-root-bindings-2026-11-18/consolidate.cjs",
+      "sha256": "dd2e572a0117be3bece67f20c7b7981dead6e568dc56093d0bad545acfccbdd8"
+    },
+    {
+      "file": "docs/verification/c04-final-root-bindings-2026-11-18/consolidate.test.cjs",
+      "sha256": "f5446c54b6d533cc39ae6832a13d9cda0aa1840de0aefab625a127f1800bf243"
+    },
+    {
+      "file": "docs/verification/c04-final-root-bindings-2026-11-18/tests.tap",
+      "sha256": "60b3c724137da3b6ed0ec140de3d48f4ea338f965499aa6c48d98f061e356b41"
+    }
+  ],
+  "boundaries": {
+    "appRebuilt": false,
+    "frozen8cf7e6eChanged": false,
+    "android147Changed": false,
+    "providerContractsAccepted": false,
+    "legalClearance": false,
+    "allVendoredNoticesComplete": false,
+    "reproducibleNativeBuildProven": false,
+    "newUserFlowAcceptance": false,
+    "privateCiAccessChanged": false,
+    "published": false
+  },
+  "remaining": "This closes only the three exact Maven root-text gaps. standard-navigation, remaining vendored/platform/font obligations, 20 provider contract references in two sets, competent rights disposition and final shared source/artifact binding remain under B06/C04. This local one-file delta is not included in frozen 8cf7e6e, Android 147 or the previous web package. Private CI cost/access and iOS prerequisites are unchanged."
+}

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="KurdLove" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>%WEB_TITLE%</title>
+    <style id="expo-reset">
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+      .noscript-message {
+        min-height: 100%;
+        display: grid;
+        place-content: center;
+        gap: 12px;
+        padding: 24px;
+        box-sizing: border-box;
+        color: #102219;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        text-align: center;
+      }
+      .noscript-message p {
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>
+      <main class="noscript-message">
+        <p lang="ckb" dir="rtl">بۆ بەکارهێنانی KurdLove، JavaScript چالاک بکە.</p>
+        <p lang="en" dir="ltr">Enable JavaScript to use KurdLove.</p>
+      </main>
+    </noscript>
+    <div id="root"></div>
+  </body>
+</html>

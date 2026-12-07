@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-12T04:57:26.152Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "PASS_NATIVE_EXPORT_SOURCE_PROCESS_LIFETIME",
+  "accepted": true,
+  "androidBuild": 144,
+  "closesOnly": "One ordinary export, same selected receiver activity/URI, source process killed through Android am kill before first read, successful own-account read through a different provider process. Receiver removed and exact controls reconciled except one retained export audit.",
+  "limitations": [
+    "Not account/session change, another recipient, unavailable chooser, partial write/low storage, warm full-day retention, iOS or physical device acceptance.",
+    "Existing receiver permission checks accompany this lifecycle read but are not claimed as newly completed standalone requirements."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullPackage1Accepted": false
+  },
+  "evidence": [
+    "baseline.json",
+    "background-kill-result.json",
+    "cleanup.json",
+    "postflight.json",
+    "native-proof.json"
+  ]
+}

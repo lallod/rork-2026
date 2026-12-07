@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taskIds": ["A01", "B01"],
+  "date": "2026-10-20",
+  "status": "LOCAL_IMPLEMENTATION_VERIFIED_HOSTED_ACCEPTANCE_OPEN",
+  "authorization": {
+    "basis": "Owner continued the scoped proposal with next, then continued the unfinished verification with fortsett/neste.",
+    "scope": "Incoming likes from eligible real members and four existing-data discovery filters, shared by Free and Premium. Local implementation and verification only.",
+    "notIncluded": ["deployment", "production activation", "purchases", "new administrators", "fabricated incoming likes", "new locked-plan scope"]
+  },
+  "delivered": [
+    "Account-bound incoming likes API, paginated screen and swipe-header entry. Loading, error, retry, empty, pagination and profile navigation states are implemented.",
+    "An undeployed SQL candidate derives the recipient from auth.uid(), retains existing profile visibility helpers, rejects anonymous callers, excludes blocks/hides/admins/already-handled actions, and does not broaden dating_actions RLS.",
+    "Language, Kurdish dialect, education and smoking filters use existing profile options/data and combine with AND. Missing smoking data does not become a never-smoker match.",
+    "Filter persistence and both reset paths merge discovery preferences without resetting unrelated privacy settings. Account switches cannot complete stale asynchronous saves.",
+    "Free and Premium share these functions. Premium unlimited ordinary likes is unchanged. Hosted incoming-like availability is not advertised as completed.",
+    "New interface text has Sorani translations; member names remain untranslated."
+  ],
+  "verification": [
+    {"command": "node scripts/b01-discovery-completion-check.cjs", "result": "PASS", "passed": 41, "total": 41, "evidence": "docs/verification/b01-discovery-completion-2026-10-20/local-checks.json"},
+    {"command": "node scripts/preferences-write-safety-check.cjs", "result": "PASS", "passed": 9, "total": 9},
+    {"command": "node scripts/swipe-action-safety-check.cjs", "result": "PASS", "passed": 54, "total": 54},
+    {"command": "pnpm exec tsc --noEmit", "cwd": "rork-2026-main/expo", "result": "PASS", "exitCode": 0},
+    {"command": "pnpm exec eslint app/incoming-likes.tsx app/swipe-filters.tsx app/(tabs)/swipe/index.tsx app/premium.tsx app/_layout.tsx lib/api/incomingLikes.ts lib/social/discoveryFilters.ts lib/api/profiles.ts lib/api/queryKeys.ts lib/i18n/soraniManual.ts", "cwd": "rork-2026-main/expo", "result": "PASS", "exitCode": 0},
+    {"command": "node scripts/i18n-source-inventory-test.cjs", "result": "PASS", "files": 953, "occurrences": 207370, "historicalCsvInputsUnchanged": 10, "evidence": "docs/verification/b01-discovery-completion-2026-10-20/inventory-review.json"},
+    {"command": "pnpm plan:check", "result": "PASS", "fixedTasks": 32, "planEvidenceLinks": 911, "note": "Governance only, not app readiness."},
+    {"command": "git diff --check -- <scoped changed paths>", "result": "PASS", "note": "Tracked changes have no whitespace errors; Git reports only line-ending conversion warnings."}
+  ],
+  "browserFixture": {
+    "builder": "scripts/b01-discovery-ui-fixture.cjs",
+    "network": "Loopback only; external connections blocked by fixture CSP; synthetic profiles; no real backend.",
+    "checks": [
+      "English language option search, select, save, reload and reset completed in the fixture.",
+      "Sorani filter labels, dialect choices and radio accessibility labels are localized at 320px.",
+      "The four filter controls measured 56px high; dropdown choices measured at least 44px in the earlier scoped inspection.",
+      "Sorani incoming-like pagination expanded two rows to three, retaining translated subtitles and untranslated member names.",
+      "At 320px the three incoming-like rows measured 88px high and the document had no horizontal overflow.",
+      "Profile selection produced the existing user-profile route with source swipe in the fixture.",
+      "At 390px the dark Sorani error state retained an explicit error after retry, not a fabricated empty list.",
+      "Empty and loading states, and a 430px Sorani failed filter save, were checked. The failed save kept selection and did not navigate as success."
+    ],
+    "screenshots": "Rendered and visually inspected in the browser tool; no screenshot files are claimed.",
+    "limitations": [
+      "React Native Web fixture with mocked data, routing, header and bottom navigation; not the full installed app.",
+      "No physical iOS/Android, native safe-area, keyboard or screen-reader acceptance.",
+      "The actual three-icon swipe header still needs integrated mobile acceptance."
+    ]
+  },
+  "sqlCandidate": "supabase/candidates/b01-incoming-likes/read.sql",
+  "deployed": false,
+  "productionChanged": false,
+  "planScopeChanged": false,
+  "remaining": [
+    "Read-only staging schema and eligibility-helper preflight, followed by scoped candidate installation and real two-member acceptance.",
+    "Verify actual likes/superlikes, withdrawal, block/hide, handled actions, pagination and recipient isolation through the hosted API.",
+    "Verify saved/reset filters through real staging preferences and the integrated mobile discovery flow.",
+    "Only then update hosted availability claims and produce a separately approved test build.",
+    "Other A01/B01 remainder, H07 store acceptance and C05/H08 backup/recovery/notification remainder remain unchanged."
+  ],
+  "limits": [
+    "The 41-check suite uses isolated PGlite fixtures with substituted eligibility/block helper contracts, not the full deployed schema or GoTrue/PostgREST.",
+    "Filters narrow the already loaded discovery candidates; this is not proof of an exhaustive server-side search.",
+    "Source inventory reconciliation is separate from human translation approval.",
+    "This closes the local portion only, not all of A01/B01 or launch readiness."
+  ]
+}

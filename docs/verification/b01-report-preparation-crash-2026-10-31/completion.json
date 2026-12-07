@@ -1,0 +1,61 @@
+{
+  "at": "2026-10-31T16:42:36.981Z",
+  "result": "PASS_HOST_REPORT_PREPARATION_CRASH",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "wholeTaskComplete": false,
+  "checks": {
+    "newChecks": 16,
+    "newChecksPassed": 16,
+    "newEvidence": "docs/verification/b01-report-preparation-crash-2026-10-31/checks.json",
+    "reusedTotal": 409,
+    "reusedSuites": 8,
+    "reusedSource": "docs/verification/b01-report-account-boundary-2026-10-31/checks/results.json",
+    "previousChecksRerun": false,
+    "unchangedMobileFiles": 488,
+    "typecheckReused": "PASS"
+  },
+  "scope": "Eight actual host child-process termination points for each of the Android/iOS code branches. Real report, photo and AES-GCM journal code; host filesystem adapters and fake server transport.",
+  "confirmed": [
+    "No automatic upload on recovery read",
+    "No saved report before journal commit; only explicit new preparation collects abandoned matching private copies",
+    "A committed encrypted report survives termination before acknowledgement; exact text/photo identities retained",
+    "Repeated explicit resume reuses the same bytes/IDs and creates one simulated report",
+    "Stale-account preparation cannot remove copies",
+    "Other owner, other project, unknown file and nested directory retained",
+    "Confirmed completion removes only the current report copies and journal"
+  ],
+  "testRegistration": {
+    "command": "pnpm active-app:report-recovery-check",
+    "addedScript": "scripts/report-preparation-crash-check.cjs",
+    "commandVerified": "node scripts/report-recovery-check.cjs && node scripts/report-upload-recovery-check.cjs && node scripts/report-preparation-crash-check.cjs && node scripts/report-storage-recovery-access-check.cjs"
+  },
+  "limitations": [
+    "SecureStore and native filesystem APIs are adapted to test-only host files.",
+    "Native process guard/lock recovery is not reverified.",
+    "Upload and report transports are local test doubles, not Supabase calls.",
+    "Before a journal commit, restart has no saved report; cleanup occurs on the next explicit preparation, not immediately on read.",
+    "This does not close exact native Android/iOS interruption during local preparation.",
+    "Unsaved pre-journal text is not recovered after process termination; it is not presented as a sent or saved report.",
+    "No direct inspection of real device private files and no server/network/UI acceptance claimed."
+  ],
+  "preservation": {
+    "mobileSourceLock": "docs/verification/b01-report-local-cleanup-2026-10-31/native82/source-lock.json",
+    "unchangedMobileFiles": 488,
+    "priorEvidencePreserved": true,
+    "scopeLockUnchanged": true,
+    "installedAppNotTouched": true,
+    "emulatorNotControlled": true,
+    "accountsNotAccessed": true,
+    "stagingNotAccessed": true
+  },
+  "appCodeChanged": false,
+  "backendChanged": false,
+  "newBuild": false,
+  "productionChanged": false,
+  "published": false,
+  "emailsSent": false,
+  "purchases": false
+}

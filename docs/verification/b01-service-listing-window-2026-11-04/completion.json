@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-04T01:20:21.654Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_LISTING_WINDOW",
+  "issue": "Active service listings ignored starts_at/expires_at. Expired/future services remained public, and a current listing could expose another noncurrent listing.",
+  "affectedPriorEvidence": "Earlier sharing/media checks changed listing status to expired; they did not cover an active status whose timestamp had elapsed. Existing Android 97 owner/removal evidence remains delivered.",
+  "fixed": "Read-time inclusive start / exclusive expiry in the public-provider function and listing-select policy. Missing legacy bounds unchanged; owner/admin read paths, grants, payment checks and data remain unchanged.",
+  "baselineFailedChecks": 14,
+  "localPassedChecks": 44,
+  "stagingRollbackPassedChecks": 17,
+  "stagingAftertestPassedChecks": 15,
+  "regressionGroups": 10,
+  "stagingActivated": true,
+  "migration": "supabase/migrations/202611040001_service_listing_visibility_window.sql",
+  "migrationSha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+  "sourceFiles": [
+    {
+      "file": "scripts/service-listing-window-check.cjs",
+      "sha256": "297cb900c41b5181d27375e552b149ca7c56e3a45e34a2dfd69389b555a26c44"
+    },
+    {
+      "file": "supabase/migrations/202611040001_service_listing_visibility_window.sql",
+      "sha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e"
+    },
+    {
+      "file": "package.json",
+      "sha256": "811af0003de1d1abd2e77e666af9dc6efcb1909c815e96db557aaf7b0fbb053a"
+    }
+  ],
+  "existingAndroid97SourceControlsPreserved": 492,
+  "newAppBuild": false,
+  "noCommittedTestFixtures": true,
+  "originalDataDigestsPreserved": 17,
+  "existingAdminPreserved": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "noWholeAppAcceptanceClaim": true,
+  "limits": [
+    "No native acceptance for real approved/paid service, checkout, provider renewal or edit UI.",
+    "No actual payment provider invoked. A zero-value payment metadata row existed only inside rolled-back test transactions.",
+    "No expiry is invented for legacy rows without an expiry timestamp.",
+    "An initially selected legacy security-boundary command read its default production target and failed on older unmet checks. It made no writes and is not staging acceptance; the regression was moved into the local active-app test chain. No production rescan or repair is claimed."
+  ],
+  "nextConcreteRemainder": "B01: uncovered real approved/paid service flows, existing edit/renewal gaps, and event/host remainders. Do not repeat delivered portions without a relevant defect.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false
+}

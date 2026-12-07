@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { getEventById } from "@/constants/mock-data";
 import { isBlockedFeedPost, isBlockedQuestion } from "@/lib/blocked-content";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { fetchHome } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 import type { EventItem, ServiceItem } from "@/types";
@@ -42,8 +43,12 @@ export function useHome() {
             query.data.nearYouQuestion && !isBlockedQuestion(blockedUserIds, query.data.nearYouQuestion)
               ? query.data.nearYouQuestion
               : undefined,
-          recommendedServices: mergeLocalServices(query.data.recommendedServices, draftedServices),
-          upcomingEvents: mergeLocalEvents(query.data.upcomingEvents, draftedEvents, rsvpedEventIds),
+          recommendedServices: ALLOW_LOCAL_DATA_FALLBACK
+            ? mergeLocalServices(query.data.recommendedServices, draftedServices)
+            : query.data.recommendedServices,
+          upcomingEvents: ALLOW_LOCAL_DATA_FALLBACK
+            ? mergeLocalEvents(query.data.upcomingEvents, draftedEvents, rsvpedEventIds)
+            : query.data.upcomingEvents,
           communityFeed: query.data.communityFeed.filter((item) => !isBlockedFeedPost(blockedUserIds, item))
         }
       : query.data

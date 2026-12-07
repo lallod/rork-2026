@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "taskId": "B01",
+  "date": "2026-11-23",
+  "result": "OWNER_EXTERNAL_AUTOMATION_QUESTION_ANSWERED_OWN_CONFIGURATION_REVIEWED",
+  "ownerClarification": {
+    "question": "Har du satt opp automatisk sletting fra en annen tjeneste eller maskin?",
+    "answer": "svaret er nei. om ghort, du har gjort det selv.",
+    "interpretation": "Owner has not configured external automatic deletion; Codex is responsible for checking any setup it performed.",
+    "ownerQuestionClosed": true,
+    "deletionApproval": false
+  },
+  "checks": {
+    "windowsScheduledTasks": {
+      "method": "Read-only Get-ScheduledTask; task name/action filter for KurdLove, media deletion/cleanup and the staging project reference.",
+      "initialRestrictedRead": "Access denied; returned no inventory.",
+      "reviewedRead": "Succeeded after read-only permission review.",
+      "matchingTaskCount": 0,
+      "commandsOrSecretsExported": false,
+      "limitation": "Only this PC and entries whose names/actions match the scoped terms; opaque generic launcher actions are not resolved."
+    },
+    "localGitHubWorkflows": {
+      "files": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/ci-staging-candidate.yml"
+      ],
+      "scheduleTriggersFound": 0,
+      "mediaWorkerInvocationsFound": 0,
+      "remoteConfigurationRead": false
+    },
+    "localCityWorker": {
+      "configuration": "services/city-lookup/wrangler.jsonc",
+      "deletionInvocationOrScheduleFound": false,
+      "deployedConfigurationRechecked": false
+    },
+    "priorDatabaseObservation": {
+      "evidence": "docs/verification/b01-profile-removal-deadline-2026-11-23/scope-preparation.json",
+      "at": "2026-11-23T20:56:40.994378Z",
+      "registeredJobs": 0,
+      "repeated": false
+    },
+    "historicalOwnSetup": {
+      "scopedWorkerInstallationChangedScheduler": false,
+      "rejectionAcceptanceReportedScheduleCount": 0,
+      "accountDeletionActivationScriptExists": true,
+      "accountDeletionActivationScriptExecutedThisTurn": false,
+      "scriptExistenceIsNotDeploymentEvidence": true
+    }
+  },
+  "conclusion": "No automatic media-deletion caller was identified in the bounded local configuration and existing installation evidence reviewed. This is not an exhaustive inventory of other machines or external accounts.",
+  "resumption": {
+    "ownConfigurationOwner": "Codex",
+    "ownerMustRepeatThisFact": false,
+    "stillRequired": [
+      "Suitable authorized execution channel",
+      "Relevant operational/recovery prerequisites",
+      "Separate exact approval for the one-file deletion and temporary shared activation values"
+    ]
+  },
+  "boundaries": {
+    "sourceChanges": 0,
+    "configWrites": 0,
+    "workerInvocations": 0,
+    "deletions": 0,
+    "credentialsRead": 0,
+    "newAccounts": 0,
+    "builds": 0,
+    "deployments": 0,
+    "physicalDeletionAccepted": false,
+    "M1Achieved": false
+  },
+  "codingBudget": {
+    "activeMinutesAdded": 2,
+    "activeMinutesUsed": 38,
+    "remainingActiveMinutes": 322,
+    "correctionsAdded": 0,
+    "correctionsUsed": 2,
+    "correctionsRemaining": 1
+  },
+  "governance": {
+    "taskRows": 32,
+    "statusesAndDeliveredColumnsPreserved": true,
+    "otherRemaindersPreserved": true,
+    "lockedScopeBytesPreserved": true,
+    "planBeforeSha256": "5690939e5ecafd40ab3fd20d67094c827d2d13c3f47138af842e5f6d97bb44d0",
+    "planAfterSha256": "7b103bd2c9eefe0c49c73ba3c789618b03d3bfa0ec7845d26b1fc05cd520b722"
+  },
+  "references": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "sha256": "f890ee1ad623b3be30835bae2c5d1927d17702d298023c414307d36f113dfaa2"
+    },
+    {
+      "file": ".github/workflows/ci-staging-candidate.yml",
+      "sha256": "d53d7f5d40dacf18622a905cf3cccbb0616e9e90c50f2082404ed089f2c653a9"
+    },
+    {
+      "file": "services/city-lookup/wrangler.jsonc",
+      "sha256": "b93374c0436d88a56d8900d2d1998af7318c5e4fa97864ca7679361aa581f260"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/scope-preparation.json",
+      "sha256": "66570ffb65337607498d06a0d593d39a55397a4315bc38f0a35772d5b8eb4b83"
+    },
+    {
+      "file": "docs/verification/c05-worker-scope-2026-10-10/staging-activation.json",
+      "sha256": "3e35cc8291ed0ebcfa943c506ad3641a9f0a697bc6847488da8cf81352305fd4"
+    },
+    {
+      "file": "docs/verification/c05-worker-rejection-2026-10-20/completion.json",
+      "sha256": "a2d5635e0c2fe5810aa4a2b250b63b50baa36e36a6832e4ae709a1b94d055b42"
+    },
+    {
+      "file": "scripts/supabase-activate-account-deletion-worker.cjs",
+      "sha256": "2a20ad0d05f691a0f6c4ee7e6e104a26b7969b603558f61e5bf0d8d3abae29aa"
+    },
+    {
+      "file": "apps/web/app/admin/MediaPipelinePanel.tsx",
+      "sha256": "44425018b36d3448f323150a2dd26feb2cefc1527bfa0552e0709b5e254becc6"
+    },
+    {
+      "file": "supabase/functions/process-media-deletions/index.ts",
+      "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda"
+    },
+    {
+      "file": "supabase/functions/_shared/supabase.ts",
+      "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9"
+    },
+    {
+      "file": "scripts/fixtures/c05-hosted-worker.js",
+      "sha256": "b62f8c659bc8846eefcf5f81648e7a71ed590fe48e03e21f9ab0e0cad4cb42fa"
+    },
+    {
+      "file": "docs/verification/c05-hosted-job-2026-10-20/closure-browser.json",
+      "sha256": "dfa552ff917bb8a64b0ebd5b8d08a3f1dde0bb41fb992669745a3101dcac311f"
+    }
+  ],
+  "executionChannelReview": {
+    "date": "2026-11-23",
+    "sourceFindings": {
+      "mediaPanel": "Status/read functions, a dry-run RPC and a storage snapshot RPC; no exact media-worker invocation control in the inspected component.",
+      "workerAuthentication": "Requires the configured media-worker secret or a real active super administrator session.",
+      "historicalHelper": "C05 single-job helper targets process-account-deletions, a fixed fixture and at most four hours; closure-browser.json records PASS_CLOSED_PASSIVE_PAGE.",
+      "currentAdminPage": "Login form observed in the existing handoff tab. No login attempt, token access or worker invocation."
+    },
+    "disposition": "B01 deletion path parked: no suitable available execution channel established. Do not reopen historical helpers, create a new helper under the freeze or request final deletion approval before executable prerequisites exist.",
+    "owner": "Codex",
+    "codingBudget": {
+      "activeMinutesAdded": 2,
+      "activeMinutesUsed": 40,
+      "remainingActiveMinutes": 320,
+      "correctionsAdded": 0,
+      "correctionsUsed": 2
+    },
+    "governance": {
+      "planBeforeSha256": "7b103bd2c9eefe0c49c73ba3c789618b03d3bfa0ec7845d26b1fc05cd520b722",
+      "planAfterSha256": "868e901434f77da9bbe2560ba54a0de8143e9c867d0db0854afc6799873fdeea",
+      "statusesAndDeliveredColumnsPreserved": true,
+      "lockedScopeBytesPreserved": true
+    }
+  }
+}

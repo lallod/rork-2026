@@ -1,0 +1,31 @@
+const fs=require('fs'),assert=require('assert/strict');
+const {connection}=require('../scripts/integration-assurance-stage.cjs');
+const {snapshot}=require('../scripts/c05-worker-rejection-acceptance.cjs');
+const dir='docs/verification/c04-emulator-full-test-2026-11-24/savedtypes166-20261207/';
+const A='c2741ba3-9008-4a59-8e74-8c493faf8521',PROFILE='6b8a0b72-b990-4613-b022-a3ac3dd2356c';
+const [mode,label=mode,expected='']=process.argv.slice(2);
+assert(['baseline','check','final'].includes(mode));assert(/^[a-z0-9-]+$/.test(label));
+const read=n=>JSON.parse(fs.readFileSync(dir+n+'.json'));
+(async()=>{const protectedState=mode==='check'?null:await snapshot();const db=connection();await db.connect();try{
+await db.query('begin read only');
+assert.deepEqual((await db.query('select project_ref,environment from c01_integration_assurance.target')).rows,[{project_ref:'jajzwkfwuoxkvisvznet',environment:'staging'}]);
+assert.deepEqual((await db.query('select role,bio from profiles where user_id=$1',[A])).rows,[{role:'member',bio:'STAGING TEST A. Fictional adult profile for app testing only.'}]);
+const targets=(await db.query("select to_jsonb(t) row from beta_synthetic_activities t where seed_key in ('bashur50-question-001','bashur50-event-001','bashur50-service-001') order by seed_key")).rows.map(x=>x.row);
+assert.equal(targets.length,3);assert(targets.every(x=>x.status==='available'&&x.visible_to_users));
+const profile=(await db.query('select to_jsonb(t) row from beta_synthetic_profiles t where id=$1',[PROFILE])).rows[0]?.row;assert(profile);
+const activities=(await db.query('select to_jsonb(t) row from beta_synthetic_activity_interactions t order by activity_id,user_id,interaction_type')).rows.map(x=>x.row);
+const profiles=(await db.query('select to_jsonb(t) row from beta_synthetic_profile_interactions t order by profile_id,user_id,interaction_type')).rows.map(x=>x.row);
+const isMine=x=>x.user_id===A&&x.interaction_type==='save'&&(targets.some(t=>t.id===x.activity_id)||x.profile_id===PROFILE);
+const mine=[...activities,...profiles].filter(isMine),otherActivities=activities.filter(x=>!isMine(x)),otherProfiles=profiles.filter(x=>!isMine(x));
+const types=mine.map(x=>x.profile_id?'profile':targets.find(t=>t.id===x.activity_id).activity_type).sort();
+assert.deepEqual(types,expected?expected.split(',').sort():[]);
+const authColumns=protectedState?(await db.query("select u.id,k.key column_name,encode(sha256(convert_to(k.value::text,'UTF8')),'hex') sha256 from auth.users u cross join lateral jsonb_each(to_jsonb(u)) k order by u.id,k.key")).rows:null;
+let changedTables=[],changedAuthFields=[];
+if(mode!=='baseline'){const b=read('baseline');assert.deepEqual(targets,b.targets);assert.deepEqual(profile,b.profile);assert.deepEqual(otherActivities,b.otherActivities);assert.deepEqual(otherProfiles,b.otherProfiles);
+if(mode==='final'){changedTables=Object.keys(protectedState.tables).filter(k=>JSON.stringify(protectedState.tables[k])!==JSON.stringify(b.protected.tables[k]));assert(changedTables.every(k=>k==='auth.users'));
+for(const key of ['admins','sessions','schema','schedules'])assert.deepEqual(protectedState[key],b.protected[key]);
+assert.equal(authColumns.length,b.authColumns.length);changedAuthFields=authColumns.filter((x,i)=>{assert.equal(x.id,b.authColumns[i].id);assert.equal(x.column_name,b.authColumns[i].column_name);return x.sha256!==b.authColumns[i].sha256}).map(({id,column_name})=>({id,column_name}));assert(changedAuthFields.every(x=>x.id===A&&x.column_name==='updated_at'));}}
+const output={at:new Date().toISOString(),caseId:'N153',mode,result:'PASS',targets,profile,mine,types,otherActivities,otherProfiles,protected:protectedState,authColumns,changedTables,changedAuthFields};
+fs.writeFileSync(dir+label+'.json',JSON.stringify(output,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({mode,result:'PASS',types,targets:targets.map(t=>({id:t.id,type:t.activity_type,title:t.payload.title||t.payload.businessName})),profileId:profile.id,protectedTableCount:protectedState?Object.keys(protectedState.tables).length:null,changedTables,changedAuthFields}));
+}finally{await db.query('rollback');await db.end();}})().catch(e=>{console.error(e.message);process.exitCode=1});

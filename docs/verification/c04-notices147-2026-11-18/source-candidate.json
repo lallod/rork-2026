@@ -1,0 +1,190 @@
+{
+  "format": "kurdlove.c04-notices147-source-binding.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-17T23:58:32.342Z",
+  "result": "LOCAL_TWO_FILE_CANDIDATE_BOUND_TO_ANDROID147_NOT_UPLOAD_AUTHORIZATION",
+  "candidate": {
+    "directory": "tmp/c04-notices147-source-20261118/source",
+    "branch": "local-c04-notices147-20261118",
+    "commit": "05c6ea0510974e0ab0b81a2f1d3a13903bd23492",
+    "parent": "26ae97ca3f47752759bc33b620943f3f5f607575",
+    "tree": "e338302944971eefc2de643d5b7e4d908c018413",
+    "files": 3164,
+    "inheritedTrackedBlobs": 3162,
+    "manifest": {
+      "file": "tmp/c04-notices147-source-20261118/manifest.json",
+      "sha256": "4ab94c4daca1b7bb9d0281501d5e939dbd33729aa178a3a3ee25f5370752282b"
+    },
+    "changes": [
+      {
+        "file": "rork-2026-main/expo/app.json",
+        "change": "M",
+        "beforeSha256": "4bbf5974a5fea936541dbac2f40cf5fa050898b0c3a35e1c0ac769d99af3c14c",
+        "sha256": "b6c367b850e7917730eea50e121ed684abe4a40704dba8aad854802f8c7a7752",
+        "bytes": 2841
+      },
+      {
+        "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+        "change": "A",
+        "beforeSha256": null,
+        "sha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149",
+        "bytes": 282348
+      }
+    ]
+  },
+  "android": {
+    "versionCode": 147,
+    "apk": {
+      "file": "tmp/c04-notices147-20261118.apk",
+      "sha256": "48312c790bf0e4e1f05ae7ee48bf1a93f274bdc05bff0c96d5b7ef314c06c80f"
+    },
+    "sourceControlsBound": 518,
+    "onlySourceToBuildOverride": "app.json: android.versionCode=147; existing build environment remains recorded in build-01.json"
+  },
+  "configurationBoundary": {
+    "planAndAdminSnapshotInheritedFrom": "26ae97ca3f47752759bc33b620943f3f5f607575",
+    "copiedFromCurrentWorkspace": false,
+    "currentCompletionReceiptIncludedInCandidate": false,
+    "newSourceBindingReceiptIncludedInCandidate": false,
+    "note": "The unchanged candidate PLAN/admin snapshot is historical preparation state, not the later local status or a new hosted admin update."
+  },
+  "privacyDelta": {
+    "filesReviewed": 2,
+    "patternFindings": {
+      "appConfig": [],
+      "noticePayload": [
+        "personal-account-address-review"
+      ]
+    },
+    "disposition": "Eight occurrences in byte-preserved upstream copyright text, none outside document texts. Preserve author attribution, not KurdLove login-account configuration.",
+    "authorNotices": [
+      {
+        "documentSha256": "48da2f39e100d4085767e94966b43f4fa95ff6a0698fba57ed460914e35f94a0",
+        "occurrences": 1,
+        "components": [
+          "split-on-first"
+        ]
+      },
+      {
+        "documentSha256": "5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3",
+        "occurrences": 1,
+        "components": [
+          "escape-string-regexp"
+        ]
+      },
+      {
+        "documentSha256": "693866fc419c6f61c8570438ec00659d156ec2b4d4a4d04091711f5f11a365d4",
+        "occurrences": 1,
+        "components": [
+          "color-convert"
+        ]
+      },
+      {
+        "documentSha256": "6fb9754611c20f6649f68805e8c990e83261f29316e29de9e6cedae607b8634c",
+        "occurrences": 1,
+        "components": [
+          "filter-obj"
+        ]
+      },
+      {
+        "documentSha256": "846c2349412e40c3c33095b2903f6a311ef4b30ccd26c214044a2cdc24fdc5cc",
+        "occurrences": 1,
+        "components": [
+          "query-string"
+        ]
+      },
+      {
+        "documentSha256": "8984783ab2478bbee455f0eb6c375b5b62c57c86d4a55f6bf96dfd08e8d48a10",
+        "occurrences": 1,
+        "components": [
+          "color-string"
+        ]
+      },
+      {
+        "documentSha256": "e6fdf7ac2af533b4436d99aa75df32aa78690510f7d68a3e73e8576967298d2f",
+        "occurrences": 1,
+        "components": [
+          "strict-uri-encode"
+        ]
+      },
+      {
+        "documentSha256": "ed7a9a0f74e43951b2520efe1a4349cb9ed5f3dff0b0f268e2e51a4d38df7ea4",
+        "occurrences": 1,
+        "components": [
+          "decode-uri-component"
+        ]
+      }
+    ],
+    "limitation": "Bounded literal disposition, not general secret-free or license clearance; no upload performed."
+  },
+  "preservation": {
+    "originalGitStateUnchanged": true,
+    "frozenCandidateUnchanged": true,
+    "existingSanitizedEvidenceReusedUnchanged": true
+  },
+  "verification": {
+    "exactTwoFileTreeDelta": true,
+    "allOtherTrackedBlobsAndModesInherited": true,
+    "cleanCommittedTree": true,
+    "noRemoteConfigured": true,
+    "nativeSourceControlsBound": true,
+    "priorNoticeChecksReused": 12,
+    "appTestsRepeated": 0
+  },
+  "transferBoundary": {
+    "newExactCommitUploadApproved": false,
+    "priorAuthorizationSilentlyTransferred": false,
+    "destinationIfLaterApproved": "Private lallod/rork-2026, staging-c04-20261117 only; not main, PR or local-c04-*",
+    "missing": "Confirm exact new candidate and unchanged private transfer scope, plus a verified free CI basis; existing two-attempt cost-access stop remains."
+  },
+  "actions": {
+    "originalWorkspaceGitWrites": false,
+    "productCodeChanged": false,
+    "dependencyInstall": false,
+    "appBuild": false,
+    "appStart": false,
+    "mobileInstall": false,
+    "cloudRequest": false,
+    "privateKeyRead": false,
+    "push": false,
+    "ciStart": false,
+    "email": false,
+    "purchase": false,
+    "productionChange": false,
+    "publication": false,
+    "newUserJourneysAccepted": []
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/reviewed-candidate-completion.json",
+      "sha256": "477a93f959bd3e64db0e2d1d8f9faa073bdcd51a6bf7bbc8733ab6d73f2f7a7b"
+    },
+    {
+      "file": "tmp/c04-reviewed-candidate-20261117/manifest.json",
+      "sha256": "87d872aecb1a34c9465a75ff3a22956507d0af874bb90d2cc89b5c5a46722f16"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/candidate.json",
+      "sha256": "c9886ffceee757959b4b78eebd977856161b6ad312cae0353cdb92724b374c40"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/signed-artifact-check.json",
+      "sha256": "b7a4b982f123d99500c497b2fd4c6d0b58b8a267b6f38e4e27f7ddc4c5db8071"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/completion.json",
+      "sha256": "77e731325e8d7adf68a6184796dcd8bbda59d89b54cc7ea51b217a2bf7b9fdd2"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/distribution-notice-local-check.json",
+      "sha256": "bc2de92f7eabad1300c410362e1c12e04779a398a55bea5df10231e832e25f1d"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/prepare-source-candidate.cjs",
+      "sha256": "1a5dba1b0fb9dda649d5a4dbc92dbb9643a9b1baeb934e7c8ca09e16de3e255d"
+    }
+  ]
+}

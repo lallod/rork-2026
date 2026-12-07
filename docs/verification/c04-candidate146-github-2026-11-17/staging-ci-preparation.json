@@ -1,0 +1,91 @@
+{
+  "format": "kurdlove.c04-staging-ci-preparation.v1",
+  "taskIds": ["C04"],
+  "recordedOn": "2026-11-17",
+  "result": "MANUAL_STAGING_WORKFLOW_AND_ENVIRONMENT_GUARD_PREPARED_LOCALLY_NOT_EXECUTED",
+  "reason": "Independent work while C01's actual superadmin acceptance remains blocked. The existing C04 evidence establishes that the current production-oriented workflow cannot attest the staging candidate. No new general scan or repeated app test.",
+  "priorEvidence": [
+    "docs/verification/c04-candidate146-github-2026-11-17/ci-input-completion.json",
+    "docs/verification/c04-candidate146-github-2026-11-17/preview-profile-preparation.json",
+    "docs/verification/c04-candidate146-github-2026-11-17/local-package.json"
+  ],
+  "changedFiles": [
+    {
+      "path": ".github/workflows/ci-staging-candidate.yml",
+      "sha256": "d906a4d1ff1465c47260eeb60943e7fc672aa0b6532535047d1735d5bc7a3e98",
+      "scope": "New manual-only staging workflow. Contents-read permission, exact reviewed checkout, no persisted checkout credential, no deployment or artifact upload. Existing plan/evidence gate precedes dependencies and app test execution."
+    },
+    {
+      "path": "scripts/staging-candidate-env.cjs",
+      "sha256": "0a85116d99100eeba81ade392861eac3c017c3ef78864dc88980fe0a91f04c13",
+      "scope": "Bind app/admin variables to the checked-out EAS preview profile, exact staging target and declared unexpired anon-key project/role. Reject auth bypass, payments, unknown public overrides, multiline values, privileged credentials and local dotenv overrides. Does not verify JWT signatures or live authentication."
+    },
+    {
+      "path": "scripts/staging-candidate-env-check.cjs",
+      "sha256": "4b8526ca916a07165f3b951f85e7176846108cca01c4c430f8ef09c1cff49d1b",
+      "scope": "Focused synthetic environment and parsed workflow tests; existing installed YAML parser, no dependency installation."
+    }
+  ],
+  "preservation": {
+    "productionWorkflow": {
+      "path": ".github/workflows/ci.yml",
+      "beforeAndAfterSha256": "f890ee1ad623b3be30835bae2c5d1927d17702d298023c414307d36f113dfaa2",
+      "unchanged": true
+    },
+    "easProfiles": {
+      "path": "rork-2026-main/expo/eas.json",
+      "beforeAndAfterSha256": "fe41cba49954a8f6803ebc5032f4a586615ef9c171b78d53d59fb8d9dfbe6a22",
+      "unchanged": true
+    },
+    "planEvidenceGatesWeakened": false,
+    "privateHistoricalEvidenceRepackedOrUploaded": false,
+    "frozenLocal3123FilePackageChanged": false,
+    "previousUserJourneysReopened": false
+  },
+  "verification": {
+    "command": "node scripts/staging-candidate-env-check.cjs",
+    "exitCode": 0,
+    "focusedGroupsPassed": 12,
+    "groups": [
+      "Current preview inputs bind both app and admin to staging",
+      "Only manual runs in the exact repository",
+      "Expected, runner and checkout commits agree",
+      "Direct internal preview profile only",
+      "Public-key declared project, role and expiry",
+      "Reject production target, payment enablement and auth bypass",
+      "Reject unreviewed profile, release, OAuth and multiline inputs",
+      "Reject inherited unbound public variables",
+      "Reject privileged upload, build and database credentials",
+      "Reject local dotenv overrides while retaining example files",
+      "Manual read-only workflow bound to checked-out SHA",
+      "Preserved plan/evidence checks before installs and full tests; no publishing step"
+    ],
+    "fixtures": "Synthetic JWT payloads and disposable local dotenv files only; no real credentials read. Temporary files removed after verification.",
+    "newUserJourneysAccepted": [],
+    "fullCiRun": false,
+    "cloudBuild": false,
+    "nativeAcceptance": false
+  },
+  "remainingPrerequisites": [
+    "Privacy-approved delivery of required plan evidence and fixtures. The workflow intentionally keeps the original link-existence gate and cannot bypass missing evidence.",
+    "A separately authorized source submission and manual CI start on an exact reviewed commit; no commit, push or dispatch has happened.",
+    "The staging-specific public anon value must be available under STAGING_SUPABASE_ANON_KEY for that CI run. This file does not claim it is configured in GitHub.",
+    "Actual CI execution, dynamic build/hook environment and artifacts remain unverified. Static preparation is not a passed pipeline.",
+    "Actual signed candidate certificate/OAuth identity, other provider bindings, C02 language host, iOS and remaining M1 gates remain open.",
+    "Later candidate source selection must include these three new files and the previously recorded EAS/config-test delta; the historical frozen package is not silently treated as current."
+  ],
+  "boundaries": {
+    "applicationCodeChanged": false,
+    "backendChanged": false,
+    "networkRequests": 0,
+    "realCredentialReads": 0,
+    "providerAccessChanged": false,
+    "appTestsRepeated": 0,
+    "ciStarted": false,
+    "buildsStarted": false,
+    "commitOrPush": false,
+    "emailOrPurchase": false,
+    "productionOrPublication": false,
+    "scopeExpanded": false
+  }
+}

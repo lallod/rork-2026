@@ -1,0 +1,106 @@
+{
+  "recordedAt": "2026-10-18T00:21:03.753Z",
+  "taskId": "B01",
+  "status": "LOCAL_LIST_BINDINGS_PASS",
+  "passedGroups": 18,
+  "results": [
+    {
+      "name": "Event list accepts the exact visible published source",
+      "status": "PASS"
+    },
+    {
+      "name": "RSVP clones do not break source identity when title, description and organizer are unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "Event guard rejects offline/local mode, focus loss, obsolete account, wrong member and unread identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Event guard rejects loading/failed/refetching source and safety preferences",
+      "status": "PASS"
+    },
+    {
+      "name": "Event guard rejects hidden and blocked organizers",
+      "status": "PASS"
+    },
+    {
+      "name": "Event guard rejects removed/filtered cards and source edits, ownership changes or withdrawn publication",
+      "status": "PASS"
+    },
+    {
+      "name": "Synthetic, unpublished and ownerless event cards never gain ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Profile post list accepts the actual current accumulated-page record",
+      "status": "PASS"
+    },
+    {
+      "name": "Profile post list rejects local content, synthetic content and same-ID objects outside loaded pages",
+      "status": "PASS"
+    },
+    {
+      "name": "Post guard rejects mode/focus/account changes, stale page scopes and member mismatch",
+      "status": "PASS"
+    },
+    {
+      "name": "Post guard rejects refetching, pagination failure/in-flight pages and safety read failures",
+      "status": "PASS"
+    },
+    {
+      "name": "Post guard rejects owner changes and hidden/blocked authors",
+      "status": "PASS"
+    },
+    {
+      "name": "New safety preference queries are inert while runtime is disabled, including cached-account states",
+      "status": "PASS"
+    },
+    {
+      "name": "New queries require the supported backend, matching live member, visible route and healthy identity",
+      "status": "PASS"
+    },
+    {
+      "name": "Both event card variants bind raw title/description to event ID and organizer; compact controls are outside buttons",
+      "status": "PASS"
+    },
+    {
+      "name": "Scope changes remount regular and featured fields without changing event IDs used by navigation/RSVP",
+      "status": "PASS"
+    },
+    {
+      "name": "Profile post field binds full raw caption and author independently from metadata and navigation",
+      "status": "PASS"
+    },
+    {
+      "name": "Existing feed/detail PostCard mappers already preserve raw captions and remain unchanged by this delivery",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/events.tsx",
+      "sha256": "49258a2e2bbd515255184d62c95a742ed77ec3246f53a14f149124f548140f1c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/social-list.tsx",
+      "sha256": "2f721174af5614fe0e3c5eecd37328c9a11c974656aef7764368b1fd9d424111"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "9ed54e14631d4017b797c422290d959a7e4897f49187032d3c646ca8c8b3bac9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "8f1a388af66dfc1c09cab024bb6e0749564189975938e31eef5cb7656063c6a3"
+    }
+  ],
+  "testSha256": "be6b2469597a3de1cfbaf661d1f1a249149328ab09d3be8eb7de27c61497df24",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual component bindings, query enable expressions and route access guards evaluated with synthetic data.",
+    "This is not full authenticated route, hosted provider or physical native acceptance. Other named B01 surfaces remain separate."
+  ]
+}

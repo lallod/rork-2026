@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C05",
+  "date": "2026-10-24",
+  "status": "DELIVERED_CURRENT_CANDIDATE_CAPABILITY_NOT_RECOVERY_ACCEPTANCE",
+  "reasonForTargetedCheck": "The current installed Android candidate is now 36. The older OTA capability receipt described APK 3; newer delivered policy/upgrade work is retained, not reopened. This check binds the remaining recovery decision to APK 36 and the retained APK 35 without executing either.",
+  "evidence": {
+    "artifactInspection": "artifact-inspection.json",
+    "sourceCapability": "source-capability.json",
+    "currentBuild": "../b01-recovery-mobile-2026-10-22/completion.json",
+    "installedIdentity": "../b01-android36-install-2026-10-22/completion.json",
+    "screenBoundary": "../b01-android36-resume-2026-10-24/completion.json"
+  },
+  "verified": {
+    "currentVersionCode": 36,
+    "currentApkSha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+    "retainedVersionCode": 35,
+    "retainedApkSha256": "a5436610171b9bd93f538618942bd38cee27f2d2454071dd5fdc38214f4449ef",
+    "samePackageAndVerifiedCertificate": true,
+    "apkBytesPreserved": true,
+    "currentEmbeddedBundleMatchesPreservedBuild": true,
+    "expoUpdatesEnabled": false,
+    "updateUrlPresent": false,
+    "runtimeVersionPresent": false,
+    "updateChannelHeadersPresent": false,
+    "nativeReleaseConfiguration": null,
+    "frozenReleaseModuleBindings": 6,
+    "syntheticCurrentCandidateDecisionChecksPassed": 6
+  },
+  "operatingConclusions": [
+    "The current APK cannot receive an EAS OTA update or rollback directive with its embedded configuration. CHECK_ON_LAUNCH=ALWAYS does not enable an explicitly disabled updater.",
+    "Native release-policy code is present, but its preserved build configuration is null. Do not claim an active minimum-version gate or try to activate it by changing an unrelated admin metadata field.",
+    "APK 35 has the same package/signature, but a lower versionCode. It is retained evidence, not an approved normal in-place replacement for installed 36. No downgrade or removal of app data was attempted.",
+    "The applicable non-OTA route is a reviewed replacement build with the same package/signing identity and a higher versionCode. Its selected source must preserve relevant safety fixes and compatibility with current backend and local receipts/data.",
+    "Existing earlier upgrade/data-preservation receipts remain delivered. They do not prove recovery from current 36 to an as-yet-unbuilt replacement."
+  ],
+  "remainingWithinC05": [
+    "Bind a concrete incident/fix-forward source and backend combination, trusted distribution destination and responsible release operator before a recovery rehearsal.",
+    "On a working supported native test surface, verify existing local receipts/data, perform the approved replacement, cold-start and validate recovery/data preservation. Capture actual result and cleanup without uninstalling or clearing data.",
+    "Do not build another package merely to repeat blocked screen checks. A final cross-platform candidate and iOS/native prerequisites remain separate open plan requirements.",
+    "A future OTA or minimum-version activation requires its own reviewed native configuration and actual acceptance; it is not enabled by this inspection."
+  ],
+  "officialSources": [
+    "https://developer.android.com/studio/publish/versioning",
+    "https://docs.expo.dev/versions/latest/sdk/updates/"
+  ],
+  "limits": {
+    "artifactAndSourceInspectionOnly": true,
+    "installedAppExecuted": false,
+    "nativeOrPhysicalAcceptance": false,
+    "recoveryRehearsalCompleted": false,
+    "sourceMapIsNotIndependentDecompilation": true,
+    "milestoneM1Achieved": false
+  },
+  "preserved": {
+    "productCode": true,
+    "installedAppAndData": true,
+    "openEmulator": true,
+    "earlierCompletedEvidence": true,
+    "scopeLock": true,
+    "providerAccountsAndSettings": true,
+    "noPrivateSigningKeyRead": true,
+    "noAdbOrScreenProbe": true,
+    "noBuildInstallDowngradeOrPublication": true,
+    "noPurchaseOrEmail": true
+  }
+}

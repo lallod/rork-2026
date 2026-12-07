@@ -1,0 +1,208 @@
+{
+  "at": "2026-12-07T10:22:53.003Z",
+  "status": "PASS_SCOPED_N151_SAVED_LIKED_OFFLINE_RECOVERY",
+  "caseId": "N151",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 164,
+  "candidateAfter": 166,
+  "scope": "First live Saved and Liked reads after ordinary Feed loads online, during emulator-only network loss. Original A temporarily saves/likes one already marked AI test post through the UI. Confirm no false empty claims, useful error/retry and correct item/detail/return after reconnection. Restore both interactions through the UI and compare original state. EN/light only.",
+  "native": {
+    "at": "2026-12-07T10:22:52.988Z",
+    "result": "PASS_SCOPED",
+    "candidate": 166,
+    "accountAlias": "A",
+    "language": "en",
+    "theme": "light",
+    "screenPixels": [
+      1080,
+      2400
+    ],
+    "fontScale": 1,
+    "collections": [
+      {
+        "tab": "saved",
+        "candidate": 165
+      },
+      {
+        "tab": "liked",
+        "candidate": 166
+      }
+    ],
+    "firstOfflineReadShowsError": true,
+    "noFalseEmptyState": true,
+    "failedManualRetryRetainsError": true,
+    "oneRetryPerTabAfterReconnectRestoresCorrectPost": true,
+    "correctDetailsAndReturns": true,
+    "originalInteractionsRestoredThroughNativeUI": true,
+    "postCleanupRestartBothEmpty": true,
+    "networkAndOriginalAStillPreserved": true,
+    "visuallyInspected": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-saved164-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-liked164-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-saved165-error.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-liked166-error.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/recovered-saved165.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/recovered-liked166.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/detail-saved165.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/detail-liked166.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/cleanup-saved166.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/cleanup-liked166.png"
+    ]
+  },
+  "diagnosis": {
+    "at": "2026-12-07T10:04:15.835Z",
+    "correctionStartedAt": "2026-12-07T10:04:15.836Z",
+    "caseId": "N151",
+    "taskIds": [
+      "B01",
+      "C04"
+    ],
+    "candidate": 164,
+    "result": "REPRODUCED",
+    "failure": "Saved shows No saved items yet/Explore and Liked shows empty-list instructions after first reads lose network, despite confirmed original-A save and like on a marked AI post. Neither live branch supplies an error or retry.",
+    "cause": "Live Saved/Liked rendering falls through to empty arrays after query failure. Existing error controls handle local mode only.",
+    "affectedEvidence": "N145 successful population/mutations and N150 own-grid states remain delivered; only the separate live Saved/Liked state selection and manual refetch are changed.",
+    "maxDiagnosisMinutes": 20,
+    "maxCorrectionMinutes": 35,
+    "evidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-saved164-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-liked164-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-readback.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/network-off164.json",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/read-state-before.json"
+    ]
+  },
+  "diagnosisFollowup165": {
+    "at": "2026-12-07T10:12:27.182Z",
+    "caseId": "N151",
+    "result": "PARTIAL_AFTERTEST_REPRODUCED_IDENTITY_ERROR",
+    "candidate": 165,
+    "saved": "Native first read and failed retry display an error; recovery still to be completed.",
+    "liked": "Native165 still shows empty Liked instructions. No retry is available; first implementation only handles query errors.",
+    "cause": "fetchLiveFeedPosts(likedOnly) uses an optional identity read which maps auth.getUser errors to null; the liked-only path then returns an empty successful list. Failed identity lookup must propagate, while a genuinely absent user with no error keeps the existing empty behavior.",
+    "affectedPriorEvidence": "N145 liked-feed error coverage did not include auth.getUser failures. Keep its successful AI/member pagination, engagement and invalidation evidence. Extend its existing tests with two failing identity-read cases. Saved165 and own-grid rendering remain unchanged.",
+    "evidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/offline-liked165-error.xml",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/identity-before.json"
+    ],
+    "correctionWindowContinuesFrom": "2026-12-07T10:04:15.836Z"
+  },
+  "intermediateCandidate": 165,
+  "resultAnalysis": "Android164 presented empty Saved and Liked lists after a first read during network loss, despite stored original-A interactions on one marked AI test post. The profile file distinguishes loading/error/confirmed results for both live collections. The165 aftertest exposed a second cause: liked-only identity-read errors were mapped to a successful empty list. A narrow API correction in166 propagates that error while preserving genuinely absent-user behavior. Native165 Saved and166 Liked show error and retry, retain errors after unsuccessful retries, and one retry per tab after reconnection restores the correct row, full detail and return. Both interactions were removed through the UI; online app restart shows confirmed empty lists. All120 protected tables and auth-column fingerprints are identical.",
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx",
+    "lib/api/social.ts"
+  ],
+  "tests": {
+    "likedFeedIdentity": {
+      "passed": 10,
+      "newCases": 2,
+      "beforeFailed": 2,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/identity-after.json"
+    },
+    "collectionReadState": {
+      "beforeFailed": 8,
+      "afterPassed": 14,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/read-state-after.json"
+    },
+    "ownGridRegression": {
+      "passed": 7,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/grid-regression.json"
+    },
+    "countRegression": {
+      "passed": 6,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/count-regression.json"
+    },
+    "profileRegression": {
+      "passed": 20,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/profile-regression166.json"
+    },
+    "typecheck": {
+      "exitCode": 0,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/typecheck166.txt"
+    },
+    "lint": {
+      "exitCode": 0,
+      "existingWarnings": 1,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/lint166.txt"
+    },
+    "build": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/android166/build-01.json"
+  },
+  "fixture": {
+    "setup": "Two temporary native interactions (save/like) on an existing marked AI test post; no content or account created. Emulator-only wifi/data loss after online feed loads.",
+    "remainingInteractions": 0,
+    "protectedTablesCompared": 120,
+    "unchangedProtectedTables": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "restoration": "All120 protected tables and auth-column fingerprints are identical.",
+    "prepared": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/prepared.json",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/recovery-readback.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/final.json",
+    "originalAdminAndOtherInteractionsPreserved": true
+  },
+  "preservation": {
+    "originalAStillSignedIn": true,
+    "languageAndThemeUnchanged": true,
+    "networkRestored": true,
+    "dataPreservingUpgrade": true,
+    "newAccount": false,
+    "newAdmin": false,
+    "providerChange": false,
+    "externalCommunication": false,
+    "storeOrProductionPublication": false,
+    "priorEvidence": [
+      "N145 successful Saved/Liked interactions",
+      "N150 own-grid offline/retry",
+      "N149 image retry",
+      "N148 photo variants",
+      "N147 count/paging",
+      "N118 access/chat/admin"
+    ],
+    "affectedPriorEvidence": "Live Saved/Liked state selection and retry handlers changed in165; Saved165 passed and is retained. In166 only liked-only identity-read errors now propagate rather than returning a false empty list; existing signed-out empty behavior and unrelated optional identity reads remain unchanged. Liked166 and final empty collections are aftertested. No mutation/access-policy change."
+  },
+  "boundaries": [
+    "EN/light first live reads and manual retry for Saved/Liked with one existing marked AI post. Local source tests cover pending, cached error, scope transition and local-storage preservation; these are not full native acceptance of those states.",
+    "No other saved entity type, language/theme, revocation, account switching, later-page/concurrency, full S07/fulltest/M1 or publication acceptance."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/intent.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/visual-review.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/source-binding.json",
+    "bundleBinding": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/android166/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/android166/installation.json",
+    "networkBefore": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/network-off164.json",
+    "networkBeforeRestored": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/network-on164.json",
+    "networkAfter": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/network-off166.json",
+    "networkAfterRestored": "docs/verification/c04-emulator-full-test-2026-11-24/collectionsoffline164-20261207/network-on166.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T10:00:34.666Z",
+    "endedAt": "2026-12-07T10:22:53.003Z",
+    "activeMinutes": 26,
+    "preparationReviewMinutes": 3,
+    "totalBefore": 471,
+    "totalAfter": 497,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T10:04:15.836Z",
+    "method": "Rounded elapsed session plus three conservatively allocated initial remainder/source-review minutes. Original164, partial165 aftertest and166 aftertest are three executions of one N151 case; tabs/retries/detail/cleanup are subphases."
+  },
+  "planCheck": {
+    "at": "2026-12-07T10:23:13.331Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1524,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

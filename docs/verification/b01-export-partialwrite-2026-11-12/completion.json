@@ -1,0 +1,36 @@
+{
+  "at": "2026-11-12T04:34:31.901Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "PASS_ISOLATED_PARTIAL_EXPORT_WRITE_BOUNDARIES",
+  "acceptedOnly": "Six new isolated tests of actual export API/cache/settings code with controlled Android/iOS adapters. No new native acceptance.",
+  "newTests": 6,
+  "previousTestsNotRerun": 76,
+  "appFiles": {
+    "rork-2026-main/expo/lib/api/dataExport.ts": "d8ea96af594eb4775b66e278f0e6275f1ec030d9293c60ba257a2caaac6914b0",
+    "rork-2026-main/expo/lib/privacy/personalDataExportCache.ts": "24e411e87b03848063a0f277c9b4c9c9c20c793092128e73f05bc9be161085bf",
+    "rork-2026-main/expo/app/settings-detail.tsx": "104f15c45b2f113d641bc782eb374d7aeb3a21a0b049f0a4716160991956fc0f"
+  },
+  "scenarios": [
+    "17 bytes written then ENOSPC: generic error, no sharing, immediate partial-file deletion, released action and listener, no automatic retry.",
+    "17 bytes written then EIO: same safeguards.",
+    "17 bytes plus ENOSPC and temporarily locked deletion: never shared, existing 24-hour cleanup removes the partial file after unlock."
+  ],
+  "limitations": [
+    "Faults and storage are simulated; no actual device filesystem pressure or native partial-write exception.",
+    "Native low-storage/partial-write, expired-session/account-switch, remaining recipients, unavailable system sharing and warm full-day lifetime remain open or blocked as already recorded.",
+    "A fixture timeout adjustment in the preceding storage test is not an app defect."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "deviceSettingsChanged": false,
+    "liveExportCreated": false,
+    "privateDataRead": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullPackage1Accepted": false
+  }
+}

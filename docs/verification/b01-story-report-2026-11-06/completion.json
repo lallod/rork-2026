@@ -1,0 +1,113 @@
+{
+  "taskId": "B01",
+  "screenIds": ["S05"],
+  "asOf": "2026-11-06",
+  "status": "BOUNDED_ANDROID119_STORY_REPORT_PASS",
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "installedAndroidVersion": 119,
+  "scope": "Existing story reporting navigation, one AI-story report in the ordinary staging member session, and related client-side target/account guards only.",
+  "reproduction": {
+    "method": "Execute the actual source expression and animation effect in an isolated test.",
+    "state": "App active, story screen unfocused beneath report route, no other pause condition.",
+    "expectedPaused": true,
+    "actualBeforeFix": false,
+    "beforeFixTestFailures": 3,
+    "impact": "Autoplay can continue and invoke story navigation behind the reporting screen.",
+    "nativeReproductionObserved": false
+  },
+  "fix": [
+    "Stop the current animation synchronously before pushing the exact story report target.",
+    "Pause the story while its route is not focused; preserve all existing pause conditions."
+  ],
+  "validation": {
+    "evidence": "validation.json",
+    "newStoryReportChecks": 23,
+    "existingReportDraftChecks": 49,
+    "existingStoryReplyRecoveryChecks": 36,
+    "combinedPackageCommand": "pnpm active-app:story-reply-recovery-check",
+    "combinedPackageCommandPassed": true,
+    "typescript": "PASS",
+    "planCheck": "PASS: locked version 1.2, 32 unchanged task IDs",
+    "scopedDiffCheck": "PASS",
+    "coverage": ["focus loss and return", "exact member/AI story target", "existing pause states", "own/missing target rejection", "required reason", "loading UI disabled", "one submission", "stale account callback"]
+  },
+  "initialRuntimeAttempt": {
+    "existingEmulatorRestartedWithoutWipe": true,
+    "firstStartup": "Restricted process could not create its Android feature-flag lock; only newly launched emulator processes were stopped.",
+    "normalDesktopRetry": "Existing B01Google36:5570 window returned; package manager confirmed Android candidate 118.",
+    "captureErrors": ["FrameArrived timed out: timed out waiting on channel", "window capture timed out: timed out waiting on channel"],
+    "captureAttempts": 2,
+    "noFurtherCaptureRetries": true,
+    "emulatorLeftRunning": true,
+    "screenshotsCaptured": 0,
+    "newBuildCreated": false
+  },
+  "runtime": {
+    "method": "Android SDK screenshot and input on the existing emulator, not another Windows capture retry.",
+    "localBuild": "native119/build-01.json",
+    "sourceInventory": "native119/source-lock.json",
+    "signing": "native119/signing.json",
+    "installation": "native/install.json",
+    "finalVerification": "native/final-verification.json",
+    "versionCode": 119,
+    "apkSha256": "f1529f481295088795db6a5e64347fbd1e10c5ec3bcdbe758152c15fb43ac402",
+    "newBuildCreated": true,
+    "buildAttempts": 1,
+    "sourceCount": 515,
+    "compiledSourceBindings": 410,
+    "permissionCount": 38,
+    "sameSigningIdentity": true,
+    "existingMemberSessionPreserved": true,
+    "dataCleared": false,
+    "temporarySigningFileRemoved": true,
+    "emulatorLeftRunning": true,
+    "returnedToAuthenticatedFeed": true
+  },
+  "nativeAftertest": {
+    "environment": "staging jajzwkfwuoxkvisvznet",
+    "timer": "native/timer-aftertest.json",
+    "persistenceAndPrivacy": "native/persistence-and-privacy.json",
+    "cleanup": "native/cleanup.json",
+    "reportOpenedFromStoryFlag": true,
+    "reportAndDraftRemainAfter12Seconds": true,
+    "requiredReasonEnforced": true,
+    "missingStorySubmissionDisabled": "Observed on Android 118 before installation; unchanged report-source guard.",
+    "oneActualReportSubmitted": true,
+    "exactSyntheticStoryTarget": true,
+    "reporterCanRead": true,
+    "otherMemberCannotRead": "Read verified under the other existing member's database role; not a second native-client acceptance.",
+    "reportsRemoved": 1,
+    "testViewRowsRemoved": 20,
+    "all119TablesRestored": true,
+    "schemaAndSecurityControlsUnchanged": true,
+    "visualReview": ["native/05-report-after-story-duration.png", "native/06-report-success.png"]
+  },
+  "localCleanup": {
+    "failedStartupLogRemoved": "tmp/b01-story-report-20261106.stdout.log",
+    "removedBytes": 237722494,
+    "onlyOwnGeneratedLogRemoved": true,
+    "emulatorDataPreserved": true
+  },
+  "diagnostics": [
+    "Restricted node --test child process and validation subprocess launch returned EPERM; direct node tests and the scoped permitted validation runner completed.",
+    "A loading-target probe initially invoked the disabled form callback directly; corrected to test the actual disabled control. No extra app defect claimed.",
+    "The separately invoked existing report-recovery script produced no completion summary; no pass is claimed for it. No matching process remained.",
+    "Android's UI text dump could not idle while stories animated. A fresh direct Android screenshot located the flag; that observed coordinate opened the form. Autoplay during the failed idle wait created test view rows, all removed exactly during cleanup.",
+    "The first read-only privacy harness compared pre-test row counts including the deliberately created report/views. The comparison was narrowed only for those two already-exactly-checked test tables; full original state was required after cleanup. No app defect was inferred from this harness assertion."
+  ],
+  "notClaimed": ["real-member story report or reply recipient", "native admin moderation", "second native member client", "native account-switch boundaries", "natural 24-hour expiry", "lost media-upload acknowledgement", "iOS", "physical mobile testing", "full B01 or M1"],
+  "boundaries": {
+    "liveDataWritten": true,
+    "onlyScopedStagingTestData": true,
+    "allTestWritesRestored": true,
+    "backendChanged": false,
+    "productionChanged": false,
+    "accountsOrMfaChanged": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "published": false,
+    "scopeExpanded": false,
+    "scopeHashRefreshed": false
+  }
+}

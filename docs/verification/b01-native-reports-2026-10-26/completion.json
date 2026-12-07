@@ -1,0 +1,238 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T19:18:15.977Z",
+  "result": "PASS_NATIVE_COMMENT_REPORT_SUBMISSION",
+  "androidBuild": 55,
+  "environment": "Existing Android API 36 emulator, ordinary authorized staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "9c20a8726d09559863dd7a232b0c1ad0fc5d5d69b91e455f91bf222d9e251892",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [],
+  "newBuild": false,
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Open report from another-author AI comment and require a reason before submission",
+      "evidence": [
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-other-comment-actions.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-empty.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-reason-required.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Back prompts before discarding a draft; Cancel preserves the selected reason and text",
+      "evidence": [
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-draft.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-unsaved-prompt.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-kept-complete-draft.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline submission retains text, warns about uncertain delivery and blocks blind retry after reconnection; zero database reports",
+      "evidence": [
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-offline-before-submit.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-offline-submit-result.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-online-after-offline-submit.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-uncertain-retry-blocked.png"
+      ],
+      "database": "reports-offline-confirmed.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Explicit discard returns to feed and reopening shows a fresh empty report form",
+      "evidence": [
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-close-unsent-prompt.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-unsent-draft-discarded.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-fresh-online.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "One ordinary online submission shows success and creates exactly one correctly attributed pending comment report",
+      "evidence": [
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-verified-short-test-marker.png",
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-submit-result.png"
+      ],
+      "database": "reports-submitted.json"
+    },
+    {
+      "result": "PASS",
+      "name": "Done exits without an unsaved prompt and preserves the signed-in feed",
+      "evidence": [
+        "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-done-feed.png"
+      ]
+    }
+  ],
+  "evidenceCorrections": [
+    "reports-baseline.json queried activity_type=comment and returned no synthetic comments; it is superseded by reports-baseline-v2.json using post_comment before any submission. No app defect was inferred.",
+    "55-report-draft.png is an incomplete long marker; 55-kept-complete-draft.png completes it with extra whitespace. Offline readback normalizes whitespace only for the two exact allowed test markers.",
+    "55-online-report-ready.png shows corrupted automated text input and was not submitted. It was selected and replaced; only 55-verified-short-test-marker.png shows the final QA TEST B01 20261026 submitted text.",
+    "Automated ADB text bursts dropped characters. Single-character pacing and visual inspection established the final text; this is not physical keyboard or performance acceptance."
+  ],
+  "localChecks": {
+    "result": "PASS",
+    "script": "scripts/report-draft-safety-check.cjs",
+    "cases": 49,
+    "evidence": "checks/results.json",
+    "notNativeUiCases": true
+  },
+  "cleanup": {
+    "reportId": "754a3a88-3122-4a6e-8df8-934dea8b4573",
+    "testReportsSubmitted": 1,
+    "testReportsRemoved": 1,
+    "activeTestReports": 0,
+    "evidence": [
+      "cleanup.json",
+      "reports-final.json"
+    ],
+    "databaseFixtureCleanupOnly": true,
+    "adminUiCleanupTested": false,
+    "policiesOrTriggersDisabled": false,
+    "relatedHistoryDeleted": false,
+    "draftsDiscardedOrSubmitted": true
+  },
+  "preservation": {
+    "bothAccountProfilesAndPreferencesUnchanged": true,
+    "sessionPreserved": true,
+    "processPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "installedApkUnchanged": true,
+    "existingReportsAndCommentsUnchanged": true,
+    "appCodeChanged": false,
+    "backendCodeOrSchemaChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T19:18:15.410Z",
+    "pid": "17592",
+    "focus": [
+      "  mCurrentFocus=Window{53dbcef u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "emulatorLeftOpen": true,
+    "screen": "English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-before.png",
+      "sha256": "3ed183a7a030ec7c64272c720f65b098c57290dc47af28e4477a7396bacacfb9",
+      "at": "2026-10-26T18:53:58.903Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-close-unsent-prompt.png",
+      "sha256": "132cb34d352a95b9d4063d01f3dcbc2c30848936c8ffada4a38368ed5fd2072c",
+      "at": "2026-10-26T19:00:55.387Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-comments-reopened.png",
+      "sha256": "b5ed76e4d26979acdf507a3115477334fcdb3736a50a168fda7202c772348838",
+      "at": "2026-10-26T19:02:51.490Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-kept-complete-draft.png",
+      "sha256": "9f3b6d4720367af5ce5076b33ce4188d0ceaabe7da5999af3fdc7ef51261247a",
+      "at": "2026-10-26T18:57:58.727Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-offline-before-submit.png",
+      "sha256": "08dc9e25dc6d63c65d1150b98935ac19a93c10fed56649675bd85a25e188c783",
+      "at": "2026-10-26T18:59:16.413Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-offline-submit-result.png",
+      "sha256": "b09e0a02471b21c2963f74591f0601677505c6c7eb074e3fb6263d13e1cf1596",
+      "at": "2026-10-26T18:59:42.659Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-online-after-offline-submit.png",
+      "sha256": "809c030f032fa164b4867c05faedf0c4812b413a764b8e37c71905004f5ed7cb",
+      "at": "2026-10-26T18:59:49.447Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-online-report-ready.png",
+      "sha256": "72af19520fe9737c32b30aee7972988cd0d44e314bafc60652ac405f0b1d94fa",
+      "at": "2026-10-26T19:06:26.591Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-other-comment-actions.png",
+      "sha256": "b962eafa51d8475e8f6a163c92e6ac9b156577680a2073eb7bcfb4915093e2c9",
+      "at": "2026-10-26T18:55:41.430Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-reason-required.png",
+      "sha256": "982be91446fc347716cd3fb00acfd71cadf10e2c94068d64cbfa09d8bd942a97",
+      "at": "2026-10-26T18:56:44.911Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-done-feed.png",
+      "sha256": "766e094a5ad0591daa6bfa6e7bfbfbec0c9602806be8fa340e1efe59337e6808",
+      "at": "2026-10-26T19:11:31.707Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-draft.png",
+      "sha256": "d7b9dcbbdb404a4618d84ef567e9d31883b50ab437e2ef17526630a93106f7f0",
+      "at": "2026-10-26T18:56:57.378Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-empty.png",
+      "sha256": "e8a62e47843bc67c607c6748fe71d919c6be5c2f391930d9374fa8f9b9571af9",
+      "at": "2026-10-26T18:56:09.822Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-fresh-online.png",
+      "sha256": "8c010cf82eaa8e7ee9aa8db2a8c126e1a88996fbd8e1e15a6a0446bc31e092b9",
+      "at": "2026-10-26T19:03:59.452Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-report-submit-result.png",
+      "sha256": "0607c9d52aeb094e950aa2be3965f1f5d874b46eeab5be9826ceb4179f5d0c0a",
+      "at": "2026-10-26T19:10:09.245Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-select-test-text.png",
+      "sha256": "150b549abccc07649d4c67b0b2b83d745b9b7af68ddc8ec5b5cc55dcc8902cce",
+      "at": "2026-10-26T19:08:26.558Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-uncertain-retry-blocked.png",
+      "sha256": "59d2577ec1a985c3affc50b32c0b8eed8123093dbb88f8f4e58e1a4ce6bd7866",
+      "at": "2026-10-26T19:00:20.419Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-unsaved-prompt.png",
+      "sha256": "01db67633768c0df1ba3ce92a69a461dbf85d0672ee215299c74aef802afdc8b",
+      "at": "2026-10-26T18:56:59.478Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-unsent-draft-discarded.png",
+      "sha256": "550bf832e5d81f92fcd3c06256bccf9c66382dd3c1d6b7e9b7541212a79223af",
+      "at": "2026-10-26T19:01:35.242Z"
+    },
+    {
+      "path": "docs/verification/b01-native-reports-2026-10-26/screenshots/55-verified-short-test-marker.png",
+      "sha256": "f956c5f969fe06ce66c3a0be503f27d75cc30069e37830bd7bea98bb0fbe1f98",
+      "at": "2026-10-26T19:09:21.101Z"
+    }
+  ],
+  "limits": [
+    "Only an ordinary member reporting a synthetic AI-labelled comment, with no evidence photos, is covered.",
+    "No actual lost-response-after-commit report case, every target type, native screen reader, Sorani keyboard, iOS or physical phone acceptance.",
+    "Moderation receipt is verified in the pending reports table; this is not a new hosted admin UI or sanction workflow acceptance.",
+    "Device location UI is conditional on unresolved onboarding location and is absent for this complete test profile. No profile reset or logout was used; GPS, geocoding and maps remain open.",
+    "Other named B01 flows and dependencies remain open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

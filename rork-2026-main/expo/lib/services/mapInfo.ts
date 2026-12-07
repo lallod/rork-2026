@@ -45,20 +45,23 @@ function parseCoordinateLocation(location: string): ServiceMapInfo | undefined {
 }
 
 function normalizeLocationKey(location: string) {
-  const value = location.trim().toLowerCase();
-  if (!value) return undefined;
-  if (value.includes("hewler") || value.includes("hawler") || value.includes("erbil")) return "Erbil";
-  if (value.includes("slemani") || value.includes("sulaimani") || value.includes("sulaymaniyah")) return "Sulaymaniyah";
-  if (value.includes("duhok") || value.includes("dohuk")) return "Duhok";
-  if (value.includes("kirkuk")) return "Kirkuk";
-  if (value.includes("zakho")) return "Zakho";
-  if (value.includes("halabja")) return "Halabja";
-  if (value.includes("oslo")) return "Oslo";
-  if (value.includes("berlin")) return "Berlin";
-  if (value.includes("stockholm")) return "Stockholm";
-  if (value.includes("london")) return "London";
-  if (value.includes("online") || value.includes("remote")) return "Online";
-  return undefined;
+  const [city, ...regions] = location.trim().toLowerCase().split(/\s*,\s*/);
+  const references: { key: string; aliases: string[]; regions: string[] }[] = [
+    { key: "Erbil", aliases: ["hewler", "hawler", "erbil"], regions: ["iraq", "iq", "kurdistan", "kurdistan region"] },
+    { key: "Sulaymaniyah", aliases: ["slemani", "sulaimani", "sulaymaniyah"], regions: ["iraq", "iq", "kurdistan", "kurdistan region"] },
+    { key: "Duhok", aliases: ["duhok", "dohuk"], regions: ["iraq", "iq", "kurdistan", "kurdistan region"] },
+    { key: "Kirkuk", aliases: ["kirkuk"], regions: ["iraq", "iq", "kurdistan"] },
+    { key: "Zakho", aliases: ["zakho"], regions: ["iraq", "iq", "kurdistan", "kurdistan region"] },
+    { key: "Halabja", aliases: ["halabja"], regions: ["iraq", "iq", "kurdistan", "kurdistan region"] },
+    { key: "Oslo", aliases: ["oslo"], regions: ["norway", "norge", "no"] },
+    { key: "Berlin", aliases: ["berlin"], regions: ["germany", "deutschland", "de"] },
+    { key: "Stockholm", aliases: ["stockholm"], regions: ["sweden", "sverige", "se"] },
+    { key: "London", aliases: ["london"], regions: ["united kingdom", "uk", "gb", "england"] },
+    { key: "Online", aliases: ["online", "remote"], regions: [] },
+  ];
+  // Unrecognized or conflicting place names stay as search queries, without a guessed pin.
+  return references.find(reference => reference.aliases.includes(city)
+    && regions.every(region => reference.regions.includes(region)))?.key;
 }
 
 export function getServiceMapInfo(location: string): ServiceMapInfo {

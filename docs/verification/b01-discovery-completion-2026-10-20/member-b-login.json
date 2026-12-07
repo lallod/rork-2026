@@ -1,0 +1,34 @@
+{
+  "taskId": "B01",
+  "recordedAt": "2026-10-20T18:58:23Z",
+  "environment": "staging",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "result": "PASS",
+  "scope": "Normal sign-in of the existing ordinary adult staging test member B.",
+  "authorization": "The owner explicitly approved signing peshawa.halabjayi@gmail.com into KurdLove staging in the current user message.",
+  "method": "Existing browser Google account chooser and existing email/profile grant. No credential extraction, session injection, alternate authentication route or new permission.",
+  "observations": [
+    "Opened Sign in from https://kurdlove-beta.pages.dev/welcome.",
+    "Selected Continue with Google.",
+    "Selected the existing Halabjayi Peshawa / peshawa.halabjayi@gmail.com account, not the administrator.",
+    "The normal Supabase callback targeted the staging project and returned to the member feed.",
+    "Opened Profile and verified username halabjayi.peshawa, display name Halabjayi Peshawa and the exact bio STAGING TEST B. Fictional adult profile for app testing only."
+  ],
+  "verifiedProfileUrl": "https://kurdlove-beta.pages.dev/profile",
+  "preservation": {
+    "adminAccountSelected": false,
+    "newAccountCreated": false,
+    "mfaChanged": false,
+    "redirectConfigurationChanged": false,
+    "memberContentWritten": false,
+    "codePublished": false,
+    "sessionLeftSignedIn": true
+  },
+  "limitations": [
+    "This proves member B authentication and the visible identity only, not the remaining two-member acceptance flows.",
+    "Member A still needs normal sign-in on the separate local app origin.",
+    "The local profile-save failure fix is not included in the published beta and still requires the next approved test candidate.",
+    "No physical iOS or Android acceptance is claimed.",
+    "No access tokens, authorization codes, cookies or passwords are stored in this evidence."
+  ]
+}

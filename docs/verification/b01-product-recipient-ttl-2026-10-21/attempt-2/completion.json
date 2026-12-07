@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01",
+    "H04",
+    "H03"
+  ],
+  "date": "2026-10-21",
+  "status": "DELIVERED_FULL_PRODUCT_RECIPIENT_URL_HTTP_LIFETIME",
+  "environment": "Supabase staging jajzwkfwuoxkvisvznet; existing ordinary adult test B; normal Google OAuth PKCE.",
+  "approval": "Explicit owner approval for one 60-minute staging test, existing adult test pair and neutral image, with exact cleanup. No security, admin, production or product changes.",
+  "evidence": [
+    {
+      "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/attempt-2/live-before.json",
+      "sha256": "d1e7d891423a3f9398d7ea2763523aca56d1753ddad4404675d1da9db74ab5c6"
+    },
+    {
+      "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/attempt-2/fixture-opened.json",
+      "sha256": "e42891667af6b9f34645807fd6e982b55de05dcd6fe443bd471658ea19f00738"
+    },
+    {
+      "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/attempt-2/before-natural-expiry.json",
+      "sha256": "6e35592b4b390ab4d034c32bc368c33fd2f63026dfbc5bbd0cca87118d608d71"
+    },
+    {
+      "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/attempt-2/live-result.json",
+      "sha256": "7d405ba354dcc9d909def4940de2ba40707fe47b2300cd91108bfe34704fcbd2"
+    },
+    {
+      "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/attempt-2/final.json",
+      "sha256": "9b28bd45e17c548186641b69e63f8dff9316fee83e186b5f8462b6eb3c90a1f7"
+    }
+  ],
+  "interruptedAttempt": {
+    "accepted": false,
+    "reason": "The original process ended without an after-expiry result. Its fixture had already been restored; the one residual B session was subsequently removed through normal member Auth sign-out.",
+    "evidence": [
+      {
+        "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/interruption-check.json",
+        "sha256": "ed9c28a8d46c52b91b981dab8f025d8b9cbc71e360d2aa27e02d096e578fe3b4"
+      },
+      {
+        "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/session-cleanup/cleanup-result.json",
+        "sha256": "a0482f5de3eeec3a6b6f3883990e5d9e8f379fc1a338681e28f572c2dd4ad85a"
+      },
+      {
+        "path": "docs/verification/b01-product-recipient-ttl-2026-10-21/session-cleanup/final.json",
+        "sha256": "ac1b35aeca5d80b8e98acaee46a5ca11291b286759dcaebc615a52d1d6baba59"
+      }
+    ],
+    "retry": "Same owner-approved bounded test, separate write-once evidence directory; hidden independent process with automatic final snapshot and shutdown."
+  },
+  "productSource": {
+    "file": "rork-2026-main/expo/lib/supabase/mediaUrls.ts",
+    "sha256": "1539fc51aaa0cb6b1861aeea7dabc1bd894dc95cd3d4b966cf0487855032c575",
+    "ttlSeconds": 3600
+  },
+  "observations": {
+    "requestedLifetimeSeconds": 3600,
+    "elapsedUntilExpiredCheckSeconds": 3605.659,
+    "monotonicElapsedSeconds": 3605.3367464000003,
+    "expiresAtUtc": "2026-10-21T18:12:51.000Z",
+    "checkedAfterExpiryAtUtc": "2026-10-21T18:12:56.323Z",
+    "beforeUnmatch": "Actual recipient HTTP 200 image/jpeg.",
+    "afterUnmatch": "Member RPC returned 204; conversation access false; new signing HTTP 400 without a URL.",
+    "alreadyIssuedLinkBeforeExpiry": "Same URL still returned HTTP 200 and identical neutral image bytes; no immediate revocation.",
+    "sameLinkAfterNaturalExpiry": "HTTP 400 JSON, no image bytes, after actual full product lifetime.",
+    "newSigningAfterExpiry": "HTTP 400 without a URL with a refreshed, Auth-verified, unexpired ordinary member session. This rejection is not explained by an expired member token."
+  },
+  "cleanup": {
+    "fixtureRestoredBeforeExpiryWait": true,
+    "exactOriginalEndedMatchRestored": true,
+    "newTestNotificationsRemoved": 2,
+    "externalPushQueuedOrAttempted": false,
+    "allApplicationAndStorageTablesRestoredExactly": 117,
+    "profilesPoliciesFunctionsPreserved": true,
+    "ordinaryTestSessions": 0,
+    "existingAdministratorCount": 1,
+    "existingAdministratorSessions": 1,
+    "existingRedirectUsedWithoutSettingsChange": true
+  },
+  "scope": {
+    "productCodeChanged": false,
+    "securityRulesChanged": false,
+    "productionChanged": false,
+    "published": false,
+    "credentialsOrSignedUrlsRecorded": false
+  },
+  "limits": [
+    "Closes only the explicitly named full-3600-second HTTP lifetime remainder. The prior 90-second evidence is preserved, not repeated as new acceptance.",
+    "An already issued link remains usable before expiry. No immediate revocation or erasure of downloaded bytes is claimed.",
+    "Browser/OS/native image caches, rendered refresh, physical devices, iOS and complete M1 acceptance remain open.",
+    "Normal sign-in, token-refresh and sign-out Auth audit history remains; table preservation is not a claim of zero Auth audit events."
+  ]
+}

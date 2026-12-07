@@ -1,0 +1,101 @@
+{
+  "startedAt": "2026-12-07T00:07:57.675Z",
+  "status": "DEPLOYED_EXACT_ADMIN_ENTRY_AND_BUNDLE_VERIFIED",
+  "project": "kurdlove-admin-staging",
+  "account": "2366ab70fd9511d448eebb775fd7997d",
+  "deploymentId": "f5293b0d-4aaf-4e54-8c04-50586a7294b5",
+  "url": "https://f5293b0d.kurdlove-admin-staging.pages.dev",
+  "alias": "https://kurdlove-admin-staging.pages.dev",
+  "method": "Owner-approved ordinary Google sign-in and existing project direct ZIP upload through Cloudflare UI",
+  "ui": {
+    "uploadedFiles": 74,
+    "assetFiles": 73,
+    "headersConfigFiles": 1,
+    "status": "success",
+    "displayedAt": "1:05AM December 7, 2026",
+    "previousDeployment": "aa44444f-bdab-4b23-8a2b-2d9a9ef696e1"
+  },
+  "authorization": {
+    "prompt": "Godkjenner du at jeg trykker Continue using Google og godtar Cloudflares vilkår?",
+    "reply": "fortsett",
+    "credentialsOrProviderMfaChanged": false
+  },
+  "manifestSha256": "3b7abeb95693163d1d418574235c3fc2007855f055a806734d095a5a332f839d",
+  "checks": [
+    {
+      "url": "https://f5293b0d.kurdlove-admin-staging.pages.dev/admin/",
+      "status": 200,
+      "file": "admin/index.html",
+      "bytes": 10542,
+      "sha256": "3d69147027130c238254fbf49aaab10af07fa78150fa2dbbb63c715b3dabcb41",
+      "expectedSha256": "3d69147027130c238254fbf49aaab10af07fa78150fa2dbbb63c715b3dabcb41",
+      "matches": true,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'self' 'sha256-7Ne3mvvwxp9HWnb+s3j7tFoakHpseU16jQDJLko6DcE=' 'sha256-8VrIlwbs9jXv2IOBmzDLtH/F3OEe9agGK+iI3/VePBg=' 'sha256-H/SnbH1V4J9GfgmYg7Dp9xB5ebPS3YTNms4oRbMZZEc=' 'sha256-KhPFbeaWl+j9Y3VzA9tdSoMDXoImOsk5YpaEK2FMXls=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-oY/645YNniIz2j02YqDv54lUER2HbHWJaYCXOjS1SOk=' 'sha256-sMLRI4HbKVP4on/E9WVPdK4PaZ0ezhN3uDyJ6VqQsXI='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self'; connect-src 'self' https://jajzwkfwuoxkvisvznet.supabase.co wss://jajzwkfwuoxkvisvznet.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "x-robots-tag": "noindex, nofollow"
+      }
+    },
+    {
+      "url": "https://f5293b0d.kurdlove-admin-staging.pages.dev/_next/static/chunks/app/admin/page-221c2ff8b926db2e.js",
+      "status": 200,
+      "file": "_next/static/chunks/app/admin/page-221c2ff8b926db2e.js",
+      "bytes": 1284974,
+      "sha256": "8a7a7bdf6d0ff59cd13bd5af64ec6aa1cb48abb08d62af40f14781c2995e699c",
+      "expectedSha256": "8a7a7bdf6d0ff59cd13bd5af64ec6aa1cb48abb08d62af40f14781c2995e699c",
+      "matches": true,
+      "headers": {
+        "content-type": "application/javascript",
+        "content-security-policy": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "x-robots-tag": "noindex, nofollow"
+      }
+    },
+    {
+      "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+      "status": 200,
+      "file": "admin/index.html",
+      "bytes": 10542,
+      "sha256": "3d69147027130c238254fbf49aaab10af07fa78150fa2dbbb63c715b3dabcb41",
+      "expectedSha256": "3d69147027130c238254fbf49aaab10af07fa78150fa2dbbb63c715b3dabcb41",
+      "matches": true,
+      "headers": {
+        "content-type": "text/html; charset=utf-8",
+        "content-security-policy": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'self' 'sha256-7Ne3mvvwxp9HWnb+s3j7tFoakHpseU16jQDJLko6DcE=' 'sha256-8VrIlwbs9jXv2IOBmzDLtH/F3OEe9agGK+iI3/VePBg=' 'sha256-H/SnbH1V4J9GfgmYg7Dp9xB5ebPS3YTNms4oRbMZZEc=' 'sha256-KhPFbeaWl+j9Y3VzA9tdSoMDXoImOsk5YpaEK2FMXls=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-oY/645YNniIz2j02YqDv54lUER2HbHWJaYCXOjS1SOk=' 'sha256-sMLRI4HbKVP4on/E9WVPdK4PaZ0ezhN3uDyJ6VqQsXI='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self'; connect-src 'self' https://jajzwkfwuoxkvisvznet.supabase.co wss://jajzwkfwuoxkvisvznet.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "x-robots-tag": "noindex, nofollow"
+      }
+    },
+    {
+      "url": "https://kurdlove-admin-staging.pages.dev/_next/static/chunks/app/admin/page-221c2ff8b926db2e.js",
+      "status": 200,
+      "file": "_next/static/chunks/app/admin/page-221c2ff8b926db2e.js",
+      "bytes": 1284974,
+      "sha256": "8a7a7bdf6d0ff59cd13bd5af64ec6aa1cb48abb08d62af40f14781c2995e699c",
+      "expectedSha256": "8a7a7bdf6d0ff59cd13bd5af64ec6aa1cb48abb08d62af40f14781c2995e699c",
+      "matches": true,
+      "headers": {
+        "content-type": "application/javascript",
+        "content-security-policy": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests",
+        "cache-control": "public, max-age=0, must-revalidate",
+        "x-content-type-options": "nosniff",
+        "x-frame-options": "DENY",
+        "referrer-policy": "no-referrer",
+        "x-robots-tag": "noindex, nofollow"
+      }
+    }
+  ],
+  "adminSignedIn": false,
+  "authenticatedPreviewAccepted": false,
+  "finishedAt": "2026-12-07T00:07:58.263Z"
+}

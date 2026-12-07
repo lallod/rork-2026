@@ -1,0 +1,140 @@
+{
+  "format": "kurdlove.c04-preview-profile-preparation.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedAt": "2026-11-17T16:30:33Z",
+  "result": "LOCAL_PREVIEW_GOOGLE_AND_RELEASE_INPUTS_PREPARED_NO_BUILD",
+  "reproducedConfigurationGap": {
+    "evidence": "docs/verification/c04-candidate146-github-2026-11-17/environment-expo-binding.json",
+    "description": "The ordinary preview profile and observed cloud variable names lacked the Google inputs and explicit release label used by local Android146. This was a build-identity gap, not a claimed live login failure."
+  },
+  "changes": [
+    {
+      "path": "rork-2026-main/expo/eas.json",
+      "beforeSha256": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805",
+      "afterSha256": "fe41cba49954a8f6803ebc5032f4a586615ef9c171b78d53d59fb8d9dfbe6a22",
+      "scope": "Only six added preview.env literals; all existing literals and other profile declarations are unchanged.",
+      "addedNames": [
+        "EXPO_PUBLIC_PAYMENTS_ENABLED",
+        "EXPO_PUBLIC_GOOGLE_NATIVE_SIGN_IN_ENABLED",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID",
+        "EXPO_PUBLIC_APP_RELEASE"
+      ],
+      "release": "kurdlove-preview-c04@2026-11-17",
+      "paymentEnabled": false,
+      "googleNativeEnabled": true
+    },
+    {
+      "path": "scripts/google-auth-platform-config-check.cjs",
+      "beforeSha256": "e7deb3d79808bd2e09f4b0c6c019c80c73edca120aec418bed8c898adf294681",
+      "afterSha256": "ecbf667a80feefa8e15c04e3f9793aca21c018112eb219b60d5ed73ab8b49af4",
+      "scope": "Eight focused preview/profile regressions added to the existing isolated source suite."
+    }
+  ],
+  "sourceIdentity": {
+    "reference": "docs/verification/c04-candidate146-github-2026-11-17/environment-binding.json",
+    "referenceSha256": "6adf6340fb56236b6e377ebbf76c8311e1126c785a496cd38549b32586528ff6",
+    "clients": "Exact three public OAuth client IDs from the already hash-bound Android146 recipe; no client secret or private key.",
+    "authSource": {
+      "path": "rork-2026-main/expo/app/auth.tsx",
+      "sha256": "462cbabfc5a84919c6a50b160380981b8ff33eb1e6e86775fd08a16ae57e04a7",
+      "matchesAndroid146": true
+    },
+    "priorEasSha256": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805",
+    "newCloudArtifact": "None. The new release label deliberately does not identify the old Android146 APK."
+  },
+  "verification": {
+    "isolatedConfigSuite": {
+      "command": "node scripts/google-auth-platform-config-check.cjs",
+      "exitCode": 0,
+      "passed": 69,
+      "failed": 0,
+      "newPreviewCases": 8,
+      "networkRequests": 0,
+      "reasonForRerun": "Relevant preview configuration and focused test additions; not a repeat mobile acceptance."
+    },
+    "officialEasSchema": {
+      "result": "PASS",
+      "schemaPackage": "C:\\Users\\Lallo\\AppData\\Local\\npm-cache\\_npx\\6bc7bae5c2059953\\node_modules\\@expo\\eas-json\\build\\index.js",
+      "resolvedProfiles": [
+        {
+          "platform": "android",
+          "profile": "preview",
+          "environment": "preview",
+          "distribution": "internal",
+          "simulator": null,
+          "release": "kurdlove-preview-c04@2026-11-17",
+          "googleNative": "true"
+        },
+        {
+          "platform": "ios",
+          "profile": "preview",
+          "environment": "preview",
+          "distribution": "internal",
+          "simulator": null,
+          "release": "kurdlove-preview-c04@2026-11-17",
+          "googleNative": "true"
+        },
+        {
+          "platform": "ios",
+          "profile": "preview-simulator",
+          "environment": "preview",
+          "distribution": "internal",
+          "simulator": true,
+          "release": "kurdlove-preview-c04@2026-11-17",
+          "googleNative": "true"
+        }
+      ],
+      "networkCalls": 0,
+      "builds": 0
+    },
+    "preservationComparisons": {
+      "productionProfileUnchanged": true,
+      "developmentProfileUnchanged": true,
+      "simulatorProfileDeclarationUnchanged": true,
+      "cliAndSubmitUnchanged": true,
+      "existingPreviewLiteralsUnchanged": true,
+      "onlySixPreviewInputsAdded": true,
+      "authProductSourceUnchanged": true,
+      "gitIndexUnchanged": true
+    },
+    "effectiveSimulatorNote": "preview-simulator inherits the new preview inputs. Schema/gate validation is not iOS sign-in or physical-device acceptance."
+  },
+  "signing": {
+    "evidence": "docs/verification/b01-feed-startup146-build-2026-11-17/signing.json",
+    "sha256": "f5eaeded5bc8a0a7c3a39171cc76efcaa9df2ac59f51f8ea766bfdbcd6e46695",
+    "knownAndroid146CertificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "cloudSignerRead": false,
+    "cloudSignerEqualityEstablished": false,
+    "requiredLater": "Check the actual signed ordinary candidate against the registered Android OAuth identity before calling its login flow accepted."
+  },
+  "packageHandling": {
+    "frozenPackagePreserved": "tmp/c04-local-candidate-20261117/source",
+    "repacked": false,
+    "currentInputDelta": [
+      "rork-2026-main/expo/eas.json",
+      "scripts/google-auth-platform-config-check.cjs"
+    ],
+    "note": "The frozen package remains historical evidence. A future ordinary candidate must include these two explicitly changed inputs; no blanket repack or claim that the old 517-source inventory already describes the new profile."
+  },
+  "boundaries": {
+    "cloudEnvironmentEdited": false,
+    "providerRequests": 0,
+    "credentialsRead": false,
+    "credentialsChanged": false,
+    "keysCreated": false,
+    "builds": 0,
+    "ciRuns": 0,
+    "commitOrPush": false,
+    "productionChanged": false,
+    "publication": false,
+    "email": false,
+    "purchases": false,
+    "newUserJourneysApproved": [],
+    "physicalDeviceAcceptance": false
+  },
+  "remaining": "C04: real ordinary candidate/CI identity, public-key/project-variable comparison, signing and required end-to-end evidence; other provider bindings, native release policy, C02 language host and privacy-safe submission remain. The local missing Google/release profile declarations are resolved and must not be reopened as unchanged. Existing C01 operational prerequisites remain."
+}

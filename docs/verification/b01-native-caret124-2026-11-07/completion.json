@@ -1,0 +1,59 @@
+{
+  "at": "2026-11-07T16:59:14.369Z",
+  "taskId": "B01",
+  "related": [
+    "S06",
+    "B02",
+    "T05"
+  ],
+  "androidBuild": 124,
+  "result": "ANR_OBSERVED_RECOVERY_CONFIRMED_CARET_TEST_NOT_RUN",
+  "plannedTest": "Actual caret placement, selection and mixed Sorani/URL editing in an unsent post",
+  "plannedTestExecuted": false,
+  "observation": {
+    "firstObservedBeforeTestActions": true,
+    "eventAtUtc": "2026-11-07T16:38:27.992Z",
+    "originalProcessId": 15266,
+    "timeoutMilliseconds": 5001,
+    "reason": "Input dispatch timeout while receiving focus on return to MainActivity",
+    "repeatedDialogSameEvent": true
+  },
+  "diagnostics": {
+    "report": "03-target-anr-report.json",
+    "cpuMemoryIoPressureObserved": true,
+    "completeThreadStackAvailable": false,
+    "debuggerDumpFailed": true,
+    "rootCauseEstablished": false,
+    "appFaultExcluded": false,
+    "resourcePressureOnlyPossibleContributor": true
+  },
+  "recovery": {
+    "waitOnce": "Temporary responsive language settings, then same ANR dialog returned",
+    "ordinaryCloseAndRelaunchOnce": true,
+    "dataReset": false,
+    "reinstall": false,
+    "recoveredProcessId": 20298,
+    "existingMemberProfileObserved": "12-recovered-profile.png",
+    "newAnrEventObservedWithinBoundedRecoveryWindow": false
+  },
+  "priorEvidence": {
+    "path": "../b01-sorani-keyboard124-2026-11-07/completion.json",
+    "soraniTextInputAssertionsPreserved": true,
+    "clarification": "ANR timestamp falls in the previous keyboard-test return-to-app interval. Its scoped input result does not establish lifecycle stability."
+  },
+  "unchangedPublicAndStorageTables": 119,
+  "noAppOrBackendCodeChange": true,
+  "noTestTextEntered": true,
+  "noLanguageOrKeyboardChange": true,
+  "nextMeaningfulEvidence": "Actionable main-thread/lock trace during a controlled reproduction, or a materially different device/resource test surface; do not repeat identical UI loops or infer a code fix from resource pressure alone.",
+  "limitations": [
+    "Not a stability fix or S06 acceptance",
+    "Caret, selection and URL editing not run",
+    "Physical and iOS acceptance unchanged",
+    "Full thread stack missing"
+  ],
+  "reference": "https://developer.android.com/topic/performance/anrs/diagnose-and-fix-anrs",
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false,
+  "noEmailPurchaseProductionOrPublication": true
+}

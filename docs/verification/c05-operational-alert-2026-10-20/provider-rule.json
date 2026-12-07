@@ -1,0 +1,59 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "RULE_CREATED_AND_READ_BACK",
+  "approval": {
+    "answer": "fortsett/neste",
+    "context": "Owner's established next-means-approval convention in response to the scoped C05 request: read personal email-notification settings, create one staging operations rule and send one synthetic event to the existing owner. No Gmail, new keys, payment, backend install or schedule."
+  },
+  "personalNotifications": {
+    "issueAlerts": "On",
+    "deliveryMethod": "Email",
+    "adminProjectEmailRouting": "Select...; no alternative address selected",
+    "selectedRuleMember": "KurdLove Admin / kurdish.designer@gmail.com",
+    "settingsChanged": false
+  },
+  "rule": {
+    "id": "1395253",
+    "url": "https://kurdlove.sentry.io/monitors/alerts/1395253/",
+    "name": "C05 staging operations",
+    "project": "kurdlove-admin",
+    "projectId": "4512229587681360",
+    "enabled": true,
+    "trigger": "An event or issue activity is captured",
+    "match": "all",
+    "filters": [
+      { "tag": "environment", "operator": "equals", "value": "staging" },
+      { "tag": "scope", "operator": "equals", "value": "c05-operations" },
+      { "tag": "operation", "operator": "equals", "value": "account_deletion_worker" },
+      { "attribute": "level", "operator": "greater than or equal", "value": "warning" }
+    ],
+    "recipient": "KurdLove Admin",
+    "throttleMinutesPerIssue": 60,
+    "initialTriggerCount": 0,
+    "creationToast": "Alert created",
+    "environmentDropdown": "All environments; effective environment is restricted by the mandatory IF filter"
+  },
+  "environmentSafetyCheck": {
+    "firstSaveBlocked": true,
+    "reason": "Safety review interpreted the All Environments dropdown as broader than the approved scope.",
+    "additionalEvidenceBeforeRetry": "Read official Sentry documentation and rechecked the complete form. Sentry explicitly supports environment tag filtering in IF; all requires every filter to match.",
+    "reference": "https://docs.sentry.io/product/monitors-and-alerts/alerts/create-alerts/#step-2-filter-issues-by-environment",
+    "secondSaveAllowed": true,
+    "sameUiUsed": true,
+    "permissionsOrFiltersBroadened": false
+  },
+  "preserved": {
+    "preexistingRuleIds": ["1354602", "1354606", "1354599"],
+    "preexistingRulesEdited": false,
+    "projectSettingsChanged": false,
+    "newKeysCreated": false,
+    "privateBuildTokenRead": false,
+    "backendOrScheduleChanged": false,
+    "productionOrMobileChanged": false
+  },
+  "limits": [
+    "Rule configuration is verified, not yet proof of event matching or received email.",
+    "No claim of installed operational transport, live durable reservation or real PostgreSQL concurrency."
+  ]
+}

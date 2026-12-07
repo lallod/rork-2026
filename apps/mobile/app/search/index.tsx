@@ -21,6 +21,7 @@ import { useServices } from "@/hooks/use-services";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemeV2 } from "@/hooks/use-theme-v2";
 import { isBlockedPersonCard } from "@/lib/blocked-content";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { getEventStatusBadges, getPersonStatusBadges, getQuestionStatusBadges, getServiceStatusBadges } from "@/lib/status-badges";
 import { handleToggleProfileConnect, handleToggleProfileFollow, handleToggleSavedEntry } from "@/services/actions";
 import { useAppStore } from "@/store/app-store";
@@ -55,9 +56,11 @@ export default function SearchScreen() {
   const blockedUserIds = useAppStore((state) => state.blockedUserIds);
   const [query, setQuery] = useState("");
   const [activeTab, setActiveTab] = useState<(typeof searchTabs)[number]["id"]>("all");
-  const draftedQuestionIds = draftedQuestions.map((item) => item.id);
-  const draftedEventIds = draftedEvents.map((item) => item.id);
-  const draftedServiceIds = draftedServices.map((item) => item.id);
+  const draftedQuestionIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedQuestions.map((item) => item.id) : [];
+  const draftedEventIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedEvents.map((item) => item.id) : [];
+  const draftedServiceIds = ALLOW_LOCAL_DATA_FALLBACK ? draftedServices.map((item) => item.id) : [];
+  const visibleFollowedProfileIds = ALLOW_LOCAL_DATA_FALLBACK ? followedProfileIds : [];
+  const visibleConnectedProfileIds = ALLOW_LOCAL_DATA_FALLBACK ? connectedProfileIds : [];
   const savedQuestionIds = visibleSavedItems?.filter((item) => item.entityType === "question").map((item) => item.entityId) ?? [];
   const savedServiceIds = visibleSavedItems?.filter((item) => item.entityType === "service").map((item) => item.entityId) ?? [];
   const savedEventIds = visibleSavedItems?.filter((item) => item.entityType === "event").map((item) => item.entityId) ?? [];
@@ -315,16 +318,16 @@ export default function SearchScreen() {
                     <PersonCard
                       key={item.id}
                       person={item}
-                      isFollowed={followedProfileIds.includes(item.profile.id)}
-                      isConnected={connectedProfileIds.includes(item.profile.id)}
+                      isFollowed={visibleFollowedProfileIds.includes(item.profile.id)}
+                      isConnected={visibleConnectedProfileIds.includes(item.profile.id)}
                       isSaved={savedProfileIds.includes(item.profile.id)}
                       statusBadges={getPersonStatusBadges(item, {
                         city,
                         country,
                         language,
                         savedProfileIds,
-                        followedProfileIds,
-                        connectedProfileIds
+                        followedProfileIds: visibleFollowedProfileIds,
+                        connectedProfileIds: visibleConnectedProfileIds
                       })}
                       onSave={() => {
                         void handleToggleSavedEntry({ userId: "self", entityType: "person", entityId: item.profile.id });

@@ -1,0 +1,111 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T09:12:31.702Z",
+  "status": "PASS_LOCAL_ALERT_CANDIDATE",
+  "source": "supabase/candidates/c05-operational-alert/evaluate.cjs",
+  "sourceSha256": "75d7d38c19012ed3b91939efbb16d7dad438179a8a207382d5c4137d91fd076d",
+  "checks": [
+    {
+      "name": "Recent scheduled success is healthy without an alert",
+      "status": "PASS"
+    },
+    {
+      "name": "Intentional unscheduled mode with no runs is not a false failure or success",
+      "status": "PASS"
+    },
+    {
+      "name": "Manual completed run is not scheduled production health",
+      "status": "PASS"
+    },
+    {
+      "name": "Old manual run is only history, not a recurring-job incident",
+      "status": "PASS"
+    },
+    {
+      "name": "Scheduled missing success is an alert",
+      "status": "PASS"
+    },
+    {
+      "name": "Scheduled success older than 36 hours is stale",
+      "status": "PASS"
+    },
+    {
+      "name": "Running job is distinct from stale successful history",
+      "status": "PASS"
+    },
+    {
+      "name": "Started job with no terminal result becomes stalled after 30 minutes",
+      "status": "PASS"
+    },
+    {
+      "name": "Newest failure alerts even with manual scheduling",
+      "status": "PASS"
+    },
+    {
+      "name": "Equal success/failure timestamps conservatively report failure",
+      "status": "PASS"
+    },
+    {
+      "name": "Later success clears an older failed run",
+      "status": "PASS"
+    },
+    {
+      "name": "Queue failed is classified without row content",
+      "status": "PASS"
+    },
+    {
+      "name": "Queue staleProcessing is classified without row content",
+      "status": "PASS"
+    },
+    {
+      "name": "Queue due is classified without row content",
+      "status": "PASS"
+    },
+    {
+      "name": "Due work with scheduling intentionally off is not called a scheduled failure",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed, missing and future timestamps fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Old/future observation and unknown scheduling cannot be accepted",
+      "status": "PASS"
+    },
+    {
+      "name": "Observed three-second server skew is bounded to five seconds",
+      "status": "PASS"
+    },
+    {
+      "name": "Malformed counts and partial heartbeat objects cannot produce healthy status",
+      "status": "PASS"
+    },
+    {
+      "name": "Raw diagnostics, member data, error text and extra fields never enter payload",
+      "status": "PASS"
+    },
+    {
+      "name": "Production and arbitrary alert fields are rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "New incident is a proposal, not proof of delivery",
+      "status": "PASS"
+    },
+    {
+      "name": "Same incident has a one-hour cooldown; changed condition is distinct",
+      "status": "PASS"
+    },
+    {
+      "name": "Healthy state does not notify; malformed delivery state does not cause a flood",
+      "status": "PASS"
+    }
+  ],
+  "limits": [
+    "No provider transport or external events; no deployment or schedule.",
+    "Notification proposals require confirmed provider delivery and durable atomic state before they can prevent repeats across processes.",
+    "At most five seconds of server/client clock skew is tolerated for observation freshness; heartbeat timestamps must still not exceed the database observation.",
+    "No current alert receipt, provider free-plan entitlement or production/mobile readiness is claimed."
+  ]
+}

@@ -1,0 +1,180 @@
+{
+  "at": "2026-11-15T23:16:42.887Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "B06",
+    "T20"
+  ],
+  "package": 1,
+  "status": "PASS_SCOPED_NATIVE_PROFILE_SAVE_TIMING_OBSERVATION",
+  "accepted": true,
+  "acceptanceScope": "One native Android 145 two-text-field save with a measured conservative completion upper bound, server readback, reopening and exact test-data restoration. This is measurement evidence, not general performance approval.",
+  "android": {
+    "version": 145,
+    "api": 36,
+    "device": "B01Google36 emulator",
+    "locale": "en",
+    "theme": "light",
+    "fontScale": 1,
+    "member": "Existing ordinary staging test member A; not administrator",
+    "apkSha256": "fc0c5faad4d3d170c6ea2d36e2c4e3ed2e69e1c1948ea97e763c4160675f1012"
+  },
+  "measurement": {
+    "startedAt": "2026-11-15T23:14:38.398Z",
+    "at": "2026-11-15T23:14:47.452Z",
+    "sampleCount": 1,
+    "inputReturnedMs": 79.75210000000015,
+    "completionObservedWithinMs": 9052.0396,
+    "observations": [
+      {
+        "inspectionStartedMs": 79.75450000000001,
+        "inspectionReturnedMs": 4024.1139,
+        "profileVisible": false,
+        "errorVisible": false
+      },
+      {
+        "inspectionStartedMs": 4276.0118999999995,
+        "inspectionReturnedMs": 9052.0396,
+        "profileVisible": true,
+        "errorVisible": false
+      }
+    ],
+    "timingMeaning": "Conservative host-side upper bound from before adb tap dispatch to a fresh native hierarchy showing profile completion. Includes command transport and observation cost. Not an exact tap-to-render or network latency measurement."
+  },
+  "measurementLimits": {
+    "exactLatencyClaimed": false,
+    "physicalPerformanceAccepted": false,
+    "numericalSpeedBudgetPassClaimed": false,
+    "startupAcceptanceClaimed": false,
+    "sampleCount": 1,
+    "method": "Monotonic host clock from before observed Save-button tap dispatch to return of a fresh native hierarchy showing the profile. Input transport and native hierarchy observation overhead remain included. Do not subtract observation costs or infer exact completion time."
+  },
+  "visualReview": [
+    {
+      "file": "01-prepared-draft.png",
+      "observed": "Both complete neutral text values, one retained photo and enabled Save control."
+    },
+    {
+      "file": "02-saved-profile.png",
+      "observed": "Ordinary member profile displays both saved neutral values and the original neutral image."
+    },
+    {
+      "file": "03-reopened-fields.png",
+      "observed": "Editor reopened with both complete saved values."
+    },
+    {
+      "file": "04-restored-profile.png",
+      "observed": "Original fictional staging-profile text and neutral image restored."
+    }
+  ],
+  "checks": {
+    "twoTextFieldsSaved": true,
+    "reopened": true,
+    "originalDataRestored": true,
+    "sourceAndControlsUnchanged": true
+  },
+  "postflight": {
+    "at": "2026-11-15T23:15:59.857Z",
+    "sourceFilesChecked": 517,
+    "tablesChecked": 119,
+    "controlsUnchanged": true,
+    "profileExactlyRestored": true,
+    "mediaUnchanged": true
+  },
+  "restoration": "Only the two test values and original update timestamp were compensated with compare-and-swap, then the ordinary app process was restarted. This is not a new native restoration/deletion acceptance.",
+  "limitations": [
+    "One measured emulator sample, not a device performance distribution or speed-budget approval.",
+    "Uncovered startup, resource and long-run requirements remain.",
+    "Not partial-write, export, account switch, all-language/theme, iOS or physical acceptance."
+  ],
+  "remaining": "Other explicitly named save/startup/resource/long-run boundaries and all unresolved export prerequisites remain in PLAN.md. No finished test or new fault-injection variant is reopened by this observation.",
+  "preservedEvidence": [
+    {
+      "file": "01-prepared-draft.json",
+      "sha256": "12bab8b1d100306a8115c944721b7b20e785c909023374a2f5d42b6ce1f1aa45"
+    },
+    {
+      "file": "01-prepared-draft.png",
+      "sha256": "e8ba8aa6d3c7db77fcb4b05db4ba9f88a689324bc0a55a384fe7b25eb5ff0c02"
+    },
+    {
+      "file": "02-saved-profile.json",
+      "sha256": "81e216b528e8f73b701f9ece2f8bf5f873f2ed66b91d1a8b2a0911f650da5cf8"
+    },
+    {
+      "file": "02-saved-profile.png",
+      "sha256": "53784db0636a7a2a38d950300c7a5918add488f0576e5fe5e189efe3e6ae991e"
+    },
+    {
+      "file": "03-reopened-fields.json",
+      "sha256": "0938ee13edead7a4ec9f8e515e5ac136a0b8e4363ce7010e3fb010a082edf0d3"
+    },
+    {
+      "file": "03-reopened-fields.png",
+      "sha256": "14d11aad22a74cb28cccde294d3bbb8e576a90537f74db33def9d15a6561d4c4"
+    },
+    {
+      "file": "04-restored-profile.json",
+      "sha256": "34957e82e92edd1d5ae8fe06adcc1c4d6296ec9e2f208adbd951ea9231837e1e"
+    },
+    {
+      "file": "04-restored-profile.png",
+      "sha256": "797667f9d07d809395beab225ef61722d25a251ac2150e6867a8f9cc716c2c29"
+    },
+    {
+      "file": "before.json",
+      "sha256": "405241617dade8836c52ab7ed4a34e33d84ec071da5c2dd5806210be2763a651"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "859b0fb68da874c3f9e52226ae30b3e4ed08b9cddd180510f49ea4f27fb5e084"
+    },
+    {
+      "file": "completion.json",
+      "sha256": "8e5ad11719ee17becce938180a9dbef834d3512862200d592bbaaf12d88c6705"
+    },
+    {
+      "file": "measurement.json",
+      "sha256": "0e3f354e23def6d72c377ec81557cc25b6d77f5ccd6b5669b3c5cef621086f5d"
+    },
+    {
+      "file": "observation-0.json",
+      "sha256": "11ff3069682dac5581017f9ee0f609c9aa2e43ad58896fe1b25f562e4e8e79e7"
+    },
+    {
+      "file": "observation-1.json",
+      "sha256": "b75847ca54f65bed64828c243f95be5e0d57d5776cc0940aa80dc4bdd687a7c6"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "660e83392beaa0b6cfd41bd392672b7bbf1ecbd2506506465846a0ab1978ded6"
+    },
+    {
+      "file": "prepared.json",
+      "sha256": "f7be0d2d588a2ee130e3e27a42011618bdbfb0f331d4d3417d995e6ee555e0cb"
+    },
+    {
+      "file": "reopened.json",
+      "sha256": "da1a79fa2553d97ad90902b342bd9f0db6c874bcecad0648e1cf0794d408ad37"
+    },
+    {
+      "file": "saved-readback.json",
+      "sha256": "3d2c15d95c54ed6cc18296c48298228a2c4d14ee472669f57a68906c580e145b"
+    }
+  ],
+  "driver": {
+    "file": "fixture/driver.cjs",
+    "sha256": "5fe5c6459cd691f29d0494520ff6c82c395f487eb6739f1656152f00bb9efd56"
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "securityChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "package1Complete": false,
+    "package2Started": false
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "at": "2026-11-30T13:00:56.102Z",
+  "taskIds": [
+    "B01",
+    "C04",
+    "A03",
+    "A04"
+  ],
+  "caseId": "N118",
+  "status": "FIX_INSTALLED_NATIVE_RECIPIENT_BOUNDARIES_PASS_FULL_N118_PENDING",
+  "affectedEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native-live-acceptance.json",
+  "reproduced": "Post-access deadline aborts transport but does not settle an uncooperative auth-session or network promise. PostAccessStore.pending remains true indefinitely; expired content is hidden but recovery is blocked.",
+  "nativeObservationCauseProven": false,
+  "nativeScope": "The new isolated reproduction is consistent with the observed delay but does not prove the cause of the earlier Android153 event.",
+  "change": {
+    "file": "rork-2026-main/expo/lib/feed/postAccess.ts",
+    "beforeFile": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/postAccess.before.ts",
+    "beforeSha256": "e1e20c8b06f48cb3fe460868a0778d1ee758f1584585480206c0fd2c8a65b76d",
+    "afterSha256": "0cc36da3b9c658134402e9de9821efc8ffa8b0c2d0ee7fe4aefac8f5226aabb3",
+    "description": "Race the complete access read against its existing10second deadline; abort and dispose the captured scope on exit. Late completions cannot authorize a new account or revive an expired lease.",
+    "privacyLeaseSeconds": 30,
+    "readDeadlineSeconds": 10,
+    "renewalSeconds": 20,
+    "noPermissionWidening": true
+  },
+  "tests": {
+    "script": "scripts/post-access-deadline-check.cjs",
+    "sha256": "33d13a3edbde3b698611d7b8ad6af86e23bb0c4e92c1d201e3aa5a44b6338e3e",
+    "before": {
+      "total": 5,
+      "pass": 1,
+      "fail": 4
+    },
+    "after": {
+      "total": 5,
+      "pass": 5,
+      "fail": 0
+    },
+    "scope": "Actual postAccessStore, postAccess and accountScope with controlled session/network promises and clock. Tests recovery, exact deadline, late completion, account switch and cleanup.",
+    "existingPrivacyLeaseTests": {
+      "script": "scripts/post-access-lease-check.cjs",
+      "pass": 10,
+      "fail": 0
+    },
+    "typecheck": "PASS",
+    "lint": "PASS"
+  },
+  "nativeGoogle": {
+    "caseId": "N03",
+    "status": "BLOCKED_PROVIDER_OR_CLEANUP",
+    "attemptsThisSession": 1,
+    "observed": "Provider sheet opened blank, then reported User cancelled the selector. UnsupportedApiOperation warnings followed; the app displayed generic failure. No account chosen, no credential entered and no app session restored.",
+    "notProven": "No exact JavaScript error category or proven configuration/root cause; do not weaken cleanup or change OAuth based on these logs.",
+    "existingEvidencePreserved": "docs/verification/b01-native-google-cancel-2026-10-26/completion.json",
+    "googleServices": {
+      "versionCode": "264361038",
+      "versionName": "26.43.61 (260800-1009740547)"
+    },
+    "playStore": {
+      "versionCode": "85441140",
+      "versionName": "54.4.11-34 [0] [PR] 1025789771"
+    },
+    "relatedOfficialIssue": "https://issuetracker.google.com/issues/433863849",
+    "sourceBoundary": "Official issue corroborates cancellation can have multiple causes; it does not diagnose this installation. No vendor issue copied as a product requirement.",
+    "toolSetupErrors": [
+      "First device date command had a quoting error; single tap still ran.",
+      "First category-extraction helper had a missing closing brace; fixed without another login attempt."
+    ],
+    "originalOwnerLoginStillRequired": true,
+    "currentAttemptResult": "FEILET_NORMAL_LOGIN",
+    "originalStartCancelPassPreserved": true,
+    "diagnosisMinutes": 7,
+    "diagnosisLimitMinutes": 20
+  },
+  "proofs": [
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/n118-resume-1230.png",
+      "sha256": "ab022a250f40e46ec5e88bb5b81a5c99035601c0da24ed75ab4c5179eb0a25dd"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/n03-attempt-20261130.png",
+      "sha256": "e0bde0840fd4bce3083c425881b15168ed635dd21384a515fcc508d0a6f82bd8"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/n03-provider-settled.png",
+      "sha256": "4bd2381ddfc987a0ba0d302c2092407dca5240698de9df002f3dad4871054582"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/n03-provider-categories-20261130.json",
+      "sha256": "527c90dd14a0924af152c586694e08253b7c9a8ee157604a9947a3c67aef0463"
+    },
+    {
+      "file": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/n118-cloudflare-unavailable-20261130.jpg",
+      "sha256": "0c0d1396a44f4dad2a9384aab3377654d1fa8534d10b938bb6304427fc48dab5"
+    }
+  ],
+  "productionChanged": false,
+  "backendChanged": false,
+  "googleAuthCodeChanged": false,
+  "fullAcceptance": false,
+  "finishedAt": "2026-11-30T13:09:50.018Z",
+  "android": {
+    "versionCode": 155,
+    "apk": "tmp/c04-n118-155-20261130.apk",
+    "sha256": "e9008602264c1a4864b230abd759f8a631b3215bddb69e024bf03750d8016327",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "sourceFiles": 524,
+    "compiledSources": 418,
+    "nativeLibrariesUnchanged": 58,
+    "permissionsUnchanged": true,
+    "installed": true,
+    "dataPreserved": true,
+    "entryScreen": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/155-login.png",
+    "entryScreenSha256": "3af5ef4a6ec1b53e39136e3ef712a4dedce624d9b2e3b1a0d6b7f051af6a4cff",
+    "nativeMemberAcceptance": "PARTIAL_RECIPIENT_IMAGE_BOUNDARIES_PASS",
+    "sourceAndBuildReceipts": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/"
+  },
+  "toolSetupErrors": [
+    "Installation preflight initially expected userId; Android16 exposes appId. Corrected parser before installation; no failed installation or data reset."
+  ],
+  "statusBeforeNative155AfterTest": "FIX_BUILT_INSTALLED_ENTRY_VERIFIED_MEMBER_ACCEPTANCE_PENDING",
+  "nativeAfterTest": {
+    "at": "2026-12-06T18:14:46.189Z",
+    "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/completion.json",
+    "scope": "Natural follow/recipient image and revocation/offline/background boundaries passed; synthetic stalled-auth premise remains locally tested only.",
+    "originalLiveCauseProven": false
+  }
+}

@@ -1,0 +1,1226 @@
+{
+  "task": "C01",
+  "relatedTask": "C04",
+  "startedAt": "2026-11-17T21:38:20.400Z",
+  "completedAt": "2026-11-17T21:38:44.018Z",
+  "origin": "https://kurdlove-admin-staging.pages.dev",
+  "deployment": "aa44444f-bdab-4b23-8a2b-2d9a9ef696e1",
+  "previousDeployment": "062c3f18-b864-46ce-befb-2ea0d3cbc65b",
+  "candidateManifestSha256": "65376d4641c88e395bd4668e63fd3001ff235e4b290c03022d15d5004e16602e",
+  "uploadedFilesObservedInCloudflare": 74,
+  "staticFilesVerified": 73,
+  "headersFileServedAsConfiguration": true,
+  "immutableAdmin": {
+    "path": "admin/index.html",
+    "pathname": "/admin/",
+    "status": 200,
+    "bytes": 10543,
+    "hashMatches": true,
+    "sizeMatches": true,
+    "statusAllowed": true,
+    "headerChecks": [
+      {
+        "name": "Content-Security-Policy",
+        "rule": "/*",
+        "matches": true
+      },
+      {
+        "name": "Strict-Transport-Security",
+        "rule": "/*",
+        "matches": true
+      },
+      {
+        "name": "X-Frame-Options",
+        "rule": "/*",
+        "matches": true
+      },
+      {
+        "name": "X-Content-Type-Options",
+        "rule": "/*",
+        "matches": true
+      },
+      {
+        "name": "Referrer-Policy",
+        "rule": "/*",
+        "matches": true
+      },
+      {
+        "name": "Permissions-Policy",
+        "rule": "/*",
+        "matches": true
+      },
+      {
+        "name": "X-Robots-Tag",
+        "rule": "/*",
+        "matches": true
+      },
+      {
+        "name": "Content-Security-Policy",
+        "rule": "/admin/",
+        "matches": true
+      },
+      {
+        "name": "Cache-Control",
+        "rule": "/admin/*",
+        "matches": true
+      }
+    ]
+  },
+  "results": [
+    {
+      "path": "_next/static/chunks/14.ff8701dc3f84a59c.js",
+      "pathname": "/_next/static/chunks/14.ff8701dc3f84a59c.js",
+      "status": 200,
+      "bytes": 3360807,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/1a79d5c7-60caa522fc6b15ea.js",
+      "pathname": "/_next/static/chunks/1a79d5c7-60caa522fc6b15ea.js",
+      "status": 200,
+      "bytes": 62512,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/23.6e400dda0cea0169.js",
+      "pathname": "/_next/static/chunks/23.6e400dda0cea0169.js",
+      "status": 200,
+      "bytes": 744,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/233.fee4cba1fdbd406f.js",
+      "pathname": "/_next/static/chunks/233.fee4cba1fdbd406f.js",
+      "status": 200,
+      "bytes": 4120872,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/370-d4abae2c6cda4be6.js",
+      "pathname": "/_next/static/chunks/370-d4abae2c6cda4be6.js",
+      "status": 200,
+      "bytes": 3941,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/387-fbfb17c4dfd38771.js",
+      "pathname": "/_next/static/chunks/387-fbfb17c4dfd38771.js",
+      "status": 200,
+      "bytes": 418641,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/391.e234e5d3fd095556.js",
+      "pathname": "/_next/static/chunks/391.e234e5d3fd095556.js",
+      "status": 200,
+      "bytes": 33602,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/421.b54c5d786303aaf6.js",
+      "pathname": "/_next/static/chunks/421.b54c5d786303aaf6.js",
+      "status": 200,
+      "bytes": 15969,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/524.343be7cd579f10d4.js",
+      "pathname": "/_next/static/chunks/524.343be7cd579f10d4.js",
+      "status": 200,
+      "bytes": 135245,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/562.d5dd19301d353105.js",
+      "pathname": "/_next/static/chunks/562.d5dd19301d353105.js",
+      "status": 200,
+      "bytes": 7345837,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/583.b134e6f50f41032f.js",
+      "pathname": "/_next/static/chunks/583.b134e6f50f41032f.js",
+      "status": 200,
+      "bytes": 83044,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/616.f14b342a8c828605.js",
+      "pathname": "/_next/static/chunks/616.f14b342a8c828605.js",
+      "status": 200,
+      "bytes": 19653,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/722.05c4d0d4a06e464a.js",
+      "pathname": "/_next/static/chunks/722.05c4d0d4a06e464a.js",
+      "status": 200,
+      "bytes": 5465,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/756.69b859908492a80f.js",
+      "pathname": "/_next/static/chunks/756.69b859908492a80f.js",
+      "status": 200,
+      "bytes": 56803,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/782.40443fea1c75e946.js",
+      "pathname": "/_next/static/chunks/782.40443fea1c75e946.js",
+      "status": 200,
+      "bytes": 16931,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/788.0aa7ec57663ba665.js",
+      "pathname": "/_next/static/chunks/788.0aa7ec57663ba665.js",
+      "status": 200,
+      "bytes": 80768,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/851-4709d22364efe058.js",
+      "pathname": "/_next/static/chunks/851-4709d22364efe058.js",
+      "status": 200,
+      "bytes": 194791,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/962.9a8a080e0e78867e.js",
+      "pathname": "/_next/static/chunks/962.9a8a080e0e78867e.js",
+      "status": 200,
+      "bytes": 3970587,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/997.dee4c1c828915ffe.js",
+      "pathname": "/_next/static/chunks/997.dee4c1c828915ffe.js",
+      "status": 200,
+      "bytes": 16855,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/_not-found/page-8931d0469e2c2a6d.js",
+      "pathname": "/_next/static/chunks/app/_not-found/page-8931d0469e2c2a6d.js",
+      "status": 200,
+      "bytes": 2684,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/(public)/account-deletion/page-f0bb7767b096db6b.js",
+      "pathname": "/_next/static/chunks/app/(public)/account-deletion/page-f0bb7767b096db6b.js",
+      "status": 200,
+      "bytes": 214,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/(public)/community-guidelines/page-f0bb7767b096db6b.js",
+      "pathname": "/_next/static/chunks/app/(public)/community-guidelines/page-f0bb7767b096db6b.js",
+      "status": 200,
+      "bytes": 214,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/(public)/layout-f0bb7767b096db6b.js",
+      "pathname": "/_next/static/chunks/app/(public)/layout-f0bb7767b096db6b.js",
+      "status": 200,
+      "bytes": 214,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/(public)/legal/page-f0bb7767b096db6b.js",
+      "pathname": "/_next/static/chunks/app/(public)/legal/page-f0bb7767b096db6b.js",
+      "status": 200,
+      "bytes": 214,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/(public)/privacy/page-f0bb7767b096db6b.js",
+      "pathname": "/_next/static/chunks/app/(public)/privacy/page-f0bb7767b096db6b.js",
+      "status": 200,
+      "bytes": 214,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/(public)/support/page-f0bb7767b096db6b.js",
+      "pathname": "/_next/static/chunks/app/(public)/support/page-f0bb7767b096db6b.js",
+      "status": 200,
+      "bytes": 214,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/(public)/terms/page-f0bb7767b096db6b.js",
+      "pathname": "/_next/static/chunks/app/(public)/terms/page-f0bb7767b096db6b.js",
+      "status": 200,
+      "bytes": 214,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/admin/error-8f2dc17cd557e9ae.js",
+      "pathname": "/_next/static/chunks/app/admin/error-8f2dc17cd557e9ae.js",
+      "status": 200,
+      "bytes": 1840,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/admin/page-b55bedde940ad9ca.js",
+      "pathname": "/_next/static/chunks/app/admin/page-b55bedde940ad9ca.js",
+      "status": 200,
+      "bytes": 1114486,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/global-error-4af4f2eba3be2032.js",
+      "pathname": "/_next/static/chunks/app/global-error-4af4f2eba3be2032.js",
+      "status": 200,
+      "bytes": 1239,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/layout-57c0106c5bd0d996.js",
+      "pathname": "/_next/static/chunks/app/layout-57c0106c5bd0d996.js",
+      "status": 200,
+      "bytes": 381,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/app/page-f779a081b0c47e86.js",
+      "pathname": "/_next/static/chunks/app/page-f779a081b0c47e86.js",
+      "status": 200,
+      "bytes": 137,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/cbfddaed-4a35b6123ac99e3d.js",
+      "pathname": "/_next/static/chunks/cbfddaed-4a35b6123ac99e3d.js",
+      "status": 200,
+      "bytes": 272,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/f1aed662.7198de69a8f99e06.js",
+      "pathname": "/_next/static/chunks/f1aed662.7198de69a8f99e06.js",
+      "status": 200,
+      "bytes": 933106,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/f4af8756-d5ed66d1a85a07ac.js",
+      "pathname": "/_next/static/chunks/f4af8756-d5ed66d1a85a07ac.js",
+      "status": 200,
+      "bytes": 173023,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/framework-9da89ce78b412f7b.js",
+      "pathname": "/_next/static/chunks/framework-9da89ce78b412f7b.js",
+      "status": 200,
+      "bytes": 189784,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/main-a838a66bd0153ffa.js",
+      "pathname": "/_next/static/chunks/main-a838a66bd0153ffa.js",
+      "status": 200,
+      "bytes": 269304,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/main-app-85855561f196b6be.js",
+      "pathname": "/_next/static/chunks/main-app-85855561f196b6be.js",
+      "status": 200,
+      "bytes": 3020,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/pages/_app-361e767b5fb338e2.js",
+      "pathname": "/_next/static/chunks/pages/_app-361e767b5fb338e2.js",
+      "status": 200,
+      "bytes": 931,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/pages/_error-3fdab9de201df432.js",
+      "pathname": "/_next/static/chunks/pages/_error-3fdab9de201df432.js",
+      "status": 200,
+      "bytes": 5676,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/polyfills-42372ed130431b0a.js",
+      "pathname": "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+      "status": 200,
+      "bytes": 112594,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/chunks/webpack-1d5ec1ba546a5e99.js",
+      "pathname": "/_next/static/chunks/webpack-1d5ec1ba546a5e99.js",
+      "status": 200,
+      "bytes": 5041,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/css/22f8270d639d833e.css",
+      "pathname": "/_next/static/css/22f8270d639d833e.css",
+      "status": 200,
+      "bytes": 9967,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/css/56ac0df3449f825d.css",
+      "pathname": "/_next/static/css/56ac0df3449f825d.css",
+      "status": 200,
+      "bytes": 387251,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/css/60591b925fa86341.css",
+      "pathname": "/_next/static/css/60591b925fa86341.css",
+      "status": 200,
+      "bytes": 46997,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/css/6ab21f01310c9a21.css",
+      "pathname": "/_next/static/css/6ab21f01310c9a21.css",
+      "status": 200,
+      "bytes": 63481,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/xuM-5P732JEDM17rocjWi/_buildManifest.js",
+      "pathname": "/_next/static/xuM-5P732JEDM17rocjWi/_buildManifest.js",
+      "status": 200,
+      "bytes": 774,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "_next/static/xuM-5P732JEDM17rocjWi/_ssgManifest.js",
+      "pathname": "/_next/static/xuM-5P732JEDM17rocjWi/_ssgManifest.js",
+      "status": 200,
+      "bytes": 80,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "404.html",
+      "pathname": "/404",
+      "status": 200,
+      "bytes": 6619,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/404",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "404/index.html",
+      "pathname": "/404/",
+      "status": 200,
+      "bytes": 6619,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/404/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "account-deletion/index.html",
+      "pathname": "/account-deletion/",
+      "status": 200,
+      "bytes": 17168,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/account-deletion/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "account-deletion/index.txt",
+      "pathname": "/account-deletion/index.txt",
+      "status": 200,
+      "bytes": 10410,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "admin-geography/cities.json",
+      "pathname": "/admin-geography/cities.json",
+      "status": 200,
+      "bytes": 1687464,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "admin-geography/sources.json",
+      "pathname": "/admin-geography/sources.json",
+      "status": 200,
+      "bytes": 554,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "admin-geography/world.json",
+      "pathname": "/admin-geography/world.json",
+      "status": 200,
+      "bytes": 270685,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "admin/index.html",
+      "pathname": "/admin/",
+      "status": 200,
+      "bytes": 10543,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/admin/",
+          "matches": true
+        },
+        {
+          "name": "Cache-Control",
+          "rule": "/admin/*",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "admin/index.txt",
+      "pathname": "/admin/index.txt",
+      "status": 200,
+      "bytes": 4165,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "community-guidelines/index.html",
+      "pathname": "/community-guidelines/",
+      "status": 200,
+      "bytes": 17565,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/community-guidelines/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "community-guidelines/index.txt",
+      "pathname": "/community-guidelines/index.txt",
+      "status": 200,
+      "bytes": 10556,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "fonts/NotoSansArabic-Bold.ttf",
+      "pathname": "/fonts/NotoSansArabic-Bold.ttf",
+      "status": 200,
+      "bytes": 194520,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "fonts/NotoSansArabic-OFL.txt",
+      "pathname": "/fonts/NotoSansArabic-OFL.txt",
+      "status": 200,
+      "bytes": 4382,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "fonts/Rudaw-Bold.ttf",
+      "pathname": "/fonts/Rudaw-Bold.ttf",
+      "status": 200,
+      "bytes": 36624,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "fonts/Rudaw-Regular.ttf",
+      "pathname": "/fonts/Rudaw-Regular.ttf",
+      "status": 200,
+      "bytes": 57316,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "index.html",
+      "pathname": "/",
+      "status": 200,
+      "bytes": 5077,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/",
+          "matches": true
+        },
+        {
+          "name": "Cache-Control",
+          "rule": "/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "index.txt",
+      "pathname": "/index.txt",
+      "status": 200,
+      "bytes": 3191,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "legal/index.html",
+      "pathname": "/legal/",
+      "status": 200,
+      "bytes": 13809,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/legal/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "legal/index.txt",
+      "pathname": "/legal/index.txt",
+      "status": 200,
+      "bytes": 8566,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "privacy/index.html",
+      "pathname": "/privacy/",
+      "status": 200,
+      "bytes": 22616,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/privacy/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "privacy/index.txt",
+      "pathname": "/privacy/index.txt",
+      "status": 200,
+      "bytes": 13138,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "support/index.html",
+      "pathname": "/support/",
+      "status": 200,
+      "bytes": 15703,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/support/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "support/index.txt",
+      "pathname": "/support/index.txt",
+      "status": 200,
+      "bytes": 9577,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    },
+    {
+      "path": "terms/index.html",
+      "pathname": "/terms/",
+      "status": 200,
+      "bytes": 21140,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": [
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Strict-Transport-Security",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Frame-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Content-Type-Options",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Referrer-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Permissions-Policy",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "X-Robots-Tag",
+          "rule": "/*",
+          "matches": true
+        },
+        {
+          "name": "Content-Security-Policy",
+          "rule": "/terms/",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "path": "terms/index.txt",
+      "pathname": "/terms/index.txt",
+      "status": 200,
+      "bytes": 12396,
+      "hashMatches": true,
+      "sizeMatches": true,
+      "statusAllowed": true,
+      "headerChecks": []
+    }
+  ],
+  "failedCount": 0,
+  "result": "HOSTED_ARTIFACT_MATCHES_CANDIDATE",
+  "boundary": "Public compiled staging files only. No credentials, private evidence, mobile build or production upload.",
+  "deploymentMethod": "Existing Cloudflare browser session after one Wrangler authentication error 10000; no credential refresh or rights change.",
+  "approval": "Owner continuation of the exact pending admin-staging-only deployment and normal register save/read request."
+}

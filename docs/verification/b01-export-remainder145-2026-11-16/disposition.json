@@ -1,0 +1,131 @@
+{
+  "at": "2026-11-15T23:04:32.378Z",
+  "localDate": "2026-11-16",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A05",
+    "B05",
+    "B06"
+  ],
+  "package": 1,
+  "status": "BOUNDED_EXPORT_FEASIBILITY_REVIEW_NO_NEW_ACCEPTANCE",
+  "nativeTestAccepted": false,
+  "newNativeTests": 0,
+  "newAccountExports": 0,
+  "purpose": "Resolve only the existing native partial-write test prerequisite; reuse timing evidence before considering any new run.",
+  "timingEvidence": {
+    "startupSource": "../b01-runtime139-recovery-2026-11-09/completion.json",
+    "launchActivityTotalTimeMs": [
+      5046,
+      5245,
+      5764
+    ],
+    "screenCaptureElapsedMs": [
+      47151,
+      46518,
+      46635
+    ],
+    "conclusion": "Existing measurements are already preserved. Activity launch duration and delayed captures do not establish exact feed readiness; no cold-start round was repeated.",
+    "saveSource": "../b01-postinsert-sign145-recovered-2026-11-15/retry-readback.json",
+    "saveConclusion": "Database timestamps and post-save readback lack a precise tap-to-visible-completion interval. No save latency or performance pass is inferred.",
+    "imageRenewalSource": "../b01-image-renewal145-2026-11-15/resolution.json",
+    "imageRenewalConclusion": "The existing scoped renewal evidence remains valid; it is not a general startup or saving measurement."
+  },
+  "examinedAlternative": {
+    "mechanism": "A single helper-owned FIFO/named pipe with a bounded reader, intended to fail after partial output without exhausting shared storage.",
+    "newTechnicalBasis": "Different from the earlier Android proxy-file mechanism, which failed to open with EACCES before writing.",
+    "sourceVersion": {
+      "package": "expo-file-system",
+      "version": "57.0.6"
+    },
+    "sourceChain": [
+      {
+        "file": "rork-2026-main/expo/lib/privacy/personalDataExportCache.ts",
+        "behavior": "Creates a file, then synchronously writes the export, and removes an unsuccessful created file."
+      },
+      {
+        "file": "rork-2026-main/expo/node_modules/expo-file-system/android/src/main/java/expo/modules/filesystem/FileSystemFile.kt",
+        "lines": "35-52, 76-84",
+        "behavior": "exists uses file.isFile; write calls create when exists is false."
+      },
+      {
+        "file": "rork-2026-main/expo/node_modules/expo-file-system/android/src/main/java/expo/modules/filesystem/FileSystemPath.kt",
+        "lines": "157-160",
+        "behavior": "create refuses an already existing path unless overwrite is enabled."
+      },
+      {
+        "file": "rork-2026-main/expo/node_modules/expo-file-system/android/src/main/java/expo/modules/filesystem/unifiedfile/JavaFile.kt",
+        "lines": "22, 80-81",
+        "behavior": "Extends java.io.File; outputStream opens FileOutputStream(path, append)."
+      }
+    ],
+    "interpretation": "A pre-positioned FIFO is not a regular file. The current writer's existence/create path rejects it before output begins. A race replacing the path between validation and opening would not provide a controlled partial-write precondition and was not attempted.",
+    "empiricalFifoTestPerformed": false,
+    "installedHelper": false,
+    "productDefectClaimed": false,
+    "conclusion": "The proposed mechanism is rejected at source-level preflight. No partial-write, EIO or ENOSPC native acceptance.",
+    "references": [
+      "https://developer.android.com/reference/android/system/Os#mkfifo(java.lang.String,int)",
+      "../b01-export-proxy-capability145-2026-11-15/completion.json"
+    ]
+  },
+  "retainedPrerequisite": "A genuinely bounded, supported per-export native fault compatible with the regular-file writer, or isolated recoverable test storage with normal ordinary-member login. Shared-volume exhaustion, copied sessions, root/debug changes and process-wide limits remain excluded.",
+  "evidenceFiles": [
+    {
+      "file": "rork-2026-main/expo/lib/api/dataExport.ts",
+      "sha256": "d8ea96af594eb4775b66e278f0e6275f1ec030d9293c60ba257a2caaac6914b0"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/privacy/personalDataExportCache.ts",
+      "sha256": "24e411e87b03848063a0f277c9b4c9c9c20c793092128e73f05bc9be161085bf"
+    },
+    {
+      "file": "rork-2026-main/expo/node_modules/expo-file-system/android/src/main/java/expo/modules/filesystem/FileSystemFile.kt",
+      "sha256": "e211078de3cac83c12f8cb6c7f6776ac41d0c23979347098004c9199d0685332"
+    },
+    {
+      "file": "rork-2026-main/expo/node_modules/expo-file-system/android/src/main/java/expo/modules/filesystem/FileSystemPath.kt",
+      "sha256": "7f48065941d10aefd8789cd16d94b4095f1d7613332af4c4769695a83f2d0d23"
+    },
+    {
+      "file": "rork-2026-main/expo/node_modules/expo-file-system/android/src/main/java/expo/modules/filesystem/unifiedfile/JavaFile.kt",
+      "sha256": "f6d653cfe8fe28f9307f87d7ebeb7de2b140a363a0110850d5f47f68f9ddcdb7"
+    },
+    {
+      "file": "docs/verification/b01-runtime139-recovery-2026-11-09/completion.json",
+      "sha256": "460d540b39786f238081a4c122e963104cd0f154c4ca9aff4d1997e5bbdf333e"
+    },
+    {
+      "file": "docs/verification/b01-postinsert-sign145-recovered-2026-11-15/retry-readback.json",
+      "sha256": "8e4e547bdd1a45693c9cc8893f8514a81293522729f524a070e88fdff172dec1"
+    },
+    {
+      "file": "docs/verification/b01-image-renewal145-2026-11-15/resolution.json",
+      "sha256": "7b8f559ce36fb4199cbb699a44bc7489e93cbdbfe47521622e74696f7495e7fd"
+    }
+  ],
+  "preservation": {
+    "onlyReadOnlyLocalCommandsAndPublicDocumentationUsed": true,
+    "emulatorCommands": 0,
+    "accountCredentialOrBackendReads": 0,
+    "productCodeChanged": false,
+    "helperCreatedOrInstalled": false,
+    "deviceOrProviderSettingsChanged": false,
+    "securityChanged": false,
+    "sharedStorageFilled": false,
+    "sessionCopied": false,
+    "emailSent": false,
+    "purchase": false,
+    "productionChanged": false,
+    "published": false,
+    "completedTestsRepeated": 0,
+    "scopeLockFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+  },
+  "limits": [
+    "No new accepted user flow.",
+    "No previously delivered evidence is reopened or discarded.",
+    "Other existing B01 requirements remain unchanged; this is not a new task queue."
+  ],
+  "package1Complete": false,
+  "package2Started": false
+}

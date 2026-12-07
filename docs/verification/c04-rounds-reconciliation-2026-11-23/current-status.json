@@ -1,0 +1,301 @@
+{
+  "format": "kurdlove.c04-three-rounds-status.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedAt": "2026-11-23T10:20:51.075Z",
+  "result": "NEW_EVIDENCE_RECONCILED_CODING_STOPPED_ACCEPTANCE_BLOCKED",
+  "purpose": "Update affected results in the existing three C04 rounds from newly delivered evidence. PLAN.md is the only task queue; this report creates no tasks, expanded scope or test reruns.",
+  "baseline": {
+    "file": "docs/verification/c04-rounds-reconciliation-2026-11-23/completion.json",
+    "sha256": "280a3a091ad905e15c4da25756800f99844a37fbf80c143fa0f2361d1f199e2d",
+    "preservedUnchanged": true
+  },
+  "candidate": {
+    "frozenCommit": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+    "ciRun": "44446918114",
+    "androidVersionCode": 149,
+    "preview": "https://8710d567.kurdlove-beta.pages.dev",
+    "declaredDifferences": [
+      "Hosted favicon MIME correction",
+      "Exact approved Google preview callback rule",
+      "Exact approved city-worker preview origin addition",
+      "Working-copy db.major_version 15 to 17; frozen source retains 15",
+      "Two installed worker helper copies retain their previously approved variant"
+    ],
+    "limits": "Existing CI/artifact acceptance is not reassigned to changed local source; no new full-candidate pass."
+  },
+  "rounds": [
+    {
+      "round": "A",
+      "result": "BLOCKED",
+      "checks": [
+        {
+          "criterion": "Exact source and inventory",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Selected private CI steps",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Types, lint and active application contracts",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Automated language, secrets, network and route controls",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Three named dependency controls",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Plan scope and stable task identities",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Remaining language, font and distribution-right requirements",
+          "result": "BLOCKED"
+        }
+      ],
+      "counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 1,
+        "NOT_APPLICABLE": 0
+      },
+      "currentBasis": "All six existing passes retain their original scope and dated evidence. No source/CI/dependency/security scan was repeated. The frozen candidate is unchanged; the approved local database-major overlay is explicitly excluded from the old CI pass. Human language and rights acceptance remains blocked."
+    },
+    {
+      "round": "B",
+      "result": "BLOCKED",
+      "checks": [
+        {
+          "criterion": "Previously delivered bounded flows",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Remaining S01-S22 and admin staging chains",
+          "result": "BLOCKED"
+        },
+        {
+          "criterion": "Required two-client, session and provider-return limits",
+          "result": "BLOCKED"
+        },
+        {
+          "criterion": "Remaining live runtime/backend/language identity",
+          "result": "BLOCKED"
+        }
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "BLOCKED": 3,
+        "NOT_APPLICABLE": 0
+      },
+      "deliveredAdditions": [
+        {
+          "evidence": [
+            "hosted",
+            "accountA",
+            "accountB",
+            "cityCorrection"
+          ],
+          "scope": "Named hosted signed-out entrances; five checks each for A and B separately in one browser; one authenticated manual city lookup. No simultaneous native clients, Apple/recovery/session-expiry or profile-save acceptance."
+        },
+        {
+          "evidence": [
+            "adminPackages",
+            "otherPackages"
+          ],
+          "scope": "Nine named installed packages, 35 file instances: 33 frozen-candidate matches and two declared preserved worker-helper variants; nine matching JWT settings. Not all project functions or runtime/dependency acceptance."
+        },
+        {
+          "evidence": [
+            "databaseBindings",
+            "databaseRuntime",
+            "localMajorCorrection"
+          ],
+          "scope": "Eight named database bindings, observed staging PostgreSQL 17.6, and approved local major declaration 15 to 17. Not full schema/RLS/runtime compatibility or a database upgrade."
+        }
+      ],
+      "currentLimit": "The three existing blocked criteria remain blocked. These finite additions close only their named portions; they do not reopen previously delivered C03/member evidence or accept all S01-S22 chains."
+    },
+    {
+      "round": "C",
+      "result": "BLOCKED",
+      "checks": [
+        {
+          "criterion": "Signed Android artifact",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Web artifact, resources and notices",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Recorded build environment and auth bypass",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Declared Sorani source change",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Existing local signed-out entrances",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Local preparation for exact hosted binding",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Actual hosted and signed-in final entrances",
+          "result": "PASS"
+        },
+        {
+          "criterion": "Native final entrance",
+          "result": "BLOCKED"
+        },
+        {
+          "criterion": "Required iOS and physical platform gates",
+          "result": "BLOCKED"
+        }
+      ],
+      "counts": {
+        "PASS": 7,
+        "FAIL": 0,
+        "BLOCKED": 2,
+        "NOT_APPLICABLE": 0
+      },
+      "changedCheck": {
+        "criterion": "Actual hosted and signed-in final entrances",
+        "previousResult": "BLOCKED",
+        "result": "PASS",
+        "evidence": [
+          "hosted",
+          "accountA",
+          "accountB"
+        ],
+        "scope": "The named final hosted-web entrance portion only: preview 8710d567, 52/52 delivery checks, three signed-out entrances, and the five real Google/profile/reload/logout/route-guard checks for each existing A and B account separately.",
+        "limit": "No simultaneous native/two-client, Apple, recovery, session-expiry or full C04 acceptance. Those requirements stay in their existing blocked criteria and PLAN task remainders."
+      },
+      "currentLimit": "Android149 stays signed but is not newly installed or accepted. Native observation remains owner-parked; iOS/signing/physical-platform requirements remain blocked."
+    }
+  ],
+  "dependencyEvidence": {
+    "evidence": [
+      "readCredentialExpiry"
+    ],
+    "scope": "Retain the new C01/H02 configured-expiry status and post-deadline denial only. Other write/build consumer, least-privilege, custody and retirement prerequisites remain under their existing task IDs."
+  },
+  "acceptance": {
+    "C04": "DELLEVERT",
+    "M1Achieved": false,
+    "roundsFullyAccepted": [],
+    "codingWork": "STOPPED",
+    "reason": "Only unresolved prerequisites remain for the currently named uncovered criteria. No new ready coding task is confirmed. Owners and exact resumption conditions remain in PLAN.md current remainders and its five existing packages.",
+    "naturalImageDeadlinePreserved": "2026-11-23T17:20:00+01:00; no early observation, forced job, new deletion or waiting loop."
+  },
+  "codingBudget": {
+    "correctionsUsed": 2,
+    "maximumCorrections": 3,
+    "activeMinutesUsed": 27,
+    "maximumActiveMinutes": 360,
+    "correctionsAddedThisReconciliation": 0,
+    "activeCodingMinutesAddedThisReconciliation": 0
+  },
+  "boundaries": {
+    "newApplicationTests": 0,
+    "newExternalRequests": 0,
+    "sourceChanges": 0,
+    "builds": 0,
+    "installs": 0,
+    "ciStarts": 0,
+    "providerChanges": 0,
+    "credentialsRead": 0,
+    "emails": 0,
+    "purchases": 0,
+    "publishing": 0,
+    "deletion": 0
+  },
+  "governance": {
+    "planVersion": "1.2",
+    "taskRows": 32,
+    "normalizedLockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "rawLockedScopeSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "lockedScopeBytesPreserved": true,
+    "allStatusesAndDeliveredColumnsPreserved": true,
+    "otherTaskRemaindersPreserved": true,
+    "planBeforeSha256": "282d31c0e186963d8d4aacd7f42e3ca78643cf4b1207c6a59dcd5c91f1676da2",
+    "planAfterSha256": "c69151304e4ef27e07ea530f64ecffadf23eb190a52c6765614911d8f4920df9",
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "checkScope": "Plan governance, not app readiness."
+  },
+  "references": [
+    {
+      "id": "hosted",
+      "file": "docs/verification/c04-preview-delivery-2026-11-23/completion.json",
+      "sha256": "aee0886800ad5687dac0dac1831a563259cf4d38dbd2d592624ceb51a844d120",
+      "result": "HOSTED_PREVIEW_BOUND_AND_SIGNED_OUT_ENTRANCES_PASSED_C04_REMAINS_OPEN"
+    },
+    {
+      "id": "accountA",
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/completion.json",
+      "sha256": "0c5eda15927f19804d844f241fa585d1af3c19a082cab9796fe765e1c15ea418",
+      "result": "PASS_SCOPED_ACCOUNT_A_GOOGLE_RETURN_PROFILE_RELOAD_AND_LOGOUT"
+    },
+    {
+      "id": "accountB",
+      "file": "docs/verification/c04-account-b-preview-2026-11-23/member-browser.json",
+      "sha256": "a833b798759d5f86ac02b43d4a9f925a4292e026594833d0630c7ecd5fbdf488",
+      "result": "PASS_ACCOUNT_B_HOSTED_GOOGLE_RETURN_PROFILE_RELOAD_AND_NORMAL_LOGOUT"
+    },
+    {
+      "id": "adminPackages",
+      "file": "docs/verification/c04-installed-admin-binding-2026-11-23/completion.json",
+      "sha256": "45c94b8eca65c3f4ed8735874fc48cbbfe72823c7a6b35c46538e4fb2a42779c",
+      "result": "PASS_THREE_NAMED_INSTALLED_SOURCE_PACKAGES_AND_JWT_CONFIGURATION"
+    },
+    {
+      "id": "otherPackages",
+      "file": "docs/verification/c04-installed-backend-remainder-2026-11-23/completion.json",
+      "sha256": "4a39ad94e5fc2248f77f05417150f8f1817f464e590305d3e263faed41d40c20",
+      "result": "PASS_SIX_INSTALLED_PACKAGES_WITH_DECLARED_PRESERVED_WORKER_VARIANT"
+    },
+    {
+      "id": "databaseBindings",
+      "file": "docs/verification/c04-installed-database-binding-2026-11-23/completion.json",
+      "sha256": "d532976b2d06efa18d7e77088a213cda0e8a0fcf863bc49911b02cf7b7829f9e",
+      "result": "PASS_EIGHT_NAMED_INSTALLED_DATABASE_BINDINGS"
+    },
+    {
+      "id": "cityCorrection",
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/correction-completion.json",
+      "sha256": "3949565bdb92931ae34b9b3d347ee385e9122fdefd33cf3ee2812d72ff327073",
+      "result": "PASS_EXACT_STAGING_ORIGIN_CORRECTION_AND_MEMBER_CITY_LOOKUP"
+    },
+    {
+      "id": "databaseRuntime",
+      "file": "docs/verification/c04-database-runtime-2026-11-23/completion.json",
+      "sha256": "9bb493edc3c4808a91ba15c11aa79267d7f3e35239a1b5b6a04d1a9430fb86a0",
+      "result": "RUNTIME_IDENTIFIED_LOCAL_MAJOR_MISMATCH_APPROVAL_PENDING"
+    },
+    {
+      "id": "localMajorCorrection",
+      "file": "docs/verification/c04-database-runtime-2026-11-23/correction-completion.json",
+      "sha256": "17ee0764da195f0a6056ac05a27a24457e1350a9e45450f7515a3969afbfbe96",
+      "result": "PASS_APPROVED_LOCAL_DATABASE_MAJOR_ALIGNMENT"
+    },
+    {
+      "id": "readCredentialExpiry",
+      "file": "docs/verification/c01-staging-expiry-2026-11-23/completion.json",
+      "sha256": "e33f885dc6639c56d632ce5579a7d8735727da50eb1af1384853e66eb3b5373a",
+      "result": "PASS_CONFIGURED_EXPIRY_STATUS_AND_POST_DEADLINE_DENIAL"
+    }
+  ]
+}

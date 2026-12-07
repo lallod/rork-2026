@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "HOSTED_REPORT_CANCEL_REJECT_PASS_LOCAL_VIEW_FIXES_NOT_DEPLOYED",
+  "environment": "staging",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "hostedAdmin": "https://kurdlove-admin-staging.pages.dev/admin/",
+  "hostedPackage": "acacd0d0-77ec-4c2c-8d61-8118827a3f2c",
+  "reportId": "5871312a-ca5c-49b9-b138-d068259aac13",
+  "fixture": {
+    "scope": "One labelled QA report between two pre-existing hidden test profiles, never a real allegation or a target-profile moderation action.",
+    "reporter": "Existing ordinary C05 Publication Test member, normal password grant and getUser verification; no new account or role.",
+    "target": "Existing internal QA profile Aram, active member, profile_visibility none, is_internal_test_account true.",
+    "creationHttpStatus": 201,
+    "logoutHttpStatus": 204,
+    "reporterSessionsAfter": 0,
+    "adminCount": 1,
+    "retained": "Report, audit, event and receipt retained as test history. No record purged. Existing member protections were not altered."
+  },
+  "actualAcceptance": [
+    {"check": "Normal member creates pending report", "status": "PASS", "evidence": "created.json"},
+    {"check": "Admin queue and detail identify correct reporter, target, low severity and QA reason", "status": "PASS"},
+    {"check": "Cancel confirmation preserves report, audit, events, receipts and all 109 data-table snapshots", "status": "PASS", "evidence": "after-cancel.json"},
+    {"check": "Confirm Reject saves rejected status, resolution note, existing admin ID and timestamp", "status": "PASS", "evidence": "after-resolution.json"},
+    {"check": "Exactly one new moderate_report audit, one pending-to-rejected event and one command/version-bound receipt", "status": "PASS", "evidence": "after-resolution.json"},
+    {"check": "Other 105 tables, profiles, stable Auth data, MFA and old receipt remain unchanged", "status": "PASS", "evidence": "after-resolution.json"},
+    {"check": "Reopen report displays saved rejection, resolution and matching audit/timeline", "status": "PASS", "evidence": "hosted-reopened.png"},
+    {"check": "Pending filter returns zero reports; Rejected returns exactly the QA report; All statuses restored", "status": "PASS"}
+  ],
+  "auditCountBefore": 18,
+  "auditCountAfter": 19,
+  "authComparisonException": "Only the ordinary reporter's last_sign_in_at and updated_at are excluded. No other Auth user data is excluded.",
+  "reproducedDefects": [
+    {
+      "defect": "Queue showed rejected while already-open detail still showed pending and no resolution/audit.",
+      "affectedEvidence": "Hosted package acacd0d0 report-detail refresh only; prior account-dialog cancellation and member-access evidence is not invalidated.",
+      "before": "stale-detail.png",
+      "localFix": "Clear and reload matching detail after confirmed report action, guarded by selection version across confirmation and asynchronous reads. On refresh error, remove stale detail and show confirmed-action warning without resubmitting moderation."
+    },
+    {
+      "defect": "Report editor offered generic content categories instead of the loaded report category catalogue.",
+      "localFix": "Pass report-specific choices through existing shared editor. Preserve current inactive/unknown category without offering unrelated generic categories. No category write was attempted in staging."
+    }
+  ],
+  "localVerification": {
+    "reportSourceChecks": {"passed": 13, "failed": 0, "evidence": "local-checks.json"},
+    "accountActionChecks": {"passed": 17, "failed": 0, "command": "node scripts/admin-account-actions-check.cjs"},
+    "moderationConfirmationChecks": {"passed": 52, "failed": 0, "command": "node scripts/admin-moderation-confirmation-check.cjs"},
+    "moderationClientChecks": {"passed": 21, "failed": 0, "command": "node scripts/admin-moderation-client-check.cjs"},
+    "moderationProtocolReplayChecks": {"passed": 288, "failed": 0, "command": "node scripts/admin-moderation-replay-check.cjs"},
+    "totalSourceProtocolChecks": 391,
+    "webTypecheck": {"status": "PASS", "command": "pnpm --dir apps/web exec tsc --noEmit"},
+    "browserFixture": {
+      "status": "PASS",
+      "scope": "Isolated React fixture using actual extracted handlers and category helper; no staging requests, accounts or database. Not the complete admin page or a native mobile test.",
+      "success": "Queue and detail both rejected, saved audit visible, loaded report-category options present.",
+      "failure": "Queue rejected, stale detail removed, explicit confirmed-action refresh warning visible.",
+      "screenshots": ["local-after.png", "local-error.png"],
+      "temporaryTabClosed": true,
+      "temporaryServerStopped": true
+    }
+  },
+  "testToolCorrections": [
+    "Initial read-only after-cancel comparison compared PostgreSQL Date objects with retained JSON timestamps. Normalized timestamps to JSON and repeated only the read-only check; it passed. No second report or moderation action was sent. created.json retains its original runner hash, not the later normalized runner hash.",
+    "Existing isolated moderation-confirmation fixture initially lacked the new detail selection reference and failed nine checks. Added the closed-detail reference to that fixture without changing assertions; all 52 checks then passed. New selected-detail behavior is covered separately by the 13 report checks."
+  ],
+  "sources": [
+    {"path": "apps/web/app/admin/page.tsx", "sha256": "15757be664cf3f6585d4fefd980089d89acdd741320504609b8ab7bfadff1f78"},
+    {"path": "scripts/admin-report-review-check.cjs", "sha256": "65035b8a3e9ffc2924bae55210630ef61dee4c6941b57800f801a3eda8538eb3"},
+    {"path": "scripts/c03-report-queue-stage.cjs", "sha256": "7a547df6bb6b7081836a5a5ed381cb20aa8c0f52ffcf06ad417212bfc6054249"},
+    {"path": "scripts/admin-moderation-confirmation-check.cjs", "sha256": "068920cd5fece2e85fd01710c7e6ee34e75ca55a188b5e6c8da1349c0f4d3174"}
+  ],
+  "limits": [
+    "Frontend fixes are local only; no new deployment, commit or push. Hosted package still has the reproduced refresh/category defects until scoped deployment and acceptance.",
+    "This delivers report creation, Cancel/Reject, independent readback and filters, not every report moderation action or the safety queue positive test.",
+    "Expired-role authentication, two separate normal admin logins with conflict/lost-response retry, and remaining report/safety acceptance stay open in the sole PLAN.md.",
+    "No backend rules, roles, provider MFA, production, account passwords or existing member blocks changed. No extra admin or session copying.",
+    "No physical mobile readiness or launch approval is claimed."
+  ]
+}

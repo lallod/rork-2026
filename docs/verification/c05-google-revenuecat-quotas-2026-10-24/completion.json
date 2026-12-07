@@ -1,0 +1,116 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C05",
+  "date": "2026-10-24",
+  "status": "DELIVERED_READ_ONLY_QUOTA_FACTS",
+  "method": "Authenticated provider UI through the supported browser, plus official public documentation. Existing sessions only; no private keys or customer records opened.",
+  "googleFirebase": {
+    "projectId": "kurdlove",
+    "account": "lalo.peshawa@gmail.com",
+    "billing": {
+      "url": "https://console.cloud.google.com/billing/linkedaccount?project=kurdlove",
+      "observed": "This project has no billing account; not linked to a billing account.",
+      "linkedAccount": false
+    },
+    "firebase": {
+      "usageUrl": "https://console.firebase.google.com/u/0/project/kurdlove/usage",
+      "detailsUrl": "https://console.firebase.google.com/u/0/project/kurdlove/usage/details",
+      "plan": "Spark",
+      "priceLabel": "No-cost ($0/month)",
+      "selectedMonth": "October 2026",
+      "projectCostLabel": "No-cost",
+      "usageMessage": "Your project hasn't used any billable Firebase services recently.",
+      "limitWarning": "Spark resources are capped; exceeding limits may disable product services.",
+      "interpretation": "The usage message is not a numeric measurement of all usage or proof that the app has no users. No paid billing account was linked."
+    },
+    "fcm": {
+      "metricsUrl": "https://console.cloud.google.com/apis/api/fcm.googleapis.com/metrics?project=kurdlove",
+      "quotaUrl": "https://console.cloud.google.com/apis/api/fcm.googleapis.com/quotas?project=kurdlove",
+      "apiState": "Enabled",
+      "metricsWindow": "30 days",
+      "metricsObservation": "No data available; no rows. This is not proof of successful delivery or measured zero traffic.",
+      "quotas": [
+        { "uiLabel": "Send requests per minute", "limit": 600000, "observedCurrentUsage": 0, "usagePercent": 0, "adjustable": true },
+        { "uiLabel": "Mutate Topics requests (Create/Delete/UpdateTopicSubscription) per minute", "limit": 180000, "observedCurrentUsage": 0, "usagePercent": 0 },
+        { "uiLabel": "Query Topics requests (List/GetTopicSubscriptions) per minute", "limit": 180000, "observedCurrentUsage": 0, "usagePercent": 0 }
+      ],
+      "quotaRows": 3,
+      "currentUsageAbove90PercentRows": 0,
+      "sevenDayPeakAbove90PercentRows": 0,
+      "documentationBoundary": "The official downstream HTTP v1 quota counts messages, not unlimited recipient fan-out per request. Quota exhaustion can return 429, which can also indicate overload. Current UI zero is only the observed quota reading, not a delivery test."
+    },
+    "alertPolicies": {
+      "url": "https://console.cloud.google.com/monitoring/alerting/policies?project=kurdlove",
+      "filter": "Empty",
+      "observation": "No rows to display",
+      "configuredPoliciesObserved": 0,
+      "boundary": "No Cloud Monitoring alert policy was observed in this project's policy list. This does not establish absence of every provider notification. No policy created, quota exhausted or alert sent."
+    }
+  },
+  "revenueCat": {
+    "account": "lalo.peshawa@gmail.com",
+    "projectId": "3906f7c9",
+    "projectName": "KurdLove",
+    "role": "Owner",
+    "overviewUrl": "https://app.revenuecat.com/projects/3906f7c9/overview",
+    "accountUrl": "https://app.revenuecat.com/settings/account",
+    "billingUrl": "https://app.revenuecat.com/settings/billing",
+    "notificationsUrl": "https://app.revenuecat.com/settings/notifications",
+    "planLabel": "Pro",
+    "paymentMethod": "No payment method set",
+    "billingPeriod": { "from": "2026-10-18", "to": "2026-11-18" },
+    "monthlyTrackedRevenueUsd": 0,
+    "displayedFreeThresholdUsd": 2500,
+    "last30DaysTrackedRevenueUsd": 0,
+    "warning": "Add card to avoid losing access to features at $2,500 MTR.",
+    "publicPricingBoundary": "The public Pro pricing page advertises free use up to $2,500 monthly tracked revenue and 1% of tracked revenue after the threshold. No paid plan or payment authorization was accepted. The UI warning is not a hard spend cap or a promise of perpetual free access.",
+    "sandboxBoundary": "Overview was already in SANDBOX DATA mode and connected to Test Store. Its simulated revenue is not billed production revenue. No new purchase or customer record was opened; real store binding remains H07 work.",
+    "existingNotificationSettings": {
+      "failingIntegrations": true,
+      "failingIntegrationRecipient": "lalo.peshawa@gmail.com",
+      "performanceSummary": false,
+      "experimentResults": false,
+      "experimentPerformanceAlerts": true,
+      "anomalyDetection": "Add Alert shown; no existing alert rows observed",
+      "boundary": "These settings do not prove configured MTR/quota alerting or actual delivery. All values were preserved; Update was not pressed and no test notification was triggered."
+    }
+  },
+  "screenshots": [
+    "google-billing.jpg",
+    "firebase-usage.jpg",
+    "firebase-account-budgets.jpg",
+    "fcm-quotas.jpg",
+    "google-alert-policies.jpg",
+    "revenuecat-threshold.jpg",
+    "revenuecat-billing.jpg",
+    "revenuecat-notifications.jpg"
+  ],
+  "officialSources": [
+    "https://firebase.google.com/docs/projects/billing/firebase-pricing-plans",
+    "https://firebase.google.com/docs/cloud-messaging/throttling-and-quotas",
+    "https://www.revenuecat.com/pricing/"
+  ],
+  "preservedBoundaries": {
+    "providerSettingsChanged": false,
+    "billingOrCardsAdded": false,
+    "keysReadOrCreated": false,
+    "accountsOrMfaChanged": false,
+    "emailOrSupportSent": false,
+    "testNotificationsTriggered": false,
+    "quotasChangedOrExhausted": false,
+    "customerRecordsOpened": false,
+    "productCodeChanged": false,
+    "deploymentOrStorePublication": false,
+    "nativeAcceptanceClaimed": false,
+    "androidEmulatorStopped": false,
+    "temporaryBrowserTabsClosed": true,
+    "milestoneM1Achieved": false
+  },
+  "remaining": [
+    "Actual quota warning configuration/delivery and explicit operating thresholds; no mail under the owner's sending prohibition.",
+    "C05's independent key/recovery custody, fresh host protections, real isolated restore of database and six Storage files, measured RPO/RTO, iOS/physical alerting, candidate rollback and confirmed responsibilities/retention.",
+    "H07 real store binding and native rights/purchase chain; sandbox data is not store acceptance.",
+    "B01 requires working supported native screen access; the unchanged failed capture is not retried by this work."
+  ],
+  "reopenRule": "These authenticated quota facts are delivered. Re-read only for a relevant account/plan/usage change or a specific remaining acceptance dependency, not another identical full scan."
+}

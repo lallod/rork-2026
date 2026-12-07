@@ -1,0 +1,94 @@
+{
+  "at": "2026-12-07T06:29:08.006Z",
+  "status": "PASS_SCOPED_N142_DISTANCE_ENDPOINTS",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "caseId": "N142",
+  "group": "S06",
+  "language": "en",
+  "theme": "light",
+  "accountAlias": "A",
+  "candidateBefore": 156,
+  "candidateAfter": 157,
+  "issue": {
+    "originalResult": "FAIL",
+    "affectedEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/lower-save-settled.png",
+    "observed": "Native slider displays1km; Apply fails; both persisted distance values stay80km.",
+    "cause": "Distance callback rounds1 to nearest5 as0; display clamps0 to1 while save sends0. Existing minimum1 DB constraints correctly reject it.",
+    "originalFailurePreserved": true
+  },
+  "fix": {
+    "file": "rork-2026-main/expo/app/swipe-filters.tsx",
+    "changedProductLines": 1,
+    "behavior": "Clamp rounded touch value to existing1..500km bounds before updating draft.",
+    "apiSchemaPermissionsAndOtherFiltersUnchanged": true
+  },
+  "validation": {
+    "sourceRegressionBefore": {
+      "passed": 2,
+      "failed": 2
+    },
+    "sourceRegressionAfter": {
+      "passed": 4,
+      "failed": 0
+    },
+    "typecheck": "PASS",
+    "changedFileLint": "PASS",
+    "localReleaseBuild": "PASS",
+    "compiledAppSources": 418,
+    "sourceControls": 524,
+    "nativeLibrariesUnchanged": 58,
+    "installedVersion": 157,
+    "dataPreservingUpgrade": true,
+    "nativeEndpoints": [
+      1,
+      500
+    ],
+    "bothPreferenceTablesMatchDisplayedValue": true,
+    "reopenedAfterEachSave": true,
+    "originalDistanceRestoredKm": 80,
+    "unrelatedPreferenceFieldsUnchanged": true,
+    "updatedAtNaturallyChanged": true,
+    "finalScreen": "Dating",
+    "originalAStillSignedIn": true
+  },
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/intent.json",
+    "baseline": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/baseline.json",
+    "originalFailure": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/lower-save-settled.png",
+    "failedStoredReadback": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/lower-stored-settled.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/checks-before.json",
+    "sourceAfter": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/checks-after.json",
+    "lowerReadback": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/157-lower-stored.json",
+    "upperReadback": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/157-upper-stored.json",
+    "restoredReadback": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/157-restored-stored.json",
+    "candidate": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/android157/candidate.json",
+    "signing": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/android157/signing.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/filters156-20261207/android157/installation.json"
+  },
+  "boundaries": [
+    "One previously uncovered native distance endpoint case in EN/light; no whole S06 variant, fulltest, M1 or publication acceptance.",
+    "Existing N120 photo-only, historical reset/advanced filter and AI swipe action/gesture/load evidence preserved; not repeated.",
+    "No matching inclusion/exclusion acceptance from an empty discovery result; no new account, location, swipe, match or message.",
+    "Only own staging distance preference saved via ordinary UI then restored; timestamp changes are expected.",
+    "Android update only; hosted beta web has not been rebuilt or deployed. Provider MFA, C02 language gate and scope lock unchanged."
+  ],
+  "harnessNotes": [
+    "Initial regression harness matched both distance/age callbacks and stopped before running; scoped extraction to actual DistanceSlider, then preserved red/green evidence."
+  ],
+  "accounting": {
+    "startedAt": "2026-12-07T06:14:00Z",
+    "endedAt": "2026-12-07T06:29:08.006Z",
+    "activeMinutes": 16,
+    "totalBefore": 312,
+    "totalAfter": 328,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "maximumDiagnosticMinutes": 20,
+    "maximumFixMinutes": 35,
+    "method": "Rounded active session including build/native verification and documentation; preceding inactive chat gap excluded."
+  },
+  "planCheck": "PASS"
+}

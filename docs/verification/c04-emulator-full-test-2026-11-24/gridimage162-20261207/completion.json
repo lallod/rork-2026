@@ -1,0 +1,230 @@
+{
+  "at": "2026-12-07T09:02:23.611Z",
+  "status": "PASS_SCOPED_N148_OWN_PHOTO_GRID",
+  "caseId": "N148",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 162,
+  "newBuild": false,
+  "productChanges": [],
+  "scope": "Own private photo post in native profile grid: square thumbnail, correct full detail, return, app-only restart. EN/ckb and light/dark filled-media variants where ordinary device settings permit, restored to EN/light. Exact post/media/storage cleanup.",
+  "native": {
+    "at": "2026-12-07T09:02:23.595Z",
+    "result": "PASS_SCOPED",
+    "candidate": 162,
+    "accountAlias": "A",
+    "screenPixels": [
+      1080,
+      2400
+    ],
+    "fontScale": 1,
+    "variants": [
+      {
+        "language": "en",
+        "theme": "light",
+        "result": "PASS_SCOPED",
+        "squareThumbnailBounds": [
+          0,
+          1163,
+          354,
+          1517
+        ],
+        "detailImageBounds": [
+          43,
+          768,
+          1037,
+          1319
+        ],
+        "correctCaption": true,
+        "returnToSameGrid": true,
+        "visuallyInspected": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-light-grid.png",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-light-detail-ready.png"
+        ],
+        "evidence": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-light-grid.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-light-detail-ready.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-light-return.xml"
+        ]
+      },
+      {
+        "language": "en",
+        "theme": "dark",
+        "result": "PASS_SCOPED",
+        "squareThumbnailBounds": [
+          0,
+          1163,
+          354,
+          1517
+        ],
+        "detailImageBounds": [
+          43,
+          768,
+          1037,
+          1319
+        ],
+        "correctCaption": true,
+        "returnToSameGrid": true,
+        "visuallyInspected": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-dark-grid.png",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-dark-detail.png"
+        ],
+        "evidence": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-dark-grid.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-dark-detail.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/en-dark-return.xml"
+        ]
+      },
+      {
+        "language": "ckb",
+        "theme": "dark",
+        "result": "PASS_SCOPED",
+        "squareThumbnailBounds": [
+          0,
+          1134,
+          354,
+          1489
+        ],
+        "detailImageBounds": [
+          43,
+          789,
+          1037,
+          1340
+        ],
+        "correctCaption": true,
+        "returnToSameGrid": true,
+        "visuallyInspected": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-dark-grid-ready.png",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-dark-detail.png"
+        ],
+        "evidence": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-dark-grid-ready.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-dark-detail.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-dark-return.xml"
+        ]
+      },
+      {
+        "language": "ckb",
+        "theme": "light",
+        "result": "PASS_SCOPED",
+        "squareThumbnailBounds": [
+          0,
+          1134,
+          354,
+          1489
+        ],
+        "detailImageBounds": [
+          43,
+          789,
+          1037,
+          1340
+        ],
+        "correctCaption": true,
+        "returnToSameGrid": true,
+        "visuallyInspected": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-light-grid.png",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-light-detail.png"
+        ],
+        "evidence": [
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-light-grid.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-light-detail.xml",
+          "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/ckb-light-return.xml"
+        ]
+      }
+    ],
+    "neutralImage": {
+      "dimensions": [
+        640,
+        480
+      ],
+      "bytes": 2068,
+      "sha256": "9964fecc4c9acf028a7a77331549aff2cf4aaa9e94e128872dbc8a357e906a28"
+    },
+    "restartImageRetained": true,
+    "restartLanguage": "en",
+    "restartTheme": "light",
+    "postCleanupCount": 0,
+    "postCleanupGridEmpty": true,
+    "originalAStillSignedIn": true,
+    "additionalVisualReview": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/restart-image-grid.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/cleanup-empty-grid.png"
+    ]
+  },
+  "resultAnalysis": "The same private photo appears as a square profile-grid thumbnail and opens the exact caption with a wider image in English and Sorani, each with light and dark theme. Return reaches the same grid. English/light, the image and original A login survive an app-only restart. Exact fixture post, post_media, asset and Storage object were removed; a second restart shows count0 and the empty grid. All120 table fingerprints and every auth-field fingerprint match baseline, including original user_settings. No product defect was reproduced in this bounded case.",
+  "fixture": {
+    "setup": "Controlled authenticated-member private fixture, not native composer/publication acceptance.",
+    "memberBVisibleRows": 0,
+    "post": "14816200-0000-4000-8000-202612070001",
+    "asset": "14816200-0000-4000-8000-202612070002",
+    "media": "14816200-0000-4000-8000-202612070003",
+    "remainingFixturePosts": 0,
+    "remainingFixtureAssets": 0,
+    "remainingFixtureMedia": 0,
+    "remainingFixtureStorageObjects": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "changedSettingsFields": [],
+    "timestampsArtificiallyRestored": false,
+    "adminsAdminSessionCountSchemaSchedulesPreserved": true,
+    "prepared": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/prepare.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/cleanup.json",
+    "storageCleanup": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/storage-cleanup.json",
+    "restoration": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/final.json"
+  },
+  "preservation": {
+    "originalAStillSignedIn": true,
+    "originalLanguageAndThemeRestored": true,
+    "newAccount": false,
+    "newAdmin": false,
+    "providerChange": false,
+    "externalCommunication": false,
+    "storeOrProductionPublication": false,
+    "priorEvidence": [
+      "N147 text-grid count/geometry/pagination",
+      "N146 deletion/cancellation",
+      "N118 recipient image access and publication"
+    ]
+  },
+  "boundaries": [
+    "One own private neutral photo and four language/theme combinations on Android162 at1080x2400/font1. Thumbnail/detail/return/restart acceptance only. No gallery/fullscreen, image-content fidelity beyond the neutral fixture, media-failure/offline, multi-photo, concurrency, full RTL or accessibility-group acceptance.",
+    "Prior N147 text pagination, N146 deletion and N118 publication/recipient acceptance are retained, not rerun or expanded. Full S07, fulltest, M1 and publication acceptance remain incomplete.",
+    "The first immediate Sorani settings read occurred while the save was pending. A subsequent settled native screen and database read confirmed ckb before its image variants. No second write or product failure was inferred from that transitional read."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/intent.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/visual-review.json",
+    "sourceBinding": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/source-binding.json",
+    "installedBinding": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/installed-binding.json",
+    "candidateManifest": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/android162/candidate.json",
+    "languageBefore": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/language-before.json",
+    "languageSorani": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/language-ckb.json",
+    "languageRestored": "docs/verification/c04-emulator-full-test-2026-11-24/gridimage162-20261207/language-restored.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T08:46:20Z",
+    "endedAt": "2026-12-07T09:02:23.611Z",
+    "activeMinutes": 17,
+    "totalBefore": 424,
+    "totalAfter": 441,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Conservative rounded session time including remainder review, fixture setup, four native language/theme variants, restart, restoration and documentation. N148 is one composite case with four variant executions; return/restart/cleanup phases are not additional cases."
+  },
+  "planCheck": {
+    "status": "PASS",
+    "at": "2026-12-07T09:02:43.627Z",
+    "command": "pnpm plan:check",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "evidenceLinksChecked": 1515,
+    "boundary": "Plan governance only; not app readiness or publication acceptance."
+  }
+}

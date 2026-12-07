@@ -1,0 +1,12 @@
+diff --git a/supabase/config.toml b/supabase/config.toml
+--- a/supabase/config.toml
++++ b/supabase/config.toml
+@@ -52,7 +52,7 @@
+ [db]
+ port = 54322
+ shadow_port = 54320
+-major_version = 15
++major_version = 17
+ 
+ [storage]
+ enabled = true

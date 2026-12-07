@@ -1,0 +1,100 @@
+{
+  "format": "kurdlove.c04-staging-ci-bootstrap-review.v1",
+  "recordedOn": "2026-11-17",
+  "task": "C04",
+  "status": "LOCAL_CHECKS_PASSED_REMOTE_SUBMISSION_PENDING",
+  "issue": {
+    "evidence": "GitHub workflow_dispatch requires the workflow on the default branch. This new local-only workflow cannot bootstrap its candidate branch through manual dispatch alone.",
+    "consequence": "The planned staging CI cannot start through the previously stated route. No failed remote run or app defect is claimed.",
+    "requirement": "Existing C04 GitHub/CI reconciliation",
+    "source": "https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow"
+  },
+  "fix": {
+    "repository": "lallod/rork-2026",
+    "branch": "staging-c04-20261117",
+    "reviewedShaVariable": "C04_REVIEWED_SHA",
+    "allowedTriggers": ["push on the exact branch", "workflow_dispatch on the exact branch"],
+    "safeguards": [
+      "Job requires the exact repository, branch and pre-bound reviewed SHA before execution",
+      "Manual input must also match the reviewed repository variable",
+      "Actual checkout, runner SHA and reviewed SHA must agree",
+      "Job excludes branch deletion",
+      "Candidate push matches neither main nor codex/** in the unchanged production workflow",
+      "Existing plan/evidence and staging environment gates remain enforced",
+      "No privileged credentials, artifact upload or publishing steps"
+    ],
+    "skippedJobIsAcceptance": false
+  },
+  "files": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "unchangedSha256": "f890ee1ad623b3be30835bae2c5d1927d17702d298023c414307d36f113dfaa2"
+    },
+    {
+      "file": ".github/workflows/ci-staging-candidate.yml",
+      "beforeSha256": "d906a4d1ff1465c47260eeb60943e7fc672aa0b6532535047d1735d5bc7a3e98",
+      "sha256": "d53d7f5d40dacf18622a905cf3cccbb0616e9e90c50f2082404ed089f2c653a9"
+    },
+    {
+      "file": "scripts/staging-candidate-env.cjs",
+      "beforeSha256": "0a85116d99100eeba81ade392861eac3c017c3ef78864dc88980fe0a91f04c13",
+      "sha256": "87d17877af35301cf1b2f85895fd0727af23c7d56f0d2d49b2cf27365c8099bd"
+    },
+    {
+      "file": "scripts/staging-candidate-env-check.cjs",
+      "beforeSha256": "4b8526ca916a07165f3b951f85e7176846108cca01c4c430f8ef09c1cff49d1b",
+      "sha256": "cd92b535a4d16ba109b15276be7fcce6b08f588a84a64865ffa763788800d5e9"
+    }
+  ],
+  "validation": {
+    "command": "node scripts/staging-candidate-env-check.cjs",
+    "exitCode": 0,
+    "passedGroups": 16,
+    "repeatReason": "Direct change to the workflow and guard under test",
+    "yamlParsed": true,
+    "productionWorkflowUnchanged": true,
+    "actualGitHubExecution": false,
+    "newProductJourneysAccepted": []
+  },
+  "privateEvidenceReview": {
+    "receipt": "private-evidence-transfer-review.json",
+    "reviewedHeldDocuments": 725,
+    "textFiles": 712,
+    "binaryFiles": 13,
+    "filesWithPrivacySignals": 41,
+    "credentialShapeFiles": 1,
+    "credentialShapeDisposition": "Both database URLs in docs/production-env-template.md use password placeholders, not observed live credentials.",
+    "compressedFollowup": {
+      "file": "docs/verification/rest-consolidation-2026-10-24/before-state.json.gz",
+      "uncompressedBytes": 1148319,
+      "validJson": true,
+      "credentialPatternMatches": 0,
+      "personalEmailShapePresent": true,
+      "extractedToDisk": false
+    },
+    "publicHelpLink": "One code query parameter is on a Sentry public help reference. Its meaning is not established. It stays held; it was not opened or asserted to be a live token.",
+    "imageEvidence": "Existing 91-image archive provenance/readback reused; no new screenshot or app acceptance claimed.",
+    "patternChecksProveAbsenceOfSecrets": false,
+    "destinationVisibility": "PRIVATE",
+    "connectedRepositoryPermission": "ADMIN",
+    "destinationObservation": "Read-only gh repo view; no setting changes"
+  },
+  "remaining": [
+    "Specific private transfer and staging submission approval requested, not yet received",
+    "Resolve the held help-link query before submission; preserve original local evidence",
+    "Prepare reviewed candidate tree with these three updated file hashes and newer plan/evidence, without unchecked local Git ancestry",
+    "Confirm free CI allowance and configure reviewed SHA plus staging public anon key only after authorization",
+    "Authorized push, actual executed staging CI, mobile candidate and complete artifact binding"
+  ],
+  "boundaries": {
+    "commit": false,
+    "push": false,
+    "remoteVariableOrSecretChange": false,
+    "ciStarted": false,
+    "productionChanged": false,
+    "published": false,
+    "emailSent": false,
+    "purchase": false,
+    "appCodeChanged": false
+  }
+}

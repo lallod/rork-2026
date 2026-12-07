@@ -1,0 +1,84 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T15:28:28Z",
+  "status": "COMMUNITY_HOLD_LIFTED_POST_APPROVED_TECHNICAL_REPLY_PENDING",
+  "supersedesCurrentForumStatusIn": [
+    "docs/verification/b01-cloudflare-pilot-2026-10-16/qwen-community-hold-2026-10-18.json",
+    "docs/verification/b01-cloudflare-pilot-2026-10-16/qwen-community-submission-2026-10-18.json"
+  ],
+  "trigger": "New Cloudflare Community approval and account-review emails observed during the authorized mailbox check. This is changed external evidence, not blind polling.",
+  "observations": {
+    "accountReviewNotice": {
+      "senderDomain": "cloudflare.discoursemail.com",
+      "subject": "Cloudflare Community: Account no longer on hold",
+      "displayedDateTime": "2026-10-18 16:59",
+      "displayedTimezone": "Europe/Oslo",
+      "messageUrl": "https://community.cloudflare.com/t/account-no-longer-on-hold/970243/1",
+      "summary": "Automated notice states staff review is complete, the hold has ended, and the account may create topics and replies again."
+    },
+    "approvalNotice": {
+      "senderDomain": "cloudflare.discoursemail.com",
+      "subject": "[Cloudflare Community] Your post was approved",
+      "displayedDateTime": "2026-10-18 17:08",
+      "displayedTimezone": "Europe/Oslo",
+      "summary": "The existing question has been approved; the email links to the topic below."
+    },
+    "question": {
+      "publicUrl": "https://community.cloudflare.com/t/qwen3-8-27b-disabled-thinking-strict-json-schema-and-a-15s-client-deadline/970242/1",
+      "title": "Qwen3.8-27B: disabled thinking, strict JSON schema and a 15s client deadline",
+      "category": "Developers / Workers AI",
+      "visiblePostCount": 1,
+      "observedReplies": 0,
+      "originalQuestionVisible": true,
+      "technicalAnswerObserved": false,
+      "questionContents": "Original synthetic test configuration, observed single 15-second deadline, no provider error code, and questions about disabled thinking, strict schema and omitted reasoning_effort remain visible."
+    },
+    "source": "Authenticated Gmail UI for the two exact notices and direct browser inspection of the linked Cloudflare topic."
+  },
+  "followUpReadback": {
+    "checkedOn": "2026-10-21",
+    "trigger": "Owner requested continuation; one bounded read of the existing topic three days after the previous recorded inspection.",
+    "source": "Direct browser inspection of the existing Cloudflare Community topic; no mailbox or notification inbox opened.",
+    "publicUrl": "https://community.cloudflare.com/t/qwen3-8-27b-disabled-thinking-strict-json-schema-and-a-15s-client-deadline/970242",
+    "visiblePostCounter": "1 / 1",
+    "visiblePostCount": 1,
+    "observedReplies": 0,
+    "originalQuestionVisible": true,
+    "technicalAnswerObserved": false,
+    "newPostsOrRepliesSubmitted": 0,
+    "newInferenceCalls": 0,
+    "newCredentialsOrPermissions": 0,
+    "productOrProviderSettingsChanged": false,
+    "acceptanceChanged": false,
+    "continuation": "Await substantive new technical evidence. Do not repeat unchanged inference tests, submit a duplicate question, or treat the unrelated header notification as a technical reply."
+  },
+  "interpretation": {
+    "moderationWaitResolved": true,
+    "technicalCauseStillUnknown": true,
+    "inferenceOrLanguageAcceptance": false,
+    "originalSubmissionAndHoldEvidencePreserved": true,
+    "closedSourceProbeNotReopened": true,
+    "deploymentOrActivationAuthorizedByForumApproval": false
+  },
+  "scope": {
+    "newPosts": 0,
+    "replies": 0,
+    "duplicateSubmissions": 0,
+    "accountsCreated": 0,
+    "newInferenceCalls": 0,
+    "credentialsCreated": 0,
+    "deployments": 0,
+    "memberDataShared": false,
+    "purchases": 0,
+    "cardAdded": false,
+    "providerAccountSecurityChanged": false,
+    "productChanges": 0,
+    "scopeHashChanged": false
+  },
+  "continuation": {
+    "next": "A substantive technical response on this same topic is the next relevant provider evidence. Do not re-submit or rerun unchanged inference attempts.",
+    "existingRemainder": "Provider execution and capacity, complete hosted adapter/member-access/consent flow, H05 language/privacy acceptance and native acceptance remain open.",
+    "independentCurrentTask": "H07 RevenueCat account and sandbox preparation.",
+    "memberTranslationEnabled": false
+  }
+}

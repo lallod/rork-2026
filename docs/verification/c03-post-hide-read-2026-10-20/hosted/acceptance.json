@@ -1,0 +1,72 @@
+{
+  "taskId": "C03",
+  "date": "2026-10-20",
+  "status": "PASS_STAGING_POST_HIDE_AND_REPORT_TARGET_HOSTED_ACCEPTANCE",
+  "approval": "Owner fortsett/neste after the specific bundled staging SELECT-policy and isolated private C05 content-test request. No production, new admin, MFA, purchases or publication included.",
+  "supersedes": "The installation and positive post-hide/report-target remainder in ../completion.json is now delivered. Historical reproduction, rolled-back rehearsal and initial creation stop remain evidence, not outstanding tasks.",
+  "installation": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "environment": "staging",
+    "policy": "public.post_hides / post_hides_admin_read",
+    "source": "supabase/candidates/c03-post-hide-admin-read/policy.sql",
+    "sourceSha256": "9cb860887b5f4a80c7d5bd3f944f4601e9f18dfdc1b87bfdfea4a32e0210a4eb",
+    "onlyChange": "SELECT for authenticated active admins through existing is_admin(); member ownership, all writes, other policies, functions and MFA unchanged.",
+    "all111DataTableFingerprintsUnchangedByInstallation": true,
+    "evidence": "installed.json"
+  },
+  "fixture": {
+    "owner": "14b63a4f-099e-43c8-b29f-3dc3929f11f0",
+    "postId": "815340ca-f545-4a1f-b833-75899f99767f",
+    "reportId": "882ca52b-be6b-4324-9b24-1cfbadcf77b9",
+    "method": "Existing C05 ordinary member, normal Auth password login and getUser, scoped REST writes, local logout. No new account or copied admin session.",
+    "privacy": "Private visibility; own normal member read succeeds, anonymous HTTP denies with 401/42501 before data access, another ordinary member SQL RLS context reads zero. Existing normally signed-in admin sees the post-hide row and private post detail.",
+    "creationStop": "First attempt created only the private post and then stopped because anonymous access was denied rather than returning HTTP 200 with zero rows. Read-only diagnosis verified the exact post, absent report/hide and zero member sessions. One reconciled continuation created only the missing report/hide, without retrying post creation or changing security.",
+    "evidence": ["create-attempt.json", "creation-read-reconciliation.json", "resume-create-attempt.json", "resume-create-http.json", "created.json"]
+  },
+  "hosted": {
+    "origin": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "existingDeployment": "14f8ad44-a63f-4a0e-a562-d6704193b5d4",
+    "adminProductSourceUnchangedSha256": "ea52d4de033caa0513537398a1fc210fe026b77c9d58f1929a4adc2bdf9daf54",
+    "newFrontendDeployment": false,
+    "postHide": "Type filter shows the correct C05/private-post identity. Cancel leaves all 111 tables unchanged. Restore and Deactivate each update the visible status and action button automatically, with one exact audit/receipt and 108 other tables unchanged.",
+    "reportTarget": "The post-filtered QA report opens with the correct IDs and test-only details. Hide confirmation reads the target current approved status. Cancel leaves all 111 tables unchanged. Confirmed Hide changes only the QA post/report plus one audit, two status events and one receipt; 106 other table fingerprints unchanged. Reject then changes only report status/resolution and one audit/event/receipt; target stays hidden and 107 other tables unchanged.",
+    "detailAndNavigation": "The open report panel updates status, note, resolution time and history without reopening. Open target post opens the exact private QA post, including its final deleted_at and target moderation history.",
+    "screenshots": ["restored.png", "deactivated.png", "target-hidden.png", "report-rejected-loaded.png", "final-post.png"],
+    "intermediateScreenshot": "report-rejected.png captured the temporary detail-loading state; report-rejected-loaded.png is the completed state."
+  },
+  "finalState": {
+    "postVisibility": "private",
+    "postStatus": "hidden",
+    "postSoftDeleted": true,
+    "reportStatus": "rejected",
+    "postHideDeactivated": true,
+    "memberSessions": 0,
+    "administrators": 1,
+    "auditRows": 29,
+    "receipts": 12,
+    "statusEvents": 7,
+    "oldQaPostsReportsHidesAndHistoryPreserved": true,
+    "profilesRolesMfaAndMemberAuthStableFieldsUnchanged": true,
+    "overallUnchangedTableFingerprints": 104,
+    "overallChangedTables": ["c03_moderation.receipts", "public.admin_actions", "public.moderation_status_events", "public.post_hides", "public.posts", "public.reports", "auth.users"],
+    "authException": "Only the existing C05 fixture normal sign-in timestamps updated_at and last_sign_in_at are excluded from stable Auth comparison; all other Auth fields remain checked.",
+    "evidence": "cleaned.json"
+  },
+  "verification": {
+    "localEvidenceValidatorChecks": 39,
+    "exactCommandReceiptHashChecks": 4,
+    "receiptEvidence": "receipt-binding.json",
+    "scriptSyntax": "PASS",
+    "adminPlanProjectionChecks": 9,
+    "sourceInventory": "PASS: 950 files, 207116 occurrences, 71791 translation decisions, 44780 exclusions; 10 historical CSV inputs unchanged",
+    "inventoryReview": "inventory-review.json",
+    "planGovernance": "PASS: one locked v1.2 plan, 32 task IDs, 786 plan/evidence links; not app-readiness approval",
+    "scopedDiffWhitespace": "PASS; PLAN.md line-ending warning only"
+  },
+  "limits": [
+    "This closes the named positive post-hide and report-target workflows, not all of C03 or mobile/store readiness.",
+    "Another-member isolation was SQL role-context RLS, not another normal authenticated browser session. Anonymous access is a strict denial, not a successful guest-feed test.",
+    "Generic Target context is not populated for posts in the existing report loader; the existing Open target post route and transaction confirmation provide the inspected target. No new generic preview feature is claimed.",
+    "Normal expired-role acceptance and two separately normally authenticated admin sessions with conflict/lost-response/retry remain open. Delivered block/profile-hide/report-status/account-cancellation/member-denial evidence stays closed."
+  ]
+}

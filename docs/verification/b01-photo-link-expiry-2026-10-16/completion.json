@@ -1,0 +1,76 @@
+{
+  "at": "2026-10-16T12:46:47.619Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PASS_SCOPED_PROFILE_PHOTO_RENEWAL_AFTER_NATURAL_EXPIRY",
+  "candidate": {
+    "file": "tmp/b01-member-return-web-test-20261016-retry1.zip",
+    "bytes": 10937280,
+    "sha256": "3b1969ee457b9ec9e48b9e3f61760435f54fa1252680f635cdbf5835285d6227"
+  },
+  "android26Preserved": true,
+  "sourceFingerprintsUnchanged": 439,
+  "browser": {
+    "origin": "http://127.0.0.1:61555",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "ordinaryGoogleLogin": true,
+    "authBypass": false,
+    "oldExpiresAt": "2026-10-16T12:41:37.000Z",
+    "checkedAt": "2026-10-16T12:43:38.965Z",
+    "newExpiresAt": "2026-10-16T12:48:28.000Z",
+    "sameObjectNewToken": true,
+    "imageLoadedInAppAndDirectly": true,
+    "naturalDimensions": {
+      "width": 900,
+      "height": 1100
+    },
+    "oldLinkServerDenialVerified": false,
+    "expiredLinkBrowserOutcome": "ERR_BLOCKED_BY_CLIENT"
+  },
+  "blockers": {
+    "nativeAuthentication": "Available Windows Computer Use instructions prohibit automating authentication dialogs. No emulator was started or credentials entered in this turn.",
+    "selectedAccountDecline": "Existing Google permission returned directly to the application without a post-selection denial control. Normal completed-member login succeeded.",
+    "expiredLinkServerDenial": "Browser blocked both expired-link navigations before a server status could be observed. A fresh link to the same object loaded. This does not establish server rejection.",
+    "nextIndependentWork": "Other uncovered B01/H04 member flows remain active. Do not repeat unchanged successful login, build or photo-renewal portions."
+  },
+  "cleanup": {
+    "normalLogoutReachedWelcome": true,
+    "temporaryTabsClosed": true,
+    "viewportRestored": true,
+    "signedUrlsNotPersistedInEvidence": true,
+    "emulatorStarted": false,
+    "providerPermissionChanged": false,
+    "serverStop": "Original stdin was closed. Exact node process 16244 command line was checked before stopping only the temporary test server.",
+    "serverPortClosed": true,
+    "allAccountsAndProfilesUnchanged": true,
+    "currentConsentsPreserved": true,
+    "allThreeSessionCounts": [
+      0,
+      0,
+      0
+    ],
+    "administratorCount": 1
+  },
+  "evidence": [
+    "before.json",
+    "after.json",
+    "../b01-selected-account-decline-2026-10-16/accounts-profiles.json",
+    "../b01-selected-account-decline-2026-10-16/accounts-final.json"
+  ],
+  "limitations": [
+    "Renewal after a normal page reload, not automatic refresh of a continuously open screen.",
+    "No chat-attachment expiry/unmatch, offline interruption or Retry acceptance.",
+    "No native Android, iOS, published web or physical-device acceptance."
+  ],
+  "productCodeChanged": false,
+  "backendChanged": false,
+  "published": false,
+  "productionChanged": false,
+  "milestoneAchieved": false,
+  "scopeExpanded": false
+}

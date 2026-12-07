@@ -1,53 +1,221 @@
-import React, { useState, useCallback, useEffect, useMemo } from "react";
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Platform } from "react-native";
+import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
+import { View, StyleSheet, ScrollView, Platform, type GestureResponderEvent, type LayoutChangeEvent } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity, LocalizedSwitch as Switch , LocalizedText as Text } from "@/components/LocalizedText";
 import { Stack, router } from "expo-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPin, Calendar, Heart, Globe, Sparkles, Crown } from "lucide-react-native";
+import { MapPin, Calendar, Heart, Globe, Sparkles, SlidersHorizontal } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
+import { useMobileLayout } from "@/contexts/MobileLayoutContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import { fetchLiveUserPreferences, LiveUserPreference, updateLiveUserPreferences } from "@/lib/api/settings";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalUserPreferences, updateLocalUserPreferences } from "@/lib/settings/localPreferences";
+import { DropdownChoicePicker } from "@/components/ProfileChoiceControls";
+import { fetchLiveProfileOptionGroups, profileOptionsForGroup } from "@/lib/api/profileOptions";
+import { EDUCATION_OPTIONS, KURDISH_DIALECT_OPTIONS, LANGUAGE_OPTIONS } from "@/lib/profile/profileOptions";
+import { EMPTY_DISCOVERY_FILTERS, readDiscoveryFilters } from "@/lib/social/discoveryFilters";
+import { useSettingsAccount } from "@/lib/settings/useSettingsAccount";
+import { useLanguage } from "@/contexts/LanguageContext";
 
-const AGE_RANGES = ["18-24", "24-34", "35-45", "45+"];
-const DISTANCE_OPTIONS = ["10 km", "25 km", "50 km", "Worldwide"];
-const GENDER_OPTIONS = ["Everyone", "Women", "Men", "Non-binary"];
+const AGE_MIN = 18;
+const AGE_MAX = 100;
+const DISTANCE_MIN = 1;
+const DISTANCE_MAX = 500;
+const GENDER_OPTIONS = ["Everyone", "Women", "Men"];
 const INTENT_OPTIONS = ["Any", "Serious", "Marriage", "Friendship", "Casual", "Open"];
-const REGIONS = ["All", "Erbil", "Sulaymaniyah", "Duhok", "Kirkuk", "Diaspora"];
+const REGIONS = ["All", "Bakur", "Bashur", "Rojhalat", "Rojava"];
 const DEFAULT_FILTER_PREFERENCES: Partial<LiveUserPreference> = {
   ageRange: "24-34",
-  distance: "Worldwide",
-  genderPreference: "Everyone",
+  distance: "80 km",
+  genderPreference: "Women",
   intent: "Any",
   region: "All",
   verifiedOnly: false,
   onlineOnly: false,
   withPhotosOnly: true,
+  privacyPreferences: { discoveryFilters: EMPTY_DISCOVERY_FILTERS },
 };
 
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
+
+function ageRangeToBounds(value: string) {
+  const match = value.match(/(\d+)\s*-\s*(\d+)/);
+  if (!match) return { min: 24, max: 34 };
+  return {
+    min: clamp(Number(match[1]), AGE_MIN, AGE_MAX),
+    max: clamp(Number(match[2]), AGE_MIN, AGE_MAX),
+  };
+}
+
+function distanceToKm(value: string) {
+  const match = value.match(/\d+/);
+  return match ? clamp(Number(match[0]), DISTANCE_MIN, DISTANCE_MAX) : 80;
+}
+
+function preferredGenderForUser(gender?: string) {
+  if (gender === "female") return "Men";
+  if (gender === "non-binary") return "Everyone";
+  return "Women";
+}
+
+function valueFromTouch(event: GestureResponderEvent, width: number, min: number, max: number) {
+  const ratio = width <= 0 ? 0 : clamp(event.nativeEvent.locationX / width, 0, 1);
+  return Math.round(min + ratio * (max - min));
+}
+
+function DistanceSlider({
+  value,
+  onChange,
+  disabled,
+  colors,
+}: {
+  value: number;
+  onChange: (value: number) => void;
+  disabled: boolean;
+  colors: ReturnType<typeof useTheme>["colors"];
+}) {
+  const [trackWidth, setTrackWidth] = useState(1);
+  const progress = ((value - DISTANCE_MIN) / (DISTANCE_MAX - DISTANCE_MIN)) * 100;
+
+  const updateFromTouch = useCallback((event: GestureResponderEvent) => {
+    onChange(clamp(Math.round(valueFromTouch(event, trackWidth, DISTANCE_MIN, DISTANCE_MAX) / 5) * 5, DISTANCE_MIN, DISTANCE_MAX));
+  }, [onChange, trackWidth]);
+
+  return (
+    <View style={[styles.sliderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+      <View style={styles.sliderHeader}>
+        <Text style={[styles.sliderTitle, { color: colors.foreground }]}>Maximum Distance</Text>
+        <Text style={[styles.sliderValue, { color: colors.foreground }]}>{value} km</Text>
+      </View>
+      <View
+        style={styles.sliderTrackWrap}
+        onLayout={(event: LayoutChangeEvent) => setTrackWidth(Math.max(1, event.nativeEvent.layout.width))}
+        onStartShouldSetResponder={() => !disabled}
+        onMoveShouldSetResponder={() => !disabled}
+        onResponderGrant={updateFromTouch}
+        onResponderMove={updateFromTouch}
+      >
+        <View style={[styles.sliderTrack, { backgroundColor: colors.border }]} />
+        <View style={[styles.sliderFill, { width: `${progress}%`, backgroundColor: colors.primary }]} />
+        <View style={[styles.sliderThumb, { left: `${progress}%`, borderColor: colors.border, backgroundColor: colors.background }]} />
+      </View>
+      <View style={styles.sliderScale}>
+        <Text style={[styles.scaleLabel, { color: colors.mutedForeground }]}>1 km</Text>
+        <Text style={[styles.scaleLabel, { color: colors.mutedForeground }]}>Nearby</Text>
+        <Text style={[styles.scaleLabel, { color: colors.mutedForeground }]}>500 km</Text>
+      </View>
+    </View>
+  );
+}
+
+function AgeRangeSlider({
+  minAge,
+  maxAge,
+  onChange,
+  disabled,
+  colors,
+}: {
+  minAge: number;
+  maxAge: number;
+  onChange: (minAge: number, maxAge: number) => void;
+  disabled: boolean;
+  colors: ReturnType<typeof useTheme>["colors"];
+}) {
+  const [trackWidth, setTrackWidth] = useState(1);
+  const activeThumb = useRef<"min" | "max">("min");
+  const minProgress = ((minAge - AGE_MIN) / (AGE_MAX - AGE_MIN)) * 100;
+  const maxProgress = ((maxAge - AGE_MIN) / (AGE_MAX - AGE_MIN)) * 100;
+
+  const updateFromTouch = useCallback((event: GestureResponderEvent) => {
+    const rawValue = valueFromTouch(event, trackWidth, AGE_MIN, AGE_MAX);
+    const roundedValue = Math.round(rawValue);
+    if (activeThumb.current === "min") {
+      onChange(clamp(roundedValue, AGE_MIN, maxAge - 1), maxAge);
+    } else {
+      onChange(minAge, clamp(roundedValue, minAge + 1, AGE_MAX));
+    }
+  }, [activeThumb, maxAge, minAge, onChange, trackWidth]);
+
+  const startFromTouch = useCallback((event: GestureResponderEvent) => {
+    const rawValue = valueFromTouch(event, trackWidth, AGE_MIN, AGE_MAX);
+    const nextThumb = Math.abs(rawValue - minAge) <= Math.abs(rawValue - maxAge) ? "min" : "max";
+    activeThumb.current = nextThumb;
+    if (nextThumb === "min") {
+      onChange(clamp(Math.round(rawValue), AGE_MIN, maxAge - 1), maxAge);
+    } else {
+      onChange(minAge, clamp(Math.round(rawValue), minAge + 1, AGE_MAX));
+    }
+  }, [maxAge, minAge, onChange, trackWidth]);
+
+  return (
+    <View style={[styles.sliderCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+      <View style={styles.sliderHeader}>
+        <Text style={[styles.sliderTitle, { color: colors.foreground }]}>Age Range</Text>
+        <Text style={[styles.sliderValue, { color: colors.foreground }]}>{minAge}-{maxAge}</Text>
+      </View>
+      <View
+        style={styles.sliderTrackWrap}
+        onLayout={(event: LayoutChangeEvent) => setTrackWidth(Math.max(1, event.nativeEvent.layout.width))}
+        onStartShouldSetResponder={() => !disabled}
+        onMoveShouldSetResponder={() => !disabled}
+        onResponderGrant={startFromTouch}
+        onResponderMove={updateFromTouch}
+        onResponderRelease={updateFromTouch}
+        pointerEvents="box-only"
+      >
+        <View style={[styles.sliderTrack, { backgroundColor: colors.border }]} />
+        <View style={[styles.rangeFill, { left: `${minProgress}%`, width: `${maxProgress - minProgress}%`, backgroundColor: colors.primary }]} />
+        <View style={[styles.sliderThumb, { left: `${minProgress}%`, borderColor: colors.border, backgroundColor: colors.background }]} />
+        <View style={[styles.sliderThumb, { left: `${maxProgress}%`, borderColor: colors.border, backgroundColor: colors.background }]} />
+      </View>
+      <View style={styles.sliderScale}>
+        <Text style={[styles.scaleLabel, { color: colors.mutedForeground }]}>18</Text>
+        <Text style={[styles.scaleLabel, { color: colors.mutedForeground }]}>Dating age</Text>
+        <Text style={[styles.scaleLabel, { color: colors.mutedForeground }]}>100</Text>
+      </View>
+    </View>
+  );
+}
+
 export default function SwipeFiltersScreen() {
+  const { authUserId, dataSourceMode } = useAppAccess();
+  return <SwipeFiltersContent key={JSON.stringify([authUserId, dataSourceMode])} />;
+}
+
+function SwipeFiltersContent() {
+  const { t } = useLanguage();
+  const { bottomNavHeight } = useMobileLayout();
   const { colors } = useTheme();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const account = useSettingsAccount(liveCurrentUserId, dataSourceMode);
   const preferencesQueryKey = useMemo(() => queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode), [dataSourceMode, liveCurrentUserId]);
   const [selectedAge, setSelectedAge] = useState("24-34");
-  const [selectedDistance, setSelectedDistance] = useState("Worldwide");
-  const [selectedGender, setSelectedGender] = useState("Everyone");
+  const [selectedDistance, setSelectedDistance] = useState("80 km");
+  const [selectedGender, setSelectedGender] = useState("Women");
   const [selectedIntent, setSelectedIntent] = useState("Any");
   const [selectedRegion, setSelectedRegion] = useState("All");
   const [showVerifiedOnly, setShowVerifiedOnly] = useState(false);
   const [showOnlineOnly, setShowOnlineOnly] = useState(false);
   const [showWithPhotosOnly, setShowWithPhotosOnly] = useState(true);
+  const [discoveryFilters, setDiscoveryFilters] = useState({ ...EMPTY_DISCOVERY_FILTERS });
   const [saveNotice, setSaveNotice] = useState<string | null>(null);
   const [isSavingFilters, setIsSavingFilters] = useState(false);
+  const defaultGenderPreference = useMemo(() => preferredGenderForUser(currentUser.gender), [currentUser.gender]);
+  const defaultFilterPreferences = useMemo<Partial<LiveUserPreference>>(() => ({
+    ...DEFAULT_FILTER_PREFERENCES,
+    genderPreference: defaultGenderPreference,
+  }), [defaultGenderPreference]);
 
   const returnToSwipe = useCallback((notice?: "filters-saved") => {
     if (notice) {
@@ -64,6 +232,19 @@ export default function SwipeFiltersScreen() {
     refetchOnMount: "always",
     enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
   });
+  const optionGroups = useQuery({
+    queryKey: queryKeys.profileOptions.groups,
+    queryFn: fetchLiveProfileOptionGroups,
+    enabled: isLiveMode,
+  });
+  const advancedChoices = [
+    { key: "language" as const, label: "Other languages", icon: "language" as const, options: profileOptionsForGroup(optionGroups.data ?? [], "language", LANGUAGE_OPTIONS) },
+    { key: "dialect" as const, label: "Kurdish dialect", icon: "language" as const, options: profileOptionsForGroup(optionGroups.data ?? [], "dialect", KURDISH_DIALECT_OPTIONS) },
+    { key: "education" as const, label: "Education", icon: "book" as const, options: profileOptionsForGroup(optionGroups.data ?? [], "education", EDUCATION_OPTIONS) },
+    { key: "smoking" as const, label: "Smoking", icon: "flame" as const, options: [
+      { label: "Never", value: "never" }, { label: "Occasionally", value: "occasionally" }, { label: "Regularly", value: "regularly" },
+    ] },
+  ];
 
   const preferencesMutation = useMutation({
     mutationFn: (updates: Partial<LiveUserPreference>) => {
@@ -74,14 +255,17 @@ export default function SwipeFiltersScreen() {
       return updateLiveUserPreferences(updates, liveCurrentUserId);
     },
     onSuccess: (preferences) => {
+      if (!account.isCurrent()) return;
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved");
       returnToSwipe("filters-saved");
     },
     onError: () => {
+      if (!account.isCurrent()) return;
       setSaveNotice("Could not save filters");
     },
     onSettled: () => {
+      if (!account.isCurrent()) return;
       setIsSavingFilters(false);
     },
   });
@@ -92,15 +276,23 @@ export default function SwipeFiltersScreen() {
       return;
     }
 
-    setSelectedAge(AGE_RANGES.includes(preferences.ageRange) ? preferences.ageRange : "24-34");
-    setSelectedDistance(DISTANCE_OPTIONS.includes(preferences.distance) ? preferences.distance : "Worldwide");
-    setSelectedGender(GENDER_OPTIONS.includes(preferences.genderPreference ?? "Everyone") ? preferences.genderPreference ?? "Everyone" : "Everyone");
+    setSelectedAge(preferences.ageRange ?? "24-34");
+    setSelectedDistance(preferences.distance ?? "80 km");
+    setSelectedGender(GENDER_OPTIONS.includes(preferences.genderPreference ?? defaultGenderPreference) ? preferences.genderPreference ?? defaultGenderPreference : defaultGenderPreference);
     setSelectedIntent(INTENT_OPTIONS.includes(preferences.intent) ? preferences.intent : "Any");
     setSelectedRegion(REGIONS.includes(preferences.region ?? "All") ? preferences.region ?? "All" : "All");
     setShowVerifiedOnly(Boolean(preferences.verifiedOnly));
     setShowOnlineOnly(Boolean(preferences.onlineOnly));
     setShowWithPhotosOnly(preferences.withPhotosOnly ?? true);
-  }, [preferencesQuery.data]);
+    setDiscoveryFilters(readDiscoveryFilters(preferences.privacyPreferences?.discoveryFilters));
+  }, [defaultGenderPreference, preferencesQuery.data]);
+
+  useEffect(() => {
+    if (preferencesQuery.data || preferencesQuery.isLoading) {
+      return;
+    }
+    setSelectedGender(defaultGenderPreference);
+  }, [defaultGenderPreference, preferencesQuery.data, preferencesQuery.isLoading]);
 
   const buildPreferences = useCallback((): Partial<LiveUserPreference> => ({
     ageRange: selectedAge,
@@ -111,10 +303,11 @@ export default function SwipeFiltersScreen() {
     verifiedOnly: showVerifiedOnly,
     onlineOnly: showOnlineOnly,
     withPhotosOnly: showWithPhotosOnly,
-  }), [selectedAge, selectedDistance, selectedGender, selectedIntent, selectedRegion, showVerifiedOnly, showOnlineOnly, showWithPhotosOnly]);
+    privacyPreferences: { discoveryFilters: { ...discoveryFilters } },
+  }), [selectedAge, selectedDistance, selectedGender, selectedIntent, selectedRegion, showVerifiedOnly, showOnlineOnly, showWithPhotosOnly, discoveryFilters]);
 
   const handleApply = useCallback(() => {
-    if (isSavingFilters) return;
+    if (isSavingFilters || !account.isCurrent()) return;
     if (isLiveMode && !liveCurrentUserId) {
       setSaveNotice("Wait for your profile to finish loading.");
       return;
@@ -128,48 +321,61 @@ export default function SwipeFiltersScreen() {
     }
 
     void updateLocalUserPreferences(nextPreferences, liveCurrentUserId).then((preferences) => {
+      if (!account.isCurrent()) return;
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved");
       returnToSwipe("filters-saved");
     }).catch(() => {
+      if (!account.isCurrent()) return;
       setSaveNotice("Could not save filters");
     }).finally(() => {
+      if (!account.isCurrent()) return;
       setIsSavingFilters(false);
     });
-  }, [buildPreferences, isLiveMode, isSavingFilters, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
+  }, [account, buildPreferences, isLiveMode, isSavingFilters, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
 
   const handleReset = useCallback(() => {
-    if (isSavingFilters) return;
+    if (isSavingFilters || !account.isCurrent()) return;
     if (isLiveMode && !liveCurrentUserId) {
       setSaveNotice("Wait for your profile to finish loading.");
       return;
     }
 
-    setSelectedAge(DEFAULT_FILTER_PREFERENCES.ageRange ?? "24-34");
-    setSelectedDistance(DEFAULT_FILTER_PREFERENCES.distance ?? "Worldwide");
-    setSelectedGender(DEFAULT_FILTER_PREFERENCES.genderPreference ?? "Everyone");
-    setSelectedIntent(DEFAULT_FILTER_PREFERENCES.intent ?? "Any");
-    setSelectedRegion(DEFAULT_FILTER_PREFERENCES.region ?? "All");
-    setShowVerifiedOnly(Boolean(DEFAULT_FILTER_PREFERENCES.verifiedOnly));
-    setShowOnlineOnly(Boolean(DEFAULT_FILTER_PREFERENCES.onlineOnly));
-    setShowWithPhotosOnly(DEFAULT_FILTER_PREFERENCES.withPhotosOnly ?? true);
+    setSelectedAge(defaultFilterPreferences.ageRange ?? "24-34");
+    setSelectedDistance(defaultFilterPreferences.distance ?? "80 km");
+    setSelectedGender(defaultFilterPreferences.genderPreference ?? defaultGenderPreference);
+    setSelectedIntent(defaultFilterPreferences.intent ?? "Any");
+    setSelectedRegion(defaultFilterPreferences.region ?? "All");
+    setShowVerifiedOnly(Boolean(defaultFilterPreferences.verifiedOnly));
+    setShowOnlineOnly(Boolean(defaultFilterPreferences.onlineOnly));
+    setShowWithPhotosOnly(defaultFilterPreferences.withPhotosOnly ?? true);
+    setDiscoveryFilters({ ...EMPTY_DISCOVERY_FILTERS });
     setIsSavingFilters(true);
 
     if (isLiveMode) {
-      preferencesMutation.mutate(DEFAULT_FILTER_PREFERENCES);
+      preferencesMutation.mutate(defaultFilterPreferences);
       return;
     }
 
-    void updateLocalUserPreferences(DEFAULT_FILTER_PREFERENCES, liveCurrentUserId).then((preferences) => {
+    void updateLocalUserPreferences(defaultFilterPreferences, liveCurrentUserId).then((preferences) => {
+      if (!account.isCurrent()) return;
       queryClient.setQueryData(preferencesQueryKey, preferences);
       setSaveNotice("Filters saved");
       returnToSwipe("filters-saved");
     }).catch(() => {
+      if (!account.isCurrent()) return;
       setSaveNotice("Could not save filters");
     }).finally(() => {
+      if (!account.isCurrent()) return;
       setIsSavingFilters(false);
     });
-  }, [isLiveMode, isSavingFilters, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
+  }, [account, defaultFilterPreferences, defaultGenderPreference, isLiveMode, isSavingFilters, liveCurrentUserId, preferencesMutation, preferencesQueryKey, queryClient, returnToSwipe]);
+
+  const selectedAgeBounds = useMemo(() => ageRangeToBounds(selectedAge), [selectedAge]);
+  const selectedDistanceKm = useMemo(() => distanceToKm(selectedDistance), [selectedDistance]);
+  const currentLocationLabel = currentUser.location && !/^-?\d+(?:\.\d+)?\s*,\s*-?\d+(?:\.\d+)?$/.test(currentUser.location)
+    ? currentUser.location
+    : "Complete current location in onboarding";
 
   const applyButton = (
     <TouchableOpacity testID="swipe-filters-apply" accessibilityRole="button" accessibilityLabel="Apply swipe filters" accessibilityState={{ disabled: isSavingFilters, busy: isSavingFilters }} aria-disabled={isSavingFilters} style={[styles.applyBtn, { backgroundColor: colors.primary }, isSavingFilters && styles.disabledControl]} onPress={handleApply} activeOpacity={isSavingFilters ? 1 : 0.7} disabled={isSavingFilters}>
@@ -184,34 +390,67 @@ export default function SwipeFiltersScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{
-        title: "Filters", headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
+        title: t("Filters"), headerStyle: { backgroundColor: colors.background }, headerTintColor: colors.foreground, headerShadowVisible: false, headerTitleStyle: { fontWeight: "700" as const, fontSize: 17 },
         headerRight: () => (
           <TouchableOpacity testID="swipe-filters-reset" accessibilityRole="button" accessibilityLabel="Reset swipe filters" accessibilityState={{ disabled: isSavingFilters, busy: isSavingFilters }} aria-disabled={isSavingFilters} disabled={isSavingFilters} style={[styles.resetButton, isSavingFilters && styles.disabledControl]} onPress={handleReset} activeOpacity={isSavingFilters ? 1 : 0.7}>
             <Text style={[styles.resetText, { color: colors.primary }]}>Reset</Text>
           </TouchableOpacity>
         ),
       }} />
-      <View style={styles.scrollFrame}>
+      <View style={[styles.scrollFrame, { marginBottom: bottomNavHeight }]}>
         <ScrollView contentContainerStyle={[styles.scrollContent, Platform.OS === "web" && styles.scrollContentWeb]} showsVerticalScrollIndicator={false}>
           <View style={styles.brandRow}>
             <AppBrandBadge />
           </View>
+
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}><MapPin size={16} color={colors.accent} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>Where you live now</Text></View>
+            <View style={[styles.locationCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
+              <View style={[styles.locationIcon, { backgroundColor: colors.primary + "18" }]}>
+                <MapPin size={18} color={colors.primary} />
+              </View>
+              <View style={styles.locationTextBlock}>
+                <Text style={[styles.locationTitle, { color: colors.foreground }]}>{currentLocationLabel}</Text>
+                <Text style={[styles.locationDesc, { color: colors.mutedForeground }]}>Distance filters use your saved device location. Public profiles only show city and country.</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}><MapPin size={16} color={colors.accent} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>Distance</Text></View>
+            <DistanceSlider
+              value={selectedDistanceKm}
+              disabled={isSavingFilters}
+              colors={colors}
+              onChange={(value) => setSelectedDistance(`${value} km`)}
+            />
+          </View>
+
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}><Calendar size={16} color={colors.accent} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>Age Range</Text></View>
+            <AgeRangeSlider
+              minAge={selectedAgeBounds.min}
+              maxAge={selectedAgeBounds.max}
+              disabled={isSavingFilters}
+              colors={colors}
+              onChange={(minAge, maxAge) => setSelectedAge(`${minAge}-${maxAge}`)}
+            />
+          </View>
+
           {[
-            { title: "Age Range", icon: Calendar, iconColor: colors.accent, options: AGE_RANGES, selected: selectedAge, setter: setSelectedAge },
-            { title: "Maximum Distance", icon: MapPin, iconColor: colors.accent, options: DISTANCE_OPTIONS, selected: selectedDistance, setter: setSelectedDistance },
             { title: "Show Me", icon: Heart, iconColor: colors.primary, options: GENDER_OPTIONS, selected: selectedGender, setter: setSelectedGender },
             { title: "Dating Intent", icon: Sparkles, iconColor: colors.accent, options: INTENT_OPTIONS, selected: selectedIntent, setter: setSelectedIntent },
-            { title: "Region", icon: Globe, iconColor: colors.accent, options: REGIONS, selected: selectedRegion, setter: setSelectedRegion },
+            { title: "Kurdish Region", icon: Globe, iconColor: colors.accent, options: REGIONS, selected: selectedRegion, setter: setSelectedRegion },
           ].map((section) => (
             <View key={section.title} style={styles.section}>
               <View style={styles.sectionHeader}><section.icon size={16} color={section.iconColor} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>{section.title}</Text></View>
-              <View style={styles.chipRow}>
+              <View accessibilityRole="radiogroup" accessibilityLabel={t(section.title)} style={styles.chipRow}>
                 {section.options.map((opt) => (
                   <TouchableOpacity
                     key={opt}
                     testID={`swipe-filter-${section.title.toLowerCase().replace(/\s+/g, "-")}-${opt.toLowerCase().replace(/\s+/g, "-")}`}
                     accessibilityRole="radio"
-                    accessibilityLabel={`${section.title}: ${opt}`}
+                    accessibilityLabel={`${t(section.title)}: ${t(opt)}`}
                     accessibilityState={{ checked: section.selected === opt, disabled: isSavingFilters, busy: isSavingFilters }}
                     aria-checked={section.selected === opt}
                     aria-disabled={isSavingFilters}
@@ -234,33 +473,39 @@ export default function SwipeFiltersScreen() {
               { label: "With Photos Only", desc: "Profiles with at least one photo", testID: "swipe-filter-with-photos-only", icon: <Heart size={16} color={colors.primary} />, value: showWithPhotosOnly, setter: setShowWithPhotosOnly },
             ].map((toggle, idx, arr) => (
               <View key={toggle.label}>
-                <TouchableOpacity
+                <View
                   testID={`${toggle.testID}-row`}
-                  accessibilityRole="switch"
-                  accessibilityLabel={`Toggle ${toggle.label}`}
-                  accessibilityState={{ checked: toggle.value, disabled: isSavingFilters, busy: isSavingFilters }}
-                  aria-checked={toggle.value}
-                  aria-disabled={isSavingFilters}
-                  disabled={isSavingFilters}
                   style={[styles.toggleRow, isSavingFilters && styles.disabledControl]}
-                  activeOpacity={isSavingFilters ? 1 : 0.75}
-                  onPress={() => toggle.setter(!toggle.value)}
                 >
                   <View style={styles.toggleInfo}>
                     {toggle.icon}
                     <View><Text style={[styles.toggleLabel, { color: colors.foreground }]}>{toggle.label}</Text><Text style={[styles.toggleDesc, { color: colors.mutedForeground }]}>{toggle.desc}</Text></View>
                   </View>
-                  <Switch testID={toggle.testID} accessibilityLabel={toggle.label} style={styles.switchControl} value={toggle.value} disabled={isSavingFilters} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
-                </TouchableOpacity>
+                  <Switch testID={toggle.testID} accessibilityLabel={`Toggle ${toggle.label}`} accessibilityState={{ checked: toggle.value, disabled: isSavingFilters, busy: isSavingFilters }} style={styles.switchControl} value={toggle.value} disabled={isSavingFilters} onValueChange={toggle.setter} trackColor={{ false: colors.border, true: colors.primary }} thumbColor={colors.isDark ? colors.foreground : "#FFFFFF"} />
+                </View>
                 {idx < arr.length - 1 && <View style={[styles.toggleDivider, { backgroundColor: colors.border }]} />}
               </View>
             ))}
           </View>
 
-          <View style={[styles.premiumBanner, { backgroundColor: colors.warning + "14", borderColor: colors.warning + "33" }]}>
-            <Crown size={20} color={colors.warning} />
-            <View style={styles.premiumInfo}><Text style={[styles.premiumTitle, { color: colors.warning }]}>Advanced Filters</Text><Text style={[styles.premiumDesc, { color: colors.mutedForeground }]}>Education, height, religion, and more</Text></View>
-            <TouchableOpacity testID="swipe-filters-upgrade" accessibilityRole="button" accessibilityLabel="Open premium filters upgrade" style={[styles.premiumBtn, { backgroundColor: colors.warning }]} activeOpacity={0.7} onPress={() => router.push("/premium")}><Text style={[styles.premiumBtnText, { color: colors.background }]}>Upgrade</Text></TouchableOpacity>
+          <View testID="swipe-filters-advanced" style={styles.section}>
+            <View style={styles.sectionHeader}><SlidersHorizontal size={16} color={colors.primary} /><Text style={[styles.sectionTitle, { color: colors.foreground }]}>Advanced Filters</Text></View>
+            {advancedChoices.map(choice => (
+              <DropdownChoicePicker
+                key={choice.key}
+                label={choice.label}
+                value={discoveryFilters[choice.key]}
+                options={[{ label: "Any", value: "" }, ...choice.options]}
+                placeholder="Any"
+                icon={choice.icon}
+                searchable={choice.key !== "smoking"}
+                disabled={isSavingFilters}
+                testIDPrefix={`swipe-filter-${choice.key}`}
+                onChange={value => {
+                  if (!isSavingFilters) setDiscoveryFilters(current => readDiscoveryFilters({ ...current, [choice.key]: value }));
+                }}
+              />
+            ))}
           </View>
 
           {saveNotice ? <Text style={[styles.saveNotice, { color: colors.mutedForeground }]}>{saveNotice}</Text> : null}
@@ -276,33 +521,55 @@ export default function SwipeFiltersScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1 }, scrollFrame: { flex: 1, marginBottom: 70, overflow: "hidden" }, scrollContent: { paddingBottom: 130 }, scrollContentWeb: { paddingBottom: 160 },
+  screen: { flex: 1 }, scrollFrame: { flex: 1, overflow: "hidden" }, scrollContent: { paddingBottom: 130 }, scrollContentWeb: { paddingBottom: 160 },
   resetButton: { minHeight: 44, justifyContent: "center", paddingHorizontal: 6 },
   resetText: { fontSize: 14, fontWeight: "600" as const },
   brandRow: { alignItems: "center", paddingTop: 8, paddingBottom: 4 },
   section: { paddingHorizontal: 16, paddingTop: 14 },
   sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
   sectionTitle: { fontSize: 16, fontWeight: "700" as const },
+  locationCard: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 14, flexDirection: "row", alignItems: "center", gap: 12 },
+  locationIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  locationTextBlock: { flex: 1 },
+  locationTitle: { fontSize: 15, fontWeight: "700" as const },
+  locationDesc: { fontSize: 12, lineHeight: 17, marginTop: 3 },
+  sliderCard: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 18, paddingTop: 16, paddingBottom: 14 },
+  sliderHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12 },
+  sliderTitle: { fontSize: 20, fontWeight: "500" as const },
+  sliderValue: { fontSize: 24, fontWeight: "500" as const },
+  sliderTrackWrap: { height: 54, justifyContent: "center", marginTop: 8 },
+  sliderTrack: { position: "absolute", left: 0, right: 0, height: 4, borderRadius: 999 },
+  sliderFill: { position: "absolute", left: 0, height: 4, borderRadius: 999 },
+  rangeFill: { position: "absolute", height: 4, borderRadius: 999 },
+  sliderThumb: {
+    position: "absolute",
+    width: 34,
+    height: 34,
+    marginLeft: -17,
+    borderRadius: 17,
+    borderWidth: 2,
+    shadowColor: "#000",
+    shadowOpacity: 0.14,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  sliderScale: { flexDirection: "row", justifyContent: "space-between", marginTop: -2 },
+  scaleLabel: { fontSize: 11, fontWeight: "600" as const },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { minHeight: 40, borderRadius: 20, paddingHorizontal: 18, paddingVertical: 8, borderWidth: 1, justifyContent: "center" },
+  chip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 10, borderWidth: 1, justifyContent: "center" },
   chipText: { fontSize: 13, fontWeight: "600" as const },
-  toggleSection: { marginHorizontal: 16, marginTop: 18, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
-  toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 12 },
+  toggleSection: { marginHorizontal: 16, marginTop: 18, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  toggleRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 14 },
   toggleInfo: { flexDirection: "row", alignItems: "center", gap: 12, flex: 1 },
   toggleLabel: { fontSize: 14, fontWeight: "600" as const },
   toggleDesc: { fontSize: 11, marginTop: 1 },
   switchControl: { minWidth: 44, minHeight: 44 },
   toggleDivider: { height: StyleSheet.hairlineWidth, marginLeft: 44 },
   onlineDot: { width: 16, height: 16, borderRadius: 8 },
-  premiumBanner: { flexDirection: "row", alignItems: "center", marginHorizontal: 16, marginTop: 22, borderRadius: 16, padding: 16, borderWidth: 1 },
-  premiumInfo: { flex: 1, marginLeft: 12 },
-  premiumTitle: { fontSize: 14, fontWeight: "700" as const },
-  premiumDesc: { fontSize: 11, marginTop: 2 },
-  premiumBtn: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, justifyContent: "center" },
-  premiumBtnText: { fontSize: 12, fontWeight: "700" as const },
   saveNotice: { fontSize: 12, textAlign: "center", marginTop: 14 },
-  applyCard: { marginHorizontal: 16, marginTop: 18, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 10 },
-  applyBtn: { borderRadius: 28, paddingVertical: 16, alignItems: "center" },
+  applyCard: { marginHorizontal: 16, marginTop: 18, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, padding: 10 },
+  applyBtn: { borderRadius: 8, paddingVertical: 16, alignItems: "center" },
   applyBtnText: { fontSize: 16, fontWeight: "700" as const },
   disabledControl: { opacity: 0.55 },
 });

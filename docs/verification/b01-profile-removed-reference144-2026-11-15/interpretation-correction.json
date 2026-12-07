@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-15",
+  "taskId": "B01",
+  "supersedesInterpretationOnly": [
+    "setup-correction-role-check.json: thirdAttempt attribution to a denied authenticated direct is_admin assertion",
+    "initial completion.json: suggestion that an authenticated helper permission is missing"
+  ],
+  "observedErrorPreserved": "permission denied for function is_admin",
+  "exactFailedStatementCaptured": false,
+  "liveMetadata": {
+    "authenticatedMayExecuteIsAdmin": true,
+    "anonymousMayExecuteIsAdmin": false,
+    "profileResolverSecurityDefiner": true,
+    "profileStorageGuardSecurityDefiner": true,
+    "functionOwnerMayExecuteIsAdmin": true
+  },
+  "interpretation": "The original combined driver did not retain statement-level results before its transaction ended. The permission error cannot be attributed to the ordinary member from that output. Anonymous Storage policy evaluation is consistent with the current grants, but its exact failing statement was not captured. No privilege change or confirmed app defect follows from this observation.",
+  "acceptedEvidence": "Only the separately captured live resolver checks: the removed photo is excluded for the two existing ordinary members and the owner active-photo positive control succeeds.",
+  "notAccepted": [
+    "Direct Storage object access and its exact denial path",
+    "HTTP signing or preissued signed-URL revocation",
+    "Native two-client or cache acceptance",
+    "Physical byte deletion before or after the natural retention deadline"
+  ],
+  "historicalFixtureNote": "The archived source files reflect the versions that executed. This correction supersedes their preliminary interpretation, not their recorded outputs.",
+  "repeatedFailingProbeStopped": true,
+  "permissionsChanged": false
+}

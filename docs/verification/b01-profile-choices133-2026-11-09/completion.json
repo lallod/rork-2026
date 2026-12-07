@@ -1,0 +1,133 @@
+{
+  "at": "2026-11-09T14:25:27.253Z",
+  "taskId": "B01",
+  "relatedTaskId": "B02",
+  "status": "PASS_BOUNDED_SEVEN_PROFILE_FIELDS",
+  "androidBuilds": [
+    133,
+    129
+  ],
+  "delivered": [
+    "Seven reversible ordinary profile fields selected and saved together on fictional adult staging member A.",
+    "Other-language and love-language multiselects support selecting two and independently removing one.",
+    "Read-only database comparison confirms exact values, the relationship-intent mirror, numeric/text height and only the existing ideal-date completion contribution.",
+    "Native editor reopen confirms all seven fields and unselected alternatives.",
+    "Ordinary native controls and Save restore all five original profile rowsets, including empty arrays/strings, null height and completion score."
+  ],
+  "fields": [
+    "mother_tongue_level",
+    "other_languages",
+    "looking_for",
+    "wants_children",
+    "height",
+    "love_language",
+    "ideal_date"
+  ],
+  "captures": [
+    {
+      "file": "01-original-editor.png",
+      "sha256": "fc1002b5ed4177e5dd5f929ffbfb1dd3bd1a985ace32357267421292f352ec07"
+    },
+    {
+      "file": "01a-culture-position.png",
+      "sha256": "0c7f025d74a83dc54ff409ebef621ab65520f5ea26b014b773a13e007d734bf0"
+    },
+    {
+      "file": "02-two-languages.png",
+      "sha256": "b872a53bc84ab37e34820ca087b2f917b4d569de257e5365d6d9aa187385c1cf"
+    },
+    {
+      "file": "03-language-deselected.png",
+      "sha256": "9a6309ca87c6edb0f036e76891e663b62d8543ff8bbeb257e3794b8d079b3cf6"
+    },
+    {
+      "file": "03a-recovered-language-draft-verified.png",
+      "sha256": "4d7e62882091654c1d11eca4e5db3f099460cdeea6f1d53978a3298127ed28e6"
+    },
+    {
+      "file": "03a-recovered-language-draft.png",
+      "sha256": "2f456d6085ea9bdbbc9446dd634991566d3cd8c07fee31b65469a6611008bbcd"
+    },
+    {
+      "file": "04-two-love-languages.png",
+      "sha256": "6355c4f6ea0c88b155bece4a6e938e670c0227fbf2cea61dc50f562bc85baacc"
+    },
+    {
+      "file": "05-dating-draft.png",
+      "sha256": "271f141f999bb8689c2042eef714d1322555576341559c198406cc5f19dc5287"
+    },
+    {
+      "file": "06-saved-profile.png",
+      "sha256": "33577d034179919dd3fbea69ea969db389f29654ae37492902a790c466da92a7"
+    },
+    {
+      "file": "07-reopened-language.png",
+      "sha256": "85162a0a11c37185f2a5b164df481d61c0fa011b7074c26f1f4b521d14b22e7f"
+    },
+    {
+      "file": "08-reopened-dating.png",
+      "sha256": "6a67d073f48f74dc1168c1eba3cb147fd5790cf4655df2d1fd8ca70323c45483"
+    },
+    {
+      "file": "09-reopened-date.png",
+      "sha256": "b880ab14f170df760c902dbe5e3ad9f573631729f30e323ebf0c81f00b50207a"
+    },
+    {
+      "file": "10-original-languages-final.png",
+      "sha256": "43873eac66a4d288c584c1fe6945e0e2850169665e8978f9d86575668c2b0e7f"
+    },
+    {
+      "file": "10-original-languages.png",
+      "sha256": "261c3f62513f80d098e5faa1fe2431cf7da051332414576ce0f38a7276ffbb6a"
+    },
+    {
+      "file": "11-original-dating-final.png",
+      "sha256": "555eae3d81c1808267f2d678c5b74e7d38294810f176f01cd23d1474eaf3777b"
+    },
+    {
+      "file": "11-original-dating.png",
+      "sha256": "8e788de81761b6c419f86a22626e7cdb123d507f245ed715706f343b1292c567"
+    },
+    {
+      "file": "12-original-restored-final.png",
+      "sha256": "297db34082e414f83e2b57a9e0062ec092be389fc0223542a4c91d7a8cee569e"
+    },
+    {
+      "file": "12-original-restored.png",
+      "sha256": "d642089fa985fa2918668f7a53586acef1aac00b6490d009867adede9c73a5db"
+    },
+    {
+      "file": "13-height-input-observation.png",
+      "sha256": "bdd10c84c15114b13a9a3912919763f69eb9a24246bb186382a2ae5144f2cfea"
+    },
+    {
+      "file": "progress-culture.png",
+      "sha256": "ff92559fed6af6f651ab9133a3fddd7cc77be41450d1316e0dfdeb05fb15727f"
+    }
+  ],
+  "checks": {
+    "databaseTableControls": 119,
+    "productSourceControls": 517,
+    "sessionMetadataPreserved": true,
+    "appDataIdentitiesPreserved": true,
+    "settingsAndNetworkPreserved": true
+  },
+  "limitations": [
+    "Other profile fields, optional single-choice clearing, new photos, interrupted or partial multi-table saves, lost acknowledgement, account switching and physical/iOS acceptance remain open.",
+    "This uses the existing English/light/default-font Android emulator; no full language/theme or device matrix is claimed."
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendChanged": false,
+    "directDatabaseWrites": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

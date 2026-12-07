@@ -1,0 +1,548 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-27T01:08:58.075Z",
+  "result": "PASS_NATIVE_AI_SERVICE_CUSTOMER_FLOWS",
+  "androidBuild": 59,
+  "testedBuilds": [
+    57,
+    58,
+    59
+  ],
+  "environment": "Existing Android API36 emulator, portrait, English, light theme, ordinary staging member A. Not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "activityId": "34684999-5a28-430d-b229-6ec8abe1fb81",
+  "apkSha256": "855c08398310c051f40adeeb3b7323865c3a48622189fd4ddd6326608ded40ee",
+  "sourceFilesVerified": 482,
+  "bundleMatchedSourceFiles": 379,
+  "changedAppFiles": [
+    "app/(tabs)/messages/chat.tsx",
+    "app/service-profile.tsx"
+  ],
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Offline save rolls back; reconnect does not replay; manual retry saves exactly once",
+      "build": 57,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-save-offline.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-save-retry-success.png"
+      ],
+      "database": [
+        "database-save-offline.json",
+        "database-save-reconnected.json",
+        "database-saved.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Saved service survives navigation and is removed by the member",
+      "build": 57,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-saved-reopened.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-save-removed.png"
+      ],
+      "database": [
+        "database-saved.json",
+        "database-unsaved.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Too-short own review is disabled and does not write",
+      "build": 57,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-short-disabled.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-short-blocked.png"
+      ],
+      "database": [
+        "database-review-short.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline review retains rating and body; reconnect does not replay",
+      "build": 57,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-offline-restored.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-marker-corrected.png"
+      ],
+      "database": [
+        "database-review-offline.json",
+        "database-review-reconnected.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Explicit review retry creates one review and reopens with correct rating/body",
+      "build": 57,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-posted.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-reopened.png"
+      ],
+      "database": [
+        "database-reviewed.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Delete cancellation and offline delete retain the review; manual online delete removes it from view",
+      "build": 57,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-delete-cancelled.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-delete-offline.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-deleted.png"
+      ],
+      "database": [
+        "database-review-delete-offline.json",
+        "database-review-delete-reconnected.json",
+        "database-review-deleted.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline structured request retains fields without automatic replay; explicit retry stores one request and opens an unsent chat draft",
+      "build": 57,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-offline-retained.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-saved-chat.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-chat-draft-cleared.png"
+      ],
+      "database": [
+        "database-request-offline.json",
+        "database-request-reconnected.json",
+        "database-requested.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Both data-preserving upgrades retain the existing member session",
+      "build": [
+        58,
+        59
+      ],
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-loaded-feed.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-final-feed.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-loaded-feed.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-final-feed-settled.png"
+      ],
+      "database": [
+        "database-final.json",
+        "database-59-final.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline Ask error is now visible in the offerings section",
+      "build": 58,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-ask-inline-error.png"
+      ],
+      "database": [
+        "database-58-offline.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline structured request now shows its error beside Send request with both fields retained",
+      "build": 58,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-inline-error.png"
+      ],
+      "database": [
+        "database-58-offline.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Reconnection does not replay; explicit retry clears the inline error and opens one unsent draft",
+      "build": 58,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-reconnected.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-saved-chat.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-chat-draft-cleared.png"
+      ],
+      "database": [
+        "database-58-reconnected.json",
+        "database-58-requested.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Service chat intro no longer double-counts live reviews and agrees with the detail",
+      "build": 59,
+      "screenshots": [
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-chat-draft-cleared.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-detail-settled.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-chat-rating-retry.png",
+        "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-detail-rating.png"
+      ],
+      "database": [
+        "database-59-final.json"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-before.png",
+      "sha256": "7eface530c17908aef3df4ba9eff9f2b518387a2693006da36cf6d3d61e0d4b3",
+      "at": "2026-10-26T23:45:06.979Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-detail-ready.png",
+      "sha256": "b57b3bf97ec4f42a0a0548e0fb64a26623cfc28400f291cbca8cda3cdfd6a6b2",
+      "at": "2026-10-26T23:47:00.966Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-detail-settled.png",
+      "sha256": "4d6d90644cccb4a0596c4d280ba7388fd4a2e32f5abfe87de99d7c1f2b15e41d",
+      "at": "2026-10-26T23:50:15.102Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-chat-draft-cleared.png",
+      "sha256": "431260efeb671f764516afdf4765197c058616ae1e14e1f84b3bf58fc1d9b4c9",
+      "at": "2026-10-27T00:09:15.216Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-draft.png",
+      "sha256": "f069b408fc0876360644e34fbea20a275d1032dfaf172717062ad6faeadb8bc8",
+      "at": "2026-10-27T00:04:14.176Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-error-at-top.png",
+      "sha256": "4086d4f6f0efe3938c6c4f46d3b62b5e8d6a8fe7637be71f9ca3e2de7981921e",
+      "at": "2026-10-27T00:06:31.366Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-form.png",
+      "sha256": "9966fa488c791f112904d5ea2991599f93fefe40712bdf83c4de8c2f717e1e92",
+      "at": "2026-10-27T00:03:15.490Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-offline-retained.png",
+      "sha256": "a8ee4bf8ffb12dcdd764265ffa332422d27e639724345d58da5149a914c46673",
+      "at": "2026-10-27T00:05:02.685Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-retry-button.png",
+      "sha256": "cbe988080f82c50e54df531f5641db88bd47499a7cdd8dbe2688c43b8fd953b9",
+      "at": "2026-10-27T00:07:52.234Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-retry-ready.png",
+      "sha256": "cd0440075ab13133fe6c576c98fe6672f68c7f1e013754729bbaf16212263e9e",
+      "at": "2026-10-27T00:07:24.129Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-request-saved-chat.png",
+      "sha256": "4e83ba1ce1b80052bcc429da4b80b3d0efb2fb8d61e5ecf746bf3f4e885e67cf",
+      "at": "2026-10-27T00:08:27.705Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-delete-cancelled.png",
+      "sha256": "98609ac45af22a81018603d06deba9f5f8db1244634856127c1324ce590362ce",
+      "at": "2026-10-27T00:00:56.243Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-delete-confirm.png",
+      "sha256": "d13ddd7d7e49a0e891ea2a7bb630f8da11ea1bf7a37ad1c7f59f7bda89fe45e1",
+      "at": "2026-10-27T00:00:22.258Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-delete-offline.png",
+      "sha256": "3257352d469355421d31564317c45a9dd05af526c6c21f83013daca454c890cd",
+      "at": "2026-10-27T00:01:11.662Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-delete-reconnected.png",
+      "sha256": "05c2bb650d98065287f058e6fcedb2af4d0dad468577e19030ad708819b71f75",
+      "at": "2026-10-27T00:01:45.608Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-delete-retry-confirm.png",
+      "sha256": "d580c92932ed3bbe2333bbe0f004e32a0921d6f31255455d9dcd81a614cf10b8",
+      "at": "2026-10-27T00:02:09.902Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-deleted.png",
+      "sha256": "af25b84bb87bed5d325b0eb042b13fca9e8f318243f5fa04ab48b38673337177",
+      "at": "2026-10-27T00:02:34.369Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-draft.png",
+      "sha256": "d3dcf2efc99b021e01a5600becd01ee4ac10cf06cac8f2ad4c19ec7ea38297e9",
+      "at": "2026-10-26T23:56:23.813Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-form.png",
+      "sha256": "ced90c0a746839071fc30ff69ad0425cc56c04154ab233f2fa9bc9e5b54bef07",
+      "at": "2026-10-26T23:54:50.312Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-marker-corrected.png",
+      "sha256": "21799676c037da6077be810dda682210a3d98a42cef5fd21d2d2c3fc20d76b27",
+      "at": "2026-10-26T23:58:01.368Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-offline-restored.png",
+      "sha256": "3c9792458c751a6222813c6e5f7d4010dfbddd642ce26cefcac4a6ce42f09f0f",
+      "at": "2026-10-26T23:57:15.407Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-posted.png",
+      "sha256": "eaef45e2f0e859db01bad46039decf10da223406ed318bfcf056169e15498641",
+      "at": "2026-10-26T23:58:50.281Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-reopened.png",
+      "sha256": "945e55c212c8b3ba5593514fd70897eb577e76cf865caf38ea5d0c5145d9e7e2",
+      "at": "2026-10-26T23:59:47.422Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-section.png",
+      "sha256": "f123e62c1385da55efe7edd02496b7a9420bbb521ebba632730607a9225b1bb4",
+      "at": "2026-10-26T23:54:13.463Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-short-blocked.png",
+      "sha256": "6231ac027b02b7d39cf0cc753377e047dd33166823199296b187621d577bac0d",
+      "at": "2026-10-26T23:56:00.898Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-review-short-disabled.png",
+      "sha256": "735a1c85d5ef7c424460b21bdfc389fcbd8f9d06984d1bc93e92fdb772dc7325",
+      "at": "2026-10-26T23:55:24.222Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-save-offline.png",
+      "sha256": "7b10a5854c771822d96d0cb0c7c8920acde088c78bbf2b7dd7a2c630ac457b15",
+      "at": "2026-10-26T23:51:04.647Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-save-reconnected-no-retry.png",
+      "sha256": "262b6e5899d2ef9221a340169c9db265616bcf0951a7aaf1c7c3bf4a8c0692e6",
+      "at": "2026-10-26T23:51:58.489Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-save-removed.png",
+      "sha256": "02768f9a8cc5a3916f8b4a204477558eb04c814e4552b3b4ed69c8f2ba4fe7c5",
+      "at": "2026-10-26T23:54:08.643Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-save-retry-success.png",
+      "sha256": "6511ea773ac49223aea9f12775edabd9c84e1d1fa89a105a5b5cd30654f10169",
+      "at": "2026-10-26T23:52:39.401Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-saved-reopened.png",
+      "sha256": "75180bd24bc9be9dbe3194f496e4004c99db07f63f046ff02a3b5dd00a329dc8",
+      "at": "2026-10-26T23:53:40.596Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-saved-return-list.png",
+      "sha256": "d9135c74629f5f86740f95fc83adb85107263a39ccfbafc6c519cd66eafca77d",
+      "at": "2026-10-26T23:53:11.353Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/57-services.png",
+      "sha256": "cb230ff2ded07e967259f8eb42ba33ddc5d8dc16a6ed5947acc33312a7e67faa",
+      "at": "2026-10-26T23:46:25.550Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-ask-inline-error.png",
+      "sha256": "1d94f42633823a28b8ab91a437a1542ed3045d4ec1f4be420fa43d2529cb953a",
+      "at": "2026-10-27T00:34:21.605Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-chat-draft-cleared.png",
+      "sha256": "52309072bc74127138384b5fcc94eb0c10de81b28197b91327539d26c18d5c9d",
+      "at": "2026-10-27T00:39:01.649Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-detail-actions.png",
+      "sha256": "de3973f4af4cd1144f3ba90ff2f3e5b2e3dbb0af80e2e4e289dbcd1eaf9e488b",
+      "at": "2026-10-27T00:31:49.836Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-detail-settled.png",
+      "sha256": "dbbac0ac144b11d9363e724e3b2d48e0a89dfe5fd7433012cc26b4d5a7e1f923",
+      "at": "2026-10-27T00:32:43.403Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-final-feed.png",
+      "sha256": "2d2b98d8904ecf447665cd5eae2e0c8638292453e000aabfc8358965baf04774",
+      "at": "2026-10-27T00:39:47.981Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-launch.png",
+      "sha256": "6b3f2f8cc84b0995b9dfb9f1429ae905bfeaad105335c0ac7479d57cd386b8da",
+      "at": "2026-10-27T00:29:09.013Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-loaded-feed.png",
+      "sha256": "c1b1461f0a964afc4efa7cbac0c4ba4f624d9eeeb2f8b4113433e98bcb5f0a5f",
+      "at": "2026-10-27T00:30:26.719Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-offering-form.png",
+      "sha256": "b596977fff0a0d4160853eee9727e0be6fae50cc7226f695f8ba359d12c494ef",
+      "at": "2026-10-27T00:33:52.411Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-draft.png",
+      "sha256": "fde21e96236c844c5a64512b4ee47d591dc08d55ccba5401dfd2815a19895251",
+      "at": "2026-10-27T00:35:43.955Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-inline-error.png",
+      "sha256": "d611744cafa062d993035c421c4a219f123dbd32a57c0d70f7a33f48f38b34e3",
+      "at": "2026-10-27T00:36:25.878Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-reconnected.png",
+      "sha256": "a4d0de581285ace46bac86e2b039b6f844368444ef414ad8062aebca27c81f26",
+      "at": "2026-10-27T00:37:12.351Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-saved-chat.png",
+      "sha256": "c1cbd9fe5872e66815dbf943091c3049bc36e938bab40c65180a575c5a9f1755",
+      "at": "2026-10-27T00:37:56.409Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-request-time.png",
+      "sha256": "7ed33118ee2aff57c4fd3d99146188432739e95629d175166cc90123250a14b4",
+      "at": "2026-10-27T00:34:58.188Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/58-services.png",
+      "sha256": "fb3a2cdf538e0314b2137453586cc94e28e06656274cc7b5cef48687b93ad8f6",
+      "at": "2026-10-27T00:31:00.452Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-chat-rating-retry.png",
+      "sha256": "e305354b6ef54d91ea9e84ddea279dbbd5344d9dc32310c3b9acaf0f7b772b2e",
+      "at": "2026-10-27T01:05:18.383Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-chat-rating.png",
+      "sha256": "28989bbd51504136a90c7201af0163856c4722a086b28bd99f85db72708cdcb6",
+      "at": "2026-10-27T01:04:29.625Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-detail-rating.png",
+      "sha256": "3d7471efb6af70995074eccdf16ab07fc196a55b52ccc87c33f47abbefca4b94",
+      "at": "2026-10-27T01:06:22.179Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-final-feed-settled.png",
+      "sha256": "bc92c2bf5bc73b4c79fe9a0a744630ac13c5cbcc7d1907a68b75b7c593495dd5",
+      "at": "2026-10-27T01:08:10.994Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-final-feed.png",
+      "sha256": "167a25639e50dc6710bdd3809620f8b84ff7eccb436d8852620f237e2aa33ffe",
+      "at": "2026-10-27T01:07:21.630Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-launch.png",
+      "sha256": "0bebce6eadbeb9d8eb452d6bf85b5b02cfcd9ca69ef08aee24fc006a1e181aa4",
+      "at": "2026-10-27T01:02:51.277Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-client-2026-10-27/screenshots/59-loaded-feed.png",
+      "sha256": "8d5169cdc7c517f3ff3cf3bab566b74a99f274757c3f0310c48863ea43b9b073",
+      "at": "2026-10-27T01:03:46.305Z"
+    }
+  ],
+  "codeChecks": {
+    "contactNoticeCases": 9,
+    "serviceChatRatingCases": 9,
+    "safeAreaCases": 15,
+    "previewStatusCases": 3,
+    "memberTranslationChatContext": "PASS",
+    "expoTypes": "PASS",
+    "evidence": "checks59/results.json",
+    "regressionsBefore": [
+      "regression-contact-notice-confirmed-before.json",
+      "regression-chat-rating-confirmed-before.json"
+    ]
+  },
+  "resolvedObservation": {
+    "taskId": "B01",
+    "before": [
+      "screenshots/57-request-offline-retained.png",
+      "screenshots/57-request-error-at-top.png"
+    ],
+    "after": [
+      "screenshots/58-ask-inline-error.png",
+      "screenshots/58-request-inline-error.png"
+    ],
+    "description": "Request failure previously appeared only in the off-screen header. It now appears and announces itself in the originating offering/request section. Existing translated message and write behavior are preserved."
+  },
+  "resolvedRatingObservation": {
+    "before": "screenshots/58-chat-draft-cleared.png",
+    "after": "screenshots/59-chat-rating-retry.png",
+    "description": "Chat added loaded live reviews on top of the already-counted provider aggregate, showing four instead of two. It now follows the detail calculation; local demo additions and live fallback behavior are preserved."
+  },
+  "dataChecks": {
+    "snapshots": 21,
+    "protectedTableFingerprints": 17,
+    "twoMemberProfileSettingsLocationFingerprintsPreserved": true,
+    "rpcTriggerAndPolicyFingerprintsPreserved": true,
+    "exactTestRequestsRemoved": 2,
+    "activeTestReviewsRemaining": 0,
+    "softDeletedOwnReviewHistoryPreserved": true,
+    "savedInteractionsRemaining": 0,
+    "chatMessagesSent": 0,
+    "wholeDatabaseCompared": false
+  },
+  "observations": [
+    "The initial contact-notice-before.json command could not spawn and is not test acceptance. The actual direct regression command then failed before the app edit on the missing inline-error reset; the final nine cases pass.",
+    "ADB text entry initially omitted the first Q in an offline draft. The tester corrected it through the UI before submission; persisted text is verified exactly.",
+    "57-detail-ready.png is a transient loading screen; 57-detail-settled.png is the loaded detail evidence.",
+    "58-launch.png and 58-detail-actions.png are transient loading states, not the loaded acceptance screenshots.",
+    "59-launch.png is the startup screen. 59-loaded-feed.png confirms the retained member session after loading.",
+    "59-final-feed.png has images still loading; 59-final-feed-settled.png is the final loaded screen.",
+    "59-chat-rating.png records an initial message-history load error. One explicit UI retry loaded the service card with 4.5 (2), captured in 59-chat-rating-retry.png. No message or new service request was sent.",
+    "The first signing invocation omitted its build-attempt argument and stopped before key access. Repeating with attempt 01 succeeded with the existing certificate.",
+    "Known Map unavailable remains within the existing open GPS/maps acceptance; no additional map readiness is claimed."
+  ],
+  "preservation": {
+    "existingSessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "existingSigningIdentityPreserved": true,
+    "networkRestoredToBaseline": true,
+    "backendCodeOrSchemaChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "contentActionsSubmitted": true,
+    "directDatabaseWrites": "Exact removal of the two marked synthetic QA requests only; no cascade",
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-27T01:08:56.551Z",
+    "pid": "32024",
+    "focus": [
+      "  mCurrentFocus=Window{df6d528 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "emulatorLeftOpen": true,
+    "screen": "Loaded English member feed"
+  },
+  "limits": [
+    "Only these AI-test service customer paths are delivered; real approved/paid provider flows, editing, renewal, lost responses after contact/review persistence and other service surfaces remain open.",
+    "Save and review native flows were tested in 57. Build 58 changes only contact-error placement and is retested for both inline failure origins and one explicit request retry. Build 59 only corrects chat rating calculation and is retested for chat/detail agreement.",
+    "No physical-device, iOS, landscape, dark-theme, Sorani or screen-reader acceptance. Accessibility attributes are code-checked, not assistive-device verified.",
+    "No new whole-app, security, payment or launch acceptance. B01 and M1 remain open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

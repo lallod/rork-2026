@@ -1,0 +1,204 @@
+{
+  "at": "2026-11-15T22:56:01.150Z",
+  "taskId": "B01",
+  "package": 1,
+  "androidBuild": 145,
+  "status": "PASS_TWO_SCOPED_NATIVE_HEADER_RETURNS_SETTINGS_UNRESOLVED",
+  "acceptedFlows": [
+    {
+      "route": "kurdlove://message-requests",
+      "result": "One visible header-back tap returns to Messages after cold direct entry.",
+      "evidence": "requests-result.json",
+      "screenshots": [
+        "requests-01-entry.png",
+        "requests-02-returned.png"
+      ]
+    },
+    {
+      "route": "kurdlove://incoming-likes",
+      "result": "One visible header-back tap returns to Dating after cold direct entry.",
+      "evidence": "likes-result.json",
+      "screenshots": [
+        "likes-01-entry.png",
+        "likes-02-returned.png"
+      ]
+    }
+  ],
+  "environment": {
+    "platform": "Android API 36 emulator",
+    "ordinaryMember": "A",
+    "language": "en",
+    "theme": "existing light",
+    "textScale": 1,
+    "apkSha256": "fc0c5faad4d3d170c6ea2d36e2c4e3ed2e69e1c1948ea97e763c4160675f1012",
+    "newAppProcessPerCase": true,
+    "nativeTaskCleared": true,
+    "flags": "NEW_TASK | CLEAR_TASK (0x10008000)",
+    "internalRouterHistoryNotInstrumented": true
+  },
+  "unresolved": {
+    "route": "kurdlove://profile/settings",
+    "evidence": "settings-disposition.json",
+    "result": "Observed Feed after header back, not Profile. Empty Expo Router history was not established; no product defect or Profile fallback acceptance is claimed.",
+    "noFurtherIdenticalAttempt": true
+  },
+  "harness": {
+    "firstSettingsAttempt": "Stopped before button press because Theme was transformed to THEME.",
+    "correctedSettingsAttempt": "Entry observed and header pressed; subsequent UI-tree idle timeout. Fresh screenshot preserved; no retest.",
+    "evidence": "harness-correction.json",
+    "productCodeChanged": false
+  },
+  "visualReview": {
+    "performed": true,
+    "observations": [
+      "Message Requests empty state and Messages destination are visible and usable.",
+      "Incoming Likes empty state and Dating destination are visible; no like, filter or account action was selected.",
+      "Settings entry is visible, and later fresh screenshot shows Feed. This is retained as unresolved, not relabeled as pass.",
+      "Final image shows original neutral test member A profile."
+    ],
+    "additionalScreenshots": [
+      "settings-corrected-01-entry.png",
+      "settings-corrected-observed.png",
+      "04-restored-profile.png"
+    ]
+  },
+  "postflight": {
+    "at": "2026-11-15T22:55:10.024Z",
+    "status": "PASS_UNCHANGED_CONTROLS",
+    "tablesChecked": 119,
+    "sourceFilesChecked": 517,
+    "observedReturnCases": [
+      "requests",
+      "likes"
+    ],
+    "unresolvedCase": "Settings cold direct-entry internal history/fallback",
+    "allTableDigestsUnchanged": true,
+    "profileMediaSessionsSettingsIdentitySourcesAndScopeUnchanged": true,
+    "networkPreserved": true,
+    "noExportCreated": true,
+    "finalScreen": "Original ordinary member A profile"
+  },
+  "rawEvidence": [
+    {
+      "file": "00-before.json",
+      "sha256": "4a321259a8508b5bb8028d1a73d305d8c5f15e4820f9ef976c0d231d7b5f79f7"
+    },
+    {
+      "file": "00-before.png",
+      "sha256": "8643dca225b6b01e595f1e15faec66edc2401c84619c84384453fe3a4fa5e546"
+    },
+    {
+      "file": "04-restored-profile.json",
+      "sha256": "ac6bfb4d27662b43424bcdb687232529e8aaf44daf0f496dfc67186f9ff85097"
+    },
+    {
+      "file": "04-restored-profile.png",
+      "sha256": "8b3b3d5e1447bc8baeab846d3990a19579dddce66456120123888a387bde0fc8"
+    },
+    {
+      "file": "baseline.json",
+      "sha256": "862fb5cff4ca14ce4392c204523d28930188735489f4cc5c3940a0d47e5d59b7"
+    },
+    {
+      "file": "harness-correction.json",
+      "sha256": "0fe4b7103000f3ba6f4aa649c791e549a489cde3f02968bc8405f89ad97f9a0f"
+    },
+    {
+      "file": "likes-01-entry.json",
+      "sha256": "6047e8884b47d36119b7d91d661c172d8cd8d39fe8700f6866fb222595b2449f"
+    },
+    {
+      "file": "likes-01-entry.png",
+      "sha256": "6f7dbca2ac4acfb869457825074ce5422c0eaa62123a2d12b5f90cd54290d87c"
+    },
+    {
+      "file": "likes-02-returned.json",
+      "sha256": "7bc6e3e75c2f342c2461352864b0f3435a59966acb6ddfaea26d6f59c3364c54"
+    },
+    {
+      "file": "likes-02-returned.png",
+      "sha256": "f747c06241b6eb8ae3e72d94ab5fe21210a4d5b3421866b97aadf750a2606a83"
+    },
+    {
+      "file": "likes-intent.json",
+      "sha256": "1d790f8cacb883d3ef4274fee76708f2e48721782fe4f0d5f5e45b86344c774a"
+    },
+    {
+      "file": "likes-result.json",
+      "sha256": "ded7ea85899af15a449599699118ef721696737dd1ac9ab4b038e5da1f81137c"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "c358e7db3d3a6ec23c9ac6fe760e922a4bf9faf1d756233afea1b7ddbe8d376f"
+    },
+    {
+      "file": "requests-01-entry.json",
+      "sha256": "3e8c412312e4c2c5a3cf4b76fdb36e1a1a81658b5e727559533b505b99c8e362"
+    },
+    {
+      "file": "requests-01-entry.png",
+      "sha256": "eaae9466fc1b7820688c20fecef1fd7de7fb91abae5083a0237739fd10491f7e"
+    },
+    {
+      "file": "requests-02-returned.json",
+      "sha256": "88dffb9d0771958ef92812c100089b086e0a74dea48baf7d0f4f459051eead39"
+    },
+    {
+      "file": "requests-02-returned.png",
+      "sha256": "7a55e4491a71ee1320f0442ac92de3428a25879e5a8f08aa4c20aa48f6b2a142"
+    },
+    {
+      "file": "requests-intent.json",
+      "sha256": "bb34fef33c85fa5f7aed94897903e17965415d9ec300f7598d7195e27a789c53"
+    },
+    {
+      "file": "requests-result.json",
+      "sha256": "448233e3b9f67668bc40ff24e9e02b810ee1be3e4b02ed53dddb485880adfb79"
+    },
+    {
+      "file": "settings-corrected-01-entry.json",
+      "sha256": "496ad1d72f8d6a8b317aa2563c064c2dbd126ebaf9c528bc8df19cd280181cc6"
+    },
+    {
+      "file": "settings-corrected-01-entry.png",
+      "sha256": "e4217a23bf7b36b6555e40dffdf7e4a8f5e9ff7109805d1852c75d09b89fb60f"
+    },
+    {
+      "file": "settings-corrected-intent.json",
+      "sha256": "71db29ffaebf91f52c3365951e62fa7fd72fd9b48b285bef74725b606b27edc4"
+    },
+    {
+      "file": "settings-corrected-observed.png",
+      "sha256": "a4d110bd56e57b6a1a15fb8674b5b5bab832afb03ee7f402e2f1a7534039a975"
+    },
+    {
+      "file": "settings-disposition.json",
+      "sha256": "557e4b0beb27e66d8c470b206e10d2a7202cb56e356186a3f2eebb064842841c"
+    },
+    {
+      "file": "settings-intent.json",
+      "sha256": "c59dfe484f527b25c6850d8636e56138d229ccc919add51899b7aaa22a46acfa"
+    }
+  ],
+  "procedure": {
+    "source": "tmp/b01-cold-navigation145-rest-20261115.cjs",
+    "sourceSha256": "c9f06ad9bcd339061923833c35038e91359a349cfeda1bb0d0ed1ac0726db475",
+    "archive": "fixture/driver.cjs",
+    "sharedHelperChanged": false
+  },
+  "preservedEvidence": [
+    "../b01-cold-back145-2026-11-15/completion.json",
+    "../b01-profile-back132-2026-11-09/completion.json",
+    "../b01-profile-back132-2026-11-09/sorani-completion.json"
+  ],
+  "limits": [
+    "Only the two named observed destinations are accepted; this does not assert internal router.canGoBack was false.",
+    "No acceptance of Settings empty-history fallback, hardware/system-back, unsaved-edit, account switch, Sorani, screen reader, iOS or physical device.",
+    "No export, new storage acceptance, membership/content operation, settings/security change, email, payment, production change, publication or commit/push.",
+    "Existing export gates remain; package 1 is not complete and package 2 has not started."
+  ],
+  "completedTestsRepeated": 0,
+  "newAppCodeChanges": 0,
+  "package1Complete": false,
+  "package2Started": false
+}

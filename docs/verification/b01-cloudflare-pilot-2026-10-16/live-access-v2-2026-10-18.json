@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-10-18T11:00:11Z",
+  "taskId": "B01",
+  "status": "SUPPORTED_ACCESS_RECOVERED_SYNTHETIC_TRIAL_COMPLETED",
+  "supersedesCurrentAccessStatusIn": "live-access-2026-10-18.json",
+  "browser": {
+    "recovery": "Navigated the main Codex window to the current task through the supported app tool, then opened Cloudflare through open_in_codex. The supported inventory subsequently exposed the existing in-app browser.",
+    "rootCauseProven": false,
+    "nativeBrowserPluginPreviouslyEnabled": true,
+    "chromePluginEnabledByAgent": false,
+    "configurationOrSecuritySettingsChanged": false,
+    "existingCloudflareSessionUsed": true,
+    "nativeAuthenticationOrUnsupportedAutomationUsed": false,
+    "passwordCookiesOrBrowserTokensExtracted": false,
+    "accountId": "2366ab70fd9511d448eebb775fd7997d"
+  },
+  "approvedTemporaryAuthorization": {
+    "profile": "b01-translation-v2-20261018",
+    "cliVersion": "4.151.1",
+    "scopesShownAndAuthorized": ["user:read", "offline_access", "account:read", "ai:write"],
+    "accountId": "2366ab70fd9511d448eebb775fd7997d",
+    "directoryActivated": false,
+    "defaultBuildProfileReplaced": false,
+    "tokenUse": "Official wrangler auth token --json --profile export, captured in process memory only; no credential value printed or stored in evidence.",
+    "approvedMaximumInferenceRequests": 6,
+    "actualInferenceRequests": 6,
+    "unusedApprovedRequests": 0,
+    "automaticRetries": 0,
+    "results": "api-v2-results-2026-10-18.json",
+    "assessment": "api-v2-assessment-2026-10-18.json",
+    "cleanup": "Official wrangler auth delete revoked the named profile and removed it. A read-only account request with the previously working access token then returned HTTP 403."
+  },
+  "existingBuildAccessAfterCleanup": {
+    "command": "pnpm dlx wrangler@4.151.1 whoami",
+    "exitCode": 0,
+    "profile": "default",
+    "authenticated": true,
+    "grantedScopes": ["user:read", "offline_access", "account:read", "workers_scripts:write"],
+    "aiWritePresent": false,
+    "credentialStorage": "Existing encrypted Wrangler file and Windows Credential Manager key, not manually opened or altered."
+  },
+  "olderAccountToken": {
+    "name": "KurdLove B01 synthetic translation pilot",
+    "id": "87e9d90df2c53d255c2c823df2fac514",
+    "dashboard": "https://dash.cloudflare.com/2366ab70fd9511d448eebb775fd7997d/api-tokens",
+    "permissions": ["Workers AI Write", "Workers AI Read"],
+    "visibleStatus": "Expires soon",
+    "configuredExpiryUtc": "2026-10-18T21:59:00Z",
+    "lastUsedVisible": "none",
+    "localProtectedFilePreviouslyRemoved": true,
+    "providerDeactivationVerified": false,
+    "editCancelledWithoutChanges": true,
+    "deletionConfirmationDialogOpened": true,
+    "finalDeleteClicked": false,
+    "actionTimeConfirmationRequested": true,
+    "reason": "The observed account-token UI offers permanent deletion, not a disable switch. Await the exact deletion confirmation or verify natural expiry; do not extend or replace it."
+  },
+  "preservation": {
+    "memberDataSent": false,
+    "productCodeEdited": false,
+    "applicationOrBackendActivated": false,
+    "deployment": false,
+    "productionChanged": false,
+    "providerMfaChanged": false,
+    "purchaseOrPaymentCard": false,
+    "humanSoraniApproval": false,
+    "completedLocalWorkRestarted": false
+  }
+}

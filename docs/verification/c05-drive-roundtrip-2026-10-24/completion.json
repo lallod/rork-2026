@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "recordType": "delivery-evidence-not-an-execution-plan",
+  "taskIds": [
+    "C05",
+    "H08"
+  ],
+  "date": "2026-10-24",
+  "recordedAt": "2026-10-24T03:37:31.673Z",
+  "result": "PASS_EXISTING_PRIVATE_CIPHERTEXT_DOWNLOAD_ROUNDTRIP",
+  "sourceEvidence": "docs/verification/c05-recovery-preflight-2026-10-20/drive-archives-uploaded.json",
+  "destination": {
+    "provider": "Google Drive",
+    "account": "kurdish.designer@gmail.com",
+    "folderName": "KurdLove encrypted backups",
+    "folderId": "1HWU5SqIQSbgazaP80XOWbNoqdBHsnha5",
+    "url": "https://drive.google.com/drive/u/1/folders/1HWU5SqIQSbgazaP80XOWbNoqdBHsnha5",
+    "urlSource": "Actual browser address, not synthesized."
+  },
+  "accountVerifiedInVisibleBrowser": "kurdish.designer@gmail.com",
+  "browserAccountOwnerAndPrivateOnlyForMeVisible": true,
+  "connectorAccountUsed": false,
+  "transfer": {
+    "method": "Documented browser download event returning local path",
+    "files": 2,
+    "totalBytes": 8345846,
+    "storageInitialClick": "Timed out before a materialized file; exact-path check confirmed absent. A single retry after the viewer finished loading succeeded.",
+    "newUpload": false,
+    "newFolder": false,
+    "newExport": false,
+    "sharingChanged": false
+  },
+  "browserNotice": {
+    "onClosingPreview": "Drive displayed an HTTP download error notification for the Storage filename.",
+    "interpretation": "A failed initial request was observed. The later supported download returned a local path and the complete 3,823,533-byte file was independently matched byte-for-byte and by SHA-256. The notification is not used as success evidence; no further download was attempted."
+  },
+  "files": [
+    {
+      "kind": "database",
+      "name": "jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.kbackup",
+      "driveFileId": "1Zn6DRFCHuyZJ2yC7GlAW51UvNL7PTAO_",
+      "sourcePath": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.kbackup",
+      "downloadedPath": "C:\\Users\\Lallo\\Downloads\\jajzwkfwuoxkvisvznet-dfb0d3dd-2203-45ff-b194-4c5e43a48e59.kbackup",
+      "bytes": 4522313,
+      "sha256": "77ea47b88e523007e3430d296a8fb8dd51ff8152066c42b9763c72620624391c",
+      "sourceRehashed": true,
+      "expectedHashMatches": true,
+      "byteForByteMatches": true,
+      "downloadedLastWriteUtc": "2026-10-24T03:34:50.699Z"
+    },
+    {
+      "kind": "storage",
+      "name": "jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.kbackup",
+      "driveFileId": "1ivtDXKoz7qIbo1w36fuqIj6TbTleAV7r",
+      "sourcePath": ".local/state/c05-backups/jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.kbackup",
+      "downloadedPath": "C:\\Users\\Lallo\\Downloads\\jajzwkfwuoxkvisvznet-storage-a02ef7fa-025d-49f1-b375-b9772ccc2d5d.kbackup",
+      "bytes": 3823533,
+      "sha256": "be3c0864efebc8b28aab65bc35e5663de459c76d9fbb62b8010e685ccebbeed3",
+      "sourceRehashed": true,
+      "expectedHashMatches": true,
+      "byteForByteMatches": true,
+      "downloadedLastWriteUtc": "2026-10-24T03:36:11.789Z"
+    }
+  ],
+  "boundaries": {
+    "decrypted": false,
+    "keyReadOrTransferred": false,
+    "restoreAttempted": false,
+    "gmailRead": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "hostSecurityChanged": false,
+    "androidRuntimeUntouched": true
+  },
+  "remaining": [
+    "Separate key custody and independently proven recovery access",
+    "Fresh valid protected-host and paging/runtime prerequisites before private decryption",
+    "Actual isolated database and six-file restore, checks and measured recovery time",
+    "Operational RPO: these original 10 October archives are not fresh daily backups"
+  ],
+  "acceptance": {
+    "ciphertextRoundTrip": true,
+    "restore": false,
+    "operationalRpo24h": false,
+    "milestoneAchieved": false
+  }
+}

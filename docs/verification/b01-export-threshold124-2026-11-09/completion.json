@@ -1,0 +1,51 @@
+{
+  "at": "2026-11-08T23:36:45.148Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "androidBuild": 124,
+  "result": "PASS_NATIVE_SYNTHETIC_EXPIRY_THRESHOLD_BEFORE_AFTER",
+  "fixtureCases": 8,
+  "beforeAndAfterAssertions": 16,
+  "thresholdAt": 1794180907620,
+  "beforeLastObservedAt": 1794180824989,
+  "lastAllPresentAt": 1794180909109,
+  "firstMissingAt": 1794180909280,
+  "allEligibleAbsentAt": 1794180909280,
+  "firstDeletionObservationWindowMs": 171,
+  "assertions": {
+    "fourExportKindsPreservedBeforeDeadline": true,
+    "fourEligibleFilesRemovedAfterOrdinaryReturn": true,
+    "fourLaterDeadlineFilesPreserved": true,
+    "originalProcessDuringMeasuredSequence": true,
+    "wallClockComparedToMonotonicClockThroughout": true,
+    "existingRealExportsMetadataUnchanged": 2
+  },
+  "restoration": {
+    "allEightSyntheticFixturesAbsent": true,
+    "nativeProbeRemoved": true,
+    "privateSigningFileAndLocalSignedApkRemoved": true,
+    "originalMemberSessionPreserved": true,
+    "all119TablesAndSecurityUnchanged": true,
+    "newExportRequests": 0,
+    "appApk517SourcesIdentitySettingsNetworkTimezoneScopeLockUnchanged": true,
+    "noAppCacheOrDataClear": true
+  },
+  "evidence": [
+    "native-result.json",
+    "native-proof.json",
+    "before.json",
+    "crossed.json",
+    "postflight.json",
+    "visual-review.json"
+  ],
+  "limitations": [
+    "Synthetic age in filenames, not a new natural 24-hour wait with a real shared export",
+    "App deletes on a cleanup opportunity; no millisecond-exact real-export deletion claim",
+    "No in-flight/releasedAt sharing registry, account/session switch, OS process-death or iOS acceptance",
+    "Instrumentation restarts the app outside the measured before/after sequence"
+  ],
+  "noRealPayloadReadClockChangeMetadataTimestampEditEmailPurchaseProductionOrPublication": true,
+  "appOrBackendCodeChanged": false,
+  "wholeB01Accepted": false,
+  "milestoneAchieved": false
+}

@@ -1,0 +1,97 @@
+{
+  "format": "kurdlove.c04-external-publish-preflight.v1",
+  "recordedOn": "2026-11-17",
+  "task": "C04",
+  "result": "NAMED_PUBLICATION_CONNECTIONS_RECONCILED_NO_PUSH_OR_CI",
+  "candidate": {
+    "commit": "26ae97ca3f47752759bc33b620943f3f5f607575",
+    "branch": "staging-c04-20261117",
+    "rebuiltOrRepacked": false,
+    "workflows": [".github/workflows/ci.yml", ".github/workflows/ci-staging-candidate.yml"],
+    "workflowEvidenceReused": "staging-ci-bootstrap-review.json",
+    "boundary": "No PR, main or codex/** submission; no deployment/upload step in the reviewed staging job. Existing source checks were not repeated."
+  },
+  "github": {
+    "repository": "lallod/rork-2026",
+    "methods": [
+      "GET repos/lallod/rork-2026/hooks",
+      "GET repos/lallod/rork-2026/commits/491aab570097a429777923baa004a6a41f7a8b8a/check-runs",
+      "GET repos/lallod/rork-2026/deployments?per_page=10"
+    ],
+    "repositoryWebhooks": 0,
+    "deploymentsReturned": 0,
+    "checksOnExistingMain": [
+      { "app": "github-actions", "name": "readiness", "status": "completed", "conclusion": "failure" }
+    ],
+    "limitation": "The old main readiness result is not evidence for the new candidate. These endpoints do not constitute an inventory of every possible third-party GitHub App. Named deployed consumers were checked separately below."
+  },
+  "cloudflare": {
+    "account": "2366ab70fd9511d448eebb775fd7997d",
+    "method": "Existing normal browser session; Workers & Pages inventory and both Worker Builds settings, read-only",
+    "visibleAccount": "Lalo.peshawa@gmail.com's Account",
+    "inventoryCount": 5,
+    "pages": [
+      { "name": "kurdlove-admin-staging", "gitConnection": "No Git connection" },
+      { "name": "kurdlove-beta", "gitConnection": "No Git connection" },
+      { "name": "kurdlove-public", "gitConnection": "No Git connection" }
+    ],
+    "workers": [
+      { "name": "kurdlove-city-staging", "gitRepository": "Not connected; Builds presents provider connection buttons", "lastDeploymentSource": "Wrangler" },
+      { "name": "kurdlove-language-staging", "gitRepository": "Not connected; Builds presents provider connection buttons", "lastDeploymentSource": "Dashboard" }
+    ],
+    "secretsRevealed": false,
+    "configurationChanged": false
+  },
+  "expo": {
+    "project": "@lallo/kurdlove",
+    "projectId": "d0416f74-338a-46dc-a15d-b5488aee30a3",
+    "browserObservation": "Signed out; no login or new terms accepted",
+    "workingReadMethod": "Already-installed EAS CLI 23.2.0 SessionManager noninteractive authentication and AppQuery.byIdAsync",
+    "returnedGitHubRepository": null,
+    "newTokenOrScope": false,
+    "credentialValuesPrinted": false,
+    "buildOrWorkflowStarted": false,
+    "warning": "Node punycode deprecation warning only; read exited 0"
+  },
+  "render": {
+    "serviceId": "srv-dbd20iom7kps73daageg",
+    "serviceName": "kurdlove-c02-host-probe",
+    "method": "Ordinary existing Google sign-in to the known service, then read-only Settings",
+    "googleIdentity": "kurdish.designer@gmail.com",
+    "identityBasis": "Existing C02 Render setup record names this allowed Google identity; normal OAuth returned directly to the existing service without a new consent or signup page",
+    "serviceType": "Image",
+    "source": "docker.io/library/node@sha256:ea11b74b986d520137cdef9a5346e447a00f275ecc4abc0055b7151226231e09",
+    "state": "Suspended by you",
+    "plan": "Free",
+    "gitSource": false,
+    "privateDeployHook": "Remained masked; not revealed, copied, regenerated or used",
+    "configurationChanged": false,
+    "resumed": false,
+    "newTermsOrAccessGrant": false,
+    "c02HostingAccepted": false
+  },
+  "conclusion": "The named existing Cloudflare, Expo and Render consumers do not have an active Git source connection to this candidate branch. No direct repository webhooks were found. This closes the bounded automatic-publication prerequisite, not a claim about hypothetical unregistered integrations or app readiness.",
+  "billingBlocker": {
+    "priorEvidence": "reviewed-candidate-completion.json",
+    "repeatedBillingApiOrLoginAttempts": 0,
+    "newBillingAccessEvidence": false,
+    "missing": "Verified included GitHub Actions allowance and no paid overage for the exact run",
+    "stopRule": "Do not repeat the same denied billing read or signed-out page without changed access or another verified no-cost basis"
+  },
+  "remaining": [
+    "Confirm the no-cost GitHub execution prerequisite when access changes",
+    "Bind C04_REVIEWED_SHA and the staging public anon key, then push only the authorized exact branch",
+    "Observe executed staging CI and complete the remaining candidate/artifact acceptance; a skipped job is not a pass"
+  ],
+  "boundaries": {
+    "candidateChanged": false,
+    "newAppTests": 0,
+    "newUserJourneysAccepted": [],
+    "pushOrCi": false,
+    "providerConfigurationChanged": false,
+    "providerMfaChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "productionOrPublication": false
+  }
+}

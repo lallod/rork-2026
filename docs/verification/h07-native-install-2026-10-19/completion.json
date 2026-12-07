@@ -1,0 +1,53 @@
+{
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "result": "ISOLATED_ANDROID_INSTALL_VERIFIED_UI_CAPTURE_BLOCKED",
+  "installationEvidence": "docs/verification/h07-native-install-2026-10-19/installation.json",
+  "packageEvidence": "docs/verification/h07-native-install-2026-10-19/installed-package.txt",
+  "cleanupEvidence": "docs/verification/h07-native-install-2026-10-19/cleanup.json",
+  "preservedBuildEvidence": "docs/verification/h07-debug-build-2026-10-19/artifact.json",
+  "delivered": [
+    "Existing verified APK installed successfully without rebuilding into a fresh API 36 x86_64 AVD, H07Store36 / emulator-5570.",
+    "No third-party packages existed before installation; only com.kurdlove.h07test existed afterward. No member data or old AVD was copied, wiped or replaced.",
+    "Android Package Manager confirms versionCode 1, targetSdk 36, DEBUGGABLE, x86_64, no ALLOW_BACKUP or USES_CLEARTEXT_TRAFFIC flag, and stopped=true / notLaunched=true.",
+    "Probe APK, member APK, nativePurchases.ts and eas.json hashes match the preserved prior evidence.",
+    "The existing RevenueCat SDK-key page remains accessible with its public Test Store key hidden. No key was read, copied or configured in this attempt.",
+    "Fresh emulator shut down and absence from adb device inventory confirmed; fresh AVD retained for a later supported runtime test."
+  ],
+  "nativeUi": {
+    "tool": "Computer Use node_repl / @oai/sky",
+    "available": true,
+    "windowDiscoverySucceeded": true,
+    "windowTitle": "Android Emulator - H07Store36:5570",
+    "captureAttempts": 2,
+    "recovery": "Fresh window enumeration, selection and activation before one permitted retry.",
+    "exactError": "SetIsBorderRequired failed: Det er ingen st\u00f8tte for dette grensesnittet (0x80004002)",
+    "screenshotReturned": false,
+    "appUiInputPerformed": false,
+    "shellUiAutomationUsed": false,
+    "diagnosis": "Native capture tool failure; does not establish an app or RevenueCat SDK defect. No alternative screen/input automation was used to bypass this boundary."
+  },
+  "acceptanceBoundary": {
+    "installed": true,
+    "launched": false,
+    "sdkConfigured": false,
+    "sdkRequestsFromProbe": 0,
+    "purchaseAttempts": 0,
+    "restoreAttempts": 0,
+    "visualAcceptance": false,
+    "nativeBridgeRuntimeAcceptance": false,
+    "sdkAcceptance": false,
+    "memberAppAcceptance": false,
+    "T17Accepted": false
+  },
+  "supersedes": {
+    "evidence": "docs/verification/h07-debug-build-2026-10-19/completion.json",
+    "only": "The previous not-installed state and broad current-session native-control-unavailable statement. Prior build, local checks and all acceptance boundaries are preserved. Native window discovery now works, but screen capture fails."
+  },
+  "changesNotMade": ["Member app", "Backend", "Provider settings", "API keys", "Gmail", "MFA", "Feature flags", "Real purchases", "Cards", "Deployment", "Publication"],
+  "remaining": [
+    "A working supported native screen/input surface, then launch and visually inspect this same installed artifact before any key entry.",
+    "Bounded synthetic-customer SDK catalog, cancellation, failure, fake success, status and restore checks. Do not repeat unchanged capture attempts or rebuild without a relevant change.",
+    "Separate member-app/server acceptance, real Apple/Google store products, final prices and benefits, and T17 remain open under the same H07 task."
+  ]
+}

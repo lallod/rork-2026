@@ -1,0 +1,68 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T09:12:43.907Z",
+  "status": "READ_ONLY_OPERATIONAL_OBSERVATION_COMPLETE",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "sourceSha256": "75d7d38c19012ed3b91939efbb16d7dad438179a8a207382d5c4137d91fd076d",
+  "observation": {
+    "operation": "account_deletion_worker",
+    "observedAt": "2026-10-20T09:12:45.042Z",
+    "scheduleExpected": false,
+    "heartbeat": {
+      "lastStartedAt": "2026-10-20T08:17:45.815Z",
+      "lastSucceededAt": "2026-10-20T08:17:46.880Z",
+      "lastFailedAt": null
+    },
+    "queue": {
+      "due": 0,
+      "failed": 0,
+      "staleProcessing": 0
+    }
+  },
+  "evaluation": {
+    "operation": "account_deletion_worker",
+    "state": "manual_success",
+    "code": null,
+    "counts": {
+      "due": 0,
+      "failed": 0,
+      "staleProcessing": 0
+    }
+  },
+  "proposedAlert": null,
+  "schedule": {
+    "configured": 0,
+    "active": 0
+  },
+  "unchangedTables": {
+    "operations_heartbeats": {
+      "count": 1,
+      "sha256": "09d30332d206e10b8c8c92aef29538067d101b2085435f0e0a2b72e2dad4009a"
+    },
+    "account_deletion_requests": {
+      "count": 6,
+      "sha256": "367a710bddd009d846a9e18bd6d4701ece20c1b0232fb0bbc1bd10e54ea828be"
+    },
+    "account_deletion_worker_activations": {
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "feature_flags": {
+      "count": 8,
+      "sha256": "6f72af53b0b1022632ff21cc2508a67093db06a3e091474b06fd5463ce4373c6"
+    }
+  },
+  "unchangedSchedule": {
+    "count": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "providerAccess": "Browser safety rejected opening the private Sentry organization. Exact read-only owner approval requested; no workaround or alternative access used.",
+  "externalEventsSent": 0,
+  "liveActivation": false,
+  "limits": [
+    "Only the account-deletion operational-alert slice is evaluated. Media-worker behavior is not newly certified.",
+    "No raw worker error, summary, member identifiers, email, storage path or database credential enters the alert candidate.",
+    "No job is replayed, no heartbeat is written, and no schedule/flag/backend setting is changed.",
+    "Actual provider rules, free-tier entitlement, transport, durable notification state and external receipt remain unverified."
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "task": "H07",
+  "date": "2026-10-19",
+  "status": "ACTUAL_WEB_SDK_RENEWAL_EXPIRY_AND_IDENTITY_ISOLATION_VERIFIED",
+  "scope": "Actual RevenueCat Test Store Web SDK observation after the preceding synthetic purchase; no new purchase, native app or database activation.",
+  "baseline": "docs/verification/h07-web-sdk-2026-10-19/completion.json",
+  "provider": {
+    "project": "3906f7c9",
+    "app": "appdaa2f89acd",
+    "sdk": "@revenuecat/purchases-js@1.71.0",
+    "originalIdentity": "H07_WEB_20261019_2b5a5992295beedcfeefe0fa",
+    "controlIdentity": "H07_WEB_20261019_fb265a1ade3d0b51d44ef8f7"
+  },
+  "activeChecks": [
+    {
+      "at": "2026-10-19T02:14:08.383Z",
+      "action": "connect-existing-after-prior-session-close",
+      "premium": true,
+      "store": "test_store",
+      "sandbox": true,
+      "expires": "2026-10-19T02:17:07.000Z",
+      "willRenew": true
+    },
+    {
+      "at": "2026-10-19T02:14:31.111Z",
+      "action": "switch-control",
+      "premium": false,
+      "pastPremium": null,
+      "identityExact": true
+    },
+    {
+      "at": "2026-10-19T02:14:54.445Z",
+      "action": "switch-original",
+      "premium": true,
+      "store": "test_store",
+      "sandbox": true,
+      "expires": "2026-10-19T02:17:07.000Z",
+      "willRenew": true,
+      "identityExact": true
+    }
+  ],
+  "renewalEvidence": {
+    "dashboardHistoryTimesUtc": [
+      "2026-10-19T02:07",
+      "2026-10-19T02:12"
+    ],
+    "eventId": "2dd5c1b1-4d76-432c-9cd2-3e61ffc25c80",
+    "type": "RENEWAL",
+    "environment": "SANDBOX",
+    "store": "TEST_STORE",
+    "product": "monthly",
+    "entitlement": "premium",
+    "renewalNumber": 3,
+    "eventTimestampMs": 1792376020572,
+    "purchasedAtMs": 1792375927334,
+    "expirationAtMs": 1792376227334,
+    "transactionId": "test_1792375325467_920c2463-2a40-4bea-b64e-fe6922e3fed0..1",
+    "integrations": "You have no integrations enabled.",
+    "staleDashboardCaveat": "An earlier loaded dashboard showed the initial expiration before renewals appeared. Fresh SDK CustomerInfo and refreshed provider history subsequently agreed. No app defect inferred from the transient dashboard state."
+  },
+  "verification": {
+    "guards": {
+      "passed": 35,
+      "total": 35,
+      "newObservationCases": 13,
+      "priorProbeCases": 22
+    },
+    "server": {
+      "passed": 8,
+      "total": 8
+    },
+    "syntax": "PASS observer and server",
+    "protectedSourceCountUnchanged": 12,
+    "protectedSourceBaseline": "docs/verification/h07-benefit-claims-2026-10-19/completion.json#sha256.after",
+    "finalSourceHashes": "PASS: all five test-tool hashes match; all 12 protected product/plan-lock sources unchanged",
+    "inventory": {
+      "status": "PASS",
+      "files": 950,
+      "occurrences": 206641,
+      "translationDecisions": 71634,
+      "exclusions": 44696,
+      "historicalCsvInputsUnchanged": 10,
+      "review": "docs/verification/h07-web-lifecycle-2026-10-19/plan-inventory-review.json",
+      "scope": "Reviewed generated admin-status fingerprint only; not new translation quality or app runtime acceptance"
+    },
+    "planGovernance": {
+      "status": "PASS",
+      "fixedTasks": 32,
+      "evidenceLinks": 734,
+      "adminSnapshotMatches": true,
+      "launchReadinessImplied": false
+    },
+    "scopedWhitespaceCheck": "PASS"
+  },
+  "sha256": {
+    "scripts/revenuecat-web-probe-serve.cjs": "8c08893e1767b1edc074e9eddbb86dda771d5ca5d2004bc9b007aaaa221a7879",
+    "scripts/revenuecat-web-probe-check.cjs": "9d7f7965b6be1b5f41dd7a35cc0c425cf99a6a928654a72c2423726765207d2a",
+    "scripts/fixtures/revenuecat-test-store-web/guards.mjs": "8bf3e4feac814143cfce3ce0307f462e0028f39a2d065ae7164ebc0532ff2542",
+    "scripts/fixtures/revenuecat-test-store-web/observer.mjs": "c1464a44681e0a293078f2b860a6bc569815acfc0870b335044b2b849a5d9270",
+    "scripts/fixtures/revenuecat-test-store-web/observer.html": "9ca206f65db2ba2ebf912d0c0d17a8e9782c14f2c015bf8cbd7340185a235083"
+  },
+  "expiryChecks": [
+    {
+      "at": "2026-10-19T02:28:36.429Z",
+      "action": "customer-refresh",
+      "premium": false,
+      "pastPremium": {
+        "active": false,
+        "sandbox": true,
+        "store": "test_store",
+        "product": "monthly",
+        "expires": "2026-10-19T02:27:07.000Z",
+        "willRenew": true
+      }
+    },
+    {
+      "at": "2026-10-19T02:28:54.170Z",
+      "action": "switch-control-after-expiry",
+      "premium": false,
+      "pastPremium": null,
+      "identityExact": true
+    },
+    {
+      "at": "2026-10-19T02:29:02.286Z",
+      "action": "switch-original-after-expiry",
+      "premium": false,
+      "pastPremium": {
+        "active": false,
+        "sandbox": true,
+        "store": "test_store",
+        "product": "monthly",
+        "expires": "2026-10-19T02:27:07.000Z",
+        "willRenew": true
+      },
+      "identityExact": true
+    }
+  ],
+  "expirationEvidence": {
+    "eventId": "97bb16a5-6bcf-4a6c-9f8e-f39d34939c7f",
+    "type": "EXPIRATION",
+    "environment": "SANDBOX",
+    "store": "TEST_STORE",
+    "product": "monthly",
+    "entitlement": "premium",
+    "renewalNumber": 5,
+    "eventTimestampMs": 1792376917810,
+    "purchasedAtMs": 1792376527334,
+    "expirationAtMs": 1792376827334,
+    "reason": "UNSUBSCRIBE",
+    "transactionId": "test_1792375325467_920c2463-2a40-4bea-b64e-fe6922e3fed0..3",
+    "dashboardStatus": "Inactive - expired",
+    "integrations": "You have no integrations enabled.",
+    "history": {
+      "initialPurchaseAtUtc": "02:02",
+      "renewalsAtUtc": [
+        "02:07",
+        "02:12",
+        "02:17",
+        "02:22"
+      ],
+      "expiryAtUtc": "02:27",
+      "expiryEventVisibleAtUtc": "02:28",
+      "sandboxTotal": "USD 49.95 simulated, not an actual charge"
+    }
+  },
+  "metadataCaveat": "The expired entitlement's historical willRenew field remained true. Acceptance uses its absence from entitlements.active and isActive=false, corroborated by the EXPIRATION event, not willRenew. Existing native code also requires active[entitlement].isActive; no product change was needed. This is not native runtime acceptance.",
+  "cleanup": {
+    "closedAt": "2026-10-19T02:29:17.032Z",
+    "sdkClosed": true,
+    "localServerStopped": true,
+    "localPort58621NoListener": true,
+    "temporaryBrowserTabsClosed": true,
+    "publicSdkKeyInputCleared": true,
+    "providerKeyHiddenAgain": true,
+    "secretsCreatedOrPersisted": false,
+    "syntheticProviderHistoryRetained": true,
+    "originalSubscriptionExpired": true,
+    "oneEmptySyntheticControlCustomerCreated": true
+  },
+  "boundaries": [
+    "No new purchase action. Only the earlier synthetic subscription's accelerated renewals and expiration occurred.",
+    "No real charge, card, production/store publication, app/provider setting change, transfer, alias, grant or deletion.",
+    "No membership row, webhook call, Supabase invocation, member email or profile data. The provider event pages confirm no active integrations.",
+    "Three existing test-tool files extended and two observation fixtures added. No member-app/native/backend product code changed; 12 protected sources including plan lock are unchanged.",
+    "Earlier probe evidence remains valid; only test-tool source hashes are superseded by the new observer extension.",
+    "Actual Web SDK reconnect, identity isolation, renewal and expiration are delivered. This is not native Restore Purchases, server reconciliation, real-store acceptance or an authorization/RLS test.",
+    "Native screen/input remains blocked. Actual member-app/store lifecycle, same-event webhook retry/replay, owner final prices/benefits and T17 remain open."
+  ],
+  "sources": [
+    "https://www.revenuecat.com/docs/test-and-launch/sandbox/test-store",
+    "https://www.revenuecat.com/docs/web/web-billing/web-sdk",
+    "tmp/h07-revenuecat-web-probe/node_modules/@revenuecat/purchases-js/dist/Purchases.es.d.ts",
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts"
+  ]
+}

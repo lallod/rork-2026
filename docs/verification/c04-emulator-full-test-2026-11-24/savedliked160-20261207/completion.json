@@ -1,0 +1,190 @@
+{
+  "at": "2026-12-07T07:39:01.541Z",
+  "status": "PASS_SCOPED_N145_SAVED_LIKED_NATIVE",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "caseId": "N145",
+  "group": "S07",
+  "candidateBefore": 160,
+  "candidateAfter": 161,
+  "language": "en",
+  "theme": "light",
+  "accountAlias": "A",
+  "scope": "One existing disclosed AI post: normal native Save and Like, populated own Saved/Liked rows, correct detail target, persistence across an app-only restart, ordinary Unsave/Unlike and original-state restoration.",
+  "issue": {
+    "originalResult": "FAIL",
+    "observed": "Save and Like persisted correctly, but Liked remained empty after return and app-only restart on160.",
+    "cause": "Liked feed reads only regular post_reactions and exits before synthetic content; PostCard maps existing cached rows but does not invalidate the liked list after a confirmed change.",
+    "diagnosis": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/diagnosis.json",
+    "originalEvidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/liked-settled.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/liked-after-restart.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/both-after-restart.json"
+    ]
+  },
+  "correction": {
+    "changedProductSources": [
+      "components/PostCard.tsx",
+      "lib/api/social.ts"
+    ],
+    "behavior": "Own disclosed AI likes included through existing authorized APIs with bounded source-crossing pagination. Confirmed live reactions invalidate only the current account liked query.",
+    "pagination": "Disclosed AI likes in existing RPC order, followed by regular liked posts in their existing order; offsets cross source boundary without duplicate/skipped IDs.",
+    "regressionTests": 8,
+    "existingReactionTests": 116,
+    "existingFeedSchedulingCases": 16,
+    "typecheck": "PASS",
+    "lint": "PASS",
+    "build": "PASS",
+    "nativeLibrariesUnchanged": 58,
+    "compiledSourceBinding": "PASS",
+    "testLinkedIntoExistingAccountChecks": true
+  },
+  "native": {
+    "at": "2026-12-07T07:39:01.460Z",
+    "caseId": "N145",
+    "result": "PASS_SCOPED",
+    "candidate": 161,
+    "device": "emulator-5570",
+    "screenPixels": [
+      1080,
+      2400
+    ],
+    "fontScale": 1,
+    "language": "en",
+    "theme": "light",
+    "target": "ai:9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+    "originalAStillSignedIn": true,
+    "correctExactDetail": true,
+    "likeCountSequence": [
+      3,
+      4,
+      3,
+      4,
+      3
+    ],
+    "savedAndLikedPersistAcrossAppOnlyRestart": true,
+    "normalRemoval": true,
+    "cases": [
+      {
+        "phase": "161-liked-populated",
+        "result": "PASS",
+        "observed": "Exactly one own liked row for the exact target",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-liked-populated.png"
+      },
+      {
+        "phase": "161-liked-refreshed",
+        "result": "PASS",
+        "observed": "Exactly one own liked row for the exact target",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-liked-refreshed.png"
+      },
+      {
+        "phase": "161-restart-liked",
+        "result": "PASS",
+        "observed": "Exactly one own liked row for the exact target",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-restart-liked.png"
+      },
+      {
+        "phase": "saved-populated",
+        "result": "PASS",
+        "observed": "Saved row for exact target",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/saved-populated.png"
+      },
+      {
+        "phase": "161-saved-populated",
+        "result": "PASS",
+        "observed": "Saved row for exact target",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-saved-populated.png"
+      },
+      {
+        "phase": "161-restart-saved",
+        "result": "PASS",
+        "observed": "Saved row for exact target",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-restart-saved.png"
+      },
+      {
+        "phase": "161-liked-empty",
+        "result": "PASS",
+        "observed": "Liked tab empty after normal Unlike",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-liked-empty.png"
+      },
+      {
+        "phase": "161-final-liked-empty",
+        "result": "PASS",
+        "observed": "Liked tab empty after normal Unlike",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-final-liked-empty.png"
+      },
+      {
+        "phase": "161-saved-empty",
+        "result": "PASS",
+        "observed": "Saved tab empty after normal Unsave",
+        "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-saved-empty.png"
+      }
+    ],
+    "imagesVisuallyInspected": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/liked-after-restart.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-liked-populated.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-liked-refreshed.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-restart-detail-ready.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-saved-empty.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/161-final-liked-empty.png"
+    ],
+    "visualFinding": "Own A profile and disclosed Rojda target consistent. Row title intentionally ellipsized; full caption and action state available in detail. Both final empty tabs readable and controls visible.",
+    "scopeBoundary": "Scoped EN/light native criterion, not full profile/theme/language/physical acceptance."
+  },
+  "resultAnalysis": "The filled Saved tab already opened the correct target on160. The reproduced Liked omission is corrected on161: existing Like appears; Unlike removes it on return; Like from Saved repopulates the cached empty tab. App-only restart retains both choices. Normal Unsave and Unlike restore both empty tabs and the original interaction data.",
+  "cleanup": {
+    "mode": "Normal app actions only",
+    "databaseEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/final-restored.json",
+    "protectedTablesCompared": 120,
+    "unchangedProtectedTables": 119,
+    "changedTables": [
+      "auth.users"
+    ],
+    "authMetadataBoundary": "119 of120 table fingerprints identical. auth.users count unchanged; only original A has updated_at within test window, last_sign_in_at predates test, no new login audit events. Per-column auth baseline was not captured; no assertion that all other auth columns are identical. No auth data was manually restored.",
+    "authMetadataEvidence": "docs/verification/c04-emulator-full-test-2026-11-24/savedliked160-20261207/cleanup-observed.json",
+    "targetAndUnrelatedInteractionsPreserved": true,
+    "adminsAdminSessionCountSchemaSchedulesUnchanged": true,
+    "newMessagesOrPosts": false
+  },
+  "preservation": {
+    "sameAppSignature": true,
+    "dataPreservingUpgrade": true,
+    "originalAStillSignedIn": true,
+    "priorEvidence": [
+      "N54 empty tabs",
+      "N57/N59/N61 variants",
+      "N118 post audience guards"
+    ],
+    "providerChanges": false,
+    "publication": false
+  },
+  "boundaries": [
+    "One existing disclosed AI post, original A, EN/light on Android emulator. Regular/mixed pagination is source-test evidence, not a second native real-member test.",
+    "Populated own grid, broader S07 states/variants, two-client/physical testing and fulltest/M1/publication acceptance remain open. Previously delivered checks are preserved."
+  ],
+  "accounting": {
+    "startedAt": "2026-12-07T07:15:50Z",
+    "endedAt": "2026-12-07T07:39:01.541Z",
+    "activeMinutes": 24,
+    "totalBefore": 373,
+    "totalAfter": 397,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "diagnosisMinutes": 5,
+    "fixMinutes": 14,
+    "method": "Conservative rounded session time including diagnosis, code, build, native aftertest, cleanup and documentation."
+  },
+  "planCheck": {
+    "result": "PASS",
+    "at": "2026-12-07T07:39:36.991Z",
+    "command": "pnpm plan:check",
+    "scope": "Plan governance only; not full app readiness.",
+    "stableTasks": 32,
+    "sourceMappings": 39,
+    "groups": 22,
+    "physicalTests": 20,
+    "evidenceLinks": 1506
+  }
+}

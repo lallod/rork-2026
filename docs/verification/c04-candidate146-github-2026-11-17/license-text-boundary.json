@@ -1,0 +1,28 @@
+{
+  "format": "kurdlove.c04-license-text-boundary.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "result": "ONE_PINNED_PACKAGE_LICENSE_TEXT_UNRESOLVED",
+  "package": "standard-navigation",
+  "version": "0.0.5",
+  "declaredLicense": "MIT",
+  "upstream": {
+    "checkedAt": "2026-11-17T22:57:29.315Z",
+    "url": "https://api.github.com/repos/react-navigation/standard-navigation/git/trees/0016fae7800b9f27bab91326697b740a6d2266dc?recursive=1",
+    "tree": "0016fae7800b9f27bab91326697b740a6d2266dc",
+    "entries": 7,
+    "truncated": false,
+    "licensePaths": [],
+    "manifestPaths": [
+      "package.json"
+    ]
+  },
+  "boundary": "A license declaration is recorded, but no license text file was found at the exact published gitHead. This does not assert a user-facing defect or a legal conclusion. No generic MIT text, author identity or alternate version license is fabricated.",
+  "stopRule": "Package/top-level collection and one targeted pinned-tree follow-up are complete. No repeated search or support email without new relevant evidence.",
+  "existingEvidence": "android-license-resolution.json",
+  "remainingWithinExistingTask": "B06/C04 distribution attribution and competent final licensing acceptance; H05 font rights remain separate.",
+  "sourceOrCandidateChanged": false,
+  "emailSent": false
+}

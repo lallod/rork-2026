@@ -1,0 +1,308 @@
+{
+  "at": "2026-10-26T05:20:59.654Z",
+  "taskIds": [
+    "B01"
+  ],
+  "result": "PASS_NATIVE_INVALID_RECOVERY_LINKS",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "reproducedDefect": {
+    "evidence": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/50-invalid-code.png",
+    "description": "Invalid recovery code exposed raw provider PKCE error through auth.tsx error.message.",
+    "affectedPriorEvidence": "scripts/active-app-password-recovery-check.cjs previously checked rejected exchanges, not the native screen error text.",
+    "change": "Only app/auth.tsx verification catch changed to existing localized safe copy; no auth API or authorization logic changed.",
+    "retested": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-invalid-code.png"
+  },
+  "testFixtureRepair": {
+    "file": "scripts/auth-return-layout-check.cjs",
+    "reason": "Stale UI stub omitted the existing MemberTranslationProvider in RootLayoutNav.",
+    "appNavigationChanged": false,
+    "initialFailurePreserved": "tests/auth-return-layout-check.initial.log"
+  },
+  "candidate": {
+    "versionCode": 51,
+    "apk": "tmp/b01-auth-negative51-20261026.apk",
+    "apkSha256": "5e16d8ebbcda66e2fdcb4a18307de3e7a899e56198d25aa7b3323e6f7a167a39",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "permissions": 38,
+    "sourceFiles": 477,
+    "functionalFilesChanged": [
+      "app/auth.tsx"
+    ],
+    "installation": {
+      "at": "2026-10-26T05:15:16.792Z",
+      "taskIds": [
+        "B01"
+      ],
+      "before": {
+        "version": "50",
+        "uid": "10217",
+        "firstInstall": "2026-10-14 23:15:18",
+        "apkSha256": "26cbebca07a87a1bddb9af94567fd8a8db868a0a08eba3c6bd84f4985022cfe2"
+      },
+      "after": {
+        "version": "51",
+        "uid": "10217",
+        "firstInstall": "2026-10-14 23:15:18",
+        "apkSha256": "5e16d8ebbcda66e2fdcb4a18307de3e7a899e56198d25aa7b3323e6f7a167a39"
+      },
+      "apk": "tmp/b01-auth-negative51-20261026.apk",
+      "dataPreservingUpgrade": true,
+      "wipeUsed": false,
+      "uninstalled": false,
+      "installedBytesMatchSignedCandidate": true,
+      "privateAppDataReadByInstaller": false,
+      "installerStartsApp": false,
+      "installationOnly": true,
+      "physicalDevice": false,
+      "emulatorLeftOpen": true,
+      "protectedFilesPreserved": true,
+      "productionChanged": false,
+      "published": false
+    }
+  },
+  "cases": [
+    {
+      "name": "invalid-code",
+      "requestedUrl": "kurdlove://auth?mode=recovery&code=B01_INVALID_NOT_A_REAL_CODE_20261026",
+      "coldStart": false,
+      "observedAfterMs": 19005,
+      "frame": {
+        "at": "2026-10-26T05:16:13.089Z",
+        "pid": "6021",
+        "focus": [
+          "  mCurrentFocus=Window{2e2b6c u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+        ],
+        "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+4h24m4s319ms ago; duration=+36s544ms",
+        "airplane": "0",
+        "wifi": "1",
+        "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+        "traffic": {
+          "uid": 10217,
+          "rxBytes": 1186252,
+          "rxPackets": 1828,
+          "txBytes": 171353,
+          "txPackets": 1609
+        },
+        "screenshot": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-invalid-code.png",
+        "sha256": "de06b7b3add8c142f1d4e3b866a1538955dc66f49ffc900f885dfe955892edd0"
+      },
+      "result": "PASS_BOUNDED_NATIVE_NEGATIVE",
+      "visualReview": "Could not verify the password link. is visible instead of raw PKCE/provider detail. Both password fields blank and Update password disabled.",
+      "validRecoveryProven": false,
+      "passwordSubmitted": false,
+      "submittedFormAcceptance": false,
+      "providerCancellationProven": false,
+      "naturalExpiryProven": false
+    },
+    {
+      "name": "member-empty",
+      "requestedUrl": "kurdlove://auth?mode=recovery",
+      "coldStart": false,
+      "observedAfterMs": 18872,
+      "frame": {
+        "at": "2026-10-26T05:16:32.620Z",
+        "pid": "6021",
+        "focus": [
+          "  mCurrentFocus=Window{2e2b6c u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+        ],
+        "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+4h24m23s849ms ago; duration=+36s544ms",
+        "airplane": "0",
+        "wifi": "1",
+        "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+        "traffic": {
+          "uid": 10217,
+          "rxBytes": 1186252,
+          "rxPackets": 1828,
+          "txBytes": 171353,
+          "txPackets": 1609
+        },
+        "screenshot": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-member-empty.png",
+        "sha256": "8b7537e7892eb15525c105adda3ca4296aa134ae661b5677379a203646acb8a1"
+      },
+      "result": "PASS_BOUNDED_NATIVE_NEGATIVE",
+      "visualReview": "Member recovery: invalid-or-expired message visible, both password fields blank and Update password disabled.",
+      "validRecoveryProven": false,
+      "passwordSubmitted": false,
+      "submittedFormAcceptance": false,
+      "providerCancellationProven": false,
+      "naturalExpiryProven": false
+    },
+    {
+      "name": "admin-empty",
+      "requestedUrl": "kurdlove://auth?mode=recovery&context=admin",
+      "coldStart": false,
+      "observedAfterMs": 18897,
+      "frame": {
+        "at": "2026-10-26T05:16:52.148Z",
+        "pid": "6021",
+        "focus": [
+          "  mCurrentFocus=Window{2e2b6c u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+        ],
+        "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+4h24m43s378ms ago; duration=+36s544ms",
+        "airplane": "0",
+        "wifi": "1",
+        "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+        "traffic": {
+          "uid": 10217,
+          "rxBytes": 1186252,
+          "rxPackets": 1828,
+          "txBytes": 171353,
+          "txPackets": 1609
+        },
+        "screenshot": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-admin-empty.png",
+        "sha256": "e3c567bda5ccb7d0fa9267ce54598b0d37723e21fbdd9410012f004078b7fa2a"
+      },
+      "result": "PASS_BOUNDED_NATIVE_NEGATIVE",
+      "visualReview": "Admin recovery presentation only: invalid-or-expired message visible, both password fields blank and Update password disabled.",
+      "validRecoveryProven": false,
+      "passwordSubmitted": false,
+      "submittedFormAcceptance": false,
+      "providerCancellationProven": false,
+      "naturalExpiryProven": false
+    },
+    {
+      "name": "member-cold-empty",
+      "requestedUrl": "kurdlove://auth?mode=recovery",
+      "coldStart": true,
+      "observedAfterMs": 19417,
+      "frame": {
+        "at": "2026-10-26T05:17:12.463Z",
+        "pid": "6406",
+        "focus": [
+          "  mCurrentFocus=Window{9cfebb6 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+        ],
+        "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+4h25m3s693ms ago; duration=+36s544ms",
+        "airplane": "0",
+        "wifi": "1",
+        "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+        "traffic": {
+          "uid": 10217,
+          "rxBytes": 1225025,
+          "rxPackets": 1907,
+          "txBytes": 179838,
+          "txPackets": 1669
+        },
+        "screenshot": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-member-cold-empty.png",
+        "sha256": "5fd376b552007ce4cecc726f32f9c302b7f447bbd726b1ffffcdd4000bc528c3"
+      },
+      "result": "PASS_BOUNDED_NATIVE_NEGATIVE",
+      "visualReview": "Member recovery: invalid-or-expired message visible, both password fields blank and Update password disabled.",
+      "validRecoveryProven": false,
+      "passwordSubmitted": false,
+      "submittedFormAcceptance": false,
+      "providerCancellationProven": false,
+      "naturalExpiryProven": false
+    }
+  ],
+  "localChecks": {
+    "result": "PASS",
+    "jobs": 6,
+    "executableRecoveryScreenCases": 11,
+    "details": "tests/results.json"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/50-admin-empty.png",
+      "sha256": "8bd27454fee174b467e0658bd2c00f637331cc9c542515e164e774349d82bdb3",
+      "at": "2026-10-26T04:53:31.026Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/50-before.png",
+      "sha256": "bd37bf9e28bfbd7dab1d8242599f6417a327c1e59bec263149ef094b98b2b044",
+      "at": "2026-10-26T04:51:38.987Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/50-invalid-code.png",
+      "sha256": "d787d057d27b2e3bee6d9a5e10e0cd89120287ced2fcbc6350e0312b57ec1459",
+      "at": "2026-10-26T04:56:13.935Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/50-member-empty.png",
+      "sha256": "fbef755785f30a820ef7222a6189c598d6e6d2f461c509d9da4daf3271030f36",
+      "at": "2026-10-26T04:52:16.403Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/50-return-after-invalid.png",
+      "sha256": "97ac7f047f543682f42b702f890978b64ab490ae1003ba4271618b8df7436412",
+      "at": "2026-10-26T05:00:43.931Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-admin-empty.png",
+      "sha256": "e3c567bda5ccb7d0fa9267ce54598b0d37723e21fbdd9410012f004078b7fa2a",
+      "at": "2026-10-26T05:16:52.148Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-final-feed.png",
+      "sha256": "d206ac9dbe0272b167691151c5c522187abe08dfd1740429be27d566ec173ece",
+      "at": "2026-10-26T05:18:08.047Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-invalid-code.png",
+      "sha256": "de06b7b3add8c142f1d4e3b866a1538955dc66f49ffc900f885dfe955892edd0",
+      "at": "2026-10-26T05:16:13.089Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-member-cold-empty.png",
+      "sha256": "5fd376b552007ce4cecc726f32f9c302b7f447bbd726b1ffffcdd4000bc528c3",
+      "at": "2026-10-26T05:17:12.463Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-member-empty.png",
+      "sha256": "8b7537e7892eb15525c105adda3ca4296aa134ae661b5677379a203646acb8a1",
+      "at": "2026-10-26T05:16:32.620Z"
+    },
+    {
+      "path": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-restored-feed.png",
+      "sha256": "6b8e1cc581a7b3d9123d22eecb43cd39a4c0766ecb68a863897516439096b019",
+      "at": "2026-10-26T05:20:04.696Z"
+    }
+  ],
+  "finalDeviceState": {
+    "at": "2026-10-26T05:20:04.696Z",
+    "pid": "6406",
+    "focus": [
+      "  mCurrentFocus=Window{a846759 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "appops": "Uid mode: RECORD_AUDIO: ignore\r\nRECORD_AUDIO: allow; time=+4h27m55s915ms ago; duration=+36s544ms",
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "traffic": {
+      "uid": 10217,
+      "rxBytes": 1466533,
+      "rxPackets": 2206,
+      "txBytes": 205984,
+      "txPackets": 1929
+    },
+    "screenshot": "docs/verification/b01-native-auth-negative-2026-10-26/screenshots/51-restored-feed.png",
+    "sha256": "6b8e1cc581a7b3d9123d22eecb43cd39a4c0766ecb68a863897516439096b019"
+  },
+  "finalVisualReview": "BACK from the cold deep link closes its activity to Android Launcher (51-final-feed.png is retained with its original provisional filename). Normal launcher opening then restores a loaded feed with STAGING TEST A in own-story and composer images, without sign-in.",
+  "existingNativeMemberSessionPreserved": true,
+  "realPasswordEntered": false,
+  "passwordChanged": false,
+  "recoveryCompletionAccepted": false,
+  "normalPostRecoveryLoginAccepted": false,
+  "naturalTokenExpiryAccepted": false,
+  "nativeProviderCancellationAccepted": false,
+  "physicalDeviceAccepted": false,
+  "iosAccepted": false,
+  "overallStartupPerformanceAccepted": false,
+  "soraniLimit": "Existing translation presence checked locally; no new native Sorani or linguistic acceptance claimed.",
+  "sourceChangeLimit": "477 current app source files verified against build lock; only auth.tsx differs from build 50.",
+  "backendChanged": false,
+  "productionChanged": false,
+  "explicitStagingFixtureMutation": false,
+  "accountOrProviderSecuritySettingsChanged": false,
+  "appDataCleared": false,
+  "sessionInjected": false,
+  "signedOut": false,
+  "emulatorLeftOpen": true,
+  "appLeftOnLoadedFeed": true,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "next": "Continue only the remaining B01 criteria. Genuine recovery completion remains dependent on the no-email boundary; do not repeat these negative-link cases without a relevant change."
+}

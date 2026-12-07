@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { normalizeEntityRoute } from "@/lib/entity-resolution";
 import { useNotifications } from "@/hooks/use-notifications";
 import { useSavedItems } from "@/hooks/use-saved-items";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { useAppStore } from "@/store/app-store";
 
 const profileTabs = [
@@ -33,20 +34,25 @@ export function useProfileOverview() {
     router.push({ pathname: pathname as never, params: { id } });
   }, [router]);
 
+  const visibleDraftedPosts = ALLOW_LOCAL_DATA_FALLBACK ? draftedPosts : [];
+  const visibleDraftedQuestions = ALLOW_LOCAL_DATA_FALLBACK ? draftedQuestions : [];
+  const visibleDraftedEvents = ALLOW_LOCAL_DATA_FALLBACK ? draftedEvents : [];
+  const visibleDraftedServices = ALLOW_LOCAL_DATA_FALLBACK ? draftedServices : [];
+
   const activityCards = useMemo(
     () => [
-      { id: "posts", label: "Posts", value: draftedPosts.length },
-      { id: "questions", label: "Questions", value: draftedQuestions.length },
-      { id: "events", label: "Events", value: draftedEvents.length },
+      { id: "posts", label: "Posts", value: visibleDraftedPosts.length },
+      { id: "questions", label: "Questions", value: visibleDraftedQuestions.length },
+      { id: "events", label: "Events", value: visibleDraftedEvents.length },
       { id: "saved", label: "Saved", value: visibleSavedCount }
     ],
-    [draftedEvents.length, draftedPosts.length, draftedQuestions.length, visibleSavedCount]
+    [visibleDraftedEvents.length, visibleDraftedPosts.length, visibleDraftedQuestions.length, visibleSavedCount]
   );
 
   const recentActivity = useMemo(
     () =>
       [
-        ...draftedPosts.slice(0, 2).map((item) => ({
+        ...visibleDraftedPosts.slice(0, 2).map((item) => ({
           id: item.id,
           title: item.caption,
           meta: "Community post",
@@ -54,7 +60,7 @@ export function useProfileOverview() {
           entityId: item.id,
           onPress: () => router.push({ pathname: "/post/[id]", params: { id: item.id } })
         })),
-        ...draftedQuestions.slice(0, 2).map((item) => ({
+        ...visibleDraftedQuestions.slice(0, 2).map((item) => ({
           id: item.id,
           title: item.title,
           meta: "Question",
@@ -62,7 +68,7 @@ export function useProfileOverview() {
           entityId: item.id,
           onPress: () => router.push({ pathname: "/question/[id]", params: { id: item.id } })
         })),
-        ...draftedEvents.slice(0, 1).map((item) => ({
+        ...visibleDraftedEvents.slice(0, 1).map((item) => ({
           id: item.id,
           title: item.title,
           meta: "Event",
@@ -70,7 +76,7 @@ export function useProfileOverview() {
           entityId: item.id,
           onPress: () => router.push({ pathname: "/event/[id]", params: { id: item.id } })
         })),
-        ...draftedServices.slice(0, 1).map((item) => ({
+        ...visibleDraftedServices.slice(0, 1).map((item) => ({
           id: item.id,
           title: item.name,
           meta: "Service",
@@ -79,7 +85,7 @@ export function useProfileOverview() {
           onPress: () => router.push({ pathname: "/service/[id]", params: { id: item.id } })
         }))
       ].slice(0, 4),
-    [draftedEvents, draftedPosts, draftedQuestions, draftedServices, router]
+    [visibleDraftedEvents, visibleDraftedPosts, visibleDraftedQuestions, visibleDraftedServices, router]
   );
 
   const resolvedSavedItems = useMemo(
@@ -111,10 +117,10 @@ export function useProfileOverview() {
 
   return {
     activityCards,
-    draftedEvents,
-    draftedPosts,
-    draftedQuestions,
-    draftedServices,
+    draftedEvents: visibleDraftedEvents,
+    draftedPosts: visibleDraftedPosts,
+    draftedQuestions: visibleDraftedQuestions,
+    draftedServices: visibleDraftedServices,
     isSavedLoading,
     language,
     profile,

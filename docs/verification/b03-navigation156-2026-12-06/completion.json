@@ -1,0 +1,125 @@
+{
+  "status": "PASS_SCOPED_NATIVE_NAVIGATION",
+  "taskIds": [
+    "B03",
+    "C04"
+  ],
+  "startedAt": "2026-12-06T19:57:38.000Z",
+  "completedAt": "2026-12-06T20:15:19.901Z",
+  "authorization": "Bruk malen som allerede ligger i prosjektet. Fiks navigasjonen så rekkefølgen, størrelsen på knappene og ikonene følger den. og riktig plassing med høyde og brede",
+  "reference": "docs/design-reference/all-pages-2026-10-25/04-feed-part-0.jpg",
+  "interpretation": "Keep active reference destinations/order/theme and Lucide glyph family. Remove special round Dating/sparkle exception for consistent equal button/icon sizes per current owner complaint; this is an intentional scoped adjustment to the older reference, not an unchanged pixel copy.",
+  "affectedEvidence": "Android155 screenshots including before155.png and owner-reported-navigation.png establish the differing Dating geometry and native background artifact. Previously delivered functional/image-access proofs remain valid in their own scope.",
+  "change": {
+    "productFile": {
+      "file": "rork-2026-main/expo/components/AppBottomNav.tsx",
+      "sha256": "a85a0b0eb18ced9fdc862628c1b2af86342645175bc03a62405c82236d2c6c56"
+    },
+    "order": [
+      "feed",
+      "dating",
+      "chat",
+      "alerts",
+      "profile"
+    ],
+    "iconFamily": "lucide-react-native",
+    "iconSizeDp": 21,
+    "strokeWidth": 2,
+    "equalButtonFields": true,
+    "datingLabelVisible": true,
+    "bottomBarHeightDp": "74 plus safe bottom inset; existing large-font expansion preserved",
+    "nativeBackground": "Solid theme background replaces BlurView; reported trapezoid absent in observed screenshots",
+    "routesAndBadgesUnchanged": true
+  },
+  "checks": {
+    "typecheck": "PASS",
+    "changedFileLint": "PASS",
+    "existingNativeLayoutGeometry": {
+      "status": "PASS",
+      "cases": 83
+    }
+  },
+  "native": {
+    "versionCode": 156,
+    "device": "emulator-5570 / Android 16 API 36",
+    "installation": "docs/verification/b03-navigation156-2026-12-06/installation.json",
+    "signedApkSha256": "46be84081f10845f82c2b4a7eacca699fab00af8f19860dfe29eebb42f49a407",
+    "observedDestinations": [
+      "Feed",
+      "Dating",
+      "Messages",
+      "Notifications",
+      "Profile"
+    ],
+    "normalDisplay": {
+      "pixels": "1080x2400",
+      "densityDpi": 420,
+      "fontScale": 1,
+      "buttonWidthPx": "211-212",
+      "buttonHeightPx": 178
+    },
+    "compactDisplay": {
+      "pixels": "900x1600",
+      "densityDpi": 420,
+      "fontScale": 1.3,
+      "buttonWidthPx": "175-176",
+      "buttonHeightPx": 204,
+      "screenshot": "docs/verification/b03-navigation156-2026-12-06/compact-large-ckb-dark-settled.png",
+      "labelWrapping": "Sorani Feed and Dating use two lines without clipping or gesture-bar overlap"
+    },
+    "languagesObserved": [
+      "en",
+      "ckb"
+    ],
+    "themesObserved": [
+      "light",
+      "dark"
+    ],
+    "geometryEvidence": [
+      "docs/verification/b03-navigation156-2026-12-06/en-light-bounds.json",
+      "docs/verification/b03-navigation156-2026-12-06/ckb-dark-bounds.json",
+      "docs/verification/b03-navigation156-2026-12-06/compact-large-ckb-dark-bounds.json"
+    ],
+    "finalState": {
+      "screen": "Feed",
+      "language": "en",
+      "theme": "light",
+      "pixels": "1080x2400",
+      "sizeOverride": false,
+      "fontScale": 1,
+      "originalAStillSignedIn": true,
+      "screenshot": "docs/verification/b03-navigation156-2026-12-06/final-feed-en-light.png"
+    },
+    "dataPreservingUpgrade": true,
+    "uidUnchanged": true,
+    "firstInstallTimeUnchanged": true
+  },
+  "preserved": {
+    "previousN118Evidence": true,
+    "originalFulltestCounts": "134 scoped PASS / 2 FAIL N26,N118 / 3 BLOCK N07,N38,N43; 139 cases / 156 runs",
+    "n118ActiveMinutes": 188,
+    "scopeLockUnchanged": true
+  },
+  "limits": [
+    "Scoped Android emulator navigation acceptance only; no physical iOS/device or whole-app publication acceptance.",
+    "No hosted web deployment; existing beta URL is not updated by this native build.",
+    "No repeat of prior N118 full acceptance; chat/admin remainder preserved."
+  ],
+  "accounting": {
+    "activeMinutes": 18,
+    "previousActiveMinutes": 205,
+    "totalActiveMinutes": 223,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesCharged": 0,
+    "method": "Rounded-up elapsed active session; build/capture waits included; previous closed-session gap excluded."
+  },
+  "planGovernance": {
+    "command": "pnpm plan:check",
+    "status": "PASS",
+    "at": "2026-12-06T20:15:36.502Z",
+    "fixedTasks": 32,
+    "evidenceLinksChecked": 1467,
+    "scopeLockUnchanged": true,
+    "note": "Plan governance only; not app readiness."
+  }
+}

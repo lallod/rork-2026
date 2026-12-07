@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "C02"
+  ],
+  "date": "2026-10-22",
+  "status": "RENDER_ACCOUNT_CREATED_NO_SECRET_PROBE_PREPARED_DEPLOYMENT_PENDING_ACTION_CONFIRMATION",
+  "previousEvidence": "docs/verification/c02-render-compatibility-2026-10-22/completion.json",
+  "scope": {
+    "purpose": "One bounded no-secret hosting observation before any language API hosting acceptance",
+    "productionChanged": false,
+    "stagingDatabaseChanged": false,
+    "appCodeChanged": false,
+    "realKeysUsed": false,
+    "memberDataUsed": false,
+    "privateRepositoryConnected": false,
+    "paymentCardAdded": false,
+    "purchaseMade": false,
+    "serviceDeployed": false,
+    "languageDeliveryEnabled": false
+  },
+  "authorization": {
+    "accountAndTerms": "The user's continue response to the exact pending Render account/free credential-free test question was applied to Google sign-in and account creation. Only the previously approved project email, name and profile were shared.",
+    "deployment": "The browser safety reviewer rejected Deploy before submission because explicit authorization for creating this exact persistent public service was not recognized. No retry or alternative execution was attempted.",
+    "pendingQuestion": "Explicit approval requested to create kurdlove-c02-host-probe on Free ($0), Frankfurt, from the official Node image with only this synthetic diagnostic, then suspend after inspection. No app code, keys, member data, repository connection or card."
+  },
+  "account": {
+    "created": true,
+    "provider": "Render",
+    "signInProvider": "Google",
+    "projectAccountOnly": true,
+    "newCredentialsCreated": false,
+    "providerMfaChanged": false
+  },
+  "form": {
+    "url": "https://dashboard.render.com/web/new?onboarding=active",
+    "name": "kurdlove-c02-host-probe",
+    "region": "Frankfurt (EU Central)",
+    "plan": "Free",
+    "displayedPrice": "$0 / month",
+    "displayedCpu": "0.1 CPU",
+    "displayedRam": "512 MB RAM",
+    "image": "docker.io/library/node@sha256:ea11b74b986d520137cdef9a5346e447a00f275ecc4abc0055b7151226231e09",
+    "registryCredentialAdded": false,
+    "environmentValuesAdded": false,
+    "secretFilesAdded": false,
+    "healthPath": "/healthz",
+    "commandEvidence": "docs/verification/c02-render-host-probe-2026-10-22/diagnostic-command-2.txt",
+    "commandSha256": "944a43dcc8ce2201c97573896cdbff6c1cb5c63ebb66edff0dbcbad43814cadb",
+    "inputCharacters": 3733,
+    "singleLine": true,
+    "inputExactlyMatchedPreparedCommand": true,
+    "submitted": false,
+    "retainedForHandoff": true
+  },
+  "officialImage": {
+    "registryReadOnlyQuery": "https://hub.docker.com/v2/repositories/library/node/tags/22-bookworm-slim",
+    "tag": "22-bookworm-slim",
+    "tagUpdatedAt": "2026-10-21T17:38:19.774785Z",
+    "tagManifestDigest": "sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d",
+    "linuxAmd64Digest": "sha256:ea11b74b986d520137cdef9a5346e447a00f275ecc4abc0055b7151226231e09",
+    "imageBytes": 79850351,
+    "renderImageConnectionValidated": true,
+    "downloadedLocally": false
+  },
+  "localVerification": {
+    "evidence": "docs/verification/c02-render-host-probe-2026-10-22/local-check-2.json",
+    "passed": 10,
+    "execution": "Isolated VM with mocked filesystem/process/HTTP. No actual server or process identity change.",
+    "earlierCheck": "docs/verification/c02-render-host-probe-2026-10-22/local-check.json",
+    "earlierCommandNotUsed": "The first minified command retained template-literal newlines. It was never submitted; replaced with the single-line checked command before filling the form."
+  },
+  "diagnostic": {
+    "onlyFixedKernelPathsRead": true,
+    "envValuesLogged": false,
+    "publicBody": "Fixed C02_HOST_PROBE on exact GET /healthz; fixed NOT_AVAILABLE elsewhere.",
+    "resultsDestination": "Render process logs only, not the public endpoint.",
+    "networkEgress": false,
+    "localExecutionStartedServer": false,
+    "ttlMinutes": 10,
+    "ttlLimitation": "An exiting process can be restarted by the provider; explicit service suspension is still required after the test.",
+    "unknownsRemainUnknown": true,
+    "credentialledDeploymentAccepted": false
+  },
+  "currentRemainder": "Await exact deployment confirmation, then inspect actual cgroup/process limits and suspend the probe. A failed or unknown necessary control does not authorize real keys or staging installation. All other named C02 gates remain.",
+  "boundaries": [
+    "No host process, memory, swap, core, secret-channel, private transport, egress, provider-log or rollout control is certified by local mock tests.",
+    "The accepted language API remains loopback-only. The diagnostic's public listener is separate and does not change the product runtime.",
+    "No private language package is transferred. Only the non-sensitive synthetic diagnostic command is in the unsubmitted form.",
+    "No general rescan, repeated local capacity run or unchanged public TLS check was performed."
+  ],
+  "sourceReferences": [
+    "https://render.com/docs/deploying-an-image",
+    "https://render.com/docs/free",
+    "https://render.com/docs/web-services",
+    "https://render.com/terms",
+    "https://render.com/privacy"
+  ],
+  "baseline": {
+    "planSha256": "e79dca00d30d2259d0b071147e761d5d3d505e0f0e568f00d4e148820b20cde9",
+    "adminSnapshotSha256": "0388bdfe46d35c49285747fb2264cfa410e51be9795e762cea8e5867f031367f",
+    "currentInventoryEvidence": "docs/verification/c02-render-compatibility-2026-10-22/inventory-review.json"
+  },
+  "validationEvidence": "docs/verification/c02-render-host-probe-2026-10-22/validation.json"
+}

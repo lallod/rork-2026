@@ -1,0 +1,1299 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-18T14:40:55.786Z",
+  "status": "HOSTED_PROBE_SETUP_FAILURE_CLEANED_UP",
+  "scope": "One owner-approved disposable staging source-detector probe. No app, production, SQL, provider inference, user data or new credentials.",
+  "originalPreparation": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-prepared-2026-10-18.json",
+  "execution": {
+    "taskId": "B01",
+    "startedAt": "2026-10-18T14:31:24.193Z",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "slug": "b01-source-host-probe",
+    "approval": {
+      "userMessage": "Neste",
+      "scopedQuestion": "One temporary staging source probe, at most six test requests and removal of only that probe.",
+      "preparedEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-prepared-2026-10-18.json",
+      "packageSha256": "8ce3c1ceac974af0cba170c8ee0841581423f0ebeaf65f1e2f2b6f235cd24307"
+    },
+    "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+    "requests": [
+      {
+        "name": "unauthenticated_rejected",
+        "at": "2026-10-18T14:31:32.317Z",
+        "expectedStatus": 401,
+        "status": "PASS",
+        "httpStatus": 401,
+        "elapsedMs": 1292.5553,
+        "body": {
+          "code": null,
+          "message": "Missing authorization header"
+        },
+        "cacheControl": null,
+        "requestId": "01a14f6c-d9ee-7621-8ddc-3f09d07780c1"
+      },
+      {
+        "name": "anonymous_key_rejected",
+        "at": "2026-10-18T14:31:33.612Z",
+        "expectedStatus": 401,
+        "status": "FAIL",
+        "httpStatus": 503,
+        "elapsedMs": 1119.7471000000005,
+        "body": {
+          "code": "PROBE_UNAVAILABLE",
+          "message": null
+        },
+        "cacheControl": "no-store",
+        "requestId": "01a14f6c-de6c-7c77-b386-1d3afd3498e7",
+        "error": "PROBE_RESPONSE_NOT_ACCEPTED"
+      }
+    ],
+    "commands": [
+      {
+        "kind": "deploy",
+        "at": "2026-10-18T14:31:30.585Z",
+        "arguments": [
+          "functions",
+          "deploy",
+          "b01-source-host-probe",
+          "--project-ref",
+          "jajzwkfwuoxkvisvznet",
+          "--use-api",
+          "--workdir",
+          "C:\\Users\\Lallo\\Desktop\\codex\\1\\tmp\\b01-source-stage-20261018-r2"
+        ],
+        "exitCode": 0,
+        "errorCode": null,
+        "stdoutSha256": "6c3030df0a3a050b754a186883d6e4179e58cf5c37ce06c123c3ffb983a8e4ca",
+        "stderrSha256": "bd8d42ba13da5e8a3d749a78a90d039b1cc4476193af52a97a6ca3dd928c78a3"
+      },
+      {
+        "kind": "delete-owned-probe",
+        "at": "2026-10-18T14:31:38.214Z",
+        "arguments": [
+          "functions",
+          "delete",
+          "b01-source-host-probe",
+          "--project-ref",
+          "jajzwkfwuoxkvisvznet",
+          "--yes"
+        ],
+        "exitCode": 0,
+        "errorCode": null,
+        "stdoutSha256": "f9d9e85a4edef673399260e875a16d2e7f2e264f48c6265c3b479595f6dad213",
+        "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "uploadAttempted": true,
+    "deploymentConfirmed": true,
+    "cleanupConfirmed": true,
+    "sqlPerformed": false,
+    "providerCalls": 0,
+    "newCredentials": false,
+    "memberData": false,
+    "appActivation": false,
+    "productionChanged": false,
+    "before": {
+      "functions": [
+        {
+          "slug": "admin-auth-user-action",
+          "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+          "name": "admin-auth-user-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-create-synthetic-users",
+          "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+          "name": "admin-create-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-generate-curated-synthetic-users",
+          "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+          "name": "admin-generate-curated-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-moderate-content",
+          "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+          "name": "admin-moderate-content",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+          "updated_at": 1791583257746
+        },
+        {
+          "slug": "admin-synthetic-user-preflight",
+          "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+          "name": "admin-synthetic-user-preflight",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-content-data",
+          "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+          "name": "admin-update-content-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-profile-data",
+          "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+          "name": "admin-update-profile-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-safety-data",
+          "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+          "name": "admin-update-safety-data",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+          "updated_at": 1791583262893
+        },
+        {
+          "slug": "admin-update-user-status",
+          "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+          "name": "admin-update-user-status",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upload-synthetic-photo",
+          "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+          "name": "admin-upload-synthetic-photo",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upsert-master-data",
+          "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+          "name": "admin-upsert-master-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "c02-language-draft-command",
+          "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+          "name": "c02-language-draft-command",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+          "updated_at": 1791387932579
+        },
+        {
+          "slug": "c02-language-draft-read",
+          "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+          "name": "c02-language-draft-read",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+          "updated_at": 1791387945800
+        },
+        {
+          "slug": "complete-onboarding",
+          "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+          "name": "complete-onboarding",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "create-payment-checkout",
+          "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+          "name": "create-payment-checkout",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "dating-action",
+          "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+          "name": "dating-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "delete-account-soft",
+          "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+          "name": "delete-account-soft",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "moderate-report",
+          "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+          "name": "moderate-report",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+          "updated_at": 1791583260478
+        },
+        {
+          "slug": "payment-webhook",
+          "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+          "name": "payment-webhook",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": false,
+          "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "process-account-deletions",
+          "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+          "name": "process-account-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+          "updated_at": 1791661417216
+        },
+        {
+          "slug": "process-media-deletions",
+          "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+          "name": "process-media-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+          "updated_at": 1791661418697
+        },
+        {
+          "slug": "resolve-profile-media",
+          "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+          "name": "resolve-profile-media",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "send-push-notification",
+          "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+          "name": "send-push-notification",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "service-listing-payment-confirmed",
+          "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+          "name": "service-listing-payment-confirmed",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+          "updated_at": 1788374263407
+        }
+      ],
+      "functionsSha256": "43a95dc54072f4f79aadf8bf8091c996581d46eb80139462c67d40cf98140059",
+      "secretNames": [
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_DB_URL",
+        "SUPABASE_JWKS",
+        "SUPABASE_PUBLISHABLE_KEYS",
+        "SUPABASE_SECRET_KEYS",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ],
+      "secretNamesSha256": "747ef3a84faa827c7707a808a59307972d9c7f9ee0f10494f393a57b9a261155",
+      "secretCount": 7
+    },
+    "afterUpload": {
+      "functions": [
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_1464c766-7011-4b0a-8502-bed8fa781b8b_1/source/supabase/functions/admin-auth-user-action/index.ts",
+          "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+          "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+          "import_map": false,
+          "name": "admin-auth-user-action",
+          "slug": "admin-auth-user-action",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_9a01d59c-9581-481f-a976-774292ecc3f9_1/source/supabase/functions/admin-create-synthetic-users/index.ts",
+          "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+          "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+          "import_map": false,
+          "name": "admin-create-synthetic-users",
+          "slug": "admin-create-synthetic-users",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_cca04344-a8f3-4ff1-a70e-8dfc039ca34e_1/source/supabase/functions/admin-generate-curated-synthetic-users/index.ts",
+          "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+          "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+          "import_map": false,
+          "name": "admin-generate-curated-synthetic-users",
+          "slug": "admin-generate-curated-synthetic-users",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_40112c47-34cf-4fe3-9b45-695d3dc96d07_4/source/supabase/functions/admin-moderate-content/index.ts",
+          "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+          "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+          "import_map": false,
+          "name": "admin-moderate-content",
+          "slug": "admin-moderate-content",
+          "status": "ACTIVE",
+          "updated_at": 1791583257746,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_fdce8bd7-17e0-401d-8b08-625f63de9534_1/source/supabase/functions/admin-synthetic-user-preflight/index.ts",
+          "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+          "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+          "import_map": false,
+          "name": "admin-synthetic-user-preflight",
+          "slug": "admin-synthetic-user-preflight",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_16296209-0ec3-47d3-aac0-e72c3a0df1ae_1/source/supabase/functions/admin-update-content-data/index.ts",
+          "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+          "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+          "import_map": false,
+          "name": "admin-update-content-data",
+          "slug": "admin-update-content-data",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac_1/source/supabase/functions/admin-update-profile-data/index.ts",
+          "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+          "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+          "import_map": false,
+          "name": "admin-update-profile-data",
+          "slug": "admin-update-profile-data",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_626c5d71-2e28-43cd-9768-23ff72ff8b7f_4/source/supabase/functions/admin-update-safety-data/index.ts",
+          "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+          "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+          "import_map": false,
+          "name": "admin-update-safety-data",
+          "slug": "admin-update-safety-data",
+          "status": "ACTIVE",
+          "updated_at": 1791583262893,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_b977ca8f-ff26-41b8-b332-df5eead69a70_1/source/supabase/functions/admin-update-user-status/index.ts",
+          "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+          "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+          "import_map": false,
+          "name": "admin-update-user-status",
+          "slug": "admin-update-user-status",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_b87eca58-12ca-409e-8cb1-87852ff24607_1/source/supabase/functions/admin-upload-synthetic-photo/index.ts",
+          "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+          "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+          "import_map": false,
+          "name": "admin-upload-synthetic-photo",
+          "slug": "admin-upload-synthetic-photo",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_d1d509b3-0b8d-4152-9e34-87b9786a5610_1/source/supabase/functions/admin-upsert-master-data/index.ts",
+          "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+          "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+          "import_map": false,
+          "name": "admin-upsert-master-data",
+          "slug": "admin-upsert-master-data",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2_1/source/supabase/functions/complete-onboarding/index.ts",
+          "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+          "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+          "import_map": false,
+          "name": "complete-onboarding",
+          "slug": "complete-onboarding",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_ea87dda5-9f17-4f96-8f39-ee2f274e3c5d_1/source/supabase/functions/create-payment-checkout/index.ts",
+          "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+          "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+          "import_map": false,
+          "name": "create-payment-checkout",
+          "slug": "create-payment-checkout",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_b1096ddb-c853-4a81-8c77-f8113abedc64_1/source/supabase/functions/dating-action/index.ts",
+          "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+          "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+          "import_map": false,
+          "name": "dating-action",
+          "slug": "dating-action",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_57e30ea0-c68c-4939-ba12-65986fc2a5fd_1/source/supabase/functions/delete-account-soft/index.ts",
+          "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+          "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+          "import_map": false,
+          "name": "delete-account-soft",
+          "slug": "delete-account-soft",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_f228b91e-8154-4e8f-aae0-1e7830424a1d_4/source/supabase/functions/moderate-report/index.ts",
+          "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+          "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+          "import_map": false,
+          "name": "moderate-report",
+          "slug": "moderate-report",
+          "status": "ACTIVE",
+          "updated_at": 1791583260478,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_710bcdfa-faca-4328-81c1-857c6865c27a_1/source/supabase/functions/payment-webhook/index.ts",
+          "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+          "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+          "import_map": false,
+          "name": "payment-webhook",
+          "slug": "payment-webhook",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": false,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_d793f1d1-6e59-450f-9dab-1086504b5c22_5/source/supabase/functions/process-account-deletions/index.ts",
+          "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+          "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+          "import_map": false,
+          "name": "process-account-deletions",
+          "slug": "process-account-deletions",
+          "status": "ACTIVE",
+          "updated_at": 1791661417216,
+          "verify_jwt": true,
+          "version": 5
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc_5/source/supabase/functions/process-media-deletions/index.ts",
+          "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+          "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+          "import_map": false,
+          "name": "process-media-deletions",
+          "slug": "process-media-deletions",
+          "status": "ACTIVE",
+          "updated_at": 1791661418697,
+          "verify_jwt": true,
+          "version": 5
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_6edcdfd1-075c-4497-9e4d-7969fa05fff8_1/source/supabase/functions/resolve-profile-media/index.ts",
+          "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+          "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+          "import_map": false,
+          "name": "resolve-profile-media",
+          "slug": "resolve-profile-media",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_a5dd8064-8e00-4477-b185-237118790dfd_1/source/supabase/functions/send-push-notification/index.ts",
+          "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+          "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+          "import_map": false,
+          "name": "send-push-notification",
+          "slug": "send-push-notification",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1788374263407,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_278a6cad-c6d8-4031-b581-792f6de9664d_1/source/supabase/functions/service-listing-payment-confirmed/index.ts",
+          "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+          "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+          "import_map": false,
+          "name": "service-listing-payment-confirmed",
+          "slug": "service-listing-payment-confirmed",
+          "status": "ACTIVE",
+          "updated_at": 1788374263407,
+          "verify_jwt": true,
+          "version": 3
+        },
+        {
+          "created_at": 1791187020238,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_57bf3e9d-de36-4267-a97b-19c9af778bc8_2/source/supabase/functions/c02-language-draft-command/index.ts",
+          "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+          "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+          "import_map": true,
+          "import_map_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_57bf3e9d-de36-4267-a97b-19c9af778bc8_2/source/supabase/functions/c02-language-draft-command/deno.json",
+          "name": "c02-language-draft-command",
+          "slug": "c02-language-draft-command",
+          "status": "ACTIVE",
+          "updated_at": 1791387932579,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1791187379054,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_518a0e4c-8576-48f8-bddc-3b2a8b230ae3_2/source/supabase/functions/c02-language-draft-read/index.ts",
+          "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+          "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+          "import_map": true,
+          "import_map_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_518a0e4c-8576-48f8-bddc-3b2a8b230ae3_2/source/supabase/functions/c02-language-draft-read/deno.json",
+          "name": "c02-language-draft-read",
+          "slug": "c02-language-draft-read",
+          "status": "ACTIVE",
+          "updated_at": 1791387945800,
+          "verify_jwt": true,
+          "version": 4
+        },
+        {
+          "created_at": 1792333893648,
+          "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_6ec48710-8308-4f44-9aa0-5c90d63d5313_1/source/supabase/functions/b01-source-host-probe/index.ts",
+          "ezbr_sha256": "f4432fe8d30863bde5d9a29f5164a2e9b8e654e0b90aa4aef0e5b65ed621221b",
+          "id": "6ec48710-8308-4f44-9aa0-5c90d63d5313",
+          "import_map": false,
+          "name": "b01-source-host-probe",
+          "slug": "b01-source-host-probe",
+          "status": "ACTIVE",
+          "updated_at": 1792333893648,
+          "verify_jwt": true,
+          "version": 1
+        }
+      ],
+      "retained": {
+        "functions": [
+          {
+            "slug": "admin-auth-user-action",
+            "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+            "name": "admin-auth-user-action",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-create-synthetic-users",
+            "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+            "name": "admin-create-synthetic-users",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-generate-curated-synthetic-users",
+            "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+            "name": "admin-generate-curated-synthetic-users",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-moderate-content",
+            "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+            "name": "admin-moderate-content",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+            "updated_at": 1791583257746
+          },
+          {
+            "slug": "admin-synthetic-user-preflight",
+            "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+            "name": "admin-synthetic-user-preflight",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-update-content-data",
+            "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+            "name": "admin-update-content-data",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-update-profile-data",
+            "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+            "name": "admin-update-profile-data",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-update-safety-data",
+            "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+            "name": "admin-update-safety-data",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+            "updated_at": 1791583262893
+          },
+          {
+            "slug": "admin-update-user-status",
+            "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+            "name": "admin-update-user-status",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-upload-synthetic-photo",
+            "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+            "name": "admin-upload-synthetic-photo",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "admin-upsert-master-data",
+            "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+            "name": "admin-upsert-master-data",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "c02-language-draft-command",
+            "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+            "name": "c02-language-draft-command",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+            "updated_at": 1791387932579
+          },
+          {
+            "slug": "c02-language-draft-read",
+            "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+            "name": "c02-language-draft-read",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+            "updated_at": 1791387945800
+          },
+          {
+            "slug": "complete-onboarding",
+            "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+            "name": "complete-onboarding",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "create-payment-checkout",
+            "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+            "name": "create-payment-checkout",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "dating-action",
+            "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+            "name": "dating-action",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "delete-account-soft",
+            "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+            "name": "delete-account-soft",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "moderate-report",
+            "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+            "name": "moderate-report",
+            "status": "ACTIVE",
+            "version": 4,
+            "verify_jwt": true,
+            "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+            "updated_at": 1791583260478
+          },
+          {
+            "slug": "payment-webhook",
+            "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+            "name": "payment-webhook",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": false,
+            "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "process-account-deletions",
+            "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+            "name": "process-account-deletions",
+            "status": "ACTIVE",
+            "version": 5,
+            "verify_jwt": true,
+            "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+            "updated_at": 1791661417216
+          },
+          {
+            "slug": "process-media-deletions",
+            "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+            "name": "process-media-deletions",
+            "status": "ACTIVE",
+            "version": 5,
+            "verify_jwt": true,
+            "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+            "updated_at": 1791661418697
+          },
+          {
+            "slug": "resolve-profile-media",
+            "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+            "name": "resolve-profile-media",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "send-push-notification",
+            "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+            "name": "send-push-notification",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+            "updated_at": 1788374263407
+          },
+          {
+            "slug": "service-listing-payment-confirmed",
+            "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+            "name": "service-listing-payment-confirmed",
+            "status": "ACTIVE",
+            "version": 3,
+            "verify_jwt": true,
+            "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+            "updated_at": 1788374263407
+          }
+        ],
+        "functionsSha256": "43a95dc54072f4f79aadf8bf8091c996581d46eb80139462c67d40cf98140059",
+        "secretNames": [
+          "SUPABASE_ANON_KEY",
+          "SUPABASE_DB_URL",
+          "SUPABASE_JWKS",
+          "SUPABASE_PUBLISHABLE_KEYS",
+          "SUPABASE_SECRET_KEYS",
+          "SUPABASE_SERVICE_ROLE_KEY",
+          "SUPABASE_URL"
+        ],
+        "secretNamesSha256": "747ef3a84faa827c7707a808a59307972d9c7f9ee0f10494f393a57b9a261155",
+        "secretCount": 7
+      },
+      "probe": {
+        "created_at": 1792333893648,
+        "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_6ec48710-8308-4f44-9aa0-5c90d63d5313_1/source/supabase/functions/b01-source-host-probe/index.ts",
+        "ezbr_sha256": "f4432fe8d30863bde5d9a29f5164a2e9b8e654e0b90aa4aef0e5b65ed621221b",
+        "id": "6ec48710-8308-4f44-9aa0-5c90d63d5313",
+        "import_map": false,
+        "name": "b01-source-host-probe",
+        "slug": "b01-source-host-probe",
+        "status": "ACTIVE",
+        "updated_at": 1792333893648,
+        "verify_jwt": true,
+        "version": 1
+      }
+    },
+    "ownedDeployment": {
+      "created_at": 1792333893648,
+      "entrypoint_path": "file:///tmp/user_fn_jajzwkfwuoxkvisvznet_6ec48710-8308-4f44-9aa0-5c90d63d5313_1/source/supabase/functions/b01-source-host-probe/index.ts",
+      "ezbr_sha256": "f4432fe8d30863bde5d9a29f5164a2e9b8e654e0b90aa4aef0e5b65ed621221b",
+      "id": "6ec48710-8308-4f44-9aa0-5c90d63d5313",
+      "import_map": false,
+      "name": "b01-source-host-probe",
+      "slug": "b01-source-host-probe",
+      "status": "ACTIVE",
+      "updated_at": 1792333893648,
+      "verify_jwt": true,
+      "version": 1
+    },
+    "failure": "A probe request failed; no automatic retry",
+    "cleanupStartedAt": "2026-10-18T14:31:36.982Z",
+    "afterCleanup": {
+      "functions": [
+        {
+          "slug": "admin-auth-user-action",
+          "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+          "name": "admin-auth-user-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-create-synthetic-users",
+          "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+          "name": "admin-create-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-generate-curated-synthetic-users",
+          "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+          "name": "admin-generate-curated-synthetic-users",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-moderate-content",
+          "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+          "name": "admin-moderate-content",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+          "updated_at": 1791583257746
+        },
+        {
+          "slug": "admin-synthetic-user-preflight",
+          "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+          "name": "admin-synthetic-user-preflight",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-content-data",
+          "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+          "name": "admin-update-content-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-profile-data",
+          "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+          "name": "admin-update-profile-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-update-safety-data",
+          "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+          "name": "admin-update-safety-data",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+          "updated_at": 1791583262893
+        },
+        {
+          "slug": "admin-update-user-status",
+          "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+          "name": "admin-update-user-status",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upload-synthetic-photo",
+          "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+          "name": "admin-upload-synthetic-photo",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "admin-upsert-master-data",
+          "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+          "name": "admin-upsert-master-data",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "c02-language-draft-command",
+          "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+          "name": "c02-language-draft-command",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+          "updated_at": 1791387932579
+        },
+        {
+          "slug": "c02-language-draft-read",
+          "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+          "name": "c02-language-draft-read",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+          "updated_at": 1791387945800
+        },
+        {
+          "slug": "complete-onboarding",
+          "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+          "name": "complete-onboarding",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "create-payment-checkout",
+          "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+          "name": "create-payment-checkout",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "dating-action",
+          "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+          "name": "dating-action",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "delete-account-soft",
+          "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+          "name": "delete-account-soft",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "moderate-report",
+          "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+          "name": "moderate-report",
+          "status": "ACTIVE",
+          "version": 4,
+          "verify_jwt": true,
+          "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+          "updated_at": 1791583260478
+        },
+        {
+          "slug": "payment-webhook",
+          "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+          "name": "payment-webhook",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": false,
+          "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "process-account-deletions",
+          "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+          "name": "process-account-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+          "updated_at": 1791661417216
+        },
+        {
+          "slug": "process-media-deletions",
+          "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+          "name": "process-media-deletions",
+          "status": "ACTIVE",
+          "version": 5,
+          "verify_jwt": true,
+          "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+          "updated_at": 1791661418697
+        },
+        {
+          "slug": "resolve-profile-media",
+          "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+          "name": "resolve-profile-media",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "send-push-notification",
+          "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+          "name": "send-push-notification",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+          "updated_at": 1788374263407
+        },
+        {
+          "slug": "service-listing-payment-confirmed",
+          "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+          "name": "service-listing-payment-confirmed",
+          "status": "ACTIVE",
+          "version": 3,
+          "verify_jwt": true,
+          "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+          "updated_at": 1788374263407
+        }
+      ],
+      "functionsSha256": "43a95dc54072f4f79aadf8bf8091c996581d46eb80139462c67d40cf98140059",
+      "secretNames": [
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_DB_URL",
+        "SUPABASE_JWKS",
+        "SUPABASE_PUBLISHABLE_KEYS",
+        "SUPABASE_SECRET_KEYS",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ],
+      "secretNamesSha256": "747ef3a84faa827c7707a808a59307972d9c7f9ee0f10494f393a57b9a261155",
+      "secretCount": 7
+    },
+    "cleanupDeleteCliSucceeded": true,
+    "finishedAt": "2026-10-18T14:31:40.516Z",
+    "groupsPassed": 1,
+    "sameIsolateReused": false,
+    "status": "INCOMPLETE",
+    "limitations": [
+      "Finite fixed-input staging probe, not member Auth/consent or translation acceptance.",
+      "No hosted resource stress test or supervisor-policy proof; returned memory samples are not peak memory.",
+      "A second request is only warm-worker proof when instance and invocation show reuse.",
+      "No SQL, provider inference, production or feature switch change."
+    ]
+  },
+  "acceptance": {
+    "hostedSourceAccepted": false,
+    "unauthenticatedGatewayRejectionObserved": true,
+    "handlerAnonymousRejectionAccepted": false,
+    "sourceRunsPerformed": 0,
+    "stoppedAtFirstUnexpectedResponse": true,
+    "unusedRequestsNotRetried": true,
+    "temporaryFunctionRemoved": true,
+    "retainedFunctions": 24,
+    "retainedSecretNames": 7
+  },
+  "readOnlyDiagnosis": {
+    "at": "2026-10-18T14:40:21.517Z",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "metadataBinding": {
+      "existingProtectedKeyMatchesApiCatalog": true,
+      "projectAndRoleValidated": true,
+      "runtimeServiceMetadataDigestMatchesKey": false,
+      "runtimeUrlMetadataDigestMatchesExactStagingUrl": true,
+      "rawKeysRecorded": false,
+      "individualSecretMetadataDigestsRecorded": false,
+      "newKeysCreated": false
+    },
+    "findings": [
+      "The uploaded v1 function retained verify_jwt=true. Request 1 without credentials was rejected by the gateway with 401.",
+      "Request 2 used the existing anonymous staging key and reached the fixture, which returned 503 PROBE_UNAVAILABLE before source-module import.",
+      "The original compiled configuration reproduced 401 UNAUTHORIZED locally with synthetic valid runtime bindings. Its case order and finite time window are valid.",
+      "The protected existing service-role credential is identical to the current staging API catalog entry. A stale local credential was not observed.",
+      "The secret-list metadata digest for SUPABASE_URL matches the exact staging URL. The service-role metadata digest does not match the current catalog/protected credential.",
+      "This is a credential-binding discrepancy, not a conclusive observation of the actual runtime value or which subcondition of PROBE_UNAVAILABLE failed.",
+      "No runtime secret was printed or fetched through the temporary endpoint. No reserved secret, key, authentication setting or role was changed."
+    ],
+    "exactRuntimeCauseConfirmed": false,
+    "actualRuntimeSecretValueInspected": false,
+    "sourceDetectorDefectDemonstrated": false,
+    "managementReadsOnlyAfterCleanup": true,
+    "keysCreated": false,
+    "keysRotated": false,
+    "references": [
+      {
+        "url": "https://supabase.com/docs/guides/functions/secrets",
+        "purpose": "Official default runtime variables; reserved SUPABASE_ variables and server-key handling."
+      },
+      {
+        "url": "https://supabase.com/docs/guides/functions/auth-headers",
+        "purpose": "Platform JWT validation precedes handler authentication; retained enabled in this probe."
+      }
+    ]
+  },
+  "localCorrection": {
+    "scope": "Test fixture and preparation/runner only; not product authentication.",
+    "binding": "Pin a SHA-256 verifier of the existing staging service-role caller key after checking the protected credential against the current API catalog. Compare the full presented key digest, require staging role/ref, keep platform JWT=true, exact project URL, fixed inputs and original expiry.",
+    "rawCredentialEmbedded": false,
+    "newSecret": false,
+    "detectorChanged": false,
+    "candidateEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-retry-prepared-2026-10-18.json",
+    "uploaded": false,
+    "requiresSeparateScopedApproval": true
+  },
+  "limitations": [
+    "The failed setup is not a failed language-detection test: the detector never initialized in the hosted attempt.",
+    "Secret-name inventories prove names are unchanged, not all secret values. No secret-write operation was performed.",
+    "The replacement binding is locally tested only. Hosted resource limits, native behavior, privacy/H05 and provider inference remain outside this result.",
+    "This does not reopen prior delivered local detector/runtime evidence."
+  ]
+}

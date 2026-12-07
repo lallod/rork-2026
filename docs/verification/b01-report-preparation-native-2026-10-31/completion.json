@@ -1,0 +1,87 @@
+{
+  "at": "2026-10-31T17:25:27.478Z",
+  "result": "PASS_NATIVE_REPORT_PREPARATION_INTERRUPTION",
+  "taskIds": [
+    "B01"
+  ],
+  "screenId": "S14",
+  "wholeTaskComplete": false,
+  "native": {
+    "build": 82,
+    "api": 36,
+    "apkSha256": "406711600dc95a67a2864e749bfc2258be9e8e15fff24d3628405937509edf66",
+    "newBuild": false,
+    "language": "en",
+    "theme": "kurdlove",
+    "fontScale": 1,
+    "attemptedInterruptions": 2,
+    "acceptedObservedPreparationInterruptions": 1,
+    "firstCaptureInconclusive": true,
+    "idleSecondsAfterColdReport": 71.935,
+    "automaticReports": 0,
+    "automaticUploads": 0,
+    "explicitNewSubmit": 1,
+    "confirmedReports": 1,
+    "confirmedImages": 3,
+    "duplicateReports": 0,
+    "duplicateUploads": 0,
+    "groups": [
+      "Observed Submitting state then app-only termination",
+      "Normal cold reopening empty without false receipt or recovery error",
+      "At least sixty seconds idle with no automatic server writes",
+      "Explicit fresh selection and one submit confirms one report and three JPEGs",
+      "Done returns to empty ready form without duplicates",
+      "Six unauthenticated image requests denied"
+    ]
+  },
+  "cleanup": {
+    "reportsRemoved": 1,
+    "localGalleryCopiesRemoved": 3,
+    "storageObjectsRemoved": 3,
+    "bytesRemoved": 7435293,
+    "completedQueueHistoryRetained": 3,
+    "automaticWorkerEnabled": false,
+    "originMissing": true,
+    "observedOriginalUrlsMissing": 3
+  },
+  "checks": {
+    "reusedTotal": 409,
+    "reusedSuites": 8,
+    "source": "docs/verification/b01-report-account-boundary-2026-10-31/checks/results.json",
+    "scriptsAnd488MobileSourcesUnchanged": true,
+    "rerun": false,
+    "typecheckReused": "PASS",
+    "relatedHostPreparationEvidence": "docs/verification/b01-report-preparation-crash-2026-10-31/completion.json"
+  },
+  "preservation": {
+    "allExistingRowsPreserved": true,
+    "unchangedTables": 115,
+    "totalTables": 117,
+    "accountsSessionsMfaPoliciesFlagsUnchanged": true,
+    "unchangedMobileFiles": 488,
+    "scopeLockUnchanged": true,
+    "emulatorOpenAndLoggedIn": true,
+    "networkRestored": true
+  },
+  "harnessNotes": [
+    "The first immediate screenshot still showed Submit report and is not accepted as preparation-phase proof. One bounded repeat with 900 ms capture delay showed Submitting before force-stop; ordinary cold recovery remained empty.",
+    "One early Add action overlapped the details helper; it failed before a usable picker state. Fresh state was read before the successful action. This was a driver-ordering issue, not an app defect.",
+    "The offline helper initially mistook --case=multi for an image label after Wi-Fi had already been disabled. Argument filtering was corrected and state read without repeating the toggle.",
+    "Cold launch and image selection briefly showed loading states. Fresh reads were used; the final report was submitted once, with no retry while busy.",
+    "Controlled exact QA teardown used existing staging database/storage procedures, not as evidence of member or admin image viewing permissions."
+  ],
+  "limits": [
+    "One observable pre-durable-report interruption with three large neutral JPEGs on Android API 36. No claim that every native write boundary or every device is exercised.",
+    "The pre-journal draft text and selections are not restored; no sent/saved claim was shown. Product code was not changed to promise unsaved-draft persistence.",
+    "Private device files were not inspected. Exact orphan-file lifetime, direct physical erasure and full native account switching remain open.",
+    "Physical iOS/Android, other image entrypoints, signed-in non-owner image access and the other B01 remainders remain open.",
+    "Only exact staging QA server objects and gallery copies were removed. No global CDN purge, provider-backup erasure or automatic cleanup-worker acceptance is claimed."
+  ],
+  "appCodeChanged": false,
+  "backendRulesChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "emailsSent": false,
+  "purchases": false
+}

@@ -1,0 +1,9 @@
+{
+  "at": "2026-11-12T04:57:20.416Z",
+  "restored": true,
+  "method": "One ordinary warm navigation after observing Edit Profile",
+  "expectedActionEnabled": true,
+  "anotherExportCreated": false,
+  "appDataOrCacheCleared": false,
+  "evidence": "ui/09-restored-data-access.json"
+}

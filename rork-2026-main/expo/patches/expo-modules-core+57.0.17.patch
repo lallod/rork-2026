@@ -1,0 +1,32 @@
+diff --git a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt
+--- a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt
++++ b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt
+@@ -70,6 +70,7 @@ class AppContext(
+   private val reactLifecycleDelegate = ReactLifecycleDelegate(this)
+ 
+   private var hostWasDestroyed = false
++  private var lastResumedActivity: WeakReference<AppCompatActivity>? = null
+ 
+   private val modulesQueueDispatcher = HandlerThread("expo.modules.AsyncFunctionQueue")
+     .apply { start() }
+@@ -307,13 +308,17 @@ class AppContext(
+       "Current Activity is of incorrect class, expected AppCompatActivity, received ${currentActivity?.localClassName}"
+     }
+ 
+-    // We need to re-register activity contracts when reusing AppContext with new Activity after host destruction.
+-    if (hostWasDestroyed) {
++    // A replacement Activity can resume before React delivers the old host's destruction.
++    val activityChanged = lastResumedActivity?.let { it.get() !== activity } ?: false
++    lastResumedActivity = WeakReference(activity)
++    activityResultsManager.onHostResume(activity)
++
++    // Bind replacement contracts only after the activity-aware manager sees the new host.
++    if (hostWasDestroyed || activityChanged) {
+       hostWasDestroyed = false
+       registry.registerActivityContracts()
+     }
+ 
+-    activityResultsManager.onHostResume(activity)
+     registry.post(EventName.ACTIVITY_ENTERS_FOREGROUND)
+   }
+ 

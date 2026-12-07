@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { router } from "expo-router";
 import { questionCategories } from "@/constants/mock-data";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { createQuestion } from "@/services/mock-api";
 import { appQueryClient } from "@/services/query-client";
 import { useAppStore } from "@/store/app-store";
@@ -35,12 +36,14 @@ export function useCreateQuestion() {
         categoryLabel: category.label
       });
 
-      addDraftQuestion({
-        ...createdQuestion,
-        author: createdQuestion.author ?? profile,
-        city: createdQuestion.city || city,
-        country: createdQuestion.country || country
-      });
+      if (ALLOW_LOCAL_DATA_FALLBACK) {
+        addDraftQuestion({
+          ...createdQuestion,
+          author: createdQuestion.author ?? profile,
+          city: createdQuestion.city || city,
+          country: createdQuestion.country || country
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["questions"] }),
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),

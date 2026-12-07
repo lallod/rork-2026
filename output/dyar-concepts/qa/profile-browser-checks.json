@@ -1,0 +1,144 @@
+[
+  {
+    "documentWidth": 305,
+    "heading": "Dyar Al-Ashtari.",
+    "rootWidth": 304.66668701171875,
+    "view": "overview",
+    "width": 320
+  },
+  {
+    "documentWidth": 320,
+    "nodes": [],
+    "view": "network-people",
+    "width": 320
+  },
+  {
+    "brokenImages": 0,
+    "documentWidth": 305,
+    "heading": "Personen bak virksomheten.",
+    "view": "life",
+    "width": 320
+  },
+  {
+    "brokenImages": 0,
+    "documentWidth": 379,
+    "heading": "Fem virksomhetsforbindelser.",
+    "view": "companies",
+    "width": 320
+  },
+  {
+    "brokenImages": 0,
+    "documentWidth": 305,
+    "heading": "Tall med riktig sammenheng.",
+    "view": "finance",
+    "width": 320
+  },
+  {
+    "brokenImages": 0,
+    "documentWidth": 305,
+    "heading": "Fra kode til forretningsmodell.",
+    "view": "work",
+    "width": 320
+  },
+  {
+    "brokenImages": 0,
+    "documentWidth": 305,
+    "heading": "Hva skriver journalistene?",
+    "view": "articles",
+    "width": 320
+  },
+  {
+    "brokenImages": 0,
+    "documentWidth": 305,
+    "heading": "Hva er kjent – og hva er åpent?",
+    "view": "sources",
+    "width": 320
+  },
+  {
+    "documentWidth": 305,
+    "heading": "Fem virksomhetsforbindelser.",
+    "view": "companies-after-heading-fix",
+    "width": 320
+  },
+  {
+    "documentWidth": 305,
+    "heading": "Selskapene og rollene.",
+    "view": "companies-final",
+    "width": 320
+  },
+  {
+    "count": 4,
+    "documentWidth": 305,
+    "links": [
+      {
+        "text": "Les original ↗",
+        "url": "https://www.journalisten.no/siktet-finansmann-forteller-slik-fikk-han-tilgang-til-upubliserte-dn-artikler/686656"
+      },
+      {
+        "text": "Les original ↗",
+        "url": "https://www.vg.no/nyheter/i/64KlnL/mann-loeslatt-etter-datainnbrudd-hos-dn"
+      },
+      {
+        "text": "Les original ↗",
+        "url": "https://www.vg.no/nyheter/i/KreyO7/politiet-paagreper-en-mann-etter-datainnbruddet-i-dagens-naeringsliv"
+      },
+      {
+        "text": "Les original ↗",
+        "url": "https://www.m24.no/dagens-naeringsliv-trond-sundnes/tidligere-dn-sjef-fikk-lenke-til-stjalet-artikkel/955504"
+      }
+    ],
+    "view": "articles-filter-DN",
+    "width": 320
+  },
+  {
+    "documentWidth": 305,
+    "text": "PRIVATØKONOMI & SELSKAPSREGNSKAP\n\nTall med riktig sammenheng.\n\nHvert tall har et år, en enhet og en kilde.\n\n04\nSelskapsregnskap\nPerson & eiendom\nLigningsinntekt · 2024\n45,2 mill.\nOMTALT I FINANSAVISEN\nSkatt · 2024\nNær 22 mill.\nOMTALT I E24\nSkattelignet formue · 2024\n352,9 mill.\nOMTALT I FINANSAVISEN\nMillioner NOK\t2023\t2024\nLigningsinntekt\t6,5\t45,2\nSkattelignet formue\t216,9\t352,9\nSkatt\tIkke hentet\tNær 22\nFinansavisen · 13.03.2026 ↗E24 · 07.09.2026 ↗\nDette er avisomtale av skattelistene for de oppgitte inntektsårene. Skattelignet formue er ikke et oppdatert estimat på markedsverdi eller kontantbeholdning.\nEiendom · Frogner-kjøpet\n\nTINGLYSING OMTALT I SEPTEMBER 2026\n\n150 mill. kr\n\nE24 oppgir dette som tinglyst kjøpesum. Grunnboken er ikke kontrollert direkte i denne gjennomgangen.\n\nE24 · 07.09.2026 ↗\nHvorfor står det også 110 millioner?\n\nFinansavisen skrev i mars om en antatt pris på 110 millioner. E24s senere omtale viser 150 millioner. Beløpene knyttes derfor til ulike publiseringstidspunkter.\n\nFinansavisen · 13.03.2026 ↗E24 · 07.09.2026 ↗",
+    "view": "finance-personal",
+    "width": 320
+  },
+  {
+    "documentWidth": 305,
+    "text": "FAGLIG FORKLARING + HISTORISK OMTALE\nSøkesynlighet og lenker\n01 /\nFinne\n\nSøkemotorer oppdager og indekserer sider.\n\n02 /\nRangere\n\nInnhold, teknisk kvalitet og lenker påvirker synlighet.\n\n03 /\nKonvertere\n\nBesøk kan bli henvendelser eller salg.\n\nEt PBN er et nettverk av nettsteder brukt til å skape lenker mot andre sider. Google omtaler manipulerende lenker som lenkespam. DN skrev i 2019 om Kapitalkassens bruk av forlatte domener og den påfølgende sivile tvisten. Det dokumenterer ikke at dagens Pear-modell bruker samme metode.\n\nGoogle · retningslinjer ↗DN · 20.06.2019 ↗",
+    "view": "method-pbn",
+    "width": 320
+  },
+  {
+    "graphPulsing": true,
+    "label": "01 / 08 · Oversikt",
+    "view": "presentation-start",
+    "visible": true
+  },
+  {
+    "heading": "Personen bak virksomheten.",
+    "label": "02 / 08 · Livsløp",
+    "view": "presentation-next"
+  },
+  {
+    "hidden": true,
+    "view": "presentation-end"
+  },
+  {
+    "documentWidth": 320,
+    "paths": 4,
+    "view": "network-roles-final",
+    "width": 320
+  },
+  {
+    "documentWidth": 320,
+    "view": "network-money-final",
+    "width": 320
+  },
+  {
+    "documentWidth": 1024,
+    "portraitLoaded": true,
+    "view": "overview-desktop-final",
+    "width": 1024
+  },
+  {
+    "clientWidth": 305,
+    "documentWidth": 305,
+    "headingWidth": 268.66668701171875,
+    "view": "network-mobile-settled",
+    "width": 320
+  }
+]

@@ -1,0 +1,77 @@
+{
+  "at": "2026-11-09T13:01:57.658Z",
+  "taskId": "B01",
+  "status": "PASS_THREE_SORANI_PROFILE_RETURN_TARGETS_ANDROID_132",
+  "delivered": [
+    "After saved Sorani selection, editor entry from language settings, and confirmation Cancel, one Android Back returns to language settings in Sorani.",
+    "Ordinary Profile > Edit profile > Android Back returns to Profile in Sorani.",
+    "Ordinary Profile > Edit profile > header Back returns to Profile in Sorani."
+  ],
+  "controls": {
+    "savedLanguageConfirmedBeforeNavigation": true,
+    "languageAssertedOnEverySourceAndReturn": true,
+    "profileRowsetsUnchanged": 5,
+    "tableControlsUnchanged": 119,
+    "sourcesUnchanged": 517,
+    "identitiesSessionsSettingsNetworkUnchanged": true,
+    "englishRestored": true
+  },
+  "earlierBatch": {
+    "evidence": "completion.json",
+    "retainedAsEnglishOnly": true,
+    "reason": "First batch did not wait for preference persistence and omitted language assertions. The transient language return to English is observed but its cause is not proven. This result accepts settled-language navigation, not rapid switching or interrupted language saves."
+  },
+  "captures": [
+    {
+      "file": "14-ckb-saved-language.png",
+      "sha256": "233cd9bc5dadd6f26c8ca665a56b44123ab41c1712053e7bfa75facb175c3bb3"
+    },
+    {
+      "file": "15-ckb-cancel-hardware-after.png",
+      "sha256": "6a6359576ae458551019e18f5a206a478c9def8eb13144ec5777bf88c58b17d9"
+    },
+    {
+      "file": "15-ckb-cancel-hardware-before.png",
+      "sha256": "2de4ee720badb36022bd67a8816dd55f54c42d8aa3d0b6e4551b3122b7c4d9d0"
+    },
+    {
+      "file": "16-ckb-profile-hardware-after.png",
+      "sha256": "c767ced7ceb57b0d34df3493b39cd30783db132a2de21751f97602304f87309a"
+    },
+    {
+      "file": "16-ckb-profile-hardware-before.png",
+      "sha256": "51f3b47820da47a1a0568b686add890a913039be3933f5e619478d6fe6054c4a"
+    },
+    {
+      "file": "17-ckb-profile-header-after.png",
+      "sha256": "ab4d2fc8f6716b547650f64195bea0c6b8fac12631c3a33c27d0f58cb8fa21a2"
+    },
+    {
+      "file": "17-ckb-profile-header-before.png",
+      "sha256": "db5f94bf8a575929aba58ceaa9ef5a904f651d02fd23038fbd8d5dd8b56bb3dc"
+    },
+    {
+      "file": "18-ckb-test-restored-english.png",
+      "sha256": "69e6205c0e8ccdc2cc97d8f406eebc4de71dc5baa1717f8f3d2daf5d2e1c7352"
+    }
+  ],
+  "limitations": [
+    "Android emulator only; no physical Android/iOS or screen-reader claim.",
+    "No root-history fallback, draft save/reset, interrupted language persistence or account switching tested."
+  ],
+  "boundaries": {
+    "productCodeChanged": false,
+    "backendChanged": false,
+    "directDatabaseWrite": false,
+    "profileSaved": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

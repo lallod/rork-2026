@@ -1,0 +1,89 @@
+{
+  "recordedOn": "2026-11-09",
+  "taskId": "B01",
+  "testId": "T20",
+  "result": "ENGLISH_LOGGED_OUT_STARTUP_WORK_REDUCED_NATIVE_COMPARISON_DELIVERED",
+  "milestoneAchieved": false,
+  "sourceFinding": {
+    "files": ["rork-2026-main/expo/lib/i18n/index.ts", "rork-2026-main/expo/lib/i18n/soraniDynamic.ts"],
+    "change": "Lazily construct the two normalized Sorani fallback indexes only when the corresponding nonexact lookup is needed.",
+    "catalogEntries": 4604,
+    "dynamicLabelEntries": 4625,
+    "normalizationCallsAtImportBefore": 9229,
+    "normalizationCallsAtImportAfter": 0,
+    "lookupRulesAndCollisionPrecedencePreserved": true,
+    "initialIndexOnlyFixture": "../b01-startup-trace124-2026-11-09/lookup-before.json",
+    "expandedBothModulesFixtureBefore": "../b01-startup-trace124-2026-11-09/lookup-both-before.json",
+    "expandedBothModulesFixtureAfter": "../b01-startup-trace124-2026-11-09/lookup-both-after.json",
+    "focusedChecks": "../b01-startup-trace124-2026-11-09/local-fix126.json",
+    "passedChecks": 320,
+    "typecheckPassed": true,
+    "focusedLintPassed": true
+  },
+  "method": {
+    "device": "emulator-5572 / B01Client236 / Android API 36",
+    "language": "en",
+    "accountState": "Logged out; empty ordinary login before each cold launch",
+    "recordingSeconds": 40,
+    "tool": "Android Perfetto; local Trace Processor v59.1",
+    "toolSha256": "3acc5aca1c764541033a82ba3bb0a47524b5c3c0aa194eea8d9a7b0cdb346bdc",
+    "baselineMethod": "../b01-startup-trace124-2026-11-09/completion.json",
+    "coldLaunch": "am start -W -S -n com.kurdlove.app/.MainActivity",
+    "uiHierarchyReadOnlyAfterRecording": true,
+    "measurementsPerBuild": 1,
+    "externalTraceUpload": false,
+    "heapContentsOrCredentialsRead": false
+  },
+  "comparison": [
+    {"versionCode": 124, "startupMs": 18173.2927, "javaScriptCpuMs": 11664.1473, "javaHeapTaskCpuMs": 5295.2311, "traceErrorRows": 0, "evidence": "../b01-startup-trace124-2026-11-09/startup-summary.json"},
+    {"versionCode": 125, "startupMs": 10316.7208, "javaScriptCpuMs": 5598.2169, "javaHeapTaskCpuMs": 2826.4699, "traceErrorRows": 0, "evidence": "../b01-startup-trace125-2026-11-09/startup-summary.json"},
+    {"versionCode": 126, "startupMs": 8757.543, "javaScriptCpuMs": 818.5654, "javaHeapTaskCpuMs": 0.9322, "traceErrorRows": 0, "evidence": "startup-summary.json"}
+  ],
+  "nativeOutcome": {
+    "launchCommandStatus": "ok",
+    "launchCommandTotalTimeMs": 8757,
+    "androidTimeToInitialDisplayMs": 8751.0588,
+    "publicWelcomeRenderedAndVisuallyInspected": true,
+    "emptyLoginRestoredAndVisuallyInspected": true,
+    "selectedCurrentProcessLogsContainFatalException": false,
+    "selectedActivityEventsContainAnrOrCrash": false,
+    "remainingObservation": "Current-process logs still include a 47-skipped-frames warning after first display. Overall performance is not accepted by this measurement."
+  },
+  "candidate": {
+    "versionCode": 126,
+    "apk": "tmp/b01-startup126-20261109.apk",
+    "sha256": "7c0642833d293890e1e0bf56eb69361c1a7c89808f549e676aa2b33a68e86b74",
+    "sourceInventoryCount": 517,
+    "sourceMapMatches": 412,
+    "buildEvidence": "../b01-startup126-2026-11-09/build-01.json",
+    "bundleAudit": "../b01-startup126-2026-11-09/bundle-audit.json",
+    "signingEvidence": "../b01-startup126-2026-11-09/signing.json",
+    "installedOnlyOnClient2": true,
+    "client1RemainsVersion": 124,
+    "permissionsUnchanged": 38,
+    "debuggable": false,
+    "backupGuardsPreserved": true,
+    "sixteenKbAlignmentVerified": true
+  },
+  "restoration": {
+    "evidence": "postflight.json",
+    "installationDataPreserved": "installed.json",
+    "originalClientIdentityProcessSettingsNetworkPreserved": true,
+    "bothAvdConfigsPreserved": true,
+    "sourceHashesPreservedDuringMeasurement": true,
+    "tracingDisabled": true,
+    "dataCleared": false,
+    "accountLoginOrMutation": false,
+    "backendOrSecurityChange": false,
+    "emailPurchaseCloudBuildOrPublication": false
+  },
+  "limits": [
+    "One traced cold launch per build on the same emulator is a measured comparison, not a statistically controlled benchmark or physical-device performance guarantee.",
+    "The code-level redundant normalization is reproduced separately by isolated source tests. System tracing does not supply a sampled JavaScript call stack proving all time was spent in these functions.",
+    "The first nonexact Sorani lookup can still construct the deferred indexes. Native Sorani startup and fallback performance remain open.",
+    "Historical focus-ANR cause, other resource/performance boundaries, logged-in two-client flows and physical/iOS acceptance remain open under the existing plan.",
+    "Only client2 has build126; client1 remains build124 with its existing login. This is not a shared final candidate or full B01/M1 acceptance.",
+    "The earlier untraced 46.525-second post-upgrade and 12.825-second cold-launch observations used different measurement conditions and are not the baseline for the percentage comparison."
+  ],
+  "evidence": ["install-before.json", "installed.json", "before.json", "recording.json", "launch.json", "trace-file.json", "runtime.json", "after-launch-ui.json", "after-launch.png", "restored-login.json", "restored-login.png", "postflight.json", "android-startup-metric.json", "trace-analysis.csv", "startup-summary.json"]
+}

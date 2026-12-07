@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C03",
+  "recordedAt": "2026-10-22T02:43:04.730Z",
+  "status": "ACTUAL_STAGING_SCHEMA_AND_ROLLBACK_REHEARSAL_DELIVERED_NOT_ACTIVATED",
+  "evidence": [
+    {
+      "file": "docs/verification/c03-data-edit-stage-2026-10-22/preflight.json",
+      "sha256": "7b34a8ff0b6b3a9bb4bc29788427f7b33eb8a229726169d3a6b25da20ff646c0"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-stage-2026-10-22/preflight-verified.json",
+      "sha256": "e7eee2ad49596e869d8cbd433406c20fd7ed4e1f26e0ef8e7c9eaeec17bcc792"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-stage-2026-10-22/rehearsal.json",
+      "sha256": "5460a85910efbf0d2f9e827d4c8997959007cd23c64e24b6bbaa7bab67f06e4c"
+    }
+  ],
+  "unchangedProductSources": [
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/storage.sql",
+      "sha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc"
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/catalog.sql",
+      "sha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13"
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/operations.sql",
+      "sha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802"
+    },
+    {
+      "file": "supabase/functions/admin-upsert-master-data/index.ts",
+      "sha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e"
+    },
+    {
+      "file": "supabase/functions/admin-update-profile-data/index.ts",
+      "sha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b"
+    },
+    {
+      "file": "supabase/functions/admin-update-content-data/index.ts",
+      "sha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5"
+    },
+    {
+      "file": "supabase/functions/_shared/admin-data-edit.ts",
+      "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d"
+    },
+    {
+      "file": "supabase/functions/_shared/supabase.ts",
+      "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9"
+    },
+    {
+      "file": "apps/web/app/admin/dataEditClient.ts",
+      "sha256": "5b89d8ce65a9fc09cb470135a818a4e26059847247b62ff3dd79efedde9b8657"
+    },
+    {
+      "file": "apps/web/app/admin/useDataEdits.tsx",
+      "sha256": "3d8eebd1bb2f5a9761d8398c3522d753c063ec0f0dd846b3f5534d8454260389"
+    },
+    {
+      "file": "apps/web/app/admin/page.tsx",
+      "sha256": "ce4b9d0a4658281d5c193bf66249e29a4fe6edb1f3334b5a7c0961098f3f1caf"
+    },
+    {
+      "file": "scripts/admin-data-edit-check.cjs",
+      "sha256": "43a56ddf9435876132a1c62473b128555d22402be356005aaa71678766427029"
+    },
+    {
+      "file": "scripts/admin-data-edit-client-check.cjs",
+      "sha256": "a33b80f60f55405c5ba55da3d231abf2e64a702e8f28faf58c68460875e576eb"
+    },
+    {
+      "file": "scripts/admin-data-edit-catalog.cjs",
+      "sha256": "a56553d3d3d071921f49880252af7c04948674609b5c9d72010c0b24e3003e51"
+    },
+    {
+      "file": "scripts/admin-data-edit-concurrency-check.cjs",
+      "sha256": "80204205d3546390b62a769e19239abcd0c7abc61d2b13ea27d49ea4b9c51aeb"
+    },
+    {
+      "file": "scripts/admin-language-draft-concurrency-check.ps1",
+      "sha256": "9924f380f88b2fc4713317ee2daf3d9c09fdfbd5abb04e5dc791ab56cfa46465"
+    },
+    {
+      "file": "apps/web/app/admin/ModerationConfirmation.module.css",
+      "sha256": "3357a28e96bde47e53fd6d6ce91849eb2e1425ce4d18c815607e899a9e349d01"
+    },
+    {
+      "file": "scripts/admin-data-edit-browser-check.cjs",
+      "sha256": "422f5c3897b58bce4003f8514000c3480841d210963e29e3d5f2339b0316875d"
+    }
+  ],
+  "schemaReview": {
+    "configurations": 28,
+    "tables": 29,
+    "compatibleColumns": 243,
+    "explainedStatements": 42,
+    "firstObservationPreserved": true,
+    "checkerCorrectionOnly": "Enum-array metadata was missing from the checker. Actual four-region values and rejection of an invalid value pass against the existing database type. No product change."
+  },
+  "rehearsal": {
+    "passed": 45,
+    "failed": 0,
+    "actualStagingDatabase": true,
+    "coverage": [
+      "Three representative master/profile/content writes with exact actor-bound audit and receipts.",
+      "Same request replay, receipt-only recovery and changed-command rejection.",
+      "Pending receipt fences delayed original writes for all three operations.",
+      "Audit and receipt failures roll back each of the three operations.",
+      "Ordinary actor denial, unlisted field denial, anon/authenticated RPC denial and private receipt-table denial.",
+      "Existing category guard retained; actual enum-array conversion validates the earlier checker gap."
+    ],
+    "independentCleanup": {
+      "schemaAndTablesPreserved": 124,
+      "adminAccounts": 1,
+      "sequencesPreserved": true,
+      "candidateNamespaceAbsent": true,
+      "candidateRpcAbsent": true,
+      "committed": false
+    },
+    "limits": [
+      "SQL roles/claims are scoped database test contexts, not real Auth login or role-transition acceptance.",
+      "Three representative write paths execute against actual staging schema. Other editor configurations have schema/EXPLAIN coverage, not full staging UI coverage.",
+      "All candidate DDL, neutral fixtures, test faults, edits, audit rows and receipts are inside one transaction that is always rolled back.",
+      "No deployment, production operation, account creation, role/session/MFA change, frontend publication or purchase."
+    ]
+  },
+  "browserObservation": {
+    "origin": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "visibleInitialState": "Admin login form, no existing authenticated session.",
+    "attempts": 1,
+    "visibleResult": "Invalid login credentials",
+    "successfulLogin": false,
+    "passwordFieldCleared": true,
+    "agentCreatedTabClosed": true,
+    "originalUserTabsPreserved": true,
+    "noPasswordRecoveryOrCredentialChange": true,
+    "accountStatePreservedAfterAttempt": {
+      "auth.identities": {
+        "count": 15,
+        "sha256": "3185907410f8439f4afd9624ccbbc71f2b0d7e98bf0d8ca3474f9922c426801a"
+      },
+      "auth.mfa_amr_claims": {
+        "count": 4,
+        "sha256": "b696269c8894b81c5e7eff87c32eec7bf94027970c6729f14ad21c07fc4deda3"
+      },
+      "auth.mfa_challenges": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "auth.mfa_factors": {
+        "count": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "auth.refresh_tokens": {
+        "count": 16,
+        "sha256": "f9ec03f3b523de783f4ede271d215794a1674272d7464026f13addd2ae5702f1"
+      },
+      "auth.sessions": {
+        "count": 4,
+        "sha256": "fe648209ac6360820dc5dd364b60f907db556ea46bbbe57fa0e0603796b725f9"
+      },
+      "auth.users": {
+        "count": 15,
+        "sha256": "4557a13b0e8fbf53f761081b0a42b9b4111cade0a76e2c0d713744b2b57c7277"
+      },
+      "public.profiles": {
+        "count": 15,
+        "sha256": "24927f1340abd4e97792a4df6f7eb4772dacb98cbb139840157fbf2b1b60a16b"
+      }
+    },
+    "boundary": "No retry with other credentials, no new administrator, no security relaxation. Hosted authenticated acceptance remains unavailable until a valid existing-admin session is available."
+  },
+  "remainingWithinC03": [
+    "Prepare and deliver the matched additive SQL, three Edge handlers and admin candidate with recovery of the previous artifacts, then perform bounded hosted edit/audit/receipt acceptance. Do not activate only part of the package.",
+    "The hosted authenticated acceptance needs a valid session for the one existing administrator; a failed login is not a reason to repeat password attempts or weaken access.",
+    "Separate real Auth role-transition evidence still requires the previously documented isolated surface or owner decision; this SQL-role rehearsal does not close it."
+  ],
+  "priorAcceptedTestsReusedNotRerun": [
+    "298 isolated database/client checks",
+    "9 isolated browser checks",
+    "52 moderation regressions",
+    "10 operator regressions",
+    "Previously accepted moderation/operator flows"
+  ],
+  "unchanged": [
+    "Member application and Android 35/web candidate 65f88812e333",
+    "Only administrator, account roles and MFA",
+    "Deployed SQL, Edge handlers and frontend",
+    "Dependencies and lockfiles",
+    "Locked plan scope and 32 stable task IDs"
+  ],
+  "noDeploymentCommitPushPurchase": true,
+  "milestoneM1Achieved": false,
+  "authority": "PLAN.md current remainder only. This file is verification evidence, not a separate plan."
+}

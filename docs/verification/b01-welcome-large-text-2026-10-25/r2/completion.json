@@ -1,0 +1,571 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01"
+  ],
+  "date": "2026-10-25",
+  "recordedAt": "2026-10-25T00:42:55.061Z",
+  "result": "ANDROID39_WELCOME_LARGE_SYSTEM_TEXT_BUTTON_REPAIR_AND_TARGETED_NATIVE_RETEST_PASS",
+  "versionCode": 39,
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "finalCandidate": false,
+  "source": {
+    "sourceCount": 472,
+    "changedFrom37": [
+      "app/welcome.tsx"
+    ],
+    "added": [],
+    "removed": [],
+    "welcomeSha256": "42fca1e22f21ad73fca1c34878ee179bf96d475f597dbc02249c5380d5ad6989",
+    "activeSourcesMatchFrozenCandidate": true,
+    "scope": "Four existing welcome/feature-modal action buttons use a system-font-scaled flex basis and container-bounded wrapping. Default-size layout and all handlers, typography, translations, authentication, dependencies and backend are preserved.",
+    "candidateOnlyConfiguration": "android.versionCode=39; staging test release identity only"
+  },
+  "defect": {
+    "reproducedOn": 37,
+    "evidence": "before.json",
+    "trigger": "Largest native Android font setting, position 7 of 7",
+    "symptoms": [
+      "Sorani Login final letter alone on a new line",
+      "Sorani modal Start final letter alone on a new line"
+    ],
+    "fixedBy": "Allow action buttons to take separate full-width rows as system text grows, not by shrinking/capping or disabling font scaling.",
+    "earlierStandardSizeAcceptanceNotReopened": true
+  },
+  "checks": {
+    "taskIds": [
+      "B01"
+    ],
+    "at": "2026-10-24T23:48:39.830Z",
+    "results": [
+      {
+        "name": "welcome-locale-layout",
+        "startedAt": "2026-10-24T23:47:54.465Z",
+        "finishedAt": "2026-10-24T23:47:56.504Z",
+        "exitCode": 0,
+        "processError": null
+      },
+      {
+        "name": "sorani-font-contract",
+        "startedAt": "2026-10-24T23:47:56.505Z",
+        "finishedAt": "2026-10-24T23:47:57.145Z",
+        "exitCode": 0,
+        "processError": null
+      },
+      {
+        "name": "typecheck",
+        "startedAt": "2026-10-24T23:47:57.145Z",
+        "finishedAt": "2026-10-24T23:48:30.802Z",
+        "exitCode": 0,
+        "processError": null
+      },
+      {
+        "name": "welcome-eslint",
+        "startedAt": "2026-10-24T23:48:30.802Z",
+        "finishedAt": "2026-10-24T23:48:39.535Z",
+        "exitCode": 0,
+        "processError": null
+      }
+    ],
+    "original37RejectedByNewRegression": true,
+    "priorFailure": "Expected one initializer for actionWidthStyle in tmp/b01-welcome-mobile-candidate-20261024/app/welcome.tsx",
+    "welcomeSha256": "42fca1e22f21ad73fca1c34878ee179bf96d475f597dbc02249c5380d5ad6989",
+    "testSha256": "db1e317910f38014ac6c722f0c06c1efc758d7cddc642a0c184005df3da0a5e6",
+    "passed": true,
+    "qualification": "Source/layout contracts, localization, type and lint checks; these do not substitute native visual or physical device tests."
+  },
+  "build": {
+    "startedAt": "2026-10-24T23:42:01.951Z",
+    "finishedAt": "2026-10-25T00:06:40.872Z",
+    "exitCode": 0,
+    "localOnly": true,
+    "compiledSourceMatches": 376,
+    "nativeLibrariesChecked": 58,
+    "duplicateLibraries": false,
+    "discardedIntermediate": "Version38 was intentionally stopped before signing/install when the same defect was reproduced in the modal. Its phase receipt is retained, not counted as delivered.",
+    "phaseReceipts": "Build/audit/signing installed=false refers to that phase; the verified installation below supersedes those fields only."
+  },
+  "apk": {
+    "path": "tmp/b01-welcome-large-text-r2-20261025.apk",
+    "sha256": "8a1b7df9fcaf82f7cdd0e3ecca70cc66b8a98b9bccae6d5d1d67e29517011517",
+    "bytes": 100861725,
+    "package": "com.kurdlove.app",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "architectures": [
+      "x86_64",
+      "arm64-v8a"
+    ],
+    "permissionsUnchanged": true,
+    "permissionCount": 38,
+    "backupGuardsPreserved": true,
+    "debuggable": false,
+    "sixteenKbZipAlignment": true,
+    "privateSigningFileRemoved": true
+  },
+  "installation": {
+    "at": "2026-10-25T00:09:04.426Z",
+    "taskIds": [
+      "B01"
+    ],
+    "before": {
+      "version": "37",
+      "uid": "10217",
+      "firstInstall": "2026-10-14 23:15:18",
+      "apkSha256": "679e691b218a076f8640c8eba956658731e5a626b476eea9e61bbae9e8b58cd0"
+    },
+    "after": {
+      "version": "39",
+      "uid": "10217",
+      "firstInstall": "2026-10-14 23:15:18",
+      "apkSha256": "8a1b7df9fcaf82f7cdd0e3ecca70cc66b8a98b9bccae6d5d1d67e29517011517"
+    },
+    "apk": "tmp/b01-welcome-large-text-r2-20261025.apk",
+    "dataPreservingUpgrade": true,
+    "wipeUsed": false,
+    "uninstalled": false,
+    "installedBytesMatchSignedCandidate": true,
+    "privateAppDataRead": false,
+    "appLaunchedByAdb": false,
+    "adbUiInputOrCapture": false,
+    "authenticationTested": false,
+    "physicalDevice": false,
+    "emulatorLeftOpen": true,
+    "protectedFilesPreserved": true,
+    "productionChanged": false,
+    "published": false,
+    "method": "Existing emulator-5570, in-place adb install -r --no-incremental; no uninstall, wipe, downgrade or UI automation through ADB."
+  },
+  "packagedResources": {
+    "taskIds": [
+      "B01"
+    ],
+    "at": "2026-10-25T00:07:47.3679435Z",
+    "passed": true,
+    "apkSha256": "8a1b7df9fcaf82f7cdd0e3ecca70cc66b8a98b9bccae6d5d1d67e29517011517",
+    "packagedAssetsCompared": 465,
+    "allMediaAndFontsByteIdenticalTo37": true,
+    "privateKeyEnvironmentAndSourceMapPathsAbsent": true,
+    "soraniFonts": [
+      {
+        "source": "assets/fonts/Rudaw-Regular.ttf",
+        "packagedPath": "res/le.ttf",
+        "sha256": "987ea6a68f06631078e893d8cbe04cdf6230982391a4ee52c9544689ce401fd4",
+        "bytes": 57316
+      },
+      {
+        "source": "assets/fonts/NotoSansArabic-Bold.ttf",
+        "packagedPath": "res/rT.ttf",
+        "sha256": "4c6cc5ba3ffc975d2c80eb545fc1b5eb2267951d3cb2c0b3ea4d61c411ce655c",
+        "bytes": 194520
+      }
+    ]
+  },
+  "environment": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "requireAuth": true,
+    "e2eBypass": false,
+    "googleNativeEnabled": true,
+    "paymentsEnabled": false,
+    "appleSignInEnabled": false,
+    "sentryUpload": false,
+    "providerSettingsChanged": false,
+    "avd": "B01Google36",
+    "serial": "emulator-5570",
+    "nativeScreenshotSize": [
+      1080,
+      2400
+    ],
+    "physicalDevice": false
+  },
+  "nativeRetest": {
+    "method": "Supported sky keyboard navigation plus emulator Ctrl+S. Original PNGs visually inspected.",
+    "accepted": [
+      "Largest-system-text Sorani hero: both button labels fit completely in separate rows.",
+      "Largest-system-text Sorani Dating, Services, Events and Safety information windows: action labels fit, text and controls reachable; Android Back returns to the page.",
+      "Largest-system-text English hero and Dating information window: labels fit.",
+      "English and Sorani lower page/document links remain reachable above the gesture area.",
+      "Original font-size setting restored, standard English welcome remains visible."
+    ],
+    "accountButtonsActivated": false,
+    "externalDocumentsOpened": false,
+    "authenticationAutomated": false,
+    "reverseTabAccepted": false,
+    "touchAccepted": false,
+    "screenReaderAccepted": false,
+    "iOSAccepted": false,
+    "physicalDeviceAccepted": false,
+    "splashVisualAccepted": false,
+    "splashLimitation": "The supported record window opened, but the Start recording action failed because coordinate input geometry is unavailable. No recording began, no bypass or repeated WGC attempt."
+  },
+  "settings": {
+    "originalFontPosition": "2 of 7",
+    "testedFontPosition": "7 of 7",
+    "finalFontPosition": "2 of 7",
+    "displaySizeUnchanged": "2 of 5",
+    "boldTextUnchanged": "off",
+    "outlineTextUnchanged": "off",
+    "platformSideEffect": "Android automatically added its Font size Quick Settings tile after the first change, as shown by its toast. No security/privacy setting changed."
+  },
+  "carriedForward": [
+    "docs/verification/b01-welcome-mobile-2026-10-24/completion.json",
+    "docs/verification/b01-android36-resume-2026-10-24/public-welcome-navigation/completion.json",
+    "docs/verification/b01-android36-resume-2026-10-24/sorani-welcome-navigation/completion.json"
+  ],
+  "boundaries": {
+    "backendChanged": false,
+    "providerSettingsChanged": false,
+    "securitySettingsChanged": false,
+    "appDataCleared": false,
+    "sessionInjection": false,
+    "newAccountOrAdmin": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "cloudBuildStarted": false,
+    "sourceMapUpload": false,
+    "productionChanged": false,
+    "storePublication": false,
+    "otaPublication": false,
+    "scopeLockChanged": false
+  },
+  "finalState": {
+    "emulatorLeftOpen": true,
+    "appVisible": "English welcome",
+    "fontRestored": true
+  },
+  "remaining": [
+    "Existing B01 native authentication, interrupted network/attachments, cold-cache/unmatch, private member flows, sharing/export/location and paid entitlement criteria remain open.",
+    "Native splash, other untested sizes/touch, iOS and physical-device acceptance are not supplied by this bounded aftertest.",
+    "Existing supplier, final-candidate and other M1 dependencies retain their recorded status."
+  ],
+  "captures": [
+    {
+      "path": "native/after39-ckb-dating-modal.png",
+      "sourceFilename": "Screenshot_1792887216.png",
+      "sourceModifiedUtc": "2026-10-25T00:13:36.762Z",
+      "recordedAt": "2026-10-25T00:14:03.687Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1258731,
+      "sha256": "7c05f8254586793211a4ddf785ba13302f30cfbbfa620aeedf5e8e69a5130e45",
+      "observation": "Sorani Dating modal at maximum font: both stacked actions and full text visible; Start no longer leaves final letter alone.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-ckb-events-modal.png",
+      "sourceFilename": "Screenshot_1792887463.png",
+      "sourceModifiedUtc": "2026-10-25T00:17:43.811Z",
+      "recordedAt": "2026-10-25T00:18:09.717Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1307557,
+      "sha256": "bf671260ae1be110ae89742bdd69af8436dc799ff22ec0b03b464301e29abdcd",
+      "observation": "Sorani Events modal at maximum font: full content and stacked Close/Start labels visible without clipping.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-ckb-footer.png",
+      "sourceFilename": "Screenshot_1792887559.png",
+      "sourceModifiedUtc": "2026-10-25T00:19:19.616Z",
+      "recordedAt": "2026-10-25T00:19:44.613Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 523522,
+      "sha256": "5e0c27cabfed8795e8e2fa1056f56c87ceea5f3019a73d355f207e16740098ea",
+      "observation": "Largest-font Sorani footer: all four document labels remain reachable and visible above gesture area. None opened.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-ckb-safety-modal.png",
+      "sourceFilename": "Screenshot_1792887385.png",
+      "sourceModifiedUtc": "2026-10-25T00:16:26.096Z",
+      "recordedAt": "2026-10-25T00:16:51.278Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1412743,
+      "sha256": "0f538bcadb2043ff6c86d33e9fb1074fbc681fba34f42132c19f23f8e7a77823",
+      "observation": "Sorani Safety information at maximum font: full body and both stacked action labels remain within modal and above gesture area.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-ckb-services-modal.png",
+      "sourceFilename": "Screenshot_1792887290.png",
+      "sourceModifiedUtc": "2026-10-25T00:14:50.347Z",
+      "recordedAt": "2026-10-25T00:15:19.495Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1415504,
+      "sha256": "9d817d907a61716e98939855c830713f99a1b8af191d636f8e370d47c4a7a1a7",
+      "observation": "Sorani Services modal at maximum font: full title/body and both stacked action labels visible without overlap.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-ckb-top.png",
+      "sourceFilename": "Screenshot_1792887071.png",
+      "sourceModifiedUtc": "2026-10-25T00:11:11.192Z",
+      "recordedAt": "2026-10-25T00:11:29.582Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2173276,
+      "sha256": "1070dcc8199a4587071da9c89f7e2a75bb2786e0ebb26aa922864fab3d5782ad",
+      "observation": "Android39 at largest system font: both Sorani hero labels fit fully on separate rows; no isolated final letter.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-en-dating-modal.png",
+      "sourceFilename": "Screenshot_1792887897.png",
+      "sourceModifiedUtc": "2026-10-25T00:24:57.215Z",
+      "recordedAt": "2026-10-25T00:25:13.623Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1341890,
+      "sha256": "9ee92146b9cd9cbb022fb5b64d2bcbb2b252785c9ac78457247930e0366b20e8",
+      "observation": "Android 39, largest system font, English Dating information window: full text and both action labels are visible within the screen; buttons use separate rows without clipping. No account action activated.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-en-footer.png",
+      "sourceFilename": "Screenshot_1792887982.png",
+      "sourceModifiedUtc": "2026-10-25T00:26:22.921Z",
+      "recordedAt": "2026-10-25T00:26:40.547Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 917047,
+      "sha256": "578abef2b03158f5b76be47e821b796beaa47ae3564cddd507d61f2a9c7786c6",
+      "observation": "Android 39, largest system font, English lower page: all four document links are visible above the gesture area after keyboard focus scroll. No document or account action opened.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-en-standard.png",
+      "sourceFilename": "Screenshot_1792888958.png",
+      "sourceModifiedUtc": "2026-10-25T00:42:38.598Z",
+      "recordedAt": "2026-10-25T00:42:54.021Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2617948,
+      "sha256": "eb4f208b61b9812b2d52e0b210ded187d6aa7db8f23c9985e7c31f358774890e",
+      "observation": "Android39 English welcome after restoring the original native font setting (2 of 7). Header and hero are visible within the system insets; Get started and Login fit on one row with complete labels. Existing branding and feature cards remain visible. No account button activated.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/after39-en-top.png",
+      "sourceFilename": "Screenshot_1792887611.png",
+      "sourceModifiedUtc": "2026-10-25T00:20:11.905Z",
+      "recordedAt": "2026-10-25T00:20:47.478Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2170062,
+      "sha256": "26b41bcb14437a66394295cafa913164610aab50b1101affcd669e703f7bf92e",
+      "observation": "English hero at largest system font: Get started and Login fit on separate rows. Page is slightly scrolled by keyboard focus.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-ckb-cards.png",
+      "sourceFilename": "Screenshot_1792885511.png",
+      "sourceModifiedUtc": "2026-10-24T23:45:11.380Z",
+      "recordedAt": "2026-10-24T23:47:50.435Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 984937,
+      "sha256": "f6b0bc3dd75d6a9083d6525e211e9dee22279af10931cc81c46df55a56d95bfd",
+      "observation": "Sorani lower cards at maximum text remain scrollable; copy and read-more labels visible without overlap. Long text wraps.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-ckb-footer.png",
+      "sourceFilename": "Screenshot_1792885600.png",
+      "sourceModifiedUtc": "2026-10-24T23:46:40.368Z",
+      "recordedAt": "2026-10-24T23:47:50.552Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 519907,
+      "sha256": "46db2b2a0f597e31f95c7e92d83395a8add7af9a54f40d6cd8576e4c3a7058b6",
+      "observation": "Sorani footer at maximum text: all four document links reachable and above gesture area; no document opened.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-ckb-modal.png",
+      "sourceFilename": "Screenshot_1792885094.png",
+      "sourceModifiedUtc": "2026-10-24T23:38:14.441Z",
+      "recordedAt": "2026-10-24T23:47:50.335Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1268568,
+      "sha256": "ca0154c6edb352eb3a4554c55e2552267d219b0f4535609c5bba4a9fad8d9363",
+      "observation": "REPRODUCED: Android37 Sorani Dating modal Start label breaks inside the word, leaving its last letter alone at maximum system text.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-ckb-top.png",
+      "sourceFilename": "Screenshot_1792884378.png",
+      "sourceModifiedUtc": "2026-10-24T23:26:18.765Z",
+      "recordedAt": "2026-10-24T23:47:50.229Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2148376,
+      "sha256": "52da1719edbe0807779d78dfb3ef0e7374e03e70f914269d049c3151615fb1ab",
+      "observation": "REPRODUCED: Android37 Sorani Login label breaks inside the word, leaving its last letter alone at maximum system text.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-en-cards.png",
+      "sourceFilename": "Screenshot_1792884028.png",
+      "sourceModifiedUtc": "2026-10-24T23:20:28.103Z",
+      "recordedAt": "2026-10-24T23:47:49.969Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1234445,
+      "sha256": "0005efd4845416eed3fa80deb47ac92da31b5385544008716403046b02477077",
+      "observation": "Android37 English lower feature cards at maximum text: complete copy visible and no overlap.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-en-footer.png",
+      "sourceFilename": "Screenshot_1792884234.png",
+      "sourceModifiedUtc": "2026-10-24T23:23:54.397Z",
+      "recordedAt": "2026-10-24T23:47:50.133Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 906764,
+      "sha256": "94c749a4e3bfaf2b8aa5b2adcfc53b4c399c1db247ddf4683290ffeed53cfc37",
+      "observation": "Android37 English footer at maximum text: all four document links reachable and above the gesture area; no document opened.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-en-modal.png",
+      "sourceFilename": "Screenshot_1792883879.png",
+      "sourceModifiedUtc": "2026-10-24T23:17:59.700Z",
+      "recordedAt": "2026-10-24T23:47:50.050Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 1519024,
+      "sha256": "974da06f4d639ab533ec01cbaeceb1df2e8e6090cb707215dd1bdf6277d1acbf",
+      "observation": "Android37 English Dating information: complete text, Close and Start labels visible without overlap at maximum text.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/before37-en-top.png",
+      "sourceFilename": "Screenshot_1792883609.png",
+      "sourceModifiedUtc": "2026-10-24T23:13:29.415Z",
+      "recordedAt": "2026-10-24T23:47:49.887Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 2329372,
+      "sha256": "78fadd9173bb864a9f3af69ff28d61f714c9258a5860fad4d3963096853c9d4d",
+      "observation": "Android37 English public welcome at maximum system text: hero and both account labels fit without overlap.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/font-restored.png",
+      "sourceFilename": "Screenshot_1792888638.png",
+      "sourceModifiedUtc": "2026-10-25T00:37:18.621Z",
+      "recordedAt": "2026-10-25T00:37:41.334Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 296138,
+      "sha256": "63ec2bc8901ae1185e85d98e26a3dfacd347db334744a52dbf28e1cf238ffb96",
+      "observation": "Original Android font size restored to position 2 of 7. Display size remains position 2 of 5, Bold text off and Outline text off. Reset settings was not used.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/system-font-maximum.png",
+      "sourceFilename": "Screenshot_1792883292.png",
+      "sourceModifiedUtc": "2026-10-24T23:08:12.692Z",
+      "recordedAt": "2026-10-24T23:47:49.809Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 297458,
+      "sha256": "6a1cfdb6dd36249e62a0de3f9c5b156dc3340b587033c3cbc5d376ed5d742bb5",
+      "observation": "Font size at the largest (7 of 7) setting. Display size remains 2 of 5.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    },
+    {
+      "path": "native/system-font-original.png",
+      "sourceFilename": "Screenshot_1792882365.png",
+      "sourceModifiedUtc": "2026-10-24T22:52:45.509Z",
+      "recordedAt": "2026-10-24T23:47:49.729Z",
+      "width": 1080,
+      "height": 2400,
+      "bytes": 295430,
+      "sha256": "541b46d1d02239997190f41c0eb98cfeb46b95e03595271a20b3d107f5bca0fe",
+      "observation": "Original font size 2 of 7, display size 2 of 5, bold and outline off.",
+      "method": "Emulator Ctrl+S via @oai/sky; original PNG visually inspected before recording",
+      "edited": false,
+      "actualNativeScreenshot": true
+    }
+  ],
+  "receiptHashes": {
+    "source-lock.json": "437e2c058ad9b5d197f24036407effc792efff62e79635722d16ff840cd96c79",
+    "candidate.json": "de32cbcb797403097bd75ff3c689521424852127abfa9167eb8213e659b092fe",
+    "preflight.json": "282d8a91fff97c5d92045d510bde409bb571a55644c2f59505e656f3efd75d88",
+    "before.json": "bcc4d249eb6809850dce73129db4595746eb92fd5e73ef5ebacbf30280a0b966",
+    "checks.json": "6f8b2d4c0838a8803eb7d2cfc2c3c89f97690163f38ce8644e8efb04a6c0b7a2",
+    "build-01.json": "46ff01b560da02fa833d1e8d7489a4d084932d3e4e9d8e35ea6b19e75c228df6",
+    "bundle-audit.json": "21a63501d1abaed986a5724858ebcad2d50835adf919a05f84911220a4c154c8",
+    "signing.json": "d0e626424c744ada7ae86e43654b441d94b21ae88ec8130667835a455b863221",
+    "asset-audit.json": "4b15472217254bee5a9e180326f7df5e8798fa3c1e3ec1541340cadcf3137e0a",
+    "install/before.json": "074b1a0d71377fb015020291a3dd8da3a645e8b9ee09cb543cf8e09f357a902c",
+    "install/installed.json": "a7c5620f51950984ac3cb6ed9d05779bf72a928e13ed66c24999078add5258bb",
+    "native/after39-ckb-dating-modal.json": "9694f730caa238c57783faa39bb48ac0597ed8313ef11051be47ff0638d37ba8",
+    "native/after39-ckb-events-modal.json": "ec743ea799f594d4a35a5504ffaa663bf95628399d6f88b240ca6645385f630e",
+    "native/after39-ckb-footer.json": "6c2a70eaed0ec1e79b7eb31e3353ed5746f0ed3f1e49c49591b59b3303cc8be8",
+    "native/after39-ckb-safety-modal.json": "489b60adb924924c1d781963a960485050a835caac78fce0c9d97c1bc5d2890e",
+    "native/after39-ckb-services-modal.json": "9cac3dc41932737a74efdbacff4fffdaca575aac48d55b2cdd73e74bb9ed0168",
+    "native/after39-ckb-top.json": "264ca5dfc33f0ddb3bd27a0bef781c9cba263bc124eb2b79a9d535f0a374a69a",
+    "native/after39-en-dating-modal.json": "6b3d0fc9308adab5f334fd7ed1d8ce9f39a7d9858d61dd202b67de8f1f77007a",
+    "native/after39-en-footer.json": "ef2cce15779a1497574499d27cd82dc0e011dae3a11dcbb13c58010eb9236e9c",
+    "native/after39-en-standard.json": "c4358f3addeb34fb9164702448dab996fb1cce378a232ea79796d15b6a5e959f",
+    "native/after39-en-top.json": "cae552f7562ae4737bf1e0b0bf4b00074880a5ba15361b4a5c298246fe625864",
+    "native/before37-ckb-cards.json": "ba2d0738d22b1abe8f691af9737c06554cf6d76d4e4a1e39701befb8d858c460",
+    "native/before37-ckb-footer.json": "cd02a3ff8b248eecb563cd1f9d037cf4e27688ff22ab2a2bed71595d11ae3f44",
+    "native/before37-ckb-modal.json": "156927e74e2f27752daf130c4fa02f18f0dba90d5b1e3bebb83110b0611a34a6",
+    "native/before37-ckb-top.json": "97db55fb33baa17e0d825148fb9f11f902dfc94b7f8d262c9d128d6932c67583",
+    "native/before37-en-cards.json": "c0691875ce8aa34af29e51723f4a2829a331d6720128e21dbd012748ec8125b8",
+    "native/before37-en-footer.json": "eec824390232c3485f9f505a8c926c18f5243ff60f5fe4ce4a5f137d1d7ef1da",
+    "native/before37-en-modal.json": "72a03223f24f339d21b4146e1251dc06fcff22668e2a1f71249ce32339ecdfaf",
+    "native/before37-en-top.json": "d2da637c5efd44aedf9cf6d8caa8277a62515343aa02ecca10196e76fdae5d52",
+    "native/font-restored.json": "f93d36a40b57128dd3b8ab18c999efc390e97da9af0820ea5d5d24ec73a5f4d9",
+    "native/system-font-maximum.json": "4263eb4b6d8690ff5032ba388f04e0d34f9c53fe7cf0c5014f544a6a201e984c",
+    "native/system-font-original.json": "99c8cf72cab63ee94c5a47919bc85d5e51eb33e4efdcc279326f91f74b69388d"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "format": "kurdlove.c04-member-google-return-browser.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:22:04.582Z",
+  "result": "PASS_ACCOUNT_A_HOSTED_GOOGLE_RETURN_PROFILE_RELOAD_AND_NORMAL_LOGOUT",
+  "baseCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "preview": "https://8710d567.kurdlove-beta.pages.dev",
+  "accountAlias": "A / authorized-ordinary-test",
+  "ordinaryExistingGoogleAccount": true,
+  "adminSelected": false,
+  "steps": [
+    {
+      "id": "google-return",
+      "passed": true,
+      "observed": "Ordinary existing Google profile selected. Returned to /auth on the correct 8710d567 origin, then reached the authenticated feed at / without an error screen."
+    },
+    {
+      "id": "own-profile",
+      "passed": true,
+      "observed": "Profile navigation showed lallo.d / Lallo D and the pre-existing STAGING TEST A fictional adult profile, with member settings available."
+    },
+    {
+      "id": "authenticated-reload",
+      "passed": true,
+      "observed": "Normal reload at /profile passed the session-loading guard and showed the same named existing profile."
+    },
+    {
+      "id": "normal-logout",
+      "passed": true,
+      "observed": "Profile Settings -> Log Out -> Log Out confirmation returned to /welcome."
+    },
+    {
+      "id": "post-logout-profile-guard",
+      "passed": true,
+      "observed": "Direct /profile after logout returned to public /welcome without STAGING TEST A content."
+    }
+  ],
+  "callback": {
+    "correctPreviewOrigin": true,
+    "appNavigatedFromAuthToFeed": true,
+    "queryClearedByNormalAppFlow": true,
+    "callbackManuallyRewritten": false,
+    "tokensExtractedOrCopied": false
+  },
+  "profileMetrics": {
+    "height": 1021,
+    "horizontalOverflow": false,
+    "scrollWidth": 337,
+    "width": 337
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "docs/verification/c04-google-preview-return-2026-11-23/member-feed-after-google.jpg",
+    "docs/verification/c04-google-preview-return-2026-11-23/member-profile.jpg",
+    "docs/verification/c04-google-preview-return-2026-11-23/member-profile-after-reload.jpg",
+    "docs/verification/c04-google-preview-return-2026-11-23/member-logged-out-profile-guard.jpg"
+  ],
+  "cleanup": {
+    "ordinaryLogoutObserved": true,
+    "memberContentAbsent": true,
+    "providerAccountKeptSignedIn": true,
+    "applicationServerSessionCountNotClaimed": true,
+    "appTabKeptOpenSignedOut": true
+  },
+  "limits": [
+    "One existing account A in the supported desktop browser at the observed narrow 337 x 1021 viewport; no account B, two-client, native, physical mobile device, Apple or other viewport-matrix acceptance.",
+    "No profile edits, posts, likes, messages, exports, payments, email or consent changes.",
+    "Only the exact approved redirect rule was added. No application code, build, deployment, provider MFA or admin-gate change.",
+    "UI behavior does not prove a zero server-side session count or full runtime/backend parity."
+  ],
+  "acceptance": {
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "viewportSetup": "Observed per-tab browser viewport; no device emulation or explicit viewport override was configured."
+}

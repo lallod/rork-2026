@@ -1,0 +1,78 @@
+{
+  "at": "2026-11-07T15:30:47.789Z",
+  "taskId": "B01",
+  "screen": "S15",
+  "physicalTest": "T08",
+  "status": "PASS_SCOPED_PLATFORM_REJECTION_DIAGNOSIS",
+  "versionCode": 124,
+  "platformApi": 36,
+  "probeRuns": 1,
+  "decodes": 6,
+  "validControlDecodes": 2,
+  "independentP3Rejections": 2,
+  "malformedControlRejections": 2,
+  "nativeEvidence": "docs/verification/b01-heif-variants124-2026-11-07/completion.json",
+  "conclusion": "The exact 10-bit HEVC RExt / Display P3 fixture also fails both Android image APIs without KurdLove or Expo. A platform-level decode failure is reproduced; no KurdLove-specific fix is established by this result.",
+  "limits": [
+    "Low-level codec root cause not isolated",
+    "Not proof that all 10-bit images fail",
+    "Not physical Android or iOS acceptance",
+    "No HDR/colour-accuracy or speed benchmark",
+    "No source change, app reinstall, private app file reading or database call"
+  ],
+  "plannedDisposition": "Keep the native safe-rejection result. Do not repeat the same emulator attempt without changed basis. Physical camera/format coverage remains T08; no requirement for universal HEIF decoding is added.",
+  "preservation": {
+    "at": "2026-11-07T15:28:23.092Z",
+    "filesRemoved": [
+      {
+        "file": "probe.jar",
+        "sha256": "0600552b2c2e03676f24098e880914246a4e5e8e11cba6e98b83cd7a93f76da2"
+      },
+      {
+        "file": "display-p3-10bit.heic",
+        "sha256": "ad1a2e753f04071074c2c7cac8ac0b28d1c31b4dcc40ab3cb8894aad47b7e3a1"
+      },
+      {
+        "file": "multi-image-burst.heic",
+        "sha256": "a3f76e9b8552b1deca83b7196bfa637e2742894b7ff2a17deddcef24f010d813"
+      },
+      {
+        "file": "broken-truncated.heic",
+        "sha256": "7c95d6452f3dadf6da09a5dce3e05f81d26b6043fee00026fbd67a5158d555e0"
+      }
+    ],
+    "remoteDirectoryRemoved": true,
+    "appIdentityAndSettingsUnchanged": true,
+    "sourcesUnchanged": true,
+    "installedApkSha256": "88ae84119f9ad156761e291d5ae6b0a0a118496df6100ab3cb1b4a9a5ef80eba",
+    "scopeLockUnchanged": true,
+    "noAppPrivateFilesRead": true,
+    "noDatabaseCalls": true,
+    "noMediaStoreChanges": true,
+    "noEmailPurchaseOrPublication": true
+  },
+  "evidence": [
+    {
+      "file": "HeifDecoderProbe.java",
+      "sha256": "b550db6f17d1f87e56e2c3d6aa1de0ce0dae6201bfdbbe12cc03a949a58734e2"
+    },
+    {
+      "file": "build.json",
+      "sha256": "bb7c3adfabb513128f7a529fb6a94b5759015c9afe369e5b0ce3cff692c2f0ca"
+    },
+    {
+      "file": "installed.json",
+      "sha256": "08a43582a580ab36ae69efa065cf451306b8ab7ea832322ea27019d6a4c8471d"
+    },
+    {
+      "file": "platform-result.json",
+      "sha256": "92234df82ab9482b2d37a6cbea1fd3aff568b884ed1149131f95beb10fd80523"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "b0d9340154d01fcdc10ac97e87e6dbcfc755eb140c69d9aeee15ae1d82ed26dd"
+    }
+  ],
+  "wholeTaskAccepted": false,
+  "milestoneAchieved": false
+}

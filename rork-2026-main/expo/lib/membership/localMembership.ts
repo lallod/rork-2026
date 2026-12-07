@@ -1,108 +1,71 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveMembership, MembershipPlan } from "@/lib/api/membership";
+import { createPrivateLocalStore, isPrivateLocalId } from "@/lib/storage/privateLocalRecord";
 
 const LOCAL_MEMBERSHIP_STORAGE_KEY = "kurdlove_local_memberships";
+type StoredMembership = Partial<LiveMembership> & Pick<LiveMembership, "id" | "userId">;
+type StoredMemberships = StoredMembership | StoredMembership[];
 
 function buildDefaultLocalMembership(userId: string): LiveMembership {
   const timestamp = new Date().toISOString();
-  return {
-    id: `local-membership-${userId}`,
-    userId,
-    plan: "free",
-    status: "inactive",
-    createdAt: timestamp,
-    updatedAt: timestamp,
-  };
+  return { id: `local-membership-${userId}`, userId, plan: "free", status: "inactive", createdAt: timestamp, updatedAt: timestamp };
 }
 
-function normalizeMembership(value: unknown, userId: string): LiveMembership | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
-
-  const membership = value as Partial<LiveMembership>;
-  if (membership.userId !== userId || typeof membership.id !== "string") {
-    return null;
-  }
-
-  return {
-    id: membership.id,
-    userId,
-    plan: membership.plan === "premium" || membership.plan === "gold" ? membership.plan : "free",
-    status: membership.status === "active" || membership.status === "restored" || membership.status === "cancelled" ? membership.status : "inactive",
-    renewsAt: typeof membership.renewsAt === "string" ? membership.renewsAt : undefined,
-    createdAt: typeof membership.createdAt === "string" ? membership.createdAt : new Date().toISOString(),
-    updatedAt: typeof membership.updatedAt === "string" ? membership.updatedAt : new Date().toISOString(),
-  };
+function isMembership(value: unknown): value is StoredMembership {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+  const item = value as Partial<LiveMembership>;
+  return isPrivateLocalId(item.id) && isPrivateLocalId(item.userId)
+    && (item.plan === undefined || ["free", "premium", "gold"].includes(item.plan))
+    && (item.status === undefined || ["inactive", "active", "restored", "cancelled"].includes(item.status))
+    && [item.renewsAt, item.createdAt, item.updatedAt].every(date => date === undefined || typeof date === "string");
 }
 
-function normalizeStoredMembership(value: unknown): LiveMembership | null {
-  if (!value || typeof value !== "object") {
-    return null;
-  }
+function assertMemberships(value: unknown): asserts value is StoredMemberships {
+  const items = Array.isArray(value) ? value : [value];
+  if (!items.every(isMembership) || new Set(items.map(item => item.userId)).size !== items.length
+    || new Set(items.map(item => item.id)).size !== items.length) throw new Error("LOCAL_MEMBERSHIPS_INVALID");
+}
 
-  const membership = value as Partial<LiveMembership>;
-  return typeof membership.userId === "string"
-    ? normalizeMembership(membership, membership.userId)
-    : null;
+const store = createPrivateLocalStore<StoredMemberships>(LOCAL_MEMBERSHIP_STORAGE_KEY, assertMemberships, () => []);
+const rows = (stored: StoredMemberships) => Array.isArray(stored) ? stored : [stored];
+
+function forDisplay(item: StoredMembership | undefined, userId: string): LiveMembership {
+  const defaults = buildDefaultLocalMembership(userId);
+  return { ...defaults, ...item, plan: item?.plan ?? defaults.plan, status: item?.status ?? defaults.status,
+    createdAt: item?.createdAt ?? defaults.createdAt, updatedAt: item?.updatedAt ?? defaults.updatedAt };
 }
 
 export async function fetchLocalMembership(userId: string): Promise<LiveMembership> {
-  const rawValue = await AsyncStorage.getItem(LOCAL_MEMBERSHIP_STORAGE_KEY);
-  if (!rawValue) {
-    return buildDefaultLocalMembership(userId);
-  }
-
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    const items = Array.isArray(parsed) ? parsed : [parsed];
-    const membership = items
-      .map((item) => normalizeMembership(item, userId))
-      .find((item): item is LiveMembership => Boolean(item));
-    return membership ?? buildDefaultLocalMembership(userId);
-  } catch {
-    return buildDefaultLocalMembership(userId);
-  }
+  if (!isPrivateLocalId(userId)) throw new Error("LOCAL_MEMBERSHIP_OWNER_REQUIRED");
+  return store.run(stored => forDisplay(rows(stored).find(item => item.userId === userId), userId));
 }
 
-async function saveLocalMembership(membership: LiveMembership) {
-  const rawValue = await AsyncStorage.getItem(LOCAL_MEMBERSHIP_STORAGE_KEY);
-  let existingMemberships: LiveMembership[] = [];
-  if (rawValue) {
-    try {
-      const parsed = JSON.parse(rawValue) as unknown;
-      existingMemberships = (Array.isArray(parsed) ? parsed : [parsed])
-        .map((item) => normalizeStoredMembership(item))
-        .filter((item): item is LiveMembership => Boolean(item));
-    } catch {
-      existingMemberships = [];
-    }
-  }
-
-  const nextMemberships = [
-    membership,
-    ...existingMemberships.filter((item) => item.userId !== membership.userId),
-  ];
-  await AsyncStorage.setItem(LOCAL_MEMBERSHIP_STORAGE_KEY, JSON.stringify(nextMemberships));
+// These records only support local previews; live entitlements still come from the membership API.
+async function changeMembership(userId: string, change: (current: LiveMembership) => LiveMembership) {
+  if (!isPrivateLocalId(userId)) throw new Error("LOCAL_MEMBERSHIP_OWNER_REQUIRED");
+  return store.run(async (stored, save) => {
+    const items = rows(stored);
+    const current = forDisplay(items.find(item => item.userId === userId), userId);
+    const next = change(current);
+    if (next !== current) await save([next, ...items.filter(item => item.userId !== userId)]);
+    return next;
+  });
 }
 
 export async function activateLocalMembership(plan: Exclude<MembershipPlan, "free">, userId: string, status: "active" | "restored" = "active") {
-  const currentMembership = await fetchLocalMembership(userId);
-  const nextMembership: LiveMembership = {
-    ...currentMembership,
-    id: currentMembership.id || `local-membership-${userId}`,
-    userId,
-    plan,
-    status,
-    renewsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-    updatedAt: new Date().toISOString(),
-  };
-  await saveLocalMembership(nextMembership);
-  return nextMembership;
+  if (!["premium", "gold"].includes(plan) || !["active", "restored"].includes(status)) throw new Error("LOCAL_MEMBERSHIP_ACTIVATION_INVALID");
+  return changeMembership(userId, current => current.plan === plan && current.status === status ? current : {
+    ...current, plan, status, renewsAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(), updatedAt: new Date().toISOString(),
+  });
+}
+
+export async function cancelLocalMembership(userId: string) {
+  return changeMembership(userId, current => current.status === "cancelled" && current.renewsAt === undefined ? current : {
+    ...current, status: "cancelled", renewsAt: undefined, updatedAt: new Date().toISOString(),
+  });
 }
 
 export async function resetLocalMembership(userId: string) {
-  const nextMembership = buildDefaultLocalMembership(userId);
-  await saveLocalMembership(nextMembership);
-  return nextMembership;
+  return changeMembership(userId, current => current.plan === "free" && current.status === "inactive" && current.renewsAt === undefined ? current : {
+    ...current, plan: "free", status: "inactive", renewsAt: undefined, updatedAt: new Date().toISOString(),
+  });
 }

@@ -1,0 +1,72 @@
+{
+  "format": "kurdlove.c04-candidate-web-build.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "at": "2026-11-18T15:23:41.463Z",
+  "result": "LOCAL_CURRENT_CANDIDATE_WEB_EXPORT_AND_PACKAGE_PASS",
+  "candidate": "8cf7e6ece363b97a7e207c7980c89b1877bc4240",
+  "stages": [
+    {
+      "name": "export-01",
+      "started": "2026-11-18T15:21:30.862Z",
+      "finished": "2026-11-18T15:23:39.599Z",
+      "code": 0,
+      "signal": null,
+      "log": {
+        "file": "docs/verification/c04-web-build-2026-11-18/export-01.txt",
+        "sha256": "bed5c7de323d4dc1b382c1c35733f6a6c0d4f64acb60dcd1469fb268c33044a7"
+      }
+    },
+    {
+      "name": "package-01",
+      "started": "2026-11-18T15:23:39.599Z",
+      "finished": "2026-11-18T15:23:40.009Z",
+      "code": 0,
+      "signal": null,
+      "log": {
+        "file": "docs/verification/c04-web-build-2026-11-18/package-01.txt",
+        "sha256": "08bce0bf4dc2bc204b81c5c1b0e406d2725810106d477fcd68c8fcea5e2f968e"
+      }
+    }
+  ],
+  "sourceFilesBound": 3164,
+  "exportedFiles": 50,
+  "packagedFiles": 51,
+  "noticeBytes": 282348,
+  "noticeSha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149",
+  "stagingEnvironmentInBundle": true,
+  "sourceMapsPackaged": false,
+  "frozenCandidateAndAndroid147Preserved": true,
+  "evidenceReused": "Six web-packager checks and existing Android147 acceptance; no repeat of app journeys.",
+  "limits": [
+    "Local Expo export and Pages packaging, not hosted routing, live login, member flow or full release acceptance.",
+    "Installed dependencies reused with matching lock metadata; no fresh install or independent dependency-byte audit.",
+    "iOS/IPA/signing, exact private submission/free CI and existing rights/other M1 requirements remain open."
+  ],
+  "boundaries": {
+    "providerMutation": false,
+    "dependencyInstall": false,
+    "newProductChanges": false,
+    "publicClientKeyRead": true,
+    "privateAuthKeysRead": false,
+    "push": false,
+    "ci": false,
+    "publish": false,
+    "email": false,
+    "purchase": false,
+    "appUserJourneysRepeated": 0,
+    "newUserJourneysApproved": []
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-web-build-2026-11-18/preflight.json",
+      "sha256": "c658aec272aeb849c2a9259c14b92d000ccbefe7a9059a98dc99e5da3d7deca2"
+    },
+    {
+      "file": "docs/verification/c04-web-build-2026-11-18/artifact-manifest.json",
+      "sha256": "e1903bb6cfdf3b99cd0f8287fe6aa0249656f8bba0ea462d9c80df3434ea3110"
+    }
+  ]
+}

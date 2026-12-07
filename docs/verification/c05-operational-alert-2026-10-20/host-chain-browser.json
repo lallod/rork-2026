@@ -1,0 +1,64 @@
+{
+  "taskId": "C05",
+  "date": "2026-10-20",
+  "status": "PASS_EXISTING_PROVIDER_ISSUE_AND_RULE_READBACK",
+  "method": "Authenticated browser UI, read-only. No private provider API request, cookie extraction or Gmail access.",
+  "publicDsnBoundary": {
+    "previousEvidence": "host-probe-preparation.json",
+    "approval": "Owner's scoped fortsett/neste answers the pending request to read only the existing public DSN and use it for the agreed one synthetic event.",
+    "samePreviouslyDeniedRouteRetriedAfterApproval": true,
+    "url": "https://kurdlove.sentry.io/settings/projects/kurdlove-admin/keys/",
+    "browserAllowed": true,
+    "existingDefaultDsnObserved": true,
+    "privateProviderKeyRead": false,
+    "newKeyCreated": false,
+    "alternativeRetrieval": false
+  },
+  "rule": {
+    "url": "https://kurdlove.sentry.io/monitors/alerts/1395253/",
+    "name": "C05 staging operations",
+    "newHistoryRow": {
+      "lastTriggered": "Oct 20, 2026 11:24 AM UTC",
+      "issueUrl": "https://kurdlove.sentry.io/issues/154870249/?project=4512229587681360",
+      "message": "C05_HOSTED_CHAIN_SYNTHETIC_20261020: synthetic fixture only; no real worker failure",
+      "alerts": 1
+    },
+    "totalHistoryRows": 2,
+    "previousLocalProbeRowRetained": "Oct 20, 2026 9:52 AM UTC / issue 154846119",
+    "conditions": {
+      "environment": "staging",
+      "scope": "c05-operations",
+      "operation": "account_deletion_worker",
+      "minimumLevel": "warning",
+      "recipient": "KurdLove Admin",
+      "throttling": "1 hour"
+    },
+    "settingsChanged": false
+  },
+  "issue": {
+    "url": "https://kurdlove.sentry.io/issues/154870249/?project=4512229587681360",
+    "shortId": "KURDLOVE-ADMIN-5",
+    "eventIdFromVisibleJsonLink": "cb6c844c55734d8e87f8938993d215ca",
+    "events": 1,
+    "users": 0,
+    "replays": 0,
+    "attachments": 0,
+    "level": "warning",
+    "tags": {
+      "alert_code": "heartbeat_missing",
+      "environment": "staging",
+      "operation": "account_deletion_worker",
+      "scope": "c05-operations",
+      "synthetic": "true"
+    },
+    "counts": { "due": 0, "failed": 0, "staleProcessing": 0 }
+  },
+  "matchesHostAndDurableLedger": true,
+  "emailReceiptConfirmed": false,
+  "receiptQuestionAsked": true,
+  "limits": [
+    "An ingestion receipt and triggered notification rule do not prove inbox delivery.",
+    "No issue was resolved, archived, subscribed to or otherwise changed in the UI.",
+    "No resend, new provider key, billing change, production activation or mobile change."
+  ]
+}

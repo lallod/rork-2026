@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-07T15:19:45.577Z",
+  "status": "PASS",
+  "apkSha256": "88ae84119f9ad156761e291d5ae6b0a0a118496df6100ab3cb1b4a9a5ef80eba",
+  "all119TablesUnchanged": true,
+  "schemaAndSecurityUnchanged": true,
+  "settingsNetworkTimezoneAndIdentityUnchanged": true,
+  "sourcesUnchanged": true,
+  "scopeLockUnchanged": true,
+  "localFixturesRemoved": 3,
+  "noUploadOrSubmission": true,
+  "noEmailOrPurchase": true
+}

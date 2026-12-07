@@ -1,0 +1,433 @@
+{
+  "at": "2026-11-09T20:00:42.638Z",
+  "taskId": "B01",
+  "status": "LOCAL_ART_OPTIMIZED_COLD_PROFILE_LOAD_STILL_FAILS",
+  "affectedEvidence": "docs/verification/b01-profile-attempt-cancellation-2026-11-09/completion.json",
+  "purpose": "Investigate the already-open cold-start delay, not reopen completed functional checks.",
+  "compilation": {
+    "target": "com.kurdlove.app",
+    "before": "verify",
+    "after": "speed-profile",
+    "elapsedMs": 175653,
+    "usesExistingInstalledApk": true,
+    "packageOnly": true,
+    "primaryDexOnly": true,
+    "globalCompilerSettingsChanged": false,
+    "profileOrDataCleared": false,
+    "newBuildRequired": false,
+    "retainedForSubsequentLocalTests": true
+  },
+  "cases": [
+    {
+      "variant": "trace",
+      "evidence": "docs/verification/b01-startup138-trace-2026-11-09",
+      "startup": {
+        "startup_type": "cold",
+        "first_display_ms": 51465.36,
+        "process_creation_ms": 5999.51,
+        "observed_window_ms": 66475.64,
+        "trace_error_rows": 0
+      },
+      "threads": [
+        {
+          "phase": "until_first_display",
+          "name": "om.kurdlove.app",
+          "is_main_thread": 1,
+          "cpu_ms": 14508.85,
+          "runnable_wait_ms": 17661.74,
+          "sleeping_ms": 13154.5
+        },
+        {
+          "phase": "until_first_display",
+          "name": "mqt_v_js",
+          "is_main_thread": 0,
+          "cpu_ms": 5595.27,
+          "runnable_wait_ms": 3042.37,
+          "sleeping_ms": 17341.59
+        },
+        {
+          "phase": "until_first_display",
+          "name": "pool-10-thread-",
+          "is_main_thread": 0,
+          "cpu_ms": 5267.82,
+          "runnable_wait_ms": 10957.03,
+          "sleeping_ms": 346.77
+        },
+        {
+          "phase": "until_first_display",
+          "name": "HeapTaskDaemon",
+          "is_main_thread": 0,
+          "cpu_ms": 1578.87,
+          "runnable_wait_ms": 4727.43,
+          "sleeping_ms": 38691.79
+        },
+        {
+          "phase": "whole_recording",
+          "name": "om.kurdlove.app",
+          "is_main_thread": 1,
+          "cpu_ms": 17299.45,
+          "runnable_wait_ms": 25694.01,
+          "sleeping_ms": 17336.23
+        },
+        {
+          "phase": "whole_recording",
+          "name": "mqt_v_js",
+          "is_main_thread": 0,
+          "cpu_ms": 6001.27,
+          "runnable_wait_ms": 6453.47,
+          "sleeping_ms": 28255.48
+        },
+        {
+          "phase": "whole_recording",
+          "name": "RenderThread",
+          "is_main_thread": 0,
+          "cpu_ms": 5989.95,
+          "runnable_wait_ms": 13006.42,
+          "sleeping_ms": 28230.93
+        },
+        {
+          "phase": "whole_recording",
+          "name": "pool-10-thread-",
+          "is_main_thread": 0,
+          "cpu_ms": 5267.82,
+          "runnable_wait_ms": 10957.03,
+          "sleeping_ms": 346.77
+        },
+        {
+          "phase": "whole_recording",
+          "name": "HeapTaskDaemon",
+          "is_main_thread": 0,
+          "cpu_ms": 2115.33,
+          "runnable_wait_ms": 7317.76,
+          "sleeping_ms": 48659.89
+        }
+      ],
+      "nativeInitialization": [
+        {
+          "name": "bindApplication",
+          "wall_ms": 9822.84,
+          "cpu_ms": 4285.35,
+          "runnable_wait_ms": 4497.34
+        },
+        {
+          "name": "ReactInstance.initialize",
+          "wall_ms": 16117.83,
+          "cpu_ms": 5127.89,
+          "runnable_wait_ms": 10597.07
+        },
+        {
+          "name": "ReactInstance.initialize#initTurboModules",
+          "wall_ms": 14407.15,
+          "cpu_ms": 4608.79,
+          "runnable_wait_ms": 9443.45
+        },
+        {
+          "name": "[ExpoModulesCore] class expo.modules.ui.ExpoUIModule.ModuleDefinition",
+          "wall_ms": 5721.92,
+          "cpu_ms": 1697.47,
+          "runnable_wait_ms": 4005.3
+        }
+      ],
+      "image": {
+        "file": "docs/verification/b01-startup138-trace-2026-11-09/recovered.png",
+        "sha256": "208f6d29ee3560430ee808ff51bdb73d7b2f323f5d7494f7ccf9ec40b2b6b56a"
+      },
+      "appCodeAndAccountControlsUnchanged": true,
+      "noTraceIntegrityErrors": true
+    },
+    {
+      "variant": "solo",
+      "evidence": "docs/verification/b01-startup138-solo-2026-11-09",
+      "startup": {
+        "startup_type": "cold",
+        "first_display_ms": 42769.05,
+        "process_creation_ms": 2791.33,
+        "observed_window_ms": 74537.69,
+        "trace_error_rows": 0
+      },
+      "threads": [
+        {
+          "phase": "until_first_display",
+          "name": "om.kurdlove.app",
+          "is_main_thread": 1,
+          "cpu_ms": 11144.84,
+          "runnable_wait_ms": 12263.72,
+          "sleeping_ms": 16531.55
+        },
+        {
+          "phase": "until_first_display",
+          "name": "mqt_v_js",
+          "is_main_thread": 0,
+          "cpu_ms": 5442.41,
+          "runnable_wait_ms": 3294.63,
+          "sleeping_ms": 13250.06
+        },
+        {
+          "phase": "until_first_display",
+          "name": "pool-10-thread-",
+          "is_main_thread": 0,
+          "cpu_ms": 4798.99,
+          "runnable_wait_ms": 8312.28,
+          "sleeping_ms": 704.69
+        },
+        {
+          "phase": "until_first_display",
+          "name": "HeapTaskDaemon",
+          "is_main_thread": 0,
+          "cpu_ms": 1769.85,
+          "runnable_wait_ms": 3310.19,
+          "sleeping_ms": 34645.44
+        },
+        {
+          "phase": "whole_recording",
+          "name": "om.kurdlove.app",
+          "is_main_thread": 1,
+          "cpu_ms": 18399.83,
+          "runnable_wait_ms": 28514.05,
+          "sleeping_ms": 24635.44
+        },
+        {
+          "phase": "whole_recording",
+          "name": "RenderThread",
+          "is_main_thread": 0,
+          "cpu_ms": 12101.14,
+          "runnable_wait_ms": 20617.59,
+          "sleeping_ms": 28056.37
+        },
+        {
+          "phase": "whole_recording",
+          "name": "mqt_v_js",
+          "is_main_thread": 0,
+          "cpu_ms": 7761.01,
+          "runnable_wait_ms": 10536.47,
+          "sleeping_ms": 35446.05
+        },
+        {
+          "phase": "whole_recording",
+          "name": "pool-10-thread-",
+          "is_main_thread": 0,
+          "cpu_ms": 4798.99,
+          "runnable_wait_ms": 8312.28,
+          "sleeping_ms": 704.69
+        },
+        {
+          "phase": "whole_recording",
+          "name": "HeapTaskDaemon",
+          "is_main_thread": 0,
+          "cpu_ms": 2629.38,
+          "runnable_wait_ms": 7608.14,
+          "sleeping_ms": 54800.73
+        }
+      ],
+      "nativeInitialization": [
+        {
+          "name": "bindApplication",
+          "wall_ms": 7887.25,
+          "cpu_ms": 2649.52,
+          "runnable_wait_ms": 2550.99
+        },
+        {
+          "name": "ReactInstance.initialize",
+          "wall_ms": 13581.93,
+          "cpu_ms": 4654.38,
+          "runnable_wait_ms": 8235.97
+        },
+        {
+          "name": "ReactInstance.initialize#initTurboModules",
+          "wall_ms": 8724.84,
+          "cpu_ms": 3943.08,
+          "runnable_wait_ms": 4445.69
+        },
+        {
+          "name": "[ExpoModulesCore] class expo.modules.ui.ExpoUIModule.ModuleDefinition",
+          "wall_ms": 2554.63,
+          "cpu_ms": 1054.41,
+          "runnable_wait_ms": 1500.22
+        }
+      ],
+      "image": {
+        "file": "docs/verification/b01-startup138-solo-2026-11-09/after-recording.png",
+        "sha256": "c5bcc95a439bd30449be639facc9682c76acc223fd5c7af7571fdac7d70a405e"
+      },
+      "appCodeAndAccountControlsUnchanged": true,
+      "noTraceIntegrityErrors": true
+    },
+    {
+      "variant": "optimized",
+      "evidence": "docs/verification/b01-startup138-optimized-2026-11-09",
+      "startup": {
+        "startup_type": "cold",
+        "first_display_ms": 29586.68,
+        "process_creation_ms": 3042.13,
+        "observed_window_ms": 70320.98,
+        "trace_error_rows": 0
+      },
+      "threads": [
+        {
+          "phase": "until_first_display",
+          "name": "om.kurdlove.app",
+          "is_main_thread": 1,
+          "cpu_ms": 6841.45,
+          "runnable_wait_ms": 9558.41,
+          "sleeping_ms": 9887.99
+        },
+        {
+          "phase": "until_first_display",
+          "name": "mqt_v_js",
+          "is_main_thread": 0,
+          "cpu_ms": 5002.94,
+          "runnable_wait_ms": 6184.77,
+          "sleeping_ms": 7376.9
+        },
+        {
+          "phase": "until_first_display",
+          "name": "pool-10-thread-",
+          "is_main_thread": 0,
+          "cpu_ms": 3235.14,
+          "runnable_wait_ms": 3429.98,
+          "sleeping_ms": 195.87
+        },
+        {
+          "phase": "until_first_display",
+          "name": "HeapTaskDaemon",
+          "is_main_thread": 0,
+          "cpu_ms": 875.27,
+          "runnable_wait_ms": 4166.49,
+          "sleeping_ms": 20985.42
+        },
+        {
+          "phase": "whole_recording",
+          "name": "om.kurdlove.app",
+          "is_main_thread": 1,
+          "cpu_ms": 14900.94,
+          "runnable_wait_ms": 32161.46,
+          "sleeping_ms": 19917.68
+        },
+        {
+          "phase": "whole_recording",
+          "name": "RenderThread",
+          "is_main_thread": 0,
+          "cpu_ms": 12836.97,
+          "runnable_wait_ms": 25781.91,
+          "sleeping_ms": 21950.53
+        },
+        {
+          "phase": "whole_recording",
+          "name": "mqt_v_js",
+          "is_main_thread": 0,
+          "cpu_ms": 6887.07,
+          "runnable_wait_ms": 16679.55,
+          "sleeping_ms": 35732
+        },
+        {
+          "phase": "whole_recording",
+          "name": "pool-10-thread-",
+          "is_main_thread": 0,
+          "cpu_ms": 3235.14,
+          "runnable_wait_ms": 3429.98,
+          "sleeping_ms": 195.87
+        },
+        {
+          "phase": "whole_recording",
+          "name": "HeapTaskDaemon",
+          "is_main_thread": 0,
+          "cpu_ms": 1790.17,
+          "runnable_wait_ms": 13925.73,
+          "sleeping_ms": 49279.23
+        }
+      ],
+      "nativeInitialization": [
+        {
+          "name": "bindApplication",
+          "wall_ms": 4973.72,
+          "cpu_ms": 996.87,
+          "runnable_wait_ms": 2518.45
+        },
+        {
+          "name": "ReactInstance.initialize",
+          "wall_ms": 6740.42,
+          "cpu_ms": 3154.34,
+          "runnable_wait_ms": 3390.05
+        },
+        {
+          "name": "ReactInstance.initialize#initTurboModules",
+          "wall_ms": 5564.8,
+          "cpu_ms": 2777.06,
+          "runnable_wait_ms": 2708.44
+        },
+        {
+          "name": "[ExpoModulesCore] class expo.modules.ui.ExpoUIModule.ModuleDefinition",
+          "wall_ms": 1079.05,
+          "cpu_ms": 640.13,
+          "runnable_wait_ms": 375.22
+        }
+      ],
+      "image": {
+        "file": "docs/verification/b01-startup138-optimized-2026-11-09/after-recording.png",
+        "sha256": "f923f7012fb960d2b74c6c05ca31ceb053b42abbe8a936f887e080947bfc69cb"
+      },
+      "appCodeAndAccountControlsUnchanged": true,
+      "noTraceIntegrityErrors": true
+    }
+  ],
+  "firstDisplayChangePercent": 42.51,
+  "visualReview": {
+    "firstRecoveredImageShowsRealFeedAndStories": true,
+    "pausedSecondEmulatorImageShowsFeedSkeletons": true,
+    "optimizedImageShowsProfileLoading": true,
+    "lateOptimizedImageShowsCouldNotLoadProfile": true,
+    "failureEvidence": "docs/verification/b01-startup138-optimized-2026-11-09/final-observation.png",
+    "failureObservedSinceRecordingStartedMs": 145327,
+    "exactFeedCompletionTimeMeasured": false
+  },
+  "explicitRecovery": {
+    "evidence": "docs/verification/b01-startup138-optimized-2026-11-09/retry-result.json",
+    "profileReady": true,
+    "profileError": false,
+    "realPostVisible": true,
+    "storiesVisible": true,
+    "assessment": "Fresh screenshot visually reviewed after UI hierarchy could not reach idle state. No cached XML used.",
+    "imageSha256": "a445dd300534145aed8326d6714ee1de948dfe5df7e097d787e58bfc212c2696",
+    "manualRetryCount": 1,
+    "reauthentication": false,
+    "elapsedSinceBeforeRetryObservationMs": 88161,
+    "exactCompletionTimeMeasured": false,
+    "doesNotPassAutomaticColdStartup": true
+  },
+  "controls": {
+    "evidence": "docs/verification/b01-startup138-optimized-2026-11-09/retry-controls.json",
+    "tablesUnchanged": 119,
+    "originalProfileAndSessionsPreserved": true,
+    "versions": [
+      138,
+      129
+    ],
+    "bothEmulatorsRunning": true,
+    "tracingDisabled": true,
+    "remoteTraceFilesRemoved": true,
+    "proxyOrReverseRoutingUsed": false
+  },
+  "limits": [
+    "Each condition contains one cold-start trace, not a statistical benchmark. First display is not full feed readiness.",
+    "The first launch command did not preserve a result; its bounded trace was recovered without launching again. Perfetto independently recorded the cold start with no trace integrity errors.",
+    "The second-emulator pause comparison alone does not establish a cause or an acceptable startup budget.",
+    "ART compilation optimizes the local Android runtime using existing profiles. It does not change the APK or prove acceptable first-install, physical Android or iOS startup.",
+    "Earlier 57-60 second observations included UI polling and measured profile readiness. They are not directly comparable to Perfetto first-display durations.",
+    "The optimized cold start still ended with Could not load profile. Prior successful profile starts and cancellation unit tests are retained, but do not establish complete startup reliability.",
+    "Startup/performance acceptance, remaining B01, physical-device checks and M1 remain open. Completed functional evidence stays delivered."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "providerSettingsChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

@@ -1,0 +1,461 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T18:41:18.576Z",
+  "result": "PASS_NATIVE_COMMENT_FLOW_AND_KEYBOARD_FIX",
+  "androidBuild": 55,
+  "environment": "Existing Android API 36 emulator, ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "signedApk": "tmp/b01-comments55-20261026.apk",
+  "apkSha256": "9c20a8726d09559863dd7a232b0c1ad0fc5d5d69b91e455f91bf222d9e251892",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [
+    "app/(tabs)/(feed)/index.tsx",
+    "app/post-detail.tsx",
+    "components/CommentsSheet.tsx",
+    "components/PostCard.tsx"
+  ],
+  "addedAppFiles": [
+    "lib/ui/useCommentComposerScroll.ts"
+  ],
+  "sourceLock": "fix55/source-lock.json",
+  "bundleAudit": "fix55/bundle-audit.json",
+  "signing": "fix55/signing.json",
+  "installation": "fix55/install/installed.json",
+  "reproducedDefect": {
+    "build": 53,
+    "description": "Focused inline comment input remains behind the Android keyboard after a 2.5-second wait.",
+    "evidence": [
+      "docs/verification/b01-native-comments-2026-10-26/screenshots/53-keyboard-focus-confirm.png"
+    ]
+  },
+  "correction": "Scroll the measured overlap of the focused input in feed and post detail; reserve temporary Android keyboard space at the end of content and remeasure after content layout. Clear space on keyboard hide, ignore stale/blurred/unmounted inputs and respect reduced motion. No new labels or style redesign.",
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "build": 53,
+      "name": "Offline comment send retains draft and stores no row; explicit online retry creates exactly one owned comment",
+      "evidence": [
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-offline-send.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-reconnected.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-sent.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comments-reopened.png"
+      ],
+      "database": [
+        "comments-offline.json",
+        "comments-sent.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "build": 53,
+      "name": "Other-author long press has Report only; report destination opens and is cancelled without submission",
+      "evidence": [
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-own-longpress.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-other-report-destination.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-report-cancelled.png"
+      ],
+      "database": "comments-final.json"
+    },
+    {
+      "result": "PASS",
+      "build": 53,
+      "name": "Own long press has Delete only; cancelling menu and confirmation preserves the comment, explicit confirmation removes it",
+      "evidence": [
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-own-delete-menu.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-menu-cancelled.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-confirm.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-confirm-cancelled.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-final-confirm.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-result.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/53-thread-after-delete.png"
+      ],
+      "database": [
+        "comments-cancelled.json",
+        "comments-deletion-confirmed.json",
+        "comments-final.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "build": 54,
+      "name": "Feed composer and send action stay visible above keyboard, draft is visible and can be cleared without sending",
+      "evidence": [
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/54-feed-focus.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/54-feed-draft.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/54-feed-cleared.png"
+      ]
+    },
+    {
+      "result": "FAIL_CORRECTED_IN_55",
+      "build": 54,
+      "name": "Post-detail reaches its scroll limit and still covers the focused composer",
+      "evidence": [
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-focus.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-draft.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-cleared.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "build": 55,
+      "name": "Feed composer and send action remain visible, with temporary keyboard space and cleared unsent draft",
+      "evidence": [
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/55-feed-focus.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/55-feed-draft.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/55-feed-cleared.png"
+      ]
+    },
+    {
+      "result": "PASS",
+      "build": 55,
+      "name": "Post-detail composer stays above the native keyboard and the original two AI comments remain",
+      "evidence": [
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-focus.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-draft.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-cleared.png",
+        "docs/verification/b01-native-comments-2026-10-26/screenshots/55-final-feed.png"
+      ]
+    }
+  ],
+  "evidenceCorrections": [
+    "53-own-longpress.png is named incorrectly: the image shows Nishtiman (another author) and proves the Report action, not own deletion.",
+    "53-own-comment-deleted.png and comments-deleted.json precede the successful confirmation. They show the comment still present; only 53-delete-result.png and comments-deletion-confirmed.json prove deletion."
+  ],
+  "localChecks": {
+    "status": "PASS",
+    "checks": [
+      {
+        "name": "comment-keyboard-scroll-check",
+        "exitCode": 0,
+        "at": "2026-10-26T18:20:08.915Z"
+      },
+      {
+        "name": "synthetic-comment-safety-check",
+        "exitCode": 0,
+        "at": "2026-10-26T18:20:26.769Z"
+      },
+      {
+        "name": "post-comment-mutation-check",
+        "exitCode": 0,
+        "at": "2026-10-26T18:21:13.424Z"
+      },
+      {
+        "name": "post-comment-read-check",
+        "exitCode": 0,
+        "at": "2026-10-26T18:21:46.442Z"
+      },
+      {
+        "name": "mobile-layout-check",
+        "exitCode": 0,
+        "at": "2026-10-26T18:21:46.821Z"
+      },
+      {
+        "name": "expo-types",
+        "exitCode": 0,
+        "at": "2026-10-26T18:22:10.114Z"
+      }
+    ],
+    "keyboardCases": 20,
+    "notNativeUiCases": true,
+    "fixtureCorrection": "Community test fixture now rejects unexpected message-media upload calls explicitly; the missing import stub caused the archived initial run to fail. No application API change."
+  },
+  "cleanup": {
+    "activeTestComments": 0,
+    "softDeletedTestRows": 1,
+    "rowId": "2a052cba-8cd2-47f0-abba-3ec0aec56b0a",
+    "deletionThroughOrdinaryApp": true,
+    "hardDatabaseDelete": false,
+    "reportsSubmitted": 0,
+    "draftsCleared": true
+  },
+  "preservation": {
+    "bothAccountProfilesAndPreferencesUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "previousSignedApkPreserved": true,
+    "backendChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "newAccounts": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T18:41:17.733Z",
+    "pid": "17592",
+    "focus": [
+      "  mCurrentFocus=Window{53dbcef u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "reversePorts": "",
+    "proxies": {
+      "http_proxy": "null",
+      "global_http_proxy_host": "",
+      "global_http_proxy_port": "0"
+    },
+    "emulatorLeftOpen": true,
+    "screen": "English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-before.png",
+      "sha256": "4d06943e2639a09ec887904e8d78b00f86d055aea8f1fb9f4d9ea64a29361067",
+      "at": "2026-10-26T17:23:49.164Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-draft-visible.png",
+      "sha256": "e9b6a9730e2161c5e4f5528c7fa4ebb7ad0583aad9a76d411b6961b57cb2e273",
+      "at": "2026-10-26T17:29:33.193Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-draft.png",
+      "sha256": "f1744740847975c071e8b26bbdef6a04100bc5fc0bc55a0971233dc4c903e6a0",
+      "at": "2026-10-26T17:28:26.716Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-offline-send.png",
+      "sha256": "7c730140d9217eba77ebccf25fb412e4737b68a9921864587e61d514f5f1eb31",
+      "at": "2026-10-26T17:30:26.610Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-reconnected.png",
+      "sha256": "8a68ccfdc9b99c968a12b0199cd29a858a9e8792bd5291efef3265c64dd149a4",
+      "at": "2026-10-26T17:31:19.166Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comment-sent.png",
+      "sha256": "335ea2d073ed50be294c71caf367c726978d0952df39de012dd2004f92c75fa8",
+      "at": "2026-10-26T17:31:27.799Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comments-collapsed-final.png",
+      "sha256": "23f506251dac6e9be5e7ef19c38edbd9821f5382b5590e056af1365383c13ac8",
+      "at": "2026-10-26T17:55:29.918Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comments-open.png",
+      "sha256": "95c50ca97c8ae3ce7f4b8851d4059041705042922bc73db25a7958f13b472efe",
+      "at": "2026-10-26T17:24:35.615Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comments-reopened.png",
+      "sha256": "c08e866ad2318461edaebc3247cf102ac6a6aeffabacb375f6acdb161614c891",
+      "at": "2026-10-26T17:37:45.996Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-comments-visible.png",
+      "sha256": "bd5febfc10afe0cf00817e2bfdce9be7c552e2f03fee3a61e818142e9aa11dfa",
+      "at": "2026-10-26T17:25:06.771Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-confirm-cancelled.png",
+      "sha256": "82900c72f8536c6ad9cbf51fd68215f8ab7fa45b9aa37ca17dc2cbba828ded76",
+      "at": "2026-10-26T17:39:05.462Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-confirm.png",
+      "sha256": "0c14e6184b8cfa49725bd8a7b57f8a9f3bd398bd35bb49ceca6eed95f71ae65f",
+      "at": "2026-10-26T17:38:40.076Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-final-confirm.png",
+      "sha256": "5e713ac49cf0a4b3df755e13187a37136ace6aa5e65159f9491e99b89382e5da",
+      "at": "2026-10-26T17:40:39.980Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-menu-cancelled.png",
+      "sha256": "d6e69dd2200c5c326406364cdedd50c3806a25e46b894d23106d976ccb4dc2d4",
+      "at": "2026-10-26T17:38:37.233Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-delete-result.png",
+      "sha256": "e52e0f75085a7c52fcd60373521fcb3042e9a992eb732bdefbdf337090ff27cd",
+      "at": "2026-10-26T17:41:10.081Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-keyboard-focus-confirm.png",
+      "sha256": "f939b8c05617f93e9ae2857753a259afdf5d8f90d6f5ace6c0148cbafb5616cc",
+      "at": "2026-10-26T17:44:04.993Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-other-report-destination.png",
+      "sha256": "893c6a96e31b0b64df15a7984ca2cd3a6fcde84a15d51499516e62ed3efb5ec5",
+      "at": "2026-10-26T17:32:55.732Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-own-comment-deleted.png",
+      "sha256": "c1e9ba54bb8ab8a42fc1686fb6a1d189bfe17f252cac2e8bb69d9328ad7a6cea",
+      "at": "2026-10-26T17:39:54.961Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-own-delete-menu.png",
+      "sha256": "effb0e555ed2560d74b3d612fd33f2345b2cf6b551e91d635750e3a96a730bfd",
+      "at": "2026-10-26T17:38:10.561Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-own-longpress.png",
+      "sha256": "72435aeac7dd97f74480ef3d81bdeaf2e5f1bc246f188e5d856faf0a70b4bd30",
+      "at": "2026-10-26T17:32:17.285Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-report-cancelled.png",
+      "sha256": "00828a250f7f792fe3f6acbc62435b81f15b981a2a89bff0025b4a905c311a42",
+      "at": "2026-10-26T17:37:18.740Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/53-thread-after-delete.png",
+      "sha256": "46458dd4593492001e9cdc6fa84f9147b77df6faa52128f9743b56b159199a29",
+      "at": "2026-10-26T17:43:30.390Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-before-focus.png",
+      "sha256": "a04df6490dbb78ef2efa6da6dc5c86f0fad4055b616100c925d1e134028b49d9",
+      "at": "2026-10-26T18:14:59.185Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-cleared.png",
+      "sha256": "c2d31a48b05ae6741af21def41b9a629639455d79db4d50f888770b20a6188d2",
+      "at": "2026-10-26T18:16:45.694Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-draft.png",
+      "sha256": "1e315112b082db4204d6029e297cfe4aa2e70b7a81d6cf54d811678e156475cf",
+      "at": "2026-10-26T18:15:48.370Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-focus.png",
+      "sha256": "a12d7c7e1cbb1370b60befddb1c566b3ed6d52b0c922d1744b8c4b7ea0a33a07",
+      "at": "2026-10-26T18:15:44.024Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-detail-open.png",
+      "sha256": "1381a7453e1fd9d49ccec734a47235da835cac7565ac4857b7db14c897399caa",
+      "at": "2026-10-26T18:14:31.609Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-feed-before-focus.png",
+      "sha256": "6351a1b7fa0e68822355b6b580e6912adc5233dde4241a56d3b3b453cafe3070",
+      "at": "2026-10-26T18:09:24.473Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-feed-cleared.png",
+      "sha256": "447196b88df805ef8bbc3dd7aeeb8e97c65dbeb93d8ebf2590301bd576cae567",
+      "at": "2026-10-26T18:14:05.415Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-feed-draft.png",
+      "sha256": "d25a85f82dab173bf1b5f5bb8e3ce34f87de0b75a0c530b79259f58258195f4e",
+      "at": "2026-10-26T18:10:00.383Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-feed-focus.png",
+      "sha256": "f82f9744a1e30d9689a5e7a1013608215160a13a01733fb3bb4444f18c0d57e2",
+      "at": "2026-10-26T18:09:55.735Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-ready.png",
+      "sha256": "be8cb1e40fdf2b510fb60b59172ee0dc2b103abb5ef2db34327fb76e91d5efdd",
+      "at": "2026-10-26T18:08:46.992Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/54-start.png",
+      "sha256": "9f4ee28314e96e32e83e8b0ef6a92ac68ec1fa98c4ff50a176dbbfdaf0205423",
+      "at": "2026-10-26T18:08:01.432Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-before-focus.png",
+      "sha256": "3577340c16fcd8dbd12007ca9248124be4577a0d599bf4b859090b70481ea579",
+      "at": "2026-10-26T18:33:38.809Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-cleared.png",
+      "sha256": "2f19d2f4eef01583478ff4a4da897d24977614ab881b3bde72f3316bd410e2bd",
+      "at": "2026-10-26T18:37:27.172Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-draft.png",
+      "sha256": "7d6bcf1652f5271ad94a9892aab668dc9444320bcdff5c8fb17dccd438d971a1",
+      "at": "2026-10-26T18:36:01.427Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-focus.png",
+      "sha256": "ebc319da7bc38674329f435c9f81fb5c6fceaf2bf1ef09acc262596df7600b85",
+      "at": "2026-10-26T18:35:34.626Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-input-position.png",
+      "sha256": "376b59df763437904b25c37e0abd75f8c1be7a9c69747ec4179862b04fe8e703",
+      "at": "2026-10-26T18:34:35.440Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-keyboard-hidden.png",
+      "sha256": "698af41f0d85a35ab152a688e83822df59621fc6c67fa1ec712f503ea9a27d01",
+      "at": "2026-10-26T18:37:30.102Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-open.png",
+      "sha256": "8b8a5f627c9b3dd263d300f7556c964824fe962dcb71580cc35c9aa2c93563dd",
+      "at": "2026-10-26T18:32:02.355Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-detail-ready.png",
+      "sha256": "72906dcc794e06a05815fa12c78f764bb2f181e40e6aaf09262eee077256c617",
+      "at": "2026-10-26T18:32:43.258Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-feed-before-focus.png",
+      "sha256": "255c99adb260195c3f36511f8e7a15313a09c5b7c523379f47446ed554f1a81a",
+      "at": "2026-10-26T18:38:58.709Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-feed-cleared.png",
+      "sha256": "ece5b3a12080de13621a8817df062553905e3ab180f15d3c661e264a39c48ee6",
+      "at": "2026-10-26T18:40:20.739Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-feed-draft.png",
+      "sha256": "5f67812769f6e4c206645cf2147ce056c47ac4058770e0eb397fb7c233367946",
+      "at": "2026-10-26T18:39:35.498Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-feed-focus.png",
+      "sha256": "1f2b56c7d3ce4ca1d87234716d9f9ee81c40795d125ffd3cc3bda72fa4127fcf",
+      "at": "2026-10-26T18:39:30.619Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-final-feed.png",
+      "sha256": "14e97390754c72044e8f3f67e331ccf95d22340a189593d7c0d00697b6c778de",
+      "at": "2026-10-26T18:40:23.240Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-ready.png",
+      "sha256": "637cd764cff360089b8b5a8eabb90398f7ca01a33613bc8e63bf6b67f2a9de76",
+      "at": "2026-10-26T18:31:17.452Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-returned-feed.png",
+      "sha256": "16b537c922cb572690ad2de0baf49f48d4ca08935eb370519ce611371a44eb69",
+      "at": "2026-10-26T18:38:15.956Z"
+    },
+    {
+      "path": "docs/verification/b01-native-comments-2026-10-26/screenshots/55-start.png",
+      "sha256": "22f18a01a2d139cd3de01be7848d0e9575e3993cf3e9e28f0173ab168261f01b",
+      "at": "2026-10-26T18:30:34.307Z"
+    }
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "limits": [
+    "Native comment write test is an ordinary member commenting on an AI-labelled staging post, not every post/reply type.",
+    "No report was submitted and no native screen-reader action was exercised.",
+    "No iOS, Sorani keyboard or physical-phone acceptance.",
+    "Other B01 flows remain open."
+  ],
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

@@ -1,0 +1,163 @@
+{
+  "caseId": "N118",
+  "taskIds": [
+    "B01",
+    "C04",
+    "A03",
+    "A04"
+  ],
+  "at": "2026-12-06T23:59:19.265Z",
+  "status": "PASS_SCOPED_CHAT_AND_ADMIN",
+  "authorization": "Latest owner request to start the remaining active-match chat and admin acceptance, together with prior explicit staging A/B fixture and cleanup authorization.",
+  "candidate": {
+    "androidVersionCode": 156,
+    "account": "Existing fictional A, ordinary signed-in session preserved",
+    "productCodeChanged": false,
+    "newAndroidBuild": false,
+    "previousEvidencePreserved": true
+  },
+  "nativeChat": {
+    "status": "PASS_SCOPED",
+    "checks": [
+      {
+        "name": "Existing A/B active match and conversation available",
+        "status": "PASS",
+        "evidence": "matched-chat-list.png"
+      },
+      {
+        "name": "Nonfollower shared card and detail deny restricted post without caption/image disclosure",
+        "status": "PASS",
+        "evidence": [
+          "chat-nonfollower.png",
+          "shared-post-denied.png"
+        ]
+      },
+      {
+        "name": "After remote follow grant, shared card opens actual controlled image and caption",
+        "status": "PASS",
+        "evidence": [
+          "chat-after-follow.png",
+          "shared-post-authorized-settled.png"
+        ]
+      },
+      {
+        "name": "Remote follow revocation updates open chat card to Post not found",
+        "status": "PASS",
+        "upperBoundSeconds": 24.6,
+        "evidence": [
+          "revoke-timed.json",
+          "timed-revoke-24s.png",
+          "timed-revoke-28s.png"
+        ],
+        "timing": "Host change-start to completed screenshot:24.511seconds; rounded up. Capture/transport included; not exact render latency."
+      },
+      {
+        "name": "Native own-post Share to active match, one Send, one stored neutral message",
+        "status": "PASS",
+        "evidence": [
+          "sender-post.png",
+          "sender-composer.png",
+          "sender-send-settled.png",
+          "messages-after.json"
+        ],
+        "messageId": "e102e62f-0474-48ca-9a3a-ab0685a65014",
+        "storedCaptionOrImage": false
+      }
+    ],
+    "limits": [
+      "One actual signed-in native A client. B-authored incoming post/message and relationship changes are controlled staging fixtures, not a second signed-in B UI.",
+      "Sender UI uses A-owned followers-only text post; recipient-image checks use B-authored controlled blue image.",
+      "This closes the named chat-sharing portion, not all two-client, interruption, native platform or N118 acceptance.",
+      "Earlier native155 block/moderation/deletion/offline proofs and historical full-test counts retained; no broad rerun."
+    ]
+  },
+  "cleanup": {
+    "status": "COMMITTED_AND_VERIFIED",
+    "evidence": "cleanup.json",
+    "deleted": {
+      "posts": 2,
+      "assets": 1,
+      "images": 1,
+      "messages": 2,
+      "notifications": 5,
+      "follows": 1
+    },
+    "originalMatchTimestampRestored": true,
+    "soleAdministratorPreserved": true,
+    "originalAccountSignedIn": true,
+    "returnedToFeed": "cleaned-feed.png",
+    "note": "Old conversation content preserved; opening it may update existing read receipts. No claim that all prior read timestamps are unchanged."
+  },
+  "admin": {
+    "status": "PASS_SCOPED_HOSTED_ADMIN",
+    "build": "admin-build.json",
+    "sourceBinding": "admin-package-binding.json",
+    "zip": "admin-zip.json",
+    "package": "tmp/n118-admin-build-20261207/admin-staging.zip",
+    "artifactFiles": 74,
+    "zipBytes": 6152890,
+    "zipSha256": "8ba3fae0dba87feca0eb8f99419f07d23268687e575665449840c26d0337f95b",
+    "zipMatchesBuildManifest": true,
+    "knownSecretScan": "PASS",
+    "sourceMaps": false,
+    "hostedAcceptance": true,
+    "existingAdminCount": 1,
+    "adminAuthAndProviderMfaUnchanged": true,
+    "c02LanguageMfaUnchanged": true,
+    "accessObservation": {
+      "cloudflareUrl": "https://dash.cloudflare.com/login",
+      "state": "Sign in to Cloudflare; saved owner Google profile offered",
+      "adminUrl": "https://kurdlove-admin-staging.pages.dev/admin/",
+      "stateAdmin": "Ordinary email/password Sign In screen; no authenticated admin session",
+      "cloudflareState": "Owner authenticated normally via saved Google profile; existing project deployment succeeded"
+    },
+    "next": "Named admin portion complete",
+    "previousStatus": "BUILT_VERIFIED_NOT_DEPLOYED",
+    "deployment": "admin-rowfix-deployment.json",
+    "deploymentAccounting": {
+      "startedAt": "2026-12-07T00:02:49Z",
+      "endedAt": "2026-12-07T00:08:54.699Z",
+      "activeMinutesBeforeSession": 243,
+      "n118MinutesBeforeSession": 208,
+      "activeMinutes": 10,
+      "n118ActiveMinutes": 10,
+      "taskIds": [
+        "B01",
+        "C04",
+        "A03",
+        "A04"
+      ],
+      "scope": "Existing staging admin ZIP deployment, exact-byte hosted entry/bundle and security-header checks, existing-admin normal login handoff",
+      "authorization": "Owner fortsett after explicit request to click saved Google profile and accept Cloudflare terms; earlier staging deployment authorization retained.",
+      "accounting": "7 rounded-up active deployment/check/documentation minutes plus 3 conservative minutes for the preceding short login-status/approval turns. User waiting and earlier long CUA outage excluded.",
+      "endReason": "Cloudflare access restored, exact admin package deployed and verified; normal existing KurdLove administrator login is required for authenticated preview acceptance."
+    },
+    "acceptance": "admin-completion.json"
+  },
+  "accounting": {
+    "activeMinutes": 20,
+    "publicationBefore": 223,
+    "publicationAfter": 243,
+    "n118Before": 188,
+    "n118After": 208,
+    "initialPreparationMinutes": 3,
+    "resumedAt": "2026-12-06T23:43:17Z",
+    "checkpointAt": "2026-12-06T23:59:19.265Z",
+    "excludedToolOutageSeconds": 12383.9142,
+    "method": "Conservative3-minute pre-outage setup estimate plus rounded-up resumed work. Long expired CUA continuation/inactivity excluded; ordinary build, capture and verification waits included."
+  },
+  "historicalFullTestCountsUnchanged": true,
+  "n118FullyAccepted": true,
+  "appPublicationReady": false,
+  "lockedPlanSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "planGovernance": {
+    "status": "PASS",
+    "lockedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "evidenceLinks": 1472,
+    "appReadiness": false
+  },
+  "n118AcceptanceBoundary": "Scoped N118 only; see closure-20261207.json. No full app/M1 acceptance."
+}

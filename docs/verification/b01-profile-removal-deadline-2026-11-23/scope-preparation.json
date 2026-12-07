@@ -1,0 +1,186 @@
+{
+  "format": "kurdlove.b01-exact-neutral-deletion-preparation.v1",
+  "taskId": "B01",
+  "recordedAt": "2026-11-23T21:07:37.533Z",
+  "result": "BOUNDED_PREPARATION_DELIVERED_EXECUTION_NOT_AUTHORIZED",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "target": {
+    "queueId": "c3f0564c-6b27-4ec8-9a3a-867d8529ab89",
+    "mediaAssetId": "d7178ea9-f713-42f3-9619-32a96e100bd8",
+    "photoId": "8525e66d-7e14-4828-95fd-13cf6694218b",
+    "bucket": "profile-photos",
+    "path": "c2741ba3-9008-4a59-8e74-8c493faf8521/1794240864691-1-6ymlmfcm.jpg"
+  },
+  "observed": {
+    "references": {
+      "at": "2026-11-23T20:56:06.038435Z",
+      "activeReferences": 0,
+      "activeVariants": 0,
+      "cronJobRelationPresent": true
+    },
+    "cron": {
+      "at": "2026-11-23T20:56:40.994378Z",
+      "registeredJobs": 0,
+      "activeJobs": 0,
+      "namedMediaJobs": 0,
+      "activeNamedMediaJobs": 0
+    },
+    "queryExecutions": 2,
+    "queryUrl": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/sql/ca17f56c-55a7-41e9-86a3-4c1f8b2dd83a",
+    "limits": "Visible SQL results. No raw cron commands or secret headers exported. Reference counter is read-only; no claim or completion function invoked. Unsaved query draft, Save not clicked."
+  },
+  "recoveryMaterial": {
+    "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/exact-neutral-object.jpg",
+    "bytes": 660277,
+    "md5": "42a0612c43f5f5ab1f89b4fa6638c0f9",
+    "sha256": "ac56f44e1a1235c91fd19ccac23c19b572e03a312a861f161c91e3d2fcbc47eb",
+    "matchesOriginalObjectSizeAndEtag": true,
+    "workspaceCopyHashVerified": true,
+    "visuallyConfirmedNeutral": true,
+    "downloadSource": "Ordinary Download action for the exact Storage object; one neutral file only.",
+    "originalUncompressedFixture": {
+      "bytes": 921847,
+      "sha256": "2f142cd0328db7fb7e3f1757fc906e5cc182f98427435ceb7aa0e3a367a2733b",
+      "matchesOriginalFixtureRecord": true,
+      "notByteIdenticalToStoredObject": true
+    },
+    "databaseRestorePerformed": false,
+    "storageRestorePerformed": false,
+    "fullC05H08Accepted": false
+  },
+  "conditionalExecutionSpecification": {
+    "approved": false,
+    "endpoint": "process-media-deletions",
+    "requestBody": {
+      "job_id": "c3f0564c-6b27-4ec8-9a3a-867d8529ab89",
+      "limit": 1
+    },
+    "maximumRequests": 1,
+    "automaticRetries": false,
+    "claimScope": "Existing exact target/reference guards; no new bypass or implementation.",
+    "globalGateLimit": "Activation values are shared by staging; scoped request alone does not isolate concurrent callers.",
+    "prerequisites": [
+      "Owner clarification of external automatic callers or established isolated execution window",
+      "Suitable authorized worker execution channel without session copying or secret disclosure",
+      "Separate precise approval for this single-file deletion and any temporary activation change"
+    ],
+    "afterCheck": [
+      "Same queue completion",
+      "Same Storage object absence",
+      "Both activation values returned to previous false values"
+    ],
+    "notProposed": [
+      "General batch or schedule",
+      "Other-file deletion",
+      "Retention change",
+      "Bypass of reference/authorization/activation guards"
+    ]
+  },
+  "pendingQuestion": {
+    "topic": "Other automatic callers of process-media-deletions",
+    "asked": true,
+    "answered": false,
+    "answerIsNotDeletionApproval": true
+  },
+  "boundaries": {
+    "sourceChanges": 0,
+    "configWrites": 0,
+    "workerInvocations": 0,
+    "claimInvocations": 0,
+    "deletions": 0,
+    "newCloudTestFiles": 0,
+    "uploads": 0,
+    "credentialsRead": 0,
+    "newAccounts": 0,
+    "builds": 0,
+    "deployments": 0,
+    "emails": 0,
+    "purchases": 0
+  },
+  "codingBudget": {
+    "startedAt": "2026-11-23T20:54:03Z",
+    "endedAt": "2026-11-23T21:04:46Z",
+    "elapsedSeconds": 643,
+    "naturalDownloadWaitSeconds": 285,
+    "activeMinutesAdded": 6,
+    "activeMinutesUsed": 36,
+    "remainingActiveMinutes": 324,
+    "correctionsUsed": 2,
+    "correctionsAdded": 0,
+    "correctionsRemaining": 1,
+    "downloadToolWallSeconds": 286.458,
+    "waitAccounting": "285 seconds of natural download wait excluded; remaining preparation rounded up."
+  },
+  "acceptance": {
+    "physicalDeletionAccepted": false,
+    "B01": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "governance": {
+    "taskRows": 32,
+    "allStatusesAndDeliveredColumnsPreserved": true,
+    "onlyB01RemainderChanged": true,
+    "lockedScopeBytesPreserved": true,
+    "normalizedLockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "dc2b02f8e3a63b15727bcfc804e59c03c1ebc578d0edc657edb8af7005d8c34c",
+    "planAfterSha256": "7cbb69166021f4920e6bc1a7fd3439fd558b0d0aba74e5275bb406654f949eea",
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ]
+  },
+  "references": [
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/completion.json",
+      "sha256": "1654047b96d5bdb66023b35099d37d00b9b6fed51feeaf3df529c746ef0c8ab9"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/gate-diagnosis.json",
+      "sha256": "0ec60f279ffba23da690c6a5469b89dd504153ab2e31988a5523596d20ed90d9"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/scope-read-only.sql",
+      "sha256": "74c7f19f8726c81f73be1db7647be71bc12473734f94a37ba45d00b07163ade5"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/scope-after.jpg",
+      "sha256": "a355ec48291e8b453b33314726b40ab68a274fed2d4d996bf3f81301a11d1a77"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/cron-read-only.sql",
+      "sha256": "f3212166cdf4976006bf8dc1900ab08d56f2d02fb8163521d8ad8c1d66669d74"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/cron-after.jpg",
+      "sha256": "08c69aa848cbd366348297272c81208e29c93c6b6845bb478d66621c8f02211a"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/exact-neutral-object.jpg",
+      "sha256": "ac56f44e1a1235c91fd19ccac23c19b572e03a312a861f161c91e3d2fcbc47eb"
+    },
+    {
+      "file": "supabase/functions/_shared/workerScope.ts",
+      "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893"
+    },
+    {
+      "file": "supabase/candidates/c05-worker-scope/schema.sql",
+      "sha256": "c2669bec657a960ca9a8242181f08c35f704de6e30041e460bda71f35a3e5b60"
+    },
+    {
+      "file": "docs/verification/c05-worker-scope-2026-10-10/active-checks.json",
+      "sha256": "c7bdd0539e8df8c04d0e61ca467495b95f1b0ef553a8860acf4a46977ede7e34"
+    },
+    {
+      "file": "docs/verification/b01-profile-photo-save134-2026-11-09/removal-readback.json",
+      "sha256": "65c7b7639eabe166054d1fe18ee7b41f710fc58bbde25faeb08b46b2df75dbac"
+    },
+    {
+      "file": "docs/verification/b01-profile-photo-save134-2026-11-09/fixture.json",
+      "sha256": "ac5b9e48bd2e6c226180ae56eb1873c1aabc4c05b144bbb16b5c7809a5e8e8fa"
+    },
+    {
+      "file": "docs/verification/b01-event-cover-interruption-2026-10-31/neutral-event-transfer.jpg",
+      "sha256": "2f142cd0328db7fb7e3f1757fc906e5cc182f98427435ceb7aa0e3a367a2733b"
+    }
+  ]
+}

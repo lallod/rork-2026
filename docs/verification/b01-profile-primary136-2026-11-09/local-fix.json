@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-09T17:13:07.787Z",
+  "taskId": "B01",
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "app/edit-profile.tsx",
+        "before": "4826f9a2a5a2676aad22b943e7e7866f5c5b6780bb8b12f562813978c00cf251",
+        "after": "f990b4a136191cc96839af711d7d625473592d353ac8a352840ba7c5651073ef"
+      },
+      {
+        "file": "lib/i18n/soraniDynamic.ts",
+        "before": "bc76cc70bd16ef9ff62c2f3203deddb6163f021e46722a1f7bb734fc7859d2a0",
+        "after": "ccf06c9c4e5c977746695b6689f09042112d59bb9521a352a64ec94bddf8f833"
+      }
+    ],
+    "passedTests": 269,
+    "typecheck": true,
+    "focusedLint": true
+  },
+  "checks": [
+    {
+      "script": "profile-primary-photo-check.cjs",
+      "passed": 14,
+      "sha256": "5a672ff434824210fecc753052deb582ebf740d51c132090a7f34e138e033fff"
+    },
+    {
+      "script": "profile-photo-account-io-check.cjs",
+      "passed": 17,
+      "sha256": "90f3988f4c6f4f67e687d40a20a94d12ff6cf30164bbc924d5d5a6362083e304"
+    },
+    {
+      "script": "profile-image-lifecycle-check.cjs",
+      "passed": 70,
+      "sha256": "3ff07cd63c098aef8e037a2d8179dcb14f2e91e0ce8449c7feeb05816430c521"
+    },
+    {
+      "script": "profile-form-image-ownership-check.cjs",
+      "passed": 39,
+      "sha256": "aa5a1a6b2560ea954fe9ceac98b50c904e32fd818e51fdd1ad3ad762a6f89570"
+    },
+    {
+      "script": "edit-profile-safety-check.cjs",
+      "passed": 52,
+      "sha256": "cb2e5dae2ce1d4ec40fb675b88d151c63f133828b0bc7b76be9abfda4d3ac2d5"
+    },
+    {
+      "script": "active-app-media-upload-integrity-check.cjs",
+      "passed": 1,
+      "sha256": "e7662c6a9497dc139e0133d18f8a5f8756877dabf318836f935f46ba0a2edae9"
+    },
+    {
+      "script": "auth-mutation-safety-check.cjs",
+      "passed": 76,
+      "sha256": "6a7e9bbb9b13e09ad16000d15dc9a737bd0f1860cbd599e15a40a742d20318a9"
+    }
+  ],
+  "nativeAccepted": false,
+  "backendChanged": false,
+  "limits": "Source-only primary selection, preservation, locks and localization checks; native primary-switch acceptance remains open."
+}

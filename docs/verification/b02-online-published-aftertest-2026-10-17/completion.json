@@ -1,0 +1,137 @@
+{
+  "at": "2026-10-17T15:20:34.239Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "surface": "S16",
+  "result": "PUBLISHED_ONLINE_REMOTE_LABELS_ORDINARY_MEMBER_AFTERTEST_PASSED",
+  "deployment": "008ed04e-a951-4d3c-a061-1a3e16fca7f3",
+  "origin": "https://kurdlove-beta.pages.dev",
+  "webArchiveSha256": "2839190af062268c221fa183a8a9771cabdce3424a88e759c283346ce0a3a6b7",
+  "sourceCount": 440,
+  "sourceChangesThisTurn": 0,
+  "hostedReceipt": "docs/verification/b02-online-public-2026-10-17/hosted.json",
+  "ordinaryGoogleMemberBLogin": true,
+  "ownerConfirmation": "User replied Neste to the specific Google test-account and beta-destination confirmation.",
+  "visual": [
+    {
+      "language": "en",
+      "width": 320,
+      "receipt": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-en-320.json",
+      "screenshot": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-en-320.png",
+      "noHorizontalOverflow": true,
+      "controlsAtLeast44px": true,
+      "externalMapDisabled": true
+    },
+    {
+      "language": "en",
+      "width": 390,
+      "receipt": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-en-390.json",
+      "screenshot": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-en-390.png",
+      "noHorizontalOverflow": true,
+      "controlsAtLeast44px": true,
+      "externalMapDisabled": true
+    },
+    {
+      "language": "ckb",
+      "width": 320,
+      "receipt": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-ckb-320.json",
+      "screenshot": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-ckb-320.png",
+      "noHorizontalOverflow": true,
+      "controlsAtLeast44px": true,
+      "externalMapDisabled": true
+    },
+    {
+      "language": "ckb",
+      "width": 390,
+      "receipt": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-ckb-390.json",
+      "screenshot": "docs/verification/b02-online-published-aftertest-2026-10-17/detail-ckb-390.png",
+      "noHorizontalOverflow": true,
+      "controlsAtLeast44px": true,
+      "externalMapDisabled": true
+    }
+  ],
+  "profileRemote": {
+    "translated": true,
+    "rtl": true,
+    "visibleAtWidths": [
+      320,
+      390
+    ],
+    "originalProviderAndDescriptionPreserved": true
+  },
+  "languagePersistedOnFreshNavigation": true,
+  "noMessagesRequestsReviewsSavesOrSharesSent": true,
+  "temporaryFixture": {
+    "id": "d6fec247-bbec-4eb9-83b0-d9d7fa67e0fb",
+    "onlyPayloadLocationChanged": true,
+    "originalRowRestored": true,
+    "otherRowsPreserved": 621,
+    "receipt": "docs/verification/b02-online-published-aftertest-2026-10-17/fixture-final.json"
+  },
+  "cleanup": {
+    "at": "2026-10-17T15:19:44.129Z",
+    "loggedOutWelcomeObserved": true,
+    "languageRestored": "en",
+    "errorCount": 0,
+    "closedTestTab": "62",
+    "recoveryTabPreserved": "31",
+    "publicTabPreserved": "51",
+    "captures": [
+      {
+        "name": "detail-en-390",
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      },
+      {
+        "name": "detail-en-320",
+        "width": 320,
+        "height": 740,
+        "scrollWidth": 320
+      },
+      {
+        "name": "detail-ckb-320",
+        "width": 320,
+        "height": 740,
+        "scrollWidth": 320
+      },
+      {
+        "name": "detail-ckb-390",
+        "width": 390,
+        "height": 844,
+        "scrollWidth": 390
+      }
+    ],
+    "viewportReset": true,
+    "memberReceipt": "docs/verification/b02-online-published-aftertest-2026-10-17/member/final.json",
+    "memberSessions": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "settingsProfilesMessagesAndSecurityPreserved": true
+  },
+  "android": {
+    "versionCode": 34,
+    "sha256": "7681fce9d6359a2f0706876d5f5c450df85d0dd1694f82af6fa9045bf44ff230",
+    "unchanged": true,
+    "newBuild": false
+  },
+  "newDeployment": false,
+  "backendSchemaPoliciesFunctionsChanged": false,
+  "adminChanged": false,
+  "productionDatabaseChanged": false,
+  "storeOrOtaPublished": false,
+  "purchase": false,
+  "thisTwoLabelDeliveryComplete": true,
+  "nativeSignedInAcceptance": false,
+  "physicalAcceptance": false,
+  "milestoneAchieved": false,
+  "remaining": [
+    "Existing supported signed-in native and device-location acceptance",
+    "Separate owner recovery, human Sorani review and physical iOS/Android acceptance"
+  ],
+  "scope": "Only the previously accepted two labels and their published aftertest. No fresh full-app scan or new product change."
+}

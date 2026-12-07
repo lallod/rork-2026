@@ -1,0 +1,67 @@
+{
+  "format": "kurdlove.c01-account-fact-reconciliation.v1",
+  "recordedOn": "2026-11-18",
+  "taskIds": ["C01", "H02"],
+  "result": "PASS_TWO_EXISTING_ACCOUNT_RECORDS_UPDATED_NOT_PROVIDER_ACCEPTANCE",
+  "host": "https://kurdlove-admin-staging.pages.dev/admin/",
+  "project": "jajzwkfwuoxkvisvznet",
+  "method": "Existing ordinary superadmin browser session; Release Settings / Integration accounts",
+  "priorRevision": 20,
+  "finalRevision": 23,
+  "recordsCreated": 0,
+  "records": [
+    {
+      "record": "GitHub source repository",
+      "project": "lallod/rork-2026",
+      "before": "Account email, username, role and sign-in method were not confirmed",
+      "saved": {
+        "accountEmail": "Owner-provided and Google-confirmed identity stored privately; raw email omitted from this receipt",
+        "username": "lallod",
+        "providerRole": "Repository admin",
+        "signInMethod": "google",
+        "confirmedOn": "2026-11-18",
+        "evidence": "docs/verification/c04-candidate146-github-2026-11-17/github-free-ci-basis.json"
+      },
+      "roleBasis": "Same-session gh api user returned lallod and private repository metadata returned admin true",
+      "saveRevisions": [21, 22],
+      "dateCorrection": "Initial fill left the earlier date in saved revision 21; ordinary date-field input and blur saved the correct date in revision 22. No app defect inferred from the automation input method.",
+      "readback": "Saved confirmation, rendered table identity/role/date and loaded form values matched"
+    },
+    {
+      "record": "Render language host candidate",
+      "project": "srv-dbd20iom7kps73daageg",
+      "before": "Account email, sign-in method and confirmation date were not confirmed",
+      "saved": {
+        "accountEmail": "Existing documented Google identity stored privately; raw email omitted from this receipt",
+        "signInMethod": "google",
+        "confirmedOn": "2026-11-17",
+        "evidence": "docs/verification/c04-candidate146-github-2026-11-17/external-publish-preflight.json"
+      },
+      "saveRevision": 23,
+      "readback": "Saved confirmation, rendered table identity/date and loaded form values matched",
+      "unchanged": ["Suspended status", "Unknown provider role", "Unknown operational owner", "Unknown expiry", "Existing service URL"],
+      "providerSessionOrTestRepeated": false
+    }
+  ],
+  "screenshot": {
+    "path": "docs/verification/c01-account-register-2026-11-17/github-render-metadata-20261118.jpg",
+    "sha256": "a0b2ef3f6a9c154eeb631adbaf4d0118fa50c6556b1208eac6eb68c38241ff25"
+  },
+  "limitations": [
+    "This closes only the named missing metadata. It does not approve all integrations, operations or provider account transfers.",
+    "Unconfirmed owner, role, scope and expiry fields remain unconfirmed rather than inferred.",
+    "The hosted plan snapshot remains the existing November 17 build; no admin redeployment was performed."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "newAdmin": false,
+    "credentialValuesStored": false,
+    "providerAccessChanged": false,
+    "providerMfaChanged": false,
+    "renderResumed": false,
+    "emailSent": false,
+    "purchase": false,
+    "productionOrPublication": false,
+    "newUserJourneysAccepted": []
+  }
+}

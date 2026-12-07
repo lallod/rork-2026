@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "taskId": "B06",
+  "date": "2026-10-20",
+  "status": "UPSTREAM_430_REJECTED_EXISTING_PATCH_RETAINED",
+  "trigger": "A targeted public registry follow-up found a new http-cache-semantics release. This is a changed upstream candidate, not a reopened full scan.",
+  "registryObservedAt": "2026-10-20T11:55:36.9886264Z",
+  "latestVersions": {
+    "node-forge": "1.4.0",
+    "braces": "3.0.3",
+    "http-cache-semantics": "4.3.0"
+  },
+  "candidate": {
+    "name": "http-cache-semantics",
+    "version": "4.3.0",
+    "metadataUrl": "https://registry.npmjs.org/http-cache-semantics/4.3.0",
+    "tarball": "https://registry.npmjs.org/http-cache-semantics/-/http-cache-semantics-4.3.0.tgz",
+    "integrity": "sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==",
+    "integrityMatched": true,
+    "gitHead": "b1d4bd682fbab0252985de45219f4e7497c0067c",
+    "archiveEntries": ["package/LICENSE", "package/index.js", "package/package.json", "package/README.md"],
+    "scope": "Downloaded into an isolated temporary directory, inspected and tested directly. No npm install, lifecycle script, credential, real request or app dependency change.",
+    "sourceComparison": [
+      "Adds response status access and changes Vary matching.",
+      "Does not contain the existing local common reuse restrictions, error-fallback request matching, directive case normalization or GET-only HEAD exception.",
+      "The separate upstream reuse PR remains open at the same reviewed commit; a newer release number does not establish equivalent protection."
+    ],
+    "test": {
+      "script": "scripts/cache-security-patch-check.cjs",
+      "mode": "--check",
+      "checks": 57,
+      "passed": 20,
+      "failed": 37,
+      "exitCode": 1,
+      "failureGroups": [
+        "Restricted stale reuse and serialized policies",
+        "Shared-cookie restrictions",
+        "Error fallback across URL, method, host and Vary mismatches",
+        "HEAD error fallback from a stored POST",
+        "Fresh revalidation directive compatibility",
+        "Authenticated Vary selection on error",
+        "Exact stale boundaries and missing positive stale-if-error",
+        "Original October 9 cookie, private and no-store probes"
+      ],
+      "interpretation": "37 failed regression cases, not 37 newly discovered app vulnerabilities. Tests include correctness and compatibility requirements as well as security boundaries."
+    }
+  },
+  "installedPositiveControl": {
+    "version": "4.2.0",
+    "command": "pnpm dependencies:cache-check",
+    "exitCode": 0,
+    "regressionsPassed": 57,
+    "regressionsFailed": 0,
+    "integrityChecksPassed": 5,
+    "loopbackConsumerChecksPassed": 8,
+    "sourceSha256LfNormalized": "bf064ba2555210a19c8e208619c5bc78eb585115ee358dedaa76b1474f3623d1",
+    "consumerScope": "Synthetic loopback-only cacheable-request and NgrokClient calls. No external tunnel, member data or provider request.",
+    "existingEvidence": "docs/kurdlove-final-polish-scan-2026-09-10.md#b06-cache-reuse-15-october-2026"
+  },
+  "upstream": [
+    {
+      "url": "https://github.com/digitalbazaar/forge/pull/1160",
+      "status": "open",
+      "latestVisibleCommit": "889cee0",
+      "changedSincePreviousReview": false
+    },
+    {
+      "url": "https://github.com/micromatch/braces/pull/87",
+      "status": "open",
+      "latestVisibleCommit": "d44b9b1",
+      "changedSincePreviousReview": false
+    },
+    {
+      "url": "https://github.com/kornelski/http-cache-semantics/pull/63",
+      "status": "open",
+      "latestVisibleCommit": "497f230",
+      "changedSincePreviousReview": false
+    }
+  ],
+  "decision": "Retain the verified, version-bound 4.2.0 patch. Do not upgrade to 4.3.0 solely to remove a version-based audit warning. No guard weakening or risk acceptance.",
+  "remaining": "B06 still requires a suitable upstream fix or documented disposition of existing advisories. C04 still requires candidate-bound final verification. No full audit, deployment or launch acceptance is claimed.",
+  "preserved": [
+    "App and backend source",
+    "Dependency manifests, lockfiles and installed dependencies",
+    "Existing patch and integrity guards",
+    "Completed plan evidence and locked scope",
+    "Provider settings, production and mobile builds"
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "date": "2026-10-17",
+  "timeZone": "Europe/Oslo",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PUBLISHED_UNUSED_RECOVERY_LINK_NATURAL_EXPIRY_PASSED",
+  "candidate": {
+    "url": "https://kurdlove-beta.pages.dev",
+    "supabaseProject": "jajzwkfwuoxkvisvznet",
+    "deployment": "9325d275-8324-4a82-84e9-b831c28e07a0",
+    "artifactSha256": "7cf64c76079727029c79da0e24a676048c23c9404d2deb630298e712063a559e",
+    "productSourcesUnchanged": 440
+  },
+  "scope": {
+    "member": "Approved ordinary staging member B",
+    "requestSubmissions": 1,
+    "resetLinkClicks": 1,
+    "passwordEntered": false,
+    "passwordChanged": false,
+    "settingsChanged": false
+  },
+  "naturalExpiry": {
+    "configuredSeconds": 3600,
+    "configurationSource": "Authenticated staging Email provider dialog; Save disabled; cancelled without edits",
+    "serverSentAt": "2026-10-16T22:57:14.115Z",
+    "preOpenServerTime": "2026-10-16T23:58:35.427Z",
+    "preOpenAgeSeconds": 3681.312116,
+    "unusedTokenPresentImmediatelyBeforeOpen": true,
+    "sameRequestTimestampThroughout": true,
+    "clockOrDatabaseTimestampChanged": false,
+    "tokenReissuedOrRevoked": false,
+    "syntheticExpiry": false,
+    "mailOpenedButResetLinkNotFollowedUntilAfterExpiry": true
+  },
+  "outcome": {
+    "observedAt": "2026-10-16T23:59:26.379Z",
+    "route": "/auth?mode=recovery",
+    "providerError": "access_denied",
+    "providerErrorCode": "otp_expired",
+    "uiStatus": "This password link is invalid or has expired.",
+    "passwordUpdateDisabled": true,
+    "memberNavigationPresent": false,
+    "memberBSessionCreated": false
+  },
+  "mobileWebObservations": [
+    {
+      "at": "2026-10-16T23:59:31.655Z",
+      "width": 390,
+      "height": 844,
+      "documentWidth": 390,
+      "updateDisabled": true
+    },
+    {
+      "at": "2026-10-16T23:59:43.677Z",
+      "width": 320,
+      "height": 740,
+      "documentWidth": 320,
+      "updateDisabled": true
+    }
+  ],
+  "databaseEvidence": [
+    "before.json",
+    "requested.json",
+    "pre-open.json",
+    "final.json"
+  ],
+  "supportingEvidence": [
+    "request-observation.json",
+    "mail-observation.json"
+  ],
+  "sessions": {
+    "before": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "requested": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "preOpen": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "final": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    }
+  },
+  "preservation": {
+    "profiles": 3,
+    "messages": 6,
+    "profileMessagesRequestsAndSecurityUnchanged": true,
+    "singleAdministratorPreserved": true,
+    "aRecoveryStatus": "Secure link verified. Choose a new password.",
+    "aRecoveryInputsNotReadOrChanged": true,
+    "aRecoveryFormNotReloadedOrSubmitted": true,
+    "noProductOrBackendConfigurationChange": true,
+    "noPublication": true,
+    "noScopeExpansion": true,
+    "testTabsClosed": true,
+    "viewportOverrideReset": true
+  },
+  "evidenceHandling": {
+    "screenshots": "Inline 390 and 320 screenshots visually reviewed; no local screenshot files saved.",
+    "recoveryTokenOrFullSecretUrlNotRetained": true,
+    "metadataOnlyFromReadOnlyDatabaseQueries": true
+  },
+  "boundaries": [
+    "This is an actual unused emailed recovery link aged beyond the unchanged one-hour setting, not reuse of a consumed link or a constructed expired callback.",
+    "The provider leaves the expired recovery-token row populated; rejection and absence of a new session are observed. No cleanup or token revocation was performed.",
+    "This does not complete password entry/submission, successful password authentication, registration/activation email, interrupted recovery, native or physical-device acceptance.",
+    "Account A's existing recovery handoff remains open and unchanged; owner must perform any new password entry, confirmation and submission directly."
+  ],
+  "remaining": "The same B01/H04 remainder stays active, excluding natural expiry of an unused recovery email for ordinary member B.",
+  "milestoneAchieved": false
+}

@@ -1,0 +1,198 @@
+{
+  "format": "kurdlove.c04-expo-environment-binding.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedOn": "2026-11-17",
+  "result": "EXPO_PREVIEW_AND_PRODUCTION_METADATA_BOUND_FINAL_BUILD_IDENTITY_OPEN",
+  "sources": [
+    {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/environment-expo-read.json",
+      "sha256": "208f95a380cc3ac0d6bbeb282947de6733348f804de34fc757a519a981a818ed"
+    },
+    {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/environment-binding.json",
+      "sha256": "6adf6340fb56236b6e377ebbf76c8311e1126c785a496cd38549b32586528ff6"
+    },
+    {
+      "path": "rork-2026-main/expo/eas.json",
+      "sha256": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805"
+    },
+    {
+      "path": "rork-2026-main/expo/app/auth.tsx",
+      "sha256": "462cbabfc5a84919c6a50b160380981b8ff33eb1e6e86775fd08a16ae57e04a7"
+    },
+    {
+      "path": "tmp/c04-eas-environment-read-20261117.cjs",
+      "sha256": "5d85c571f27fdf0bb78accb0b302b6660a62864f89c061e83642847e30f090af"
+    }
+  ],
+  "scope": "Existing installed official CLI, existing session, the fixed KurdLove project, preview/production environment metadata and 15 allowlisted non-credential value names. No builds, settings changes, account-role repeat or password search.",
+  "attempts": [
+    {
+      "method": "browser",
+      "result": "Expo login form; no login, terms acceptance or credential entry performed."
+    },
+    {
+      "method": "restricted_cli",
+      "result": "Existing authentication unavailable in restricted execution; not proof of expired credentials. No result receipt produced."
+    },
+    {
+      "method": "reviewed_existing_user_cli",
+      "result": "Same fixed read completed with existing normal CLI session; project identity validated."
+    }
+  ],
+  "profiles": {
+    "preview": {
+      "projectVariableCount": 7,
+      "accountVariableCount": 0,
+      "publicComparisons": [
+        {
+          "name": "EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED",
+          "cloudValue": "false",
+          "profileValue": "false",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED",
+          "cloudValue": "true",
+          "profileValue": "true",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_PUBLIC_SITE_URL",
+          "cloudValue": "https://kurdlove-public.pages.dev",
+          "profileValue": "https://kurdlove-public.pages.dev",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_REQUIRE_BETA_INVITE",
+          "cloudValue": "false",
+          "profileValue": "false",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_SUPABASE_URL",
+          "cloudValue": "https://jajzwkfwuoxkvisvznet.supabase.co",
+          "profileValue": "https://jajzwkfwuoxkvisvznet.supabase.co",
+          "match": true
+        }
+      ],
+      "otherVariableValuesNotRead": [
+        "EXPO_PUBLIC_EAS_PROJECT_ID",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY"
+      ]
+    },
+    "production": {
+      "projectVariableCount": 7,
+      "accountVariableCount": 0,
+      "publicComparisons": [
+        {
+          "name": "EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED",
+          "cloudValue": "false",
+          "profileValue": "false",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED",
+          "cloudValue": "true",
+          "profileValue": "true",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_PUBLIC_SITE_URL",
+          "cloudValue": "https://kurdlove-public.pages.dev",
+          "profileValue": "https://kurdlove-public.pages.dev",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_REQUIRE_BETA_INVITE",
+          "cloudValue": "false",
+          "profileValue": "false",
+          "match": true
+        },
+        {
+          "name": "EXPO_PUBLIC_SUPABASE_URL",
+          "cloudValue": "https://eauapgyhgzzasibwfxpp.supabase.co",
+          "profileValue": "https://eauapgyhgzzasibwfxpp.supabase.co",
+          "match": true
+        }
+      ],
+      "otherVariableValuesNotRead": [
+        "EXPO_PUBLIC_EAS_PROJECT_ID",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY"
+      ]
+    }
+  },
+  "comparedPublicRows": 10,
+  "accountLevelOverridesObserved": false,
+  "candidateComparison": {
+    "previewBackendMatchesAndroid146": true,
+    "productionBackendDiffersByDesign": true,
+    "googleNativeInputs": {
+      "classification": "B",
+      "taskId": "C04",
+      "state": "REQUIRED_FINAL_BUILD_BINDING_OPEN",
+      "absentFromPreviewProfileAndObservedCloudNames": [
+        "EXPO_PUBLIC_GOOGLE_NATIVE_SIGN_IN_ENABLED",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID"
+      ],
+      "recordedLocal146": {
+        "enabled": true,
+        "clientIdsConfigured": [
+          "WEB",
+          "ANDROID",
+          "IOS"
+        ]
+      },
+      "sourceGate": {
+        "path": "rork-2026-main/expo/app/auth.tsx",
+        "lines": [
+          62,
+          63,
+          64,
+          71,
+          72,
+          73,
+          74,
+          889,
+          890
+        ],
+        "meaning": "The source requires the platform client ID, web client ID and the literal true native flag. No corresponding values are declared in the preview profile or observed cloud configuration."
+      },
+      "consequence": "Do not treat a normal EAS preview build as equivalent to Android146's locally supplied Google-login configuration.",
+      "notClaimed": "No cloud build was executed, and dotenv/build-hook/injected runtime values were not read. This is a documented configuration identity gap, not a reproduced mobile login failure or a new task."
+    },
+    "releaseLabel": {
+      "state": "NOT_EXPLICIT_IN_PREVIEW_PROFILE_OR_CLOUD",
+      "recordedLocal146": "kurdlove-feed-startup146@2026-11-17"
+    },
+    "publicAnonKey": {
+      "metadataObserved": true,
+      "valueRead": false,
+      "binaryOrProjectKeyEqualityProven": false
+    },
+    "easProjectVariable": {
+      "metadataObserved": true,
+      "valueRead": false,
+      "knownAppProjectId": "d0416f74-338a-46dc-a15d-b5488aee30a3"
+    },
+    "fullMergedRuntimeEnvironmentProven": false
+  },
+  "preservation": {
+    "newUserJourneysApproved": [],
+    "appTestsRepeated": 0,
+    "environmentWrites": 0,
+    "builds": 0,
+    "ciRuns": 0,
+    "credentialsChanged": false,
+    "productionChanged": false,
+    "publish": false,
+    "email": false,
+    "purchases": false,
+    "completedEvidenceReopened": false
+  },
+  "remaining": "Within existing C04: bind the eventual ordinary build/CI to the accepted app configuration, including the already tested local Google-login inputs and release identity. Reuse these Expo metadata/public-value reads unless configuration changes; complete other provider identities and the separately authorized privacy-safe submission. C01 operator/ordinary consuming job, native release policy and C02 language host remain open."
+}

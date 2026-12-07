@@ -1,0 +1,11 @@
+tester_id,email,tester_name,phone_optional,preferred_contact,device,os_version,consent_confirmed,content_removal_preference,notes
+QA-01,replace-with-real-email-01@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-02,replace-with-real-email-02@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-03,replace-with-real-email-03@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-04,replace-with-real-email-04@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-05,replace-with-real-email-05@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-06,replace-with-real-email-06@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-07,replace-with-real-email-07@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-08,replace-with-real-email-08@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-09,replace-with-real-email-09@example.invalid,,,"sms/email",,,no,ask before launch,
+QA-10,replace-with-real-email-10@example.invalid,,,"sms/email",,,no,ask before launch,

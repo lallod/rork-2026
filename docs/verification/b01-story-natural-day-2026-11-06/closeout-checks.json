@@ -1,0 +1,30 @@
+{
+  "date": "2026-11-06",
+  "taskId": "B01",
+  "status": "PREPARED_NOT_ACCEPTED",
+  "nodeVersion": "v22.13.0",
+  "tests": {
+    "command": "node tmp/b01-story-natural-closeout-20261106.test.cjs",
+    "passed": 39,
+    "failed": 0,
+    "scope": "Isolated test-tool gates, not Android or natural-expiry acceptance",
+    "initialLauncherLimitation": "node --test could not spawn its child process (EPERM); direct execution of the same test file passed"
+  },
+  "realServerEarlyAttempt": {
+    "command": "node tmp/b01-story-natural-closeout-20261106.cjs observe",
+    "expectedExitCode": 1,
+    "observedExitCode": 1,
+    "result": "Natural day has not elapsed; no device or cleanup action allowed",
+    "deviceActions": false,
+    "cleanupActions": false
+  },
+  "helperSha256": "2840265c03f5844a7b8c14251f381f13456c20162f757673ea447a5ac6f9e10b",
+  "testSha256": "5979a75987503c3a36caa84ae9bfa3fd9aaaf705dad55e8e304582752cfab945",
+  "livePreparationEvidence": "closeout-preparation.json",
+  "productCodeChanged": false,
+  "backendChanged": false,
+  "testStoryChanged": false,
+  "fullDayAcceptance": false,
+  "cleanupExecuted": false,
+  "milestoneAchieved": false
+}

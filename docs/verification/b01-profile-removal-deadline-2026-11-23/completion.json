@@ -1,0 +1,116 @@
+{
+  "format": "kurdlove.b01-profile-removal-deadline.v1",
+  "taskId": "B01",
+  "recordedAt": "2026-11-23T20:48:16.942Z",
+  "result": "OBSERVED_PENDING_AFTER_NATURAL_RETENTION_BOUNDARY_NOT_ACCEPTED",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "projectName": "kurdlove-staging",
+  "originalFixture": {
+    "photoId": "8525e66d-7e14-4828-95fd-13cf6694218b",
+    "mediaAssetId": "d7178ea9-f713-42f3-9619-32a96e100bd8",
+    "queueId": "c3f0564c-6b27-4ec8-9a3a-867d8529ab89",
+    "bucket": "profile-photos",
+    "storagePath": "c2741ba3-9008-4a59-8e74-8c493faf8521/1794240864691-1-6ymlmfcm.jpg",
+    "originalNotBefore": "2026-11-23T16:20:32.389Z"
+  },
+  "changedPrerequisite": {
+    "naturalBoundaryPassed": true,
+    "previousCheck": "2026-11-15",
+    "localObservationTime": "2026-11-23T21:45:10.868773+01:00",
+    "notBeforeIsEarliestProcessingTimeNotPromisedCompletion": true
+  },
+  "method": {
+    "ordinarySupabaseSqlEditor": true,
+    "queryExecutions": 1,
+    "queryType": "SELECT only",
+    "queryUrl": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/sql/5fda20d8-53a3-43dd-8bd9-dd8c511b61b0",
+    "resultsSource": "Visible SQL result row, including full accessible JSON cell value; transcribed verbatim.",
+    "queryDraft": "UI showed a private untitled query with Unsaved edits; Save was not clicked.",
+    "readScope": "Existing exact queue id plus matching media id, and exact bucket/storage path only."
+  },
+  "observed": {
+    "observed_at": "2026-11-23 20:45:10.868773+00",
+    "deletion_job": {
+      "id": "c3f0564c-6b27-4ec8-9a3a-867d8529ab89",
+      "media_asset_id": "d7178ea9-f713-42f3-9619-32a96e100bd8",
+      "reason": "profile_photo_replaced",
+      "status": "pending",
+      "not_before": "2026-11-23T16:20:32.389062+00:00",
+      "completed_at": null
+    },
+    "matching_storage_objects": 1
+  },
+  "acceptance": {
+    "timePrerequisiteClosed": true,
+    "physicalDeletionAccepted": false,
+    "queueCompletionObserved": false,
+    "storageObjectMetadataAbsent": false,
+    "storageBytesDownloaded": false,
+    "exactDeletionTimeEstablished": false,
+    "productDefectOrCauseEstablished": false,
+    "previousResolverEvidenceReopened": false,
+    "fullB01Accepted": false,
+    "M1Achieved": false
+  },
+  "resumption": {
+    "owner": "Codex for this bounded observation; Lallo/operations owner for any required operational decision.",
+    "condition": "Concrete new information about ordinary processing of this same job or its completion. No identical polling loop, forced deletion, fixture recreation, broad worker run or permission workaround."
+  },
+  "boundaries": {
+    "dataWrites": 0,
+    "queueUpdates": 0,
+    "workerInvocations": 0,
+    "newDeletions": 0,
+    "newTestFiles": 0,
+    "permissionChanges": 0,
+    "credentialsReadOrCopied": 0,
+    "memberFunctionsExecuted": 0,
+    "sourceChanges": 0,
+    "builds": 0,
+    "deployments": 0,
+    "emails": 0,
+    "purchases": 0
+  },
+  "codingBudget": {
+    "correctionsUsed": 2,
+    "maximumCorrections": 3,
+    "activeMinutesUsed": 27,
+    "maximumActiveMinutes": 360,
+    "newCorrections": 0,
+    "newActiveCodingMinutes": 0,
+    "classification": "Bounded acceptance observation, no code diagnosis or change."
+  },
+  "governance": {
+    "taskRows": 32,
+    "allStatusesAndDeliveredColumnsPreserved": true,
+    "onlyB01RemainderChanged": true,
+    "lockedScopeBytesPreserved": true,
+    "normalizedLockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "rawLockedScopeSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "planBeforeSha256": "c69151304e4ef27e07ea530f64ecffadf23eb190a52c6765614911d8f4920df9",
+    "planAfterSha256": "6167f34f6134263679016c890aa4691ac99be74eaaa405eec0ab756b016bb33c",
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "checkScope": "Plan governance only, not product readiness."
+  },
+  "references": [
+    {
+      "file": "docs/verification/b01-profile-removed-reference144-2026-11-15/completion.json",
+      "sha256": "a88abcc34878e84a1aa0b4d716ec7317f6f68bfd1058168579b06ba05cd8c2e8"
+    },
+    {
+      "file": "docs/verification/b01-profile-photo-save134-2026-11-09/removal-readback.json",
+      "sha256": "65c7b7639eabe166054d1fe18ee7b41f710fc58bbde25faeb08b46b2df75dbac"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/read-only.sql",
+      "sha256": "7a0e53360c4176dcda3f73db43f65123e5db5bd50e06b9aa7c41d4de2571b5eb"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/after-deadline.jpg",
+      "sha256": "8bc37f79779a3153bb798f2158acfad5342d7447a71e710f3b084a9bf0400021"
+    }
+  ]
+}

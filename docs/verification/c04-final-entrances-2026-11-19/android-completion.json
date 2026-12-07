@@ -1,0 +1,99 @@
+{
+  "format": "kurdlove.c04-ci-passed-android-package.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-19T04:23:49.589Z",
+  "result": "LOCAL_SIGNED_ANDROID149_AND_WEB_BOUND_TO_PASSED_CI_CANDIDATE",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "ciRun": 44446918114,
+  "versionCode": 149,
+  "apk": {
+    "file": "tmp/c04-ci149-20261119.apk",
+    "sha256": "ab781ac2095f86279eccdf717bc5cd1b4f4bdb6846e9a130d18130794a1947bf"
+  },
+  "apkBytes": 101312362,
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "sourceCount": 518,
+  "compiledAppSources": 412,
+  "onlyProductDelta": "The already CI-accepted Sorani translation for profile-photo retry under a different account.",
+  "soraniSourceVerifiedInCompiledMap": true,
+  "compiledPayloadVerifiedInSignedApk": true,
+  "otherApplicationAndDependencyModuleSourcesUnchanged": true,
+  "notices": {
+    "bytes": 636902,
+    "sha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d"
+  },
+  "nativeLibraries": 58,
+  "reusedNativeAlignmentChecks": 50,
+  "newNativeAlignmentChecks": 8,
+  "signaturePreserved": true,
+  "permissionsPreserved": true,
+  "permissionCount": 38,
+  "backupGuardsPreserved": true,
+  "temporaryPrivateSigningFileRemoved": true,
+  "oldAndroid148Preserved": true,
+  "webCandidateMatches": true,
+  "boundaries": {
+    "newProductCode": false,
+    "appUserJourneysRepeated": 0,
+    "newUserJourneysApproved": [],
+    "emulatorInteraction": false,
+    "installed": false,
+    "providerMutation": false,
+    "cloudBuild": false,
+    "privateExistingSigningKeyTemporarilyRead": true,
+    "ciStarted": false,
+    "push": false,
+    "email": false,
+    "purchase": false,
+    "publication": false
+  },
+  "remaining": [
+    "Normal native final entrance requires working authorized screen control; the prior stopped capture path was not retried.",
+    "Hosted/signed-in acceptance requires an authorized candidate-bound test deployment and working browser control.",
+    "Existing iOS/signing, rights, integration and physical-test requirements remain open."
+  ],
+  "references": [
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android/candidate.json",
+      "sha256": "e29c48a2c6fb4bb9a5a36d57182189391cc4267e850ae50f646cd3e0d29299d5"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android/build-01.json",
+      "sha256": "7efb3d44c816f591e2a892420fcd54a1d1b775703bbb9ec0b1ad8db6695997da"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android/artifact-check.json",
+      "sha256": "27a3cda2d5f794d5088019bed43f68684bcb2ca7be3e9419db0f55ddaf52bd5e"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android/signing.json",
+      "sha256": "7b690b168744dbbfde177efb781f0b962b9bec66fbce4244da8381614c757b19"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android/signed-artifact-check.json",
+      "sha256": "eacc2abc35b7d3dfe44db5ed29e0211286ae94e4acbdcabe0c1b8c8853b13205"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/completion.json",
+      "sha256": "59807a67b92bbb144de2cf261907ef99df114a94a3c506d00e0d628f093d829a"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json",
+      "sha256": "50b926ca377033f50ee0f4a72c7c7a0008d7ff453b8499b169ed0e779e9f5c45"
+    },
+    {
+      "file": "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json",
+      "sha256": "fc2b43b8b748525196e28afba49e7819b20118b478ddc98cc96a683731db7bb0"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android-prepare01-failure.json",
+      "sha256": "ae5800c61c49d127773c29ef27bc37b62e3c6e9a38903623ada5326d18485b80"
+    }
+  ]
+}

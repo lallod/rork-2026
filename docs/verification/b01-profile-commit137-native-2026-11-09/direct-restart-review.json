@@ -1,0 +1,117 @@
+{
+  "at": "2026-11-09T18:56:20.829Z",
+  "passed": false,
+  "priorEvidence": "direct-restart.json",
+  "priorPredicateWasInsufficient": true,
+  "priorScreenshotShowsLoading": true,
+  "correctedPredicate": "Live feed composer present and profile-loading text absent",
+  "withoutProxy": true,
+  "withoutReauthentication": true,
+  "nodes": [
+    {
+      "id": "",
+      "text": "Could not load profile",
+      "label": "",
+      "bounds": "[321,856][757,917]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Could not load profile",
+      "label": "",
+      "bounds": "[372,943][707,993]",
+      "enabled": "true"
+    },
+    {
+      "id": "live-current-user-retry",
+      "text": "",
+      "label": "Try again",
+      "bounds": "[95,1030][984,1145]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Try again",
+      "label": "",
+      "bounds": "[461,1062][617,1113]",
+      "enabled": "true"
+    },
+    {
+      "id": "live-current-user-auth",
+      "text": "",
+      "label": "Sign in again",
+      "bounds": "[95,1172][984,1287]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Sign in again",
+      "label": "",
+      "bounds": "[431,1204][647,1255]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-feed",
+      "text": "",
+      "label": "Feed",
+      "bounds": "[11,2155][222,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Feed",
+      "label": "",
+      "bounds": "[11,2236][222,2320]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-dating",
+      "text": "",
+      "label": "Dating",
+      "bounds": "[222,2155][434,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-chat",
+      "text": "",
+      "label": "Chat",
+      "bounds": "[434,2155][646,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Chat",
+      "label": "",
+      "bounds": "[434,2236][646,2320]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-alerts",
+      "text": "",
+      "label": "Alerts",
+      "bounds": "[646,2155][858,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Alerts",
+      "label": "",
+      "bounds": "[646,2236][858,2320]",
+      "enabled": "true"
+    },
+    {
+      "id": "bottom-nav-profile",
+      "text": "",
+      "label": "Profile",
+      "bounds": "[858,2155][1070,2333]",
+      "enabled": "true"
+    },
+    {
+      "id": "",
+      "text": "Profile",
+      "label": "",
+      "bounds": "[858,2236][1070,2320]",
+      "enabled": "true"
+    }
+  ]
+}

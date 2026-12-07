@@ -1,0 +1,129 @@
+{
+  "recordedAt": "2026-10-17T22:38:59.916Z",
+  "taskId": "B01",
+  "status": "LOCAL_REACT_LIFECYCLE_PASS",
+  "results": [
+    {
+      "engine": "chromium",
+      "check": "Actual shipping flag creates no runtime or auth/network effects",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "StrictMode remount has one auth subscription and three AppState handlers",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "Mounted field retains original on review-required gateway output",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "Route blur cancels pending work and focus rebinds the current field",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "background hides content and foreground requires fresh consent status",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "native-blur hides content and foreground requires fresh consent status",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "Query invalidation and edited original replace the field lease",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "Account B never inherits account A consent",
+      "status": "PASS"
+    },
+    {
+      "engine": "chromium",
+      "check": "Unmount removes auth and AppState handlers",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "Actual shipping flag creates no runtime or auth/network effects",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "StrictMode remount has one auth subscription and three AppState handlers",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "Mounted field retains original on review-required gateway output",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "Route blur cancels pending work and focus rebinds the current field",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "background hides content and foreground requires fresh consent status",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "native-blur hides content and foreground requires fresh consent status",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "Query invalidation and edited original replace the field lease",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "Account B never inherits account A consent",
+      "status": "PASS"
+    },
+    {
+      "engine": "webkit",
+      "check": "Unmount removes auth and AppState handlers",
+      "status": "PASS"
+    }
+  ],
+  "passedChecks": 18,
+  "pageErrors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "sources": [
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime.tsx",
+      "sha256": "8c10fa46e667b499112c9ddc9778a620470918bfe9c2122f7d3134681cff2600"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "fb9668920ac2a2b4d370e6ae01e568cd8b5f67948ba459c0d56d182068331a1f",
+  "limits": [
+    "Real provider/field hooks, React StrictMode, TanStack Query and mobile-sized Chromium/WebKit. Supabase, AppState and focus are synthetic ports.",
+    "Only an in-memory test bundle changes the enable flag. Product flag remains false; no real Auth, provider calls, deployment or physical-device acceptance."
+  ]
+}

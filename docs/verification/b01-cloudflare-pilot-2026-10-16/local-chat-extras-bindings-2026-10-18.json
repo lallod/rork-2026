@@ -1,0 +1,90 @@
+{
+  "recordedAt": "2026-10-18T01:13:48.892Z",
+  "taskId": "B01",
+  "status": "LOCAL_CHAT_EXTRAS_BINDINGS_PASS",
+  "passedGroups": 13,
+  "results": [
+    {
+      "name": "Exact full post source is read with the expected member and bounded fixed columns",
+      "status": "PASS"
+    },
+    {
+      "name": "Event share uses event.title and organizer, never message title or provider names",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsupported kind, local/synthetic references and absent member cause no database read",
+      "status": "PASS"
+    },
+    {
+      "name": "Read/access failure, duplicate/mismatched/unapproved/deleted rows fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty, oversized, control-character and non-text original values cannot translate",
+      "status": "PASS"
+    },
+    {
+      "name": "Abort/current-scope failures stop before reading and reject late account/source replies",
+      "status": "PASS"
+    },
+    {
+      "name": "Preview matching is exact PostgreSQL 300-code-point prefix; full source never becomes the excerpt",
+      "status": "PASS"
+    },
+    {
+      "name": "Canonical image/voice labels localize without changing their stored body or duration",
+      "status": "PASS"
+    },
+    {
+      "name": "Arbitrary captions and plain-text collisions never pass through UI translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Chat consumers require an actual current history record and exact conversation/body/type/shared IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Failed/fetching history, failed/fetching preferences and lost conversation access block translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Structured service request localizes only template/default copy, retaining raw member input and values",
+      "status": "PASS"
+    },
+    {
+      "name": "Shipping flags remain off; shared source query is ephemeral, never persisted or retried",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "c9df5cb313c27436a914c34782c448b4253f3e8784f0945ea7124bfe46749d53"
+    },
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "7e3644914e02afede19ee0f408e13b3ba865341907b0d5a020571766d97a4348"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedTranslationSource.ts",
+      "sha256": "20986aef828cf5d1534e72838c593b6389f785d0a67c89729c05b76f413320cb"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "2931bbe7f3cf231a47b218ecd5cfd561c15b8e60800c334b833a2bdd99e10a21"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/messages/attachmentLabel.ts",
+      "sha256": "52ad7abba5297c4eee98626edf343eec38b2d38cf5246620c89baa6efd38b662"
+    }
+  ],
+  "testSha256": "c0c1901d054bbf561cce42954eac6d8b11aa9f538b8cea089953617542053423",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual source loader against a synthetic member-scoped database port and actual route guard/draft expressions. Not hosted RLS or full route acceptance.",
+    "Service request choices, stored ordinary post/event shares and image/voice body captions only. Business/person names remain original; composer banners, service intro choices, tags/durations/reviews and synthetic/story/Q&A remain separate."
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "at": "2026-11-09T18:16:12.979Z",
+  "taskId": "B01",
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "lib/supabase/profilePhotos.ts",
+        "before": "2c9b469156bf4b709f077c2cf059d2fcdc36d5dd592644ea9de4f807caea261b",
+        "after": "4d825bbe1d82136bf97b4ae1b12c83ed192ca42d250631f76386aab5a21e666d"
+      }
+    ],
+    "passedTests": 295,
+    "typecheck": true,
+    "focusedLint": true
+  },
+  "checks": [
+    {
+      "script": "profile-photo-commit-recovery-check.cjs",
+      "passed": 26,
+      "sha256": "f24865c7a78487f2b06f8982d680df02e0ea15cd2882c0fe39e40c540d75a69b"
+    },
+    {
+      "script": "profile-primary-photo-check.cjs",
+      "passed": 14,
+      "sha256": "5a672ff434824210fecc753052deb582ebf740d51c132090a7f34e138e033fff"
+    },
+    {
+      "script": "profile-photo-account-io-check.cjs",
+      "passed": 17,
+      "sha256": "4397350080ac75f6fe475d7f620cfab9a572687f0f170d7015e2a432d6d9d910"
+    },
+    {
+      "script": "profile-image-lifecycle-check.cjs",
+      "passed": 70,
+      "sha256": "3ff07cd63c098aef8e037a2d8179dcb14f2e91e0ce8449c7feeb05816430c521"
+    },
+    {
+      "script": "profile-form-image-ownership-check.cjs",
+      "passed": 39,
+      "sha256": "aa5a1a6b2560ea954fe9ceac98b50c904e32fd818e51fdd1ad3ad762a6f89570"
+    },
+    {
+      "script": "edit-profile-safety-check.cjs",
+      "passed": 52,
+      "sha256": "c50af3064765333f2f791ad5545a1525bdbe1629904cdd7c0576ce1808ec2148"
+    },
+    {
+      "script": "active-app-media-upload-integrity-check.cjs",
+      "passed": 1,
+      "sha256": "e7662c6a9497dc139e0133d18f8a5f8756877dabf318836f935f46ba0a2edae9"
+    },
+    {
+      "script": "auth-mutation-safety-check.cjs",
+      "passed": 76,
+      "sha256": "6a7e9bbb9b13e09ad16000d15dc9a737bd0f1860cbd599e15a40a742d20318a9"
+    }
+  ],
+  "nativeAccepted": false,
+  "backendChanged": false,
+  "limits": "Actual replacement source confirms lost/malformed commit acknowledgements with one exact owner-bound readback. Native lost-acknowledgement, unavailable-readback retry and signing-failure recovery remain open. Installed Android 136 is not changed by this local check."
+}

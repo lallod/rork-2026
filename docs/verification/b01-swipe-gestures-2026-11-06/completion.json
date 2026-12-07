@@ -1,0 +1,366 @@
+{
+  "at": "2026-11-06T05:20:31.002Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S06"
+  ],
+  "status": "PASS_SCOPED",
+  "environment": "staging",
+  "platform": "Android emulator API 36",
+  "versionCode": 121,
+  "apkSha256": "e4b82f5ccc42fe3b6b88bb9c92787cb7c56aa7aefa16060cd2fff13dab880d4f",
+  "passed": {
+    "shortDragCancelledWithoutWrite": true,
+    "leftGestureStoresOnePass": true,
+    "rightGestureStoresOneLikeFromBothPhotoZones": true,
+    "upGestureStoresOneSuperlike": true,
+    "rewindRemovesEachActionAndRestoresSameCard": true,
+    "offlineRewindPreservesSavedAction": true,
+    "reconnectDoesNotAutomaticallyUndo": true,
+    "explicitOnlineRewindRetrySucceeds": true,
+    "all119TablesRestored": true,
+    "schemaAndSecurityUnchanged": true,
+    "naturalDayFixturePreserved": true,
+    "workspaceSourcesUnchanged": 517,
+    "buildSourcesUnchanged": 517,
+    "apkUnchanged": true,
+    "settingsAndNetworkModesRestored": true,
+    "restoredFeedVisuallyConfirmed": true
+  },
+  "scope": "Successful gesture paths and offline rewind on one disclosed AI test profile; not uninterrupted runtime or all first-attempt input handling.",
+  "runtimeStabilityAccepted": false,
+  "openObservations": [
+    {
+      "evidence": "runtime-resume.json",
+      "observation": "Windows recorded qemu-system-x86_64.exe crash 0xc0000005 during the first right-swipe command; no app-crash cause established. No action was saved. One preserving restart restored the session."
+    },
+    {
+      "evidence": "right-retry-no-action.json",
+      "observation": "The first right swipe after restart returned from ADB but produced no saved action or success notice. Cause unresolved. Later right swipes from both photo zones, including the same original coordinates, succeeded; a zone-specific app defect was not reproduced."
+    }
+  ],
+  "notes": [
+    "No app or backend code changed, and no reinstall, data wipe or session injection was used.",
+    "The test-only location, distance and intent filters were exactly restored.",
+    "The pending natural-day story is part of this baseline and remains intact.",
+    "No real-member matches, messages or notifications were created."
+  ],
+  "notAccepted": [
+    "Uninterrupted emulator stability",
+    "All first-attempt gesture responsiveness",
+    "Full S06",
+    "Real-member matching or recipient UI",
+    "Sorani",
+    "Screen reader",
+    "iOS",
+    "Physical mobile",
+    "Full natural-day expiry",
+    "B01/M1 completion"
+  ],
+  "files": [
+    {
+      "file": "01-ready.json",
+      "sha256": "a7edf0d28e9ef0aad3eeb76bb522ede76155532cc3999692c88662d054a6e9cd"
+    },
+    {
+      "file": "01-ready.png",
+      "sha256": "b5182ab7119cb7a828443955495c98c1da536930c7f75cfbb4fa7edad3f42fbf"
+    },
+    {
+      "file": "02-short-cancelled-before.png",
+      "sha256": "6fc8e416cb9502e96b17a381a555f1364010d7ee766fea71bdd5f721d7da99cb"
+    },
+    {
+      "file": "02-short-cancelled-intent.json",
+      "sha256": "cb8d6b6d6c9bbb884b7a591b4f0f1c540ef866d788db67613db590eb10f81471"
+    },
+    {
+      "file": "02-short-cancelled.json",
+      "sha256": "13925d1c3e3fc21f54e82d3e9641ec776104f67b5b083f7ddaeb872a40558259"
+    },
+    {
+      "file": "02-short-cancelled.png",
+      "sha256": "6fc8e416cb9502e96b17a381a555f1364010d7ee766fea71bdd5f721d7da99cb"
+    },
+    {
+      "file": "03-left-pass-before.png",
+      "sha256": "91eae5a3df9b1dea6966e548e3838c7849c276768a5d44e02f45a1f277cacbcf"
+    },
+    {
+      "file": "03-left-pass-intent.json",
+      "sha256": "0a9a005c69013299b210cad770cd8567d9821b51c15fb60d0c297a3f036024da"
+    },
+    {
+      "file": "03-left-pass.json",
+      "sha256": "4e51c975439f1b03d0abe4108fed36a2d970e2b976e3e586dbb2d04838c81a1f"
+    },
+    {
+      "file": "03-left-pass.png",
+      "sha256": "da26f727003ab0154b5965bce57998f78e63291ae0f012d50f74588bfaf765fb"
+    },
+    {
+      "file": "04-left-undone-before.png",
+      "sha256": "ec2d8f95e7aee61b4e4cc1da2c0880e4586866979e104acdc12d8729fad28566"
+    },
+    {
+      "file": "04-left-undone-intent.json",
+      "sha256": "48ed5ddf4fb9a0836a208a83e28182d8e52f0285b1cd37e1286c1f9944affd88"
+    },
+    {
+      "file": "04-left-undone.json",
+      "sha256": "c8d89ac271499f4046b2b4631e2c2b5559ef29fb8eeed81411a101351d1ac63b"
+    },
+    {
+      "file": "04-left-undone.png",
+      "sha256": "0a8bd546160fc63b1cf4ea39b8bd2447b6078e5693ebdbe927efcc50e447a1aa"
+    },
+    {
+      "file": "05-right-like-before.png",
+      "sha256": "3edac262369f389dcbe241c2a63bd3269d498fa060f280aa523b75c1f4fe37d5"
+    },
+    {
+      "file": "05-right-like-intent.json",
+      "sha256": "085da8485ae7c25cae904c0587e7f6bc475f7adb23206f5e032d2470a6a1f2d6"
+    },
+    {
+      "file": "05-runtime-ready.json",
+      "sha256": "eaec037b3352ab5e5fddfb15d020e84d0fdbe547debd59c3730aba3b5e2b7c78"
+    },
+    {
+      "file": "05-runtime-ready.png",
+      "sha256": "64ea4729305903f6fd1db097b2ac5888d4e46bd5d47b9f23c591a2417fc6d5be"
+    },
+    {
+      "file": "06-right-like-retry-before.png",
+      "sha256": "0b5e69234c2e36675f56279bdbe702be2b92a64012ca7e10b3aa6a960e156889"
+    },
+    {
+      "file": "06-right-like-retry-intent.json",
+      "sha256": "7360e35518f3303ace3d31c99c5fe9546c09700de38b9ba47176528f650483bd"
+    },
+    {
+      "file": "06-right-like-retry.json",
+      "sha256": "77a5c6035ee4af1d153288cdea939db4e62a746fdcb73a061c221c61a6e29004"
+    },
+    {
+      "file": "06-right-like-retry.png",
+      "sha256": "f0b93664188de15d7c891448af5de91f7e7871bc78e3a6300de3b0a17a12a6cb"
+    },
+    {
+      "file": "07-right-active-zone-before.png",
+      "sha256": "b0e5f250fca00f1af9fa07baef19acb7fce12eba48f35959392c134f759d50aa"
+    },
+    {
+      "file": "07-right-active-zone-intent.json",
+      "sha256": "417fd08519f6f8067b26f4430ef37baca425d0f7833dbaa19889b7b2fa414f1c"
+    },
+    {
+      "file": "07-right-active-zone.json",
+      "sha256": "763347944b143cee546e5ea5e241a2ac5f06610c4abeb34789afe38710a06128"
+    },
+    {
+      "file": "07-right-active-zone.png",
+      "sha256": "bd47355fd11fb8f85843715193ae9a95ed939f1b2f4652a8f98f747900b2543b"
+    },
+    {
+      "file": "08-offline-rewind-before.png",
+      "sha256": "11166a48ef00e77dba3979362e3017a956a9475b6748476e76717fb4bf1384e5"
+    },
+    {
+      "file": "08-offline-rewind-intent.json",
+      "sha256": "669e9e2c837088c97f7027fbf3f064c5019ff3fe1fca42902e2d1de42b942523"
+    },
+    {
+      "file": "08-offline-rewind.json",
+      "sha256": "6f83fc31ce69017ec8c505fe18fc5e254ebe7b8b52e29f305d59bac05849bd65"
+    },
+    {
+      "file": "08-offline-rewind.png",
+      "sha256": "8beea9bb341fd22a9c1fbcfec3b7377fc62cc6af644bd2a89dda4fa77e3db6e1"
+    },
+    {
+      "file": "09-online-rewind-retry-before.png",
+      "sha256": "17bcc02f7d7cbaecc4d211bbe3bd0efb5e8e9af4fe98aaa6d650591f2118902e"
+    },
+    {
+      "file": "09-online-rewind-retry-intent.json",
+      "sha256": "666e392ddd99b8645d624ba328f4c1e8c8018a5254e70b41bcf1fe1dfeeff6f7"
+    },
+    {
+      "file": "09-online-rewind-retry.json",
+      "sha256": "f460a44a01339516d8acad6ee0fd4a974986f4edb3cbb6070a58f4de26d5c448"
+    },
+    {
+      "file": "09-online-rewind-retry.png",
+      "sha256": "5bbb6216066dc1998546953a322c61d7b188686042b809d8d6b96d35e04c07ec"
+    },
+    {
+      "file": "10-right-inactive-zone-before.png",
+      "sha256": "e883aff763ddae6ee9327138421ec933d6e77e295922cf89fc308114269b5785"
+    },
+    {
+      "file": "10-right-inactive-zone-intent.json",
+      "sha256": "ff6fbc782de0b7275e1a6ee3d1137d338f5556bd3b02ec1f7493329aa27da77f"
+    },
+    {
+      "file": "10-right-inactive-zone.json",
+      "sha256": "e08db2634f08fc65013d7dfa86ae7932682e298b19d9c0e48f4cf7fd56747f80"
+    },
+    {
+      "file": "10-right-inactive-zone.png",
+      "sha256": "307f23a9b9e21562f4cf86b7beb4ba3a5b5ee3a071cca2326a6a8910831f94d7"
+    },
+    {
+      "file": "11-right-undone-before.png",
+      "sha256": "ec403954601928bd42f334216cb8230f153b1cc3f5bf16f0ac9edadd8285c4a4"
+    },
+    {
+      "file": "11-right-undone-intent.json",
+      "sha256": "fabe2ead9ccde4b944361e83ccb92167a9f5c614f3c3df93e413315c4761cd66"
+    },
+    {
+      "file": "11-right-undone.json",
+      "sha256": "9f8f1ea3c261e178854529715fb5d168af709950c856457ef4088762ddd98fb4"
+    },
+    {
+      "file": "11-right-undone.png",
+      "sha256": "b2a87a5c98343817f5d5114437ae62302c668b898a8943c8c4708f6a27f9532e"
+    },
+    {
+      "file": "12-up-superlike-before.png",
+      "sha256": "a791bf27f46fbe7e11f25365db4879ca4f9b3c0acfdf641b8e0997ff01e6be48"
+    },
+    {
+      "file": "12-up-superlike-intent.json",
+      "sha256": "3fbe25032256cabced7fdb4b0a90b3b3fcd0c3703a641e1a417cb54d4b8a8214"
+    },
+    {
+      "file": "12-up-superlike.json",
+      "sha256": "c58d10d958bdf0d91955cee6f61715219844a82ecfd9129e57c4f1540ad364a7"
+    },
+    {
+      "file": "12-up-superlike.png",
+      "sha256": "57f9463b52bb1e36121982ae5afd3167c4dc02f23ea49bbfea51410acfea210a"
+    },
+    {
+      "file": "13-up-undone-before.png",
+      "sha256": "2b98812c0fac84514faa595597e9c6671825706c0fdfe53a7e8820d069e728dd"
+    },
+    {
+      "file": "13-up-undone-intent.json",
+      "sha256": "b0b6e5e8b3a0df917888b93d3512f7d6840f72b32e54484a3844413642e48630"
+    },
+    {
+      "file": "13-up-undone.json",
+      "sha256": "0a72f910eed64484e18f926dc4e451097181ed25342f62f642bb9d11c4432177"
+    },
+    {
+      "file": "13-up-undone.png",
+      "sha256": "ff6c787a6e216ba59ba53829bad1ead9e05293615951be904a2081547c33ebc3"
+    },
+    {
+      "file": "99-restored-feed.png",
+      "sha256": "d9f9a34e215269eabdefb81bcc8dc8b1843b8fc54fff06624c3550effac54238"
+    },
+    {
+      "file": "README.md",
+      "sha256": "804d8e29929744c0bf540b0157e777fbd10b3d1e7aad8ada89f2d8900b368086"
+    },
+    {
+      "file": "baseline.json",
+      "sha256": "95f56d4ffd1926f129a836b192eb3801f293c2e521c098a3d46a751a98b27c2a"
+    },
+    {
+      "file": "before-cleanup.json",
+      "sha256": "d2b708943ecd97b17d13c15c2d28f57ea919c980eac012ff0e57df24b6879295"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "bd72e9b1538f60dcfe9a627f56aa3f4c3effe5ef3c29db8b72d85d12c8ead09e"
+    },
+    {
+      "file": "left-pass.json",
+      "sha256": "5f9b0f0fd7123557b8492e8e0d48daec0f1a5934517ec31e14019d6f55116794"
+    },
+    {
+      "file": "left-undone.json",
+      "sha256": "e9112fb45955a1652c470a30518762acf931ee7e408fcca817eecc55f1042045"
+    },
+    {
+      "file": "offline-rewind-retained.json",
+      "sha256": "fc9f76289496f9ec824cffece883969cb32a6263bfdf43c7e782351b6525b73c"
+    },
+    {
+      "file": "online-rewind-removed.json",
+      "sha256": "9dac1405d9ead00829ffc7bd10f4e29fa33570dca63f96200e6c690689ee89ae"
+    },
+    {
+      "file": "online-rewind-still-retained.json",
+      "sha256": "6e3670ae041f72b090d33873dbcf4593fbba2f7e69d37cca4674d9c8019c88b3"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "6fa0b587cea81a97f77b8c38154afeab979956cba4c424a4ba18a75deeb02b71"
+    },
+    {
+      "file": "resumed-no-action.json",
+      "sha256": "edda53983a2f197e4f0f26480804a021c94d4a968922cbcab1907cc1a864851e"
+    },
+    {
+      "file": "right-active-zone.json",
+      "sha256": "fd65c8c54c633c57c947d1ae16fbf74cb8717c964dfdc86f068862af338ed66c"
+    },
+    {
+      "file": "right-inactive-zone-like.json",
+      "sha256": "33bf9141a67c696f66b19b9571451e0658266842f3cf762e31faf4ad0b6bb369"
+    },
+    {
+      "file": "right-interrupted-none.json",
+      "sha256": "188e1aa2e915418c8d8a944f1acaa04029b1ef91bf1625ddeca194b31f974306"
+    },
+    {
+      "file": "right-retry-no-action.json",
+      "sha256": "6e10112f7eecc2481fe3f40fd5c3c7ceb90082bfac94b4110203557f1ba10c43"
+    },
+    {
+      "file": "right-undone.json",
+      "sha256": "85977f09110be01a44a2c20cb170936a71afa7a0ca02429d263698e35acdb515"
+    },
+    {
+      "file": "runtime-ready.json",
+      "sha256": "ece232ab0b1dbd7c786c90201a04baaa1c688fe746235433d91d5173219e5904"
+    },
+    {
+      "file": "runtime-resume.json",
+      "sha256": "39034c60060417fcd5f87171939af652116abee021210cdca0814a419e887322"
+    },
+    {
+      "file": "runtime-resume.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "runtime-resume.stdout.log",
+      "sha256": "dea0ce15e4b2277fe51b72078eb8a08a2218a50c713b921cecbd73d40ff25b98"
+    },
+    {
+      "file": "setup.json",
+      "sha256": "e58dae8f2aa6b8f6c4fe04fc6cab46307494b682d20940e48a0ffeb0043d9ca6"
+    },
+    {
+      "file": "short-cancelled.json",
+      "sha256": "f7b63ecca033cc1377b6d320ad91b60b6687971847d1515e0a2147f8b0bb4e8d"
+    },
+    {
+      "file": "up-superlike.json",
+      "sha256": "c1c054509b8192187dab2ad519149c9220fcec8994ff647afd13a4b8a0ff27df"
+    },
+    {
+      "file": "up-undone.json",
+      "sha256": "8484b2c4f95214dc50c94f0ecb9fc2d660a0d94c48d5f10ac7498febc7bfe5d6"
+    },
+    {
+      "file": "visual-review.json",
+      "sha256": "3f166dfce51ea8a75ac55835e762cc54dea6d1a2dcc4f69220690303621ee87f"
+    }
+  ]
+}

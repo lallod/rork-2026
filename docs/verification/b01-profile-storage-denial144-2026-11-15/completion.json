@@ -1,0 +1,35 @@
+{
+  "at": "2026-11-15T18:26:33.820Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "PASS_SCOPED_REMOVED_PROFILE_PHOTO_STORAGE_DATABASE_DENIAL",
+  "accepted": true,
+  "closesOnly": "Database Storage guards and exact-path row access for the already removed neutral profile photo: other member sees zero rows, anonymous is denied, ordinary owner retains existing retention access. The active owner photo remains readable as a positive control.",
+  "previousErrorLocated": [
+    {
+      "actor": "anonymous",
+      "statement": "storage.objects SELECT for exact removed profile-photo path",
+      "outcome": "permission_denied",
+      "code": "42501",
+      "message": "permission denied for function is_admin",
+      "rowsOrPayloadReturned": false
+    }
+  ],
+  "limitations": [
+    "Not an HTTP signing, preissued signed-URL, byte-read or native two-client test.",
+    "Not image-cache eviction or physical byte deletion; the original retention deadline remains open."
+  ],
+  "exportReview": {
+    "source": "../b01-export-remainder144-2026-11-12/disposition.json",
+    "noNewPrerequisiteEstablished": true,
+    "noRepeatedBlockedExportTest": true,
+    "newExportCreated": false
+  },
+  "evidence": [
+    "baseline.json",
+    "statement-scoped-proof.json",
+    "postflight.json"
+  ],
+  "fullPackage1Accepted": false,
+  "package2Started": false
+}

@@ -1,0 +1,196 @@
+{
+  "at": "2026-11-07T13:54:39.869Z",
+  "taskId": "B01",
+  "screenIds": [
+    "S10",
+    "S14",
+    "S22"
+  ],
+  "status": "SCOPED_NATIVE_RECIPIENT_AND_EVENT_REVOCATION_PASS",
+  "milestoneAchieved": false,
+  "versionCode": 124,
+  "apkSha256": "88ae84119f9ad156761e291d5ae6b0a0a118496df6100ab3cb1b4a9a5ef80eba",
+  "reproducedDefect": {
+    "priorVersion": 123,
+    "cachedWithdrawnEventStillVisible": true,
+    "activeButtonsAfterWithdrawal": true,
+    "failedNewRegressionCases": 4
+  },
+  "changedProductFiles": [
+    {
+      "file": "app/event-detail.tsx",
+      "before": "2709317f24294c78795655928acbeee0cb70860818f9801e9cb67278f6efec8a",
+      "after": "f777aa46ac694eb1eba90ff0626691f61cf88d7bc0fd09e24d09b1fd10490852"
+    }
+  ],
+  "passedTests": 307,
+  "typecheck": true,
+  "focusedLint": true,
+  "native": {
+    "ordinaryRecipient": true,
+    "ordinarySenderRole": true,
+    "secondNativeSender": false,
+    "exactMessageAndTarget": true,
+    "emptyComposer": true,
+    "withdrawnShareActionRemoved": true,
+    "previouslyCachedDirectLinkDenied": true,
+    "exactRecipientReadReceipt": true
+  },
+  "cleanupRuns": [
+    {
+      "at": "2026-11-07T13:37:16.979Z",
+      "status": "PASS",
+      "tablesRestored": 119,
+      "eventsRemoved": 1,
+      "messagesRemoved": 1,
+      "notificationsRemoved": 3,
+      "readReceiptsRemoved": 1,
+      "originalReadStatesRestored": true,
+      "endedMatchRestored": true,
+      "securityUnchanged": true
+    },
+    {
+      "at": "2026-11-07T13:50:08.080Z",
+      "status": "PASS",
+      "tablesRestored": 119,
+      "eventsRemoved": 1,
+      "messagesRemoved": 1,
+      "notificationsRemoved": 3,
+      "readReceiptsRemoved": 1,
+      "originalReadStatesRestored": true,
+      "endedMatchRestored": true,
+      "securityUnchanged": true
+    }
+  ],
+  "all119TablesRestored": true,
+  "schemaAndSecurityUnchanged": true,
+  "currentSourceFiles": 517,
+  "bundleMatchedSources": 412,
+  "previousSignedApkPreserved": true,
+  "currentAppIdentityPreserved": true,
+  "existingNativeLoginPreserved": true,
+  "finalLoadedFeedVisuallyReviewed": true,
+  "notClaimed": [
+    "two simultaneously logged-in native clients",
+    "native account switching",
+    "multiple share recipients",
+    "iOS",
+    "screen reader",
+    "physical mobile acceptance",
+    "uninterrupted emulator stability",
+    "full B01 or M1"
+  ],
+  "boundaries": {
+    "productionChanged": false,
+    "backendCodeChanged": false,
+    "securityRulesChanged": false,
+    "adminOrMfaChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "cloudBuild": false,
+    "publication": false,
+    "controlledStagingFixtureOnly": true
+  },
+  "files": [
+    {
+      "file": "01-native-received-settled.json",
+      "sha256": "1035bd8269e56c6da4968785fa2b04fccbc45cf171bc159eaebdfc27e2936835"
+    },
+    {
+      "file": "01-native-received-settled.png",
+      "sha256": "23ff2fbc0025738e8e2cec37f2ca272e040a0dbf5370fd76db87003641124bea"
+    },
+    {
+      "file": "01-native-received.json",
+      "sha256": "23990c8a8e4e0ff283d3bd2eb506a34de4fa27c12d9d39a194dd871857847809"
+    },
+    {
+      "file": "01-native-received.png",
+      "sha256": "86bd790cf0f2788be1a02eb62257a02e1cdab951f903a69508babaef83b4b100"
+    },
+    {
+      "file": "02-native-event.json",
+      "sha256": "5b3f166cf2736317b5762accfb53069cd186b1abf0c84640f048a072917c7300"
+    },
+    {
+      "file": "02-native-event.png",
+      "sha256": "6ffa9d07bde3776974e9bc9b17dc19d9fdd8d0642642ee303571c1b2f21412ac"
+    },
+    {
+      "file": "03-returned-chat.json",
+      "sha256": "791acb6915837c09b5191b0a66ae3bcb1b007abdd3c740761845c3f756cf599b"
+    },
+    {
+      "file": "03-returned-chat.png",
+      "sha256": "b4e73f10fe3fd0b7db5b24ad5aa15afc1ba659ec3bf40dd992744ef0d66043fc"
+    },
+    {
+      "file": "05-withdrawn-direct-link.json",
+      "sha256": "b277bf04b961854299abcbc53fcdee75f2a23d99ed1e68b9aacbd8a0f1803283"
+    },
+    {
+      "file": "05-withdrawn-direct-link.png",
+      "sha256": "c372ef053f33c89ae6246156a8da7c4a86a57473b96dcc1e97025842318d0382"
+    },
+    {
+      "file": "07-restored-feed.json",
+      "sha256": "b610f2c5eb9d0cd72a77e1f52d6e8b4958655b047fc57565282aa5e4126e617f"
+    },
+    {
+      "file": "07-restored-feed.png",
+      "sha256": "44ac58cce94ab69552ac88f37d4519d7eb02bf59cbfae3c087079baf53a0cdf5"
+    },
+    {
+      "file": "08-restored-feed-loaded.png",
+      "sha256": "c33c51ba148396c752500cec4668a8be18e18e5ffe18fdb9fb44cd2a4cdd052c"
+    },
+    {
+      "file": "README.md",
+      "sha256": "8ae1e67a39b1e1102eb36df7523bf13e8a33bdabbaeb747db7c00eefc39e7b14"
+    },
+    {
+      "file": "baseline.json",
+      "sha256": "0f0051df5b03ecce5492c5b2966aa896a76d2e525babb62db289244b51241c1b"
+    },
+    {
+      "file": "cleanup.json",
+      "sha256": "fb7795f717b93a4eafb943e0a608e1efb10f88f2a026747aa2809efb8d98a774"
+    },
+    {
+      "file": "fixture-intent.json",
+      "sha256": "c3992f67154068218281335c74e9658729e63262e642a8d2af609c3daf6a0026"
+    },
+    {
+      "file": "fixture.json",
+      "sha256": "b263dbb70fad216524cff6536913ce14f15ee703f46f75e697fc0b00a2449db9"
+    },
+    {
+      "file": "install-intent.json",
+      "sha256": "f934c946c87d278e465977cace73b64626cf36699c48ab325035a4013b410350"
+    },
+    {
+      "file": "install.json",
+      "sha256": "971c41c71d944ef131c0073471bdc2e1e6a2bea4454a6441b6882f457176cac7"
+    },
+    {
+      "file": "link-redacted.json",
+      "sha256": "2551542701aa0563a8ea3a8a78421c8e41d32ae5625920dc7aa6ed1f0ecefe20"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "bba5bfdc6a04ad13fe031c24a1bb847296624f6f2ed4d720507349ab256cb58e"
+    },
+    {
+      "file": "verified.json",
+      "sha256": "f0575a71cf87c46f3ff5dd03c0059b3c87ce9a014e1486f7d006ee9f06d4e650"
+    },
+    {
+      "file": "visual-review.json",
+      "sha256": "dcf5f9774902c7e84ee57cd3342b18773578c5cac6334f7f5a9099bf8023cf4a"
+    },
+    {
+      "file": "withdrawn.json",
+      "sha256": "5fc249858842d577f54c880f8becbe78c88fabec608a317293966f5048e73353"
+    }
+  ]
+}

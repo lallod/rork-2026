@@ -1,0 +1,54 @@
+{
+  "taskId": "B01",
+  "recordedAt": "2026-10-18T11:19:57Z",
+  "status": "FOUR_SYNTHETIC_ATTEMPTS_COMPLETE_TEMPORARY_ACCESS_REVOKED",
+  "authorization": {
+    "ownerReply": "Neste",
+    "specificApprovedScope": "At most four synthetic A/B Cloudflare requests, separate temporary Workers AI access, revoked after the test; no member data, activation, production changes, card or purchase.",
+    "accountId": "2366ab70fd9511d448eebb775fd7997d",
+    "profile": "b01-translation-v3-20261018",
+    "cliVersion": "4.151.1",
+    "permissionsObservedBeforeAuthorize": ["User Read", "Background Access", "Account Read", "Workers AI write"],
+    "existingProviderSessionUsed": true,
+    "directoryActivated": false,
+    "defaultProfileReplaced": false,
+    "tokenHandling": "Official named-profile CLI export into process memory only. No token printed, committed, included in evidence or sent to the app."
+  },
+  "execution": {
+    "approvedMaximumRequests": 4,
+    "actualRequests": 4,
+    "unusedAllowance": 0,
+    "automaticRetries": 0,
+    "results": "api-v3-results-2026-10-18.json",
+    "assessment": "api-v3-assessment-2026-10-18.json",
+    "qualityStatus": "REJECTED_FOR_MEMBER_USE"
+  },
+  "cleanup": {
+    "officialCommand": "wrangler auth delete b01-translation-v3-20261018",
+    "cliReportedLoggedOut": true,
+    "cliReportedProfileDeleted": true,
+    "previouslyWorkingTokenReadOnlyAccountCheckAfterDeletion": 403,
+    "evidence": "api-v3-results-2026-10-18.json",
+    "olderAccountTokenAlreadyDeleted": "account-token-cleanup-2026-10-18.json",
+    "previousV2OAuthAlreadyRevoked": "live-access-v2-2026-10-18.json"
+  },
+  "defaultBuildAccessBeforeAndAfter": {
+    "command": "pnpm dlx wrangler@4.151.1 whoami",
+    "authenticated": true,
+    "sameAccount": true,
+    "scopes": ["user:read", "offline_access", "account:read", "workers_scripts:write"],
+    "aiWritePresent": false,
+    "warningsAboutOtherScopesDidNotTriggerExpansion": true,
+    "credentialStoreManuallyOpenedOrChanged": false
+  },
+  "boundaries": {
+    "memberDataSent": false,
+    "appOrBackendActivated": false,
+    "deployment": false,
+    "productionChanged": false,
+    "providerMfaChanged": false,
+    "purchaseOrPaymentCard": false,
+    "humanSoraniApproval": false,
+    "unchangedCompletedWorkRestarted": false
+  }
+}

@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "status": "PRIVATE_KEY_LIFECYCLE_ISOLATED_PASS_HOSTED_PENDING",
+  "precedingEvidence": "docs/verification/c02-api-postgrest-2026-10-22/completion.json",
+  "validationEvidence": "docs/verification/c02-key-lifecycle-2026-10-22/validation.json",
+  "scope": "Existing locked C02 key-lifecycle remainder only. No new task or scope expansion.",
+  "delivered": {
+    "acceptedAttempt": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-5.json",
+    "command": "node scripts/language-release-key-lifecycle-check.cjs --run --attempt 5",
+    "passed": 20,
+    "failed": 0,
+    "privateCandidateFiles": [
+      "supabase/candidates/c02-language-release/apiKeys.sql",
+      "supabase/candidates/c02-language-release/apiKeyMaintenance.ts"
+    ],
+    "procedure": "supabase/candidates/c02-language-release/KEY_OPERATIONS.md",
+    "actualDatabase": {
+      "postgres": "17.6",
+      "image": "supabase/postgres@sha256:c282d393ae56fd165b7ada2ddbac55e582a601b86f3840aa2bbc112e43d3a570",
+      "isolation": {
+        "externalNetwork": false,
+        "hostMounts": 0,
+        "publishedPorts": 0,
+        "persistentVolumes": 0,
+        "nonRoot": true,
+        "readOnlyRoot": true
+      }
+    },
+    "operations": "Disabled staging of fresh 256-bit key material; compare-and-swap activation; atomic replacement and revocation; retired rows scrubbed; IDs and material cannot be reused. A unique index limits each scope to one active key. No scope or app release is enabled.",
+    "history": "Immutable private metadata events, stable request IDs and exact-intent replay. Altered parameters conflict. Replayed historical receipts are not evidence of current key state.",
+    "access": "SECURITY INVOKER maintenance function requires the existing postgres owner, explicit staging binding and database. Members, service_role and all four release roles have no execute grant and cannot read key history. No runtime key-management endpoint or new LOGIN role.",
+    "operator": "Private memory-only generator and parameterized helper. It requires project/owner/TLS/logging checks before sending the secret, snapshots commands, masks every error, clears its own secret buffer and never retries uncertain writes automatically. The caller owns and must clear its original buffer.",
+    "concurrency": "Two actual PostgreSQL sessions compete for rotation: one succeeds, one gets a stale-state rejection, one event is written. Revocation waits for an admitted real verifier transaction; subsequent old-key proofs fail.",
+    "failureAtomicity": "Injected audit failure rolls back initial key storage and rotation alike, preserving old-active/new-staged rows and their signing behavior. Explicit transaction rollback leaves no key or history row.",
+    "preserved": "All 38 prior source-binding entries match. The existing API, producer, Auth, gateway, direct-connection guards and prior 19 actual-API tests are unchanged and not rerun without a relevant change."
+  },
+  "attempts": [
+    {
+      "path": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-1.json",
+      "disposition": "5 operator checks passed; new installer failed. No database state retained."
+    },
+    {
+      "path": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-2.json",
+      "disposition": "Metadata-only install diagnosis found two incorrect runtime-role names in the new candidate. Corrected to the existing api_reader/api_evidence roles; no old grants changed."
+    },
+    {
+      "path": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-3.json",
+      "disposition": "7 checks passed. The new function qualified parameters with an inner block label instead of the function name. Corrected private function parameter references."
+    },
+    {
+      "path": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-4.json",
+      "disposition": "18 checks passed. Focused review added explicit old-material reuse denial, a pre-existing-key installation test and a rotation audit-failure test before final acceptance."
+    },
+    {
+      "path": "docs/verification/c02-key-lifecycle-2026-10-22/attempt-5.json",
+      "disposition": "20/20 final checks passed, including strict TypeScript and actual PostgreSQL independent-session locking."
+    }
+  ],
+  "sourceBindings": [
+    {
+      "path": "supabase/candidates/c02-language-release/apiKeys.sql",
+      "sha256": "a84a7208efd5df6d00bf2c6dbd6ceb9a5e76fada8072f38972dfc72a9794a61e"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiKeyMaintenance.ts",
+      "sha256": "dce46891df832208c6e8ae7cb6ce4560db5edba36c05f82c28113f0f2e8a12a0"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.sql",
+      "sha256": "779354d680f3caed5fb6e8aebe3ab1bd057a65015b6ccc38f48aeecdda704783"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb"
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/storage.sql",
+      "sha256": "1cef46f29042598c1607ad0b9f7324a3eafbb836f7a39b9f1182082fa2557481"
+    },
+    {
+      "path": "supabase/candidates/c02-language-drafts/schema.sql",
+      "sha256": "71d959e7fa0e2db6500c9acac3c3bf3c6a8aff8690540aee4458cc20b61d1f6b"
+    },
+    {
+      "path": "supabase/candidates/c02-language-drafts/read.sql",
+      "sha256": "d2a3e725edd982509abfd8913fffcdd2b22c928f1063e264572038b9751fe82e"
+    },
+    {
+      "path": "scripts/language-release-key-lifecycle-check.cjs",
+      "sha256": "638c1cf7b8f6076e7475325f14c66b2ec39992648bdb3a86620478fe32af527c"
+    }
+  ],
+  "preservedSourceBindings": [
+    {
+      "path": "scripts/language-release-postgrest-check.cjs",
+      "sha256": "2e8134bc932cd7169378b0d331503a348461aeda4a2b7e684dffcd353830bc5d",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a",
+      "unchanged": true
+    },
+    {
+      "path": "apps/web/app/admin/languageAdminClient.ts",
+      "sha256": "a178a83878a0a298190bb2edb241bddd86edbb325397d9167f8c67177b59ed58",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-drafts/schema.sql",
+      "sha256": "71d959e7fa0e2db6500c9acac3c3bf3c6a8aff8690540aee4458cc20b61d1f6b",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-drafts/read.sql",
+      "sha256": "d2a3e725edd982509abfd8913fffcdd2b22c928f1063e264572038b9751fe82e",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiServer.ts",
+      "sha256": "a273a9d57bf24c4c7a2314502de9d33f4b0081e7d48d7575ce3ed5f84170e9f5",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiTransport.ts",
+      "sha256": "cbe5fa05945f2a03f0fa7c6cadd416935f67a8b58b5602ca99ffb9e6cd15248c",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.ts",
+      "sha256": "82995552adb609948e21a10131a18b326340753b6838f86cbbf133b746e61596",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.sql",
+      "sha256": "779354d680f3caed5fb6e8aebe3ab1bd057a65015b6ccc38f48aeecdda704783",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/storage.sql",
+      "sha256": "1cef46f29042598c1607ad0b9f7324a3eafbb836f7a39b9f1182082fa2557481",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/auth.ts",
+      "sha256": "aff60ddd34d741242a535514ce302c0a93d29a92b70133adb4d88551936aae0b",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/gateway.ts",
+      "sha256": "79383f3e6c9a2fc625a1c8da8e5c865eeec237b1bbc2e9f46fcdaf49ca41e42d",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.ts",
+      "sha256": "82995552adb609948e21a10131a18b326340753b6838f86cbbf133b746e61596",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiTransport.ts",
+      "sha256": "cbe5fa05945f2a03f0fa7c6cadd416935f67a8b58b5602ca99ffb9e6cd15248c",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiServer.ts",
+      "sha256": "a273a9d57bf24c4c7a2314502de9d33f4b0081e7d48d7575ce3ed5f84170e9f5",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiAccess.sql",
+      "sha256": "779354d680f3caed5fb6e8aebe3ab1bd057a65015b6ccc38f48aeecdda704783",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/language-release-api-access-check.cjs",
+      "sha256": "928af2ee2c84b4f97cc0fa9ff4bd31fe71ccb852a7add7a9e943a6b2d363c21c",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/language-release-api-commit-check.cjs",
+      "sha256": "bc6cbe0852b86e436ff5d08e505690a5ad9f88162a629a3c827e9125745f8e6e",
+      "unchanged": true
+    },
+    {
+      "path": "docs/verification/c02-api-commit-2026-10-22/attempt-6/checks.json",
+      "sha256": "fb4e280daed57f2e06c541777065880058e98dcba7a6638455074c6cbebd829d",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/repository.ts",
+      "sha256": "701ce02a89207243ac7f1019799732e228d8ddb3a3c36998cb0c362331c0b2c6",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/pool.ts",
+      "sha256": "d5af32e5a452c1c864ab4cba7ff4e188c146b262e24d5a95a047b86be7f1bb5c",
+      "unchanged": true
+    },
+    {
+      "path": "supabase/candidates/c02-language-release/connections-disabled.sql",
+      "sha256": "b3f9d36f0c1b3091fd73e7a1cc853f24cf96d53428221989f5dd1048505c6806",
+      "unchanged": true
+    },
+    {
+      "path": "scripts/admin-language-connection-preflight.cjs",
+      "sha256": "a8b117690acffe82fd2004498b90144ca5a1fabd4828a690ea5986d72d7348ab",
+      "unchanged": true
+    }
+  ],
+  "notProven": [
+    "The private maintenance helper is tested with a controlled connection double; real certificate-verified TLS provisioning, provider/driver logging and private hosted secret persistence are not accepted.",
+    "Database checks use real isolated PostgreSQL with generated keys and a synthetic profile. Synthetic SQL literals are passed through stdin inside the fixture only, never a real key.",
+    "Existing actual read/verifier SQL runs with the lifecycle columns and key transitions. This is not a new hosted Auth/PostgREST/HTTPS acceptance or a repeat of the complete unchanged 19-control suite.",
+    "Owned buffers are cleared and revoked rows scrubbed, not all VM/driver memory, WAL, backups, snapshots or external logs. No secure-erasure claim.",
+    "Current remainder: connect the private key to the disabled runtime with bounded startup/shutdown/log behavior; verify capacity/transport limits; produce the exact reversible staging package before a live change. Actual hosted Auth, app retrieval, Excel and human Sorani/font acceptance remain."
+  ],
+  "externalReference": {
+    "url": "https://www.postgresql.org/docs/current/runtime-config-logging.html",
+    "checkedAt": "2026-10-22",
+    "finding": "Parameter values can be logged by statement/error logging. The operator requires explicit session guards before sending secret parameters; provider-side observation remains separate."
+  },
+  "cleanup": {
+    "allAttemptContainersRemoved": true,
+    "existingPostgresImagesPreserved": true,
+    "ownedSyntheticKeyBuffersCleared": true,
+    "testDaemonStopped": true,
+    "dedicatedWslStopped": true,
+    "noRealCredentialUsed": true
+  },
+  "acceptance": {
+    "singlePlan": true,
+    "taskStatus": "DELLEVERT",
+    "candidateOnly": true,
+    "activeRuntimeWired": false,
+    "stagingChanged": false,
+    "productionChanged": false,
+    "providerMfaChanged": false,
+    "realAdminCreated": false,
+    "realKeyProvisioned": false,
+    "languageActivated": false,
+    "published": false,
+    "C02Complete": false,
+    "milestoneAchieved": false
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-07T12:25:38.634Z",
+  "taskId": "B01",
+  "status": "MANUAL_CITY_LOOKUP_FIXED_AND_NATIVE_AFTERTEST_PASSED",
+  "rootCause": "Provider county-shaped city boundary was rejected despite explicit linked_place metadata",
+  "workerVersion": "7af49427-9207-42df-bd8e-e91c61a0b868",
+  "workerSha256": "2e2f113137bb895ccbbf9dab1b241ac449b588c3bcdfdb24d3e99279e1bcfe62",
+  "passedTests": 143,
+  "hostedRejectionsPassed": 4,
+  "native": {
+    "versionCode": 122,
+    "apkSha256": "e25ab43bbb2e1a60adfacfdf1e8186330570e18b837e5ffb986f49502ffcaf52",
+    "exactManualOsloResolved": true,
+    "profileSaved": false
+  },
+  "cleanup": {
+    "onlyNewLocalDraftRemoved": true,
+    "all119TablesUnchanged": true,
+    "securityAndPermissionsUnchanged": true,
+    "settingsTimezoneNetworkModesUnchanged": true,
+    "finalEnglishFeedVisuallyConfirmed": true
+  },
+  "mobileInlineErrorFixInstalled": false,
+  "mobileInlineErrorNativeAftertest": false,
+  "newMobileBuild": false,
+  "otaPublished": false,
+  "productionChanged": false,
+  "milestoneAchieved": false
+}

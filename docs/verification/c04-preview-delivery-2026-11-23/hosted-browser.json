@@ -1,0 +1,120 @@
+{
+  "format": "kurdlove.c04-hosted-browser.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:07:19.546Z",
+  "baseCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "firstOrigin": "https://6c1f9d81.kurdlove-beta.pages.dev",
+  "finalOrigin": "https://8710d567.kurdlove-beta.pages.dev",
+  "viewport": {
+    "height": 720,
+    "horizontalOverflow": false,
+    "images": [
+      {
+        "alt": "Kurdish couple overlooking a mountain landscape",
+        "loaded": true
+      },
+      {
+        "alt": "Dating in KurdLove",
+        "loaded": true
+      },
+      {
+        "alt": "Services in KurdLove",
+        "loaded": true
+      },
+      {
+        "alt": "Events in KurdLove",
+        "loaded": true
+      },
+      {
+        "alt": "Safety in KurdLove",
+        "loaded": true
+      }
+    ],
+    "scrollWidth": 1280,
+    "width": 1280
+  },
+  "checks": [
+    {
+      "id": "hosted-root-welcome",
+      "passed": true,
+      "expected": "Root opens actual welcome page with public images.",
+      "actual": "Root redirected to /welcome; five public images loaded; no horizontal overflow.",
+      "firstMetrics": {
+        "height": 720,
+        "horizontalOverflow": false,
+        "images": [
+          {
+            "alt": "Kurdish couple overlooking a mountain landscape",
+            "loaded": true
+          },
+          {
+            "alt": "Dating in KurdLove",
+            "loaded": true
+          },
+          {
+            "alt": "Services in KurdLove",
+            "loaded": true
+          },
+          {
+            "alt": "Events in KurdLove",
+            "loaded": true
+          },
+          {
+            "alt": "Safety in KurdLove",
+            "loaded": true
+          }
+        ],
+        "scrollWidth": 1280,
+        "width": 1280
+      }
+    },
+    {
+      "id": "hosted-login-entry",
+      "passed": true,
+      "expected": "Normal Sign in action opens empty login form.",
+      "actual": "Sign in button opened /auth?mode=login; Email address and Password fields visible, Sign in disabled; no input or submission.",
+      "metrics": {
+        "height": 720,
+        "horizontalOverflow": false,
+        "scrollWidth": 1280,
+        "width": 1280
+      }
+    },
+    {
+      "id": "hosted-signed-out-profile",
+      "passed": true,
+      "expected": "Direct /profile does not expose member profile while signed out.",
+      "actual": "Direct navigation returned /welcome with only public welcome content."
+    },
+    {
+      "id": "corrected-deployment-welcome",
+      "passed": true,
+      "expected": "Final corrected preview loads unchanged app.",
+      "actual": "Final deployment opened /welcome with all five public images loaded and no horizontal overflow."
+    }
+  ],
+  "continuity": {
+    "runtimeFilesByteIdentical": 49,
+    "onlyCorrection": "Path-specific favicon Content-Type in _headers",
+    "loginAndProfileReplayedAfterHeaderCorrection": false,
+    "basis": "Earlier real hosted flow evidence is retained; all affected hosted byte/header checks passed after the explicit metadata correction."
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "docs/verification/c04-preview-delivery-2026-11-23/hosted-welcome.jpg",
+    "docs/verification/c04-preview-delivery-2026-11-23/hosted-login.jpg",
+    "docs/verification/c04-preview-delivery-2026-11-23/hosted-final-welcome.jpg"
+  ],
+  "limits": [
+    "Desktop web at the reported viewport, not new mobile/native acceptance.",
+    "No app account login, OAuth return, real member flow or backend acceptance.",
+    "No member data, account, email, payment or admin change."
+  ],
+  "newAcceptedBoundaries": [
+    "Three named signed-out hosted entrances only"
+  ],
+  "C04": "DELLEVERT",
+  "M1Achieved": false
+}

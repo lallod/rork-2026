@@ -1,0 +1,115 @@
+{
+  "format": "kurdlove.c04-web-source-binding.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T15:15:33.334Z",
+  "result": "LOCAL_SINGLE_FILE_WEB_DELTA_BOUND_NOT_UPLOAD_OR_RELEASE_ACCEPTANCE",
+  "candidate": {
+    "directory": "tmp/c04-web-notices-source-20261118/source",
+    "branch": "local-c04-web-notices-20261118",
+    "commit": "8cf7e6ece363b97a7e207c7980c89b1877bc4240",
+    "parent": "05c6ea0510974e0ab0b81a2f1d3a13903bd23492",
+    "tree": "3aa7fff38c1552483f76cde83c756f1758992e85",
+    "files": 3164,
+    "inheritedTrackedBlobs": 3163,
+    "changes": [
+      {
+        "file": "scripts/build-kurdlove-beta-pages.cjs",
+        "change": "M",
+        "beforeSha256": "1d9ea654d3cffc6c1aef0113f97658c0084642675d50590c2d2372240cef1d13",
+        "sha256": "15d2c249eed678bec5062b22ffdb2195f81b211593af3e6c39791d210984f1dc",
+        "bytes": 6286
+      }
+    ],
+    "manifest": {
+      "file": "tmp/c04-web-notices-source-20261118/manifest.json",
+      "sha256": "7f87905b752c2e95c0468ee5c1afd8b72bbe86128aaf2cf8d3514846540e7ce3"
+    }
+  },
+  "android": {
+    "versionCode": 147,
+    "apk": {
+      "file": "tmp/c04-notices147-20261118.apk",
+      "sha256": "48312c790bf0e4e1f05ae7ee48bf1a93f274bdc05bff0c96d5b7ef314c06c80f"
+    },
+    "sourceControlsBound": 518,
+    "onlySourceToBuildOverride": "app.json: android.versionCode=147; existing build environment remains recorded in build-01.json",
+    "binding": "All native/app blobs are inherited unchanged from 05c6ea0; reuse existing Android147 binding without a rebuild or app test."
+  },
+  "verification": {
+    "exactOneFileDelta": true,
+    "otherBlobsAndModesInherited": true,
+    "cleanCommittedTree": true,
+    "noRemote": true,
+    "gitConnectivityPass": true,
+    "deltaPrivacyPatternsEmpty": true,
+    "reusedWebChecks": 6,
+    "appTestsRepeated": 0
+  },
+  "preservation": {
+    "originalGitStateUnchanged": true,
+    "parentCandidateUnchanged": true,
+    "parentManifestUnchanged": true,
+    "signedAndroid147Unchanged": true
+  },
+  "configurationBoundary": {
+    "planAndAdminSnapshotInherited": true,
+    "newerLocalReceiptsIncluded": false,
+    "note": "The candidate retains historical prepared PLAN/admin snapshot bytes. Current local status is not claimed to be part of the candidate or deployed."
+  },
+  "transferBoundary": {
+    "newExactCommitUploadApproved": false,
+    "priorExactShaApprovalTransferred": false,
+    "destinationIfLaterApproved": "Private lallod/rork-2026, staging-c04-20261117 only; not main, PR or local-c04-*",
+    "costBasisStillUnverified": true,
+    "blockedAccessRetriesPerformed": false
+  },
+  "remaining": [
+    "Normal current-candidate web build and hosted routing; previous-export packaging tests are not this acceptance.",
+    "Exact candidate submission reconciliation and verified free CI basis before private push/run.",
+    "Existing IPA/signing/H09 and license/rights requirements; C04, package4 and M1 remain open."
+  ],
+  "actions": {
+    "originalWorkspaceGitWrites": false,
+    "newProductChange": false,
+    "dependenciesInstalled": false,
+    "appBuild": false,
+    "appStart": false,
+    "mobileInstall": false,
+    "providerAccess": false,
+    "credentialsRead": false,
+    "networkFetch": false,
+    "localGitObjectFetchOnly": true,
+    "push": false,
+    "ci": false,
+    "purchase": false,
+    "email": false,
+    "production": false,
+    "publication": false,
+    "newUserJourneysApproved": []
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/source-candidate.json",
+      "sha256": "0b2405b56673b6ddbde1bf054877ca3600fe329964f20aacc28253999f9cb241"
+    },
+    {
+      "file": "tmp/c04-notices147-source-20261118/manifest.json",
+      "sha256": "4ab94c4daca1b7bb9d0281501d5e939dbd33729aa178a3a3ee25f5370752282b"
+    },
+    {
+      "file": "docs/verification/c04-web-notices-2026-11-18/completion.json",
+      "sha256": "985ad516f757a598acb73ee85ebba1138ac12bd6eacbbdd44278c09b7a990664"
+    },
+    {
+      "file": "docs/verification/c04-web-notices-2026-11-18/verify.json",
+      "sha256": "b55c6aa54f7965442c8bb3274a209d0b79d4696d8e270ba76dc9979f9b24da30"
+    },
+    {
+      "file": "docs/verification/c04-web-notices-2026-11-18/prepare-source-candidate.cjs",
+      "sha256": "befd08290d83e6437c1c64baa333d22afb6da140010d894e962a328dafb897b9"
+    }
+  ]
+}

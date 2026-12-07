@@ -1,0 +1,161 @@
+{
+  "at": "2026-11-15T22:30:08.008Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "C_TEST_DRIVER_INPUT_GATE_STOPPED_BEFORE_SAVE",
+  "accepted": false,
+  "androidBuild": 145,
+  "existingUncoveredRequirement": {
+    "source": "docs/verification/b01-package1-earlyphotos143-2026-11-11/resolution.json",
+    "codeOnlyCase": "Signing failure after insertion retries the same media and photo identity",
+    "test": "scripts/profile-photo-upload-ack-check.cjs",
+    "newScope": false
+  },
+  "intendedStimulus": "Forward the first photo insertion response and block the following outbound signing request. This stimulus was never armed or executed.",
+  "observed": {
+    "failedDraftPreparationAttempts": 2,
+    "expected": "Neutral post-insert signing test.",
+    "actual": "Eutral post-insert signing test.",
+    "secondAttemptCorrection": "Explicitly tap the observed field and wait before using the same fill helper.",
+    "sameMismatchRepeated": true,
+    "thirdAttempt": false,
+    "saveTapped": false,
+    "networkFaultArmed": false,
+    "photoPickerOpened": false,
+    "newGalleryFixtures": 0,
+    "newMediaRecords": 0,
+    "productDefectClaimed": false,
+    "cause": "Input-driver/environment cause not established; no claim of an app defect."
+  },
+  "stopRule": "Two failed preparation attempts with the same mismatch. Stop this branch rather than repeatedly retrying or accepting an unverified draft.",
+  "cleanup": {
+    "unsavedDraftDiscarded": true,
+    "normalProfileReopened": true,
+    "originalProfileMediaAndAllTableControlsUnchanged": true,
+    "tableControls": 119,
+    "sourceFilesUnchanged": 517,
+    "existingSessionsIdentitiesSettingsAndNetworkPreserved": true,
+    "galleryPreserved": true,
+    "temporaryRelayStopped": true,
+    "proxyRestored": true,
+    "reverseRemoved": true,
+    "retainedTestMedia": 0
+  },
+  "acceptance": {
+    "newUserFlowsApproved": [],
+    "existingPhotoOrderAcceptancePreserved": "docs/verification/b01-photoorder145-2026-11-15/resolution.json",
+    "exportTestsNotRun": true,
+    "exportPrerequisitesUnchanged": true,
+    "noCompletedTestsRepeated": true
+  },
+  "missingPrerequisite": "A reliable observed native draft preparation path before the already named post-insert signing trial. Do not repeat the same two fill attempts without new technical evidence or a demonstrated different preparation path.",
+  "evidence": [
+    {
+      "file": "01-before.json",
+      "sha256": "f3dea2fa86ecbbc87e5347948b6fb014e34f09472303e2cfcd44d9d7fdfceea7"
+    },
+    {
+      "file": "01-before.png",
+      "sha256": "41086b0be42c4094545ef0d3b34f35a60244f16ceb913ef5ad8d831a107c4e64"
+    },
+    {
+      "file": "01a-editor.json",
+      "sha256": "6f4bed92472bb4882916866e3a8eee686359c7d3c948cde67c3ecb2ec214b9b8"
+    },
+    {
+      "file": "01a-editor.png",
+      "sha256": "92ed80dde249bfe8840169761e1ea1b5abbb1ee2db1c837fccd0f57d7d129968"
+    },
+    {
+      "file": "02-input-mismatch.json",
+      "sha256": "30e2f7a83f3c43f87d6c39ee24afd8b6caa4f840753b888e1cc7b697f246cb66"
+    },
+    {
+      "file": "02-input-mismatch.png",
+      "sha256": "49e09e2ac84d6cdc7e7f7b355634fffa61988c68ef3b0640e57ab6281f2fb3e6"
+    },
+    {
+      "file": "03-restored-profile.json",
+      "sha256": "852d9de97dce8f4a7da867d80a7f7274c2b7f4b3020b8b4ad71d9adf27d89ebe"
+    },
+    {
+      "file": "03-restored-profile.png",
+      "sha256": "b18908ef53e8de08598e454677919668fec8f4aa9d2f8d2b3da2643c4db06e72"
+    },
+    {
+      "file": "before.json",
+      "sha256": "d3b814024f8c781871977a086230f5426f9e3101f0fdc01fae5a3ac7adcc4cf3"
+    },
+    {
+      "file": "draft-input-note.json",
+      "sha256": "d8fc1f38a6f61795d742943fee8f2e28be0dfe0519ac294934274145725b29fe"
+    },
+    {
+      "file": "postflight.json",
+      "sha256": "4bade23cc5317d88f33b00135946407466578da1646a491fbfbb76275bc1b0c0"
+    },
+    {
+      "file": "relay-final.json",
+      "sha256": "3da595fc5dbf47621bc14c23635a21fd7e662d11c78875c5728fc5dcd35a3c2c"
+    },
+    {
+      "file": "relay-start.json",
+      "sha256": "ccfffb9ebd86f7c8aeb62cab06652f0a35174cb36011c0c9d818ca9942a94e61"
+    },
+    {
+      "file": "stopped.json",
+      "sha256": "1638420c5e5d7feef0990e31f31127d299f184fc3b5571f608706af52926765c"
+    }
+  ],
+  "procedures": {
+    "archived": [
+      "fixture/b01-postinsert-sign145-20261115.cjs",
+      "fixture/b01-postinsert-sign145-relay-20261115.cjs"
+    ],
+    "sourceHashes": [
+      {
+        "file": "tmp/b01-postinsert-sign145-20261115.cjs",
+        "sha256": "6a0a2098c8bd760a4b35593aca1c86da8f794da74d6330c41a7bdbbf214a503e"
+      },
+      {
+        "file": "tmp/b01-postinsert-sign145-relay-20261115.cjs",
+        "sha256": "c6356aada1cfc29520f63d7a12f54b8201bde72f2e3ae2c94f7ec9e65d30fd5c"
+      },
+      {
+        "file": "tmp/b01-secondphoto145-20261115.cjs",
+        "sha256": "9061d1ef79770ce77f941d54f1a2023a049b70c1905cf00e11a9c36a279564d0"
+      },
+      {
+        "file": "tmp/b01-package1-partial139-20261109.cjs",
+        "sha256": "8d70f528f2702bc565ee4ab7bf20c52d02d15f473b5a3d3af6a9eed56ef10b01"
+      },
+      {
+        "file": "tmp/b01-native-voice-ack-relay-20261026.cjs",
+        "sha256": "4d230fba01ae40f1858281939988258f7a9ea1c5161f4acb83b040350af210b3"
+      }
+    ],
+    "syntaxChecked": true,
+    "relayFaultBehaviorNativeValidated": false
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "newBuild": false,
+    "backendWrites": false,
+    "schemaChanged": false,
+    "securityChanged": false,
+    "newLogin": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "commitOrPush": false,
+    "package1Complete": false,
+    "package2Started": false
+  }
+}
+

@@ -1,0 +1,171 @@
+{
+  "at": "2026-12-07T13:15:39.998Z",
+  "status": "PASS_SCOPED_N161_COLLECTION_LARGE_TEXT",
+  "caseId": "N161",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 170,
+  "candidateAfter": 171,
+  "scope": "Previously unexercised populated Saved/Liked at900x1600 and font1.3, EN/light. One private own neutral long-text fixture; each row reachable, full text/detail/return; exact cleanup and restore display/font. Existing N128 covered only empty grid, and N152 used standard display.",
+  "diagnosis": {
+    "at": "2026-12-07T13:05:17.025Z",
+    "caseId": "N161",
+    "result": "REPRODUCED_STATUS_BAR_OVERLAP",
+    "candidate": 170,
+    "correctionStartedAt": "2026-12-07T13:05:17.026Z",
+    "correctionLimitMinutes": 35,
+    "affectedEvidence": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/compact-saved-detail-bottom.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/compact-liked-detail-bottom.png"
+    ],
+    "observation": "Full text, rows and return work, but scrolling content paints under Android clock/status icons at the top. Same defect observed from Saved and Liked.",
+    "cause": "topInset applied only to scroll content padding; scrolling removes that spacing while viewport extends behind system status bar.",
+    "correction": "Move existing topInset to the fixed outer screen padding. Keep initial header position,14px content padding, bottom navigation, detail data/access and keyboard handlers unchanged.",
+    "previousEvidence": "N128 empty profile and N152 standard-size collections retained. N154 detail acceptance remains functional; only newly reproduced scrolled status-line overlap reopened."
+  },
+  "native": {
+    "at": "2026-12-07T13:15:39.906Z",
+    "caseId": "N161",
+    "result": "PASS_SCOPED",
+    "before": {
+      "saved": {
+        "scrollTop": 0,
+        "textOverlapsStatusBar": true
+      },
+      "liked": {
+        "scrollTop": 0,
+        "textOverlapsStatusBar": true
+      }
+    },
+    "after": {
+      "saved": {
+        "scrollTop": 91,
+        "bodyLength": 499,
+        "finalTextBounds": [
+          43,
+          91,
+          857,
+          1028
+        ],
+        "initialBackBoundsPreserved": true,
+        "selectedTabRestored": true
+      },
+      "liked": {
+        "scrollTop": 91,
+        "bodyLength": 499,
+        "finalTextBounds": [
+          43,
+          91,
+          857,
+          964
+        ],
+        "initialBackBoundsPreserved": true,
+        "selectedTabRestored": true
+      }
+    },
+    "cleanup": {
+      "saved": true,
+      "liked": true,
+      "grid": true
+    },
+    "standardDisplay": {
+      "scrollTop": 136,
+      "bodyPresent": true,
+      "fullTextFitsWithoutScrolling": true
+    },
+    "settingsRestored": true,
+    "fixtureRemoved": true,
+    "sourceDelta": {
+      "file": "app/post-detail.tsx",
+      "beforeSha256": "1eb6e5c33710371286f172bec5543f14e7a409c06b20794927c10ecc114ea49d",
+      "afterSha256": "60a18af417490a7b76a26343b2a4157ee545a6fd28e725c8cf869f0406a2ffbc",
+      "onlyTwoStyleChanges": true
+    }
+  },
+  "resultAnalysis": "Android170 populated Saved/Liked rows, full499-character detail and return were reachable at900x1600/font1.3 in EN/light, but scrolled detail text painted behind the Android clock/status icons. Two style changes in post-detail move the existing top inset outside the scrollable content without changing the initial header position. Typecheck/lint/build pass. Signed171 preserves original A data/session. Native aftertest from both collection tabs clips scrolling at y91 below the status area, reaches the complete final text, and returns to the selected tab. Standard1080x2400/font1.0 detail, entered from the same private own post in Feed after configuration recreation, also passes with all text visible without scrolling. One private post/save/like removed; display/font restored and final restart shows empty Saved/Liked/grid with original A. All120 protected tables and all auth-field fingerprints are identical.",
+  "productChanges": [
+    "app/post-detail.tsx"
+  ],
+  "tests": {
+    "at": "2026-12-07T13:06:15.510Z",
+    "result": "PASS_SCOPED",
+    "typecheck": {
+      "command": "pnpm exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "pnpm exec eslint app/post-detail.tsx",
+      "exitCode": 0
+    },
+    "productFiles": [
+      "app/post-detail.tsx"
+    ],
+    "changedLines": 2,
+    "boundary": "Visual layout correction. Native same-flow aftertest still required; no new implementation-mirroring unit test."
+  },
+  "fixture": {
+    "privatePostCount": 1,
+    "ordinaryLikeCount": 1,
+    "savedCount": 1,
+    "bodyLength": 499,
+    "remainingFixtureRows": 0,
+    "memberBVisibleRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One case with two native executions:170 reproduction and171 aftertest. Saved/Liked, detail, return, standard-display regression and cleanup are subphases, not extra cases or whole variants.",
+    "The earlier N128 covers only profile/grid empty content at large text; N152 standard-size collection variants and N154 functional ordinary detail evidence are retained. Only the newly reproduced scrolled status-bar overlap is reopened.",
+    "One existing member, one own private neutral499-character post/save/like prepared via the existing member-role fixture procedure. No native publication/save/like acceptance, public content, messages, new accounts/admins, provider/security changes, auth rewriting or deployment.",
+    "Both compact rows use intended one-line ellipsis; opening them exposes full text. Saved return uses Android Back; Liked returns by scrolling up to the visible header Back. Both retain selected tabs and rows.",
+    "EN/light,900x1600/font1.3 and normal1080x2400/font1.0 only. No TalkBack, maximum font, landscape, physical-device, Sorani/dark large-text, keyboard, whole S07/fulltest/M1/M2/M3/publication acceptance.",
+    "The only product delta is two style expressions in app/post-detail.tsx. Existing data/access logic, navigation actions and keyboard callbacks are unchanged. No implementation-mirroring unit tests added for this visual correction. Final source equivalence check normalizes CRLF/LF on the two edited lines; an initial byte-exact comparison rejected only those line endings. Native assertions and bundled-source hashes pass.",
+    "Initial setup helper referenced a nonexistent detail filename; it failed before fixture creation. The actual app/post-detail.tsx was located and source binding completed without changing the recorded start. Initial configuration recreation/loading was allowed to settle; cleanup restart PID read also ran before the new process existed. Fresh read confirmed PID22760 and normal app; no false app failure or second restart counted.",
+    "Other AI availability/concurrency/account/member/language/assistive criteria remain open. N26 and N07/N38/N43 retain their prerequisites."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/source-binding.json",
+    "diagnosis": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/diagnosis.json",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/aftertest-readback.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/final-confirmed.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/visual-review.json",
+    "settingsRestored": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/device-restored.json",
+    "bundle": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/android171/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/collectiontext170-20261207/android171/installation.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T13:00:36.793Z",
+    "endedAt": "2026-12-07T13:15:39.998Z",
+    "activeMinutes": 23,
+    "preparationReviewMinutes": 7,
+    "totalBefore": 649,
+    "totalAfter": 672,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T13:05:17.026Z",
+    "correctionMinutes": 11,
+    "correctionLimitMinutes": 35,
+    "method": "Elapsed fixture/test/fix/build/evidence work plus seven initial plan/source review minutes. One case with170 failure and171 aftertest."
+  },
+  "planCheck": {
+    "at": "2026-12-07T13:15:53.738Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1556,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

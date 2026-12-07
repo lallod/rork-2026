@@ -1,0 +1,128 @@
+{
+  "format": "kurdlove.c04-google-preview-return-preflight.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:17:05.411Z",
+  "result": "PREVIEW_OAUTH_RETURN_FAILED_CONFIGURATION_CORRECTION_PREPARED_AWAITING_SCOPED_APPROVAL",
+  "baseCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "preview": "https://8710d567.kurdlove-beta.pages.dev",
+  "deliveryOverlay": "docs/verification/c04-preview-delivery-2026-11-23/mime-correction.json",
+  "priorEvidencePreserved": "docs/verification/c04-preview-delivery-2026-11-23/completion.json",
+  "test": {
+    "provider": "Google",
+    "accountAlias": "A / authorized-ordinary-test",
+    "accountEvidence": "docs/verification/b01-member-onboarding-2026-10-16/accounts-final.json",
+    "accountIdentityMapping": "tmp/b01-unmatch-stage-20261016.cjs:34",
+    "ordinaryExistingAccountSelected": true,
+    "adminAccountSelected": false,
+    "existingSavedGoogleProfileUsed": true,
+    "credentialsEnteredOrExtracted": false,
+    "attempts": 1,
+    "expectedOrigin": "https://8710d567.kurdlove-beta.pages.dev",
+    "expectedPath": "/auth",
+    "expectedQueryKeys": [
+      "provider",
+      "mode",
+      "oauth_attempt"
+    ],
+    "actualReturnOrigin": "https://kurdlove-beta.pages.dev",
+    "eventualPath": "/welcome",
+    "eventualQueryKeys": [],
+    "actualVisibleResult": "Public welcome page on the old beta origin; no signed-in preview member content.",
+    "accepted": false,
+    "applicationSessionCountNotClaimed": true,
+    "cleanup": "App tab navigated normally back to the current preview welcome page; no callback URL rewriting, token/session extraction or storage edits."
+  },
+  "configuration": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "projectName": "kurdlove-staging",
+    "observedUrl": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/url-configuration",
+    "normalDashboardSessionAvailable": true,
+    "siteUrl": "https://kurdlove-beta.pages.dev",
+    "redirectUrls": [
+      "kurdlove://auth",
+      "kurdlove://auth?mode=recovery",
+      "exp://localhost:8081",
+      "http://localhost:8091/auth",
+      "http://localhost:8091/auth?mode=recovery",
+      "http://127.0.0.1:8091/auth",
+      "http://127.0.0.1:8091/auth?mode=recovery",
+      "http://localhost:3000/admin",
+      "http://127.0.0.1:3000/admin",
+      "https://kurdlove-beta.pages.dev/auth",
+      "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+      "https://kurdlove-admin-staging.pages.dev/admin?mode=recovery&context=admin"
+    ],
+    "redirectCount": 12,
+    "previewOriginMissing": true,
+    "uiExplainsDefaultFallbackForUnmatchedAllowlist": true
+  },
+  "sourceBinding": {
+    "file": "tmp/c04-ci-passed-source-20261119/source/rork-2026-main/expo/lib/auth/googleWebOAuth.web.ts",
+    "sha256": "ce385f814889f0ece67ffe75a6d41967781a62059c04f9f9a1c3321b58ffe9d3",
+    "observedBehavior": "The frozen app sets redirectTo to current origin /auth with provider=google, mode=login and a generated oauth_attempt UUID."
+  },
+  "diagnosis": {
+    "reproducedBoundary": "One real post-build Google return went to the old Site URL, outside the candidate-bound preview.",
+    "cause": "The requested preview origin is absent from all 12 active redirect entries, while the observed Site URL equals the wrong return origin. This is the configuration mismatch to correct before a retry.",
+    "notClaimed": "No complete authenticated member flow, session cleanup count, native acceptance or provider-security change."
+  },
+  "proposedChange": {
+    "operation": "Add one redirect allowlist entry",
+    "value": "https://8710d567.kurdlove-beta.pages.dev/auth?provider=google&mode=login&oauth_attempt=*",
+    "scope": "Only the existing immutable 8710d567 preview hostname, /auth callback and Google login mode; the wildcard covers the generated attempt identifier, not a hostname or arbitrary path.",
+    "temporaryOrPersistent": "Keep for this named test deployment while its C04 acceptance is performed; any later removal must be explicit and preserve other entries.",
+    "siteUrlChanged": false,
+    "existingUrlsRemoved": false,
+    "wildcardHost": false,
+    "wildcardPath": false,
+    "mfaChanged": false,
+    "adminGateChanged": false,
+    "providerSecretsChanged": false,
+    "newAccount": false,
+    "formPrepared": true,
+    "saved": false
+  },
+  "approval": {
+    "status": "AWAITING_EXPLICIT_REPLY_TO_PREPARED_REDIRECT_CHANGE",
+    "reason": "The new allowlist destination changes where authentication callbacks are allowed. The prior preview-publication consent is not treated as consent to silently expand that boundary.",
+    "questionAsked": true
+  },
+  "preserved": {
+    "static52CheckNotRepeated": true,
+    "threeSignedOutEntrancesNotReopened": true,
+    "appCodeChanged": false,
+    "newBuild": false,
+    "newDeployment": false,
+    "androidUnchanged": true,
+    "nativeTrackStillParked": true,
+    "emailsSent": false,
+    "payment": false,
+    "sourceUpload": false,
+    "pushOrCi": false,
+    "callbackTokensSaved": false,
+    "accountOrProfileDataEdited": false
+  },
+  "acceptance": {
+    "C04": "DELLEVERT",
+    "M1Achieved": false,
+    "newAcceptedMemberJourneys": 0
+  },
+  "sourceReference": {
+    "url": "https://supabase.com/docs/guides/auth/redirect-urls",
+    "supports": "The sign-in redirectTo must match the configured redirect URL list; narrow path patterns can support preview callbacks."
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/redirect-configuration-before.jpg",
+      "bytes": 81055,
+      "sha256": "95dd7b2e28b8e4ea15fe41ca9569cddadce2f0998c206e9b56709d4ca111e8bf"
+    },
+    {
+      "file": "docs/verification/c04-google-preview-return-2026-11-23/proposed-redirect.jpg",
+      "bytes": 46053,
+      "sha256": "81f1eecf6b413357c4c73c46b39376b65f9a95bf0e7e649741ba39525daddf80"
+    }
+  ]
+}

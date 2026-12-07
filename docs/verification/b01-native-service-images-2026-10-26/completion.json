@@ -1,0 +1,431 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-26T22:50:46.837Z",
+  "result": "PASS_NATIVE_SERVICE_IMAGE_UPLOAD_RETRY",
+  "androidBuild": 56,
+  "environment": "Existing Android API36 emulator; ordinary staging member A. Not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "testProviderId": "47274943-b5f8-40ef-8f11-98441ac05f2e",
+  "apkSha256": "64bdd4aedce2a54cf7307ea90fa6c3d6a2b22f3932e32498738532fde70b45d9",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [],
+  "newBuild": false,
+  "nativeChecks": [
+    {
+      "result": "PASS",
+      "name": "Android logo picker and square crop, cover picker and 16:9 crop, and single gallery selection complete",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-logo-picker.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-logo-settled.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-cover-crop.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-gallery-selected.png"
+      ],
+      "database": []
+    },
+    {
+      "result": "PASS",
+      "name": "Logo, cover and gallery have separate visible previews before submission",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-three-previews.png"
+      ],
+      "database": []
+    },
+    {
+      "result": "PASS",
+      "name": "Cancelling logo replacement retains all three image selections",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-replace-logo-picker.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-replace-cancel-preserved.png"
+      ],
+      "database": []
+    },
+    {
+      "result": "PASS",
+      "name": "Image selection alone creates no provider, media asset or stored upload",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-three-previews.png"
+      ],
+      "database": [
+        "database-draft-ready.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Offline submit settles to a visible upload error and retains the same photos",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-upload-offline-settled.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-images-after-offline.png"
+      ],
+      "database": [
+        "database-offline-after-submit.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Restoring network does not automatically create a provider or image upload",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-images-after-offline.png"
+      ],
+      "database": [
+        "database-reconnected-no-replay.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "One explicit retry stores three distinct owned JPEG assets and exactly one pending provider, with payment still pending",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-retry-ready.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-created-detail-loaded.png"
+      ],
+      "database": [
+        "database-uploaded.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "My services displays the saved image-backed listing; reopening shows persisted cover, logo and gallery with no duplicate data",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-owned-list-with-image.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-reopened.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-gallery.png"
+      ],
+      "database": [
+        "database-reopened.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Confirmed removal through the app soft-deletes the marked provider and leaves My services empty",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-remove-confirmation.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-removed-result.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-own-list-empty.png"
+      ],
+      "database": [
+        "database-removed.json",
+        "database-final.json"
+      ]
+    },
+    {
+      "result": "PASS",
+      "name": "Existing member session, process and baseline network are preserved in the final loaded feed",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-final-feed.png"
+      ],
+      "database": [
+        "database-final.json"
+      ]
+    }
+  ],
+  "media": {
+    "fixture": "neutral-fixture.png",
+    "fixtureSha256": "ee42dedd60e03ddcfe1115de7aa69250b16d3a9695003d3caf1128476c098e12",
+    "logoAssetId": "bdf10a9a-da87-49b1-b2b2-84162e092eb5",
+    "coverAssetId": "4dbd2b71-5283-4deb-af51-2222652d5822",
+    "galleryAssetId": "d9053953-110c-42d7-b388-daad8cea0f0d",
+    "storedJpegObjects": 3
+  },
+  "observations": [
+    "Fast automated ADB typing truncated two text fields. The automation cadence was slowed and both fields were visually corrected before submission. This does not establish a defect in physical-user typing.",
+    "Two UI-dump helper failures performed no requested tap. database-offline-upload.json precedes the recorded real submit and is not submit acceptance; offline-submit-action.json records the subsequent screenshot-grounded tap.",
+    "The files named 56-upload-offline-error.png and 56-upload-online-result.png still show Saving. Only the later settled error and loaded detail are outcome evidence.",
+    "The native picker crop and local image previews are not used as proof of server storage. Three owned JPEG objects, media references and reopened native detail provide that evidence.",
+    "Gallery rendering is a cropped thumbnail. A full-image viewer, camera/HEIC input and the maximum gallery count were not tested."
+  ],
+  "openObservations": [
+    {
+      "taskId": "B01",
+      "area": "Existing native visual acceptance for service-profile",
+      "observation": "Scrolled content can pass under the Android top status bar. This image-upload test does not close safe-area or full visual acceptance.",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-lower-1.png",
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-gallery.png"
+      ],
+      "previousCompletedEvidenceReopened": false
+    },
+    {
+      "taskId": "B01",
+      "area": "Already-open GPS/maps acceptance",
+      "observation": "The location block still shows Map unavailable; no map acceptance claimed.",
+      "evidence": [
+        "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-gallery.png"
+      ]
+    }
+  ],
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "providersCreated": 1,
+    "softDeleted": 1,
+    "activeTestProvidersRemaining": 0,
+    "uploadedMediaAssets": 3,
+    "retainedMediaAssets": 3,
+    "retainedStorageObjects": 3,
+    "retainedHistory": "The marked soft-deleted pending provider, pending child rows, gallery reference and three neutral image objects remain under the existing soft-delete behavior. No hard purge or claim of file deletion.",
+    "evidence": [
+      "database-baseline.json",
+      "database-uploaded.json",
+      "database-final.json"
+    ]
+  },
+  "preservation": {
+    "otherProviderServiceOfferingListingRowsUnchanged": true,
+    "priorGalleryMediaStorageUnchanged": true,
+    "reviewsContactsPaymentsNotificationsAndSyntheticRecordsUnchanged": true,
+    "bothAccountProfilesPreferencesAndLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "serviceRpcPoliciesTriggersAndCategoriesUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "processRestarted": false,
+    "wholeDatabaseCompared": false,
+    "appSourceChanged": false,
+    "backendCodeOrSchemaChanged": false,
+    "providerSettingsChanged": false,
+    "adminOrMfaChanged": false,
+    "payments": false,
+    "emailSent": false,
+    "productionChanged": false,
+    "published": false,
+    "newUiVocabulary": false
+  },
+  "finalDevice": {
+    "at": "2026-10-26T22:50:45.346Z",
+    "pid": "24074",
+    "focus": [
+      "  mCurrentFocus=Window{674e765 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+    ],
+    "airplane": "0",
+    "wifi": "1",
+    "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK",
+    "emulatorLeftOpen": true,
+    "screen": "Loaded English member feed"
+  },
+  "screenshots": [
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-back-to-own-list.png",
+      "sha256": "ef9ff0405d593d0290818efaabacdf7b11fd187d3ba68cfd5a06bdd772b786a8",
+      "at": "2026-10-26T22:36:59.673Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-basics-check.png",
+      "sha256": "f7e2228083af45ea26a693b5c1cc636cc2325c5a6999382042313d17c1d93291",
+      "at": "2026-10-26T22:23:28.921Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-before.png",
+      "sha256": "8fd57e2f93e6520ba1dbe748c6795eec94da74aa6ae50c1a7fe383750164c267",
+      "at": "2026-10-26T21:58:33.106Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-bio-corrected.png",
+      "sha256": "fd4b524cc2ffb336a5814668370267b8c5d9792da67f43454e0a53c09c2ee841",
+      "at": "2026-10-26T22:28:12.371Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-cover-crop.png",
+      "sha256": "1dcdfd43d6c9bf1011b389115870dae1ca8496972e935713375a2044fe607fe5",
+      "at": "2026-10-26T22:14:27.832Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-cover-picker.png",
+      "sha256": "09a9b85bf1b5eddce4d45d4502b19f6cf149cb11a1c0ea4bf0153dedf4fb8a04",
+      "at": "2026-10-26T22:13:54.567Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-create-form.png",
+      "sha256": "d1b766a332c978a0bffc91031cb91ecfc1cf65e4e0c10c39061107500845406b",
+      "at": "2026-10-26T22:02:08.127Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-create-settled.png",
+      "sha256": "089fc93d0727c2ca6f818d063cda260dc4491de820f3221d573960654d7a353a",
+      "at": "2026-10-26T22:02:49.570Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-created-detail-loaded.png",
+      "sha256": "d221c6b5906844bdae8aec7f0095b0439431f0ccddac3bbc2cc276d7e4bff614",
+      "at": "2026-10-26T22:36:29.615Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-gallery.png",
+      "sha256": "469f2cecfc7fbb2064e7cfa3575d1692d27007206409bae57694ba42ae801af2",
+      "at": "2026-10-26T22:40:17.097Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-lower-1.png",
+      "sha256": "ffb8db63f2c8db6eb99170128046c2abcec68ade74e6713664708185a10ff211",
+      "at": "2026-10-26T22:39:28.359Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-detail-reopened.png",
+      "sha256": "5452718d352426aa831125b52fe26e4db7550389e30ab4b39759d1e6ff58b3dc",
+      "at": "2026-10-26T22:38:50.239Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-error-dismissed-visual.png",
+      "sha256": "f744ec1db4160febfbeceae0d1254d40f410bc044ffba1d277b474a65f01bf34",
+      "at": "2026-10-26T22:34:01.920Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-final-feed.png",
+      "sha256": "9adf3a126476861b151fb8f3dc31bbb6f8dc98b09d330b0390e2824bb2e8b611",
+      "at": "2026-10-26T22:44:20.552Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-gallery-picker.png",
+      "sha256": "1ff3277ccda7092731491ffac783cadc423cf6f98d3e444c2a7883ef32ce6339",
+      "at": "2026-10-26T22:16:11.194Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-gallery-selected.png",
+      "sha256": "a71777acbadbb5f2ea2409a2b601761956063c2ec758f22d5453da6ecb344960",
+      "at": "2026-10-26T22:17:06.214Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-images-after-offline.png",
+      "sha256": "66a716f1f14b9c22c2847270dde1acd7a2d84d539896ec5e06d79a8350bc052b",
+      "at": "2026-10-26T22:34:35.198Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-images-empty.png",
+      "sha256": "a6926875b0b408b0cba501cfeae1e6854e149a7951e86b02aac277136dad195b",
+      "at": "2026-10-26T22:10:16.953Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-listing-check.png",
+      "sha256": "998a8d7e6887bc05d97eff55a169fcfd07bb39261429b9ffdefbbf4754afddb4",
+      "at": "2026-10-26T22:29:13.792Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-logo-cover-previews.png",
+      "sha256": "9ecfc23281707d0fa80d755459441d0c4c224b8d03783abb0a33cf63767795d2",
+      "at": "2026-10-26T22:15:02.809Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-logo-cropped.png",
+      "sha256": "c7edd06d5bd42b79270d493fb22f173fab4112b34eb8f1ece2f6a6e9600c53e0",
+      "at": "2026-10-26T22:12:59.039Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-logo-picker.png",
+      "sha256": "8c44f533824c46c7eb7ec157bc875ae2953a72beb0f4744f17ed0288137543d9",
+      "at": "2026-10-26T22:11:05.116Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-logo-selected.png",
+      "sha256": "00b54d5d62d0783e3df4826db29bf38c4c56d3c7eb4849f58abc588b25ece2a2",
+      "at": "2026-10-26T22:11:37.479Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-logo-settled.png",
+      "sha256": "b17b5d6e6c59e6d0c6b2c62939ed212f1eb546ac5b9e37e997fff4244d9e3647",
+      "at": "2026-10-26T22:12:23.434Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-name-corrected.png",
+      "sha256": "c85c8222311c09c23637a5551e9b89cb8085c606cf1d80b6a06fd4ede1b6d9ca",
+      "at": "2026-10-26T22:25:40.486Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-offering-check.png",
+      "sha256": "ead541495d39e73173ebf5a3a7b248fa69444af6d892fa1e9d8f9bf3fae52165",
+      "at": "2026-10-26T22:28:46.175Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-offline-ready.png",
+      "sha256": "0b47087ea2a217487803088c5c2d7d20f2412beb79b23160371b010bcc7ffcda",
+      "at": "2026-10-26T22:30:55.717Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-own-list-empty.png",
+      "sha256": "553bff88726a9d98e4818eb1ba219433622430d821a55665ec1c3040d7063a5a",
+      "at": "2026-10-26T22:43:38.958Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-owned-list-with-image.png",
+      "sha256": "f70ad600009c0ec818c77a1954d24ddf5646af984d8cd926db4bb696edae5c9b",
+      "at": "2026-10-26T22:38:09.495Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-remove-confirmation.png",
+      "sha256": "d57c855bb1ef576d89c556c47a8dd31ee869d29fcc0d65967c0ab72f38640ce6",
+      "at": "2026-10-26T22:41:34.047Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-removed-result.png",
+      "sha256": "e2c6174472a9954ea812fbb52d4d152258cd370d1b41a284d3d21b7e6f93cb59",
+      "at": "2026-10-26T22:42:33.641Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-replace-cancel-preserved.png",
+      "sha256": "3108b1fd462c63526063e3089d852ad1198a04f32b2dddc47bbb9a4e2ba14d02",
+      "at": "2026-10-26T22:22:01.047Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-replace-logo-picker.png",
+      "sha256": "c8af27a503b2c3dacbfdf877f7f94e3b5f76ad3fd092d49b3cf43d08c11ce3b9",
+      "at": "2026-10-26T22:18:30.172Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-retry-ready.png",
+      "sha256": "e78e3d3d584e0937b9f10cdb965e34bc96954cfd004ba89e75342d3426f4168c",
+      "at": "2026-10-26T22:35:09.248Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-returned-owned-list.png",
+      "sha256": "ec1a96fe1fa8f696f9a42ffb6c61dcb49e3c5c66d2dc56ea923f068c2d44f895",
+      "at": "2026-10-26T22:40:56.477Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-review-corrected.png",
+      "sha256": "9668ea93af6efef1807e38b11829cc5839109a28080bcaae9e8b92d198abba51",
+      "at": "2026-10-26T22:29:38.511Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-review.png",
+      "sha256": "12fc6ceea03fd59e7511595aed22ed8bb738730f34deb759ae9ff417e5d5a21d",
+      "at": "2026-10-26T22:22:43.589Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-services-entry.png",
+      "sha256": "85bf69f8c7f7579f3ec8001661e83fce42e60f5d22bdb2f1dd46082cac1fc3e4",
+      "at": "2026-10-26T22:01:05.268Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-services-settled.png",
+      "sha256": "2b6fab9ab841f8ad990c5c913ddc9008f5dd554ea63fd65c3d2725acf1cc9081",
+      "at": "2026-10-26T22:01:38.008Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-three-previews.png",
+      "sha256": "7d837028597f2823abbdffe4f1c907f4e2fa27e9f3456cf5b3eefe4abeb3fb12",
+      "at": "2026-10-26T22:17:40.685Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-upload-offline-error.png",
+      "sha256": "582359865dd1d83aa6a1378d6a3423f64b36eaa7f85dc85b284a3673dc82e79c",
+      "at": "2026-10-26T22:31:34.197Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-upload-offline-settled.png",
+      "sha256": "f5aad1e97e60232650219fa2df7396a7cc740d684f90a311c3d2f7ff771b4fbb",
+      "at": "2026-10-26T22:32:37.080Z"
+    },
+    {
+      "path": "docs/verification/b01-native-service-images-2026-10-26/screenshots/56-upload-online-result.png",
+      "sha256": "8ed4feac7915250a32358c9cee5162814ecdc9837b627a6a7c7616571ee142a2",
+      "at": "2026-10-26T22:35:35.924Z"
+    }
+  ],
+  "limits": [
+    "One pending provider with one neutral image reused as logo, cover and gallery. No approved/paid listing, provider editing, customer contact, review, renewal or external payment acceptance.",
+    "Offline before upload and one explicit retry were exercised, not a mid-byte interruption, lost response after commit, retry after process termination or full gallery capacity.",
+    "No other-member image authorization or physical storage deletion claim; retained test history is documented.",
+    "No new Sorani, screen-reader, iOS, physical-device, GPS/maps or native-authentication acceptance. Existing B01 remainder remains open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

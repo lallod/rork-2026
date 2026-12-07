@@ -1,0 +1,25 @@
+{
+  "task": "C02",
+  "date": "2026-10-17",
+  "status": "ACCESS_BOUNDARIES_UNCHANGED_NO_CLIENT_ACCEPTANCE",
+  "excel": {
+    "connectedSessions": 0,
+    "workbookOpenedOrEdited": false,
+    "addInMissingClaimed": false,
+    "actualEditedSaveReopenAccepted": false
+  },
+  "support": {
+    "existingRequestEvidence": "docs/verification/c02-provider-support-2026-10-08/submitted.json",
+    "providerSessionAuthenticated": true,
+    "currentReplyAddressNotAmongSignedInGmailAccounts": true,
+    "historicalCaseRecipientConfirmed": false,
+    "replyReceivedOrAbsentClaimed": false,
+    "wrongMailboxSearched": false,
+    "emailBodiesReadOrStored": false,
+    "formEditedOrSubmitted": false,
+    "newCaseCreated": false,
+    "accountLoginOrPermissionChange": false,
+    "temporaryTabsClosed": true
+  },
+  "boundary": "Current provider-account reply address alone does not prove the historical case recipient. No account addresses or mailbox content retained. Existing recovery handoff and public app tab preserved. No repeated native screen-control attempt, Excel workaround, language activation, privilege change or production action."
+}

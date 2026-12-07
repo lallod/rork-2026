@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "H01"
+  ],
+  "date": "2026-11-24",
+  "recordedAt": "2026-11-24T20:04:03.447Z",
+  "status": "CONFIRMED_SUPPORT_CONTACT_SAVED_AND_READ_BACK",
+  "authority": {
+    "question": "Er det du, Lallo Darsim, som leser og følger opp KurdLove-henvendelser til lalo.peshawa@gmail.com?",
+    "answer": "Ja, fortsett",
+    "confirmedFact": "Lallo Darsim reads and follows up KurdLove inquiries sent to lalo.peshawa@gmail.com.",
+    "scope": "General contact handling; no separate specialist responsibilities, hours or release approval inferred."
+  },
+  "destination": {
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "project": "jajzwkfwuoxkvisvznet",
+    "environment": "staging",
+    "panel": "Operator details / Contacts and responsibility"
+  },
+  "change": {
+    "field": "support_owner",
+    "label": "Support contact person",
+    "before": "",
+    "after": "Lallo Darsim",
+    "revisionBefore": 3,
+    "revisionAfter": 4,
+    "filledFieldsBefore": 6,
+    "filledFieldsAfter": 7,
+    "totalFields": 19
+  },
+  "verification": {
+    "saveAttempts": 1,
+    "refreshCount": 1,
+    "confirmation": "Saved to the audit log. Nothing was published or approved.",
+    "readback": "Lallo Darsim",
+    "saveButtonDisabled": true,
+    "updatedDisplay": "11/24/2026, 9:02:48 PM",
+    "existingSixFieldsPreserved": true,
+    "remainingTwelveFieldsUnchanged": true
+  },
+  "boundaries": {
+    "productCodeChanged": false,
+    "publication": false,
+    "emailSent": false,
+    "permissionsChanged": false,
+    "newAccounts": false,
+    "specialistRolesAssigned": false,
+    "hoursInvented": false,
+    "launchApproval": false
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "changedRemainders": [
+      "H01"
+    ],
+    "statusesAndDeliveredColumnsPreserved": true,
+    "lockedScopeBytesPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "16b8c68bae4d272325f40ac4de1b38ab44c5a99ae1bf3dc72de0359a53e22229",
+    "planAfterSha256": "c49470460bbd9067b86568bba70065e0904ef52ac3fecfb8b752c856ad628d19",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40,
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ],
+    "checkScope": "Plan governance, not app readiness."
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/h01-operator-facts-2026-11-24/completion.json",
+      "sha256": "68f2bcd24dee6a1c85bbc8116aea170c1d86e811cd242165104e6b9a18ab6455"
+    },
+    {
+      "file": "docs/verification/h01-support-contact-2026-11-24/readback.txt",
+      "sha256": "98c6b8edc211ade8c5c10835a19ccfa8e42ae5ccee8b7ec3300a657975951b33"
+    },
+    {
+      "file": "docs/verification/h01-support-contact-2026-11-24/saved-contact.jpg",
+      "sha256": "3fc87dc1e155e9b7c0fa15326bbf92e29023a67470fe554185b1994632edf222"
+    }
+  ]
+}

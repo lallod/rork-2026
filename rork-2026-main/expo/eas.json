@@ -1,29 +1,59 @@
 {
   "cli": {
     "version": ">= 13.0.0",
-    "appVersionSource": "local"
+    "appVersionSource": "remote"
   },
   "build": {
     "development": {
+      "environment": "development",
       "developmentClient": true,
       "distribution": "internal"
     },
     "preview": {
+      "environment": "preview",
       "distribution": "internal",
       "env": {
+        "EXPO_PUBLIC_AUTH_PROVIDER": "supabase",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://jajzwkfwuoxkvisvznet.supabase.co",
+        "EXPO_PUBLIC_PUBLIC_SITE_URL": "https://kurdlove-public.pages.dev",
+        "EXPO_PUBLIC_SUPABASE_EMAIL_REDIRECT_URL": "https://kurdlove-beta.pages.dev/auth",
         "EXPO_PUBLIC_REQUIRE_AUTH": "true",
-        "EXPO_PUBLIC_ALLOW_DEMO_ACCESS": "false",
-        "EXPO_PUBLIC_ENABLE_DEMO_TOOLS": "false",
-        "EXPO_PUBLIC_ENABLE_ADMIN_PREVIEW_UNLOCK": "false"
+        "EXPO_PUBLIC_REQUIRE_BETA_INVITE": "false",
+        "EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED": "true",
+        "EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED": "false",
+        "EXPO_PUBLIC_ENABLE_E2E_AUTH": "false",
+        "EXPO_PUBLIC_LAUNCH_QA_MODE": "true",
+        "EXPO_PUBLIC_PAYMENTS_ENABLED": "false",
+        "EXPO_PUBLIC_GOOGLE_NATIVE_SIGN_IN_ENABLED": "true",
+        "EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID": "927812738547-7l6mc5k7dgfiq9bs0rg7j8cm31jaiv60.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_ANDROID_CLIENT_ID": "927812738547-sle30lbvtbsb9lgvn3229f2e90kjds6k.apps.googleusercontent.com",
+        "EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID": "927812738547-gijus1ohavma5t91k6m86k48qh3begrj.apps.googleusercontent.com",
+        "EXPO_PUBLIC_APP_RELEASE": "kurdlove-preview-c04@2026-11-17",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
+      }
+    },
+    "preview-simulator": {
+      "extends": "preview",
+      "ios": {
+        "simulator": true
       }
     },
     "production": {
+      "environment": "production",
       "autoIncrement": true,
       "env": {
+        "EXPO_PUBLIC_AUTH_PROVIDER": "supabase",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://eauapgyhgzzasibwfxpp.supabase.co",
+        "EXPO_PUBLIC_PUBLIC_SITE_URL": "https://kurdlove-public.pages.dev",
+        "EXPO_PUBLIC_SUPABASE_EMAIL_REDIRECT_URL": "https://kurdlove-beta.pages.dev/auth",
         "EXPO_PUBLIC_REQUIRE_AUTH": "true",
-        "EXPO_PUBLIC_ALLOW_DEMO_ACCESS": "false",
-        "EXPO_PUBLIC_ENABLE_DEMO_TOOLS": "false",
-        "EXPO_PUBLIC_ENABLE_ADMIN_PREVIEW_UNLOCK": "false"
+        "EXPO_PUBLIC_REQUIRE_BETA_INVITE": "false",
+        "EXPO_PUBLIC_PUBLIC_SIGNUP_APPROVED": "true",
+        "EXPO_PUBLIC_APPLE_SIGN_IN_ENABLED": "false",
+        "EXPO_PUBLIC_ENABLE_E2E_AUTH": "false",
+        "EXPO_PUBLIC_LAUNCH_QA_MODE": "false",
+        "EXPO_PUBLIC_PAYMENTS_ENABLED": "false",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
   },

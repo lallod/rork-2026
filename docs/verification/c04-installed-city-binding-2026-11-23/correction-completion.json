@@ -1,0 +1,165 @@
+{
+  "format": "kurdlove.c04-city-origin-correction.v1",
+  "taskId": "C04",
+  "result": "PASS_EXACT_STAGING_ORIGIN_CORRECTION_AND_MEMBER_CITY_LOOKUP",
+  "recordedAt": "2026-11-23T09:47:37.099Z",
+  "authorization": {
+    "ownerReply": "Fortsett planen",
+    "context": "Reply immediately after the concrete one-origin staging correction and aftercheck approval request.",
+    "authorizedChange": "Only add https://8710d567.kurdlove-beta.pages.dev to ALLOWED_ORIGINS in kurdlove-city-staging, retain the beta origin, deploy once and run the scoped aftercheck.",
+    "scopeExpansion": false
+  },
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "change": {
+    "worker": "kurdlove-city-staging",
+    "setting": "ALLOWED_ORIGINS",
+    "before": "https://kurdlove-beta.pages.dev",
+    "after": "https://kurdlove-beta.pages.dev,https://8710d567.kurdlove-beta.pages.dev",
+    "previousVersionId": "7af49427-9207-42df-bd8e-e91c61a0b868",
+    "activeVersionId": "86f1eb92-4c78-499f-a2af-79408b458061",
+    "trafficPercent": 100,
+    "status": "Ready",
+    "deploymentMessage": "Updated variable: ALLOWED_ORIGINS",
+    "deployActions": 1,
+    "wildcardsAdded": false,
+    "otherPlainVariablesChanged": false,
+    "durableObjectChanged": false,
+    "compatibilityDateChanged": false,
+    "secretValueRead": false,
+    "appCodeFilesChanged": 0,
+    "rollbackValue": "https://kurdlove-beta.pages.dev",
+    "sourceIdentityBoundary": "Variable-only Dashboard deployment; prior installed source binding is retained. No fresh installed-source download or runtime-engine identity is claimed."
+  },
+  "checks": {
+    "settingsAndDeploymentReadback": "PASS",
+    "cors": {
+      "requestCount": 2,
+      "method": "OPTIONS",
+      "oldBetaStatus": 204,
+      "previewStatusBefore": 403,
+      "previewStatusAfter": 204,
+      "exactAllowOriginForBoth": true
+    },
+    "member": {
+      "existingAccount": "STAGING TEST A",
+      "route": "/onboarding-profile",
+      "manualLookupClicks": 1,
+      "query": "Berlin, Germany",
+      "findingCityObserved": true,
+      "result": "Berlin, Germany",
+      "serviceErrorVisible": false,
+      "profileSaveClicked": false,
+      "gpsButtonClicked": false,
+      "gpsPermissionPromptObserved": false,
+      "cloudProfileCityAfter": "Berlin, Germany",
+      "normalLogoutCompleted": true,
+      "finalRoute": "/welcome",
+      "localDraftMayHaveBeenAutoRefreshed": true,
+      "localDraftDeleted": false
+    },
+    "observations": {
+      "settingsAt": "2026-11-23T09:38:42.120Z",
+      "deploymentAt": "2026-11-23T09:39:22.229Z",
+      "corsAt": "2026-11-23T09:39:42.847Z",
+      "memberStartedAt": "2026-11-23T09:41:52.365Z",
+      "memberFinishedAt": "2026-11-23T09:42:13.588Z"
+    }
+  },
+  "codingBudget": {
+    "activeWindowStart": "2026-11-23T09:38:12.570Z",
+    "activeWindowEnd": "2026-11-23T09:43:30.038Z",
+    "activeElapsedMilliseconds": 317468,
+    "addedActiveMinutes": 6,
+    "rounding": "Round up the execution and affected-aftertest interval to full minutes.",
+    "previousActiveMinutesUsed": 7,
+    "activeMinutesUsed": 13,
+    "activeMinuteLimit": 360,
+    "remainingActiveMinutes": 347,
+    "correctionsUsed": 1,
+    "correctionLimit": 3,
+    "correctionsRemaining": 2
+  },
+  "preservation": {
+    "previousDeliveredChecksNotReopened": true,
+    "priorStatic52ChecksNotRepeated": true,
+    "noNewAccountOrAdmin": true,
+    "noSessionOrTokenCopied": true,
+    "noProviderMfaChanged": true,
+    "noProductionOrOtaOrStorePublishing": true,
+    "noSourceUploadOrGitPushOrCiStart": true,
+    "noAppRebuildOrNativeAttempt": true,
+    "noPurchaseOrEmailOrDataDeletion": true,
+    "pricesUnchanged": "NOK 149 per week / NOK 299 per month for service ads; separate store integration still required."
+  },
+  "acceptedBoundary": "Only the reproduced C04 city-origin integration failure, exact installed setting/version and one real authenticated manual city lookup on the frozen preview.",
+  "notClaimed": [
+    "Full C04 or M1 completion",
+    "GPS or native/iOS acceptance",
+    "Profile-save acceptance",
+    "Physical two-client acceptance",
+    "New acceptance of previously delivered B01 city or A/B login tests",
+    "Store, language-host or recovery prerequisites resolved"
+  ],
+  "references": [
+    "docs/verification/c04-installed-city-binding-2026-11-23/completion.json",
+    "docs/verification/c04-installed-city-binding-2026-11-23/proposed-change.json",
+    "docs/verification/c04-preview-delivery-2026-11-23/completion.json"
+  ],
+  "evidence": [
+    {
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/settings-after.json",
+      "bytes": 712,
+      "sha256": "0f15258e3e5b332ecd848959eeaadee2ec92ff42bdd31486ddb261e6197dbb7f"
+    },
+    {
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/settings-after.jpg",
+      "bytes": 91934,
+      "sha256": "e3655da65ed03ab3b27107c9e2eb7038f988b00a9755a322513551255434a06b"
+    },
+    {
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/deployment-after.json",
+      "bytes": 451,
+      "sha256": "c677c1b812d1c1d2f88c89e991dc407e3465e1b1e043fdd40a6d1e54ca367f2c"
+    },
+    {
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/deployment-after.jpg",
+      "bytes": 98326,
+      "sha256": "18fe2c18e1d68539d6f3bdd11f47ea58e314a8f1d6a27e5f5bee791f6b3fca7a"
+    },
+    {
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/cors-after.json",
+      "bytes": 831,
+      "sha256": "b2800355057674ae2a773de0ec6bcfef063e85a449dcdb0977fdee8ed506037a"
+    },
+    {
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/member-city-after.json",
+      "bytes": 910,
+      "sha256": "cd7105352a17cef574e39cddcedc4f9a723a9b4a16bb4bb01ea7337ec2bd966a"
+    },
+    {
+      "file": "docs/verification/c04-installed-city-binding-2026-11-23/member-city-after.jpg",
+      "bytes": 55674,
+      "sha256": "f672e19613b509d787663c9239f1b3af06573afd912903d0209f714d8e9e35cc"
+    }
+  ],
+  "planPreservation": {
+    "beforeSha256": "eba5d82658c55ad332d298215466f12adeac6e3cd731667ce189e5629e6ad65d",
+    "afterSha256": "41dd070ea629fcdab02aebef4b71f0bcd7eb43f3a8ea97d2a2860166615cbeac",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "rawLockedBlockSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "C04"
+    ],
+    "otherRemaindersUnchanged": true,
+    "plan": "PLAN.md",
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "correction-plan-check.txt"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "at": "2026-11-07T11:08:32.800Z",
+  "taskId": "B01",
+  "status": "PARTIAL_NATIVE_AFTERTEST",
+  "versionCode": 122,
+  "apkSha256": "e25ab43bbb2e1a60adfacfdf1e8186330570e18b837e5ffb986f49502ffcaf52",
+  "delivered": {
+    "inPlaceInstall": true,
+    "retainedMemberSession": true,
+    "existingCityAndCountryVisible": true,
+    "manualEditPrefilled": true,
+    "editDoesNotRequestLocationPermission": true,
+    "unavailableLookupKeepsExactInput": true,
+    "unresolvedCityBlocksContinue": true,
+    "newLocalDraftRemovedThroughUI": true
+  },
+  "successfulExactManualLookup": false,
+  "providerRootCauseEstablished": false,
+  "profileSubmitted": false,
+  "databaseWrites": false,
+  "all119TablesUnchanged": true,
+  "securityUnchanged": true,
+  "permissionsAndDeviceSettingsUnchanged": true,
+  "sourceFilesChecked": 517,
+  "candidateFilesChecked": 517,
+  "productCodeChanged": false,
+  "productionChanged": false,
+  "emailsSent": false,
+  "purchases": false,
+  "milestoneAchieved": false,
+  "visuallyReviewedImages": [
+    {
+      "file": "01-installed-feed.png",
+      "sha256": "d270859c8a2b428c1fee0f9c25f6f1a83c3903c14fe0a36e05ecc000e9516aa2"
+    },
+    {
+      "file": "05-city-confirmation.png",
+      "sha256": "9913ffc5da5d1069f2ba7efa32f617a7fb930bc1fe2c3c186d7b02b36baac94e"
+    },
+    {
+      "file": "07-manual-location-visible.png",
+      "sha256": "aef2958c829fd8b2480042712c5c0699f574d4d4587f3844739ff4e36b244810"
+    },
+    {
+      "file": "12-location-result-status.png",
+      "sha256": "9de9450bb0110e4bef7e38db85546627688cb72c4dc9366e00fe03b148565f8b"
+    },
+    {
+      "file": "15-final-feed.png",
+      "sha256": "ddd60119b38b980a26b546bb0f436eaa597c13e36228da3bbf13315122300ef5"
+    }
+  ],
+  "notAccepted": [
+    "Successful exact manual city resolution on 122",
+    "GPS and approximate location resolution",
+    "Sorani location presentation",
+    "Story dialog EN and Sorani OK native aftertest",
+    "Complete feedback placement",
+    "Other native recipient and account switching",
+    "Physical Android or iOS",
+    "Full B01 or M1"
+  ],
+  "notes": "Automated fill mismatches are excluded. Correct exact Oslo query showed unavailable; no upstream cause captured and no provider/security changes made."
+}

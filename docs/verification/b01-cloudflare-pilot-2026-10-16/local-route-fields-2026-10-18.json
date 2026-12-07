@@ -1,0 +1,209 @@
+{
+  "recordedAt": "2026-10-17T23:09:10.715Z",
+  "taskId": "B01",
+  "status": "LOCAL_ROUTE_BINDINGS_PASS",
+  "results": [
+    {
+      "name": "Seven exact fields support EN/Sorani/Norwegian without transforming stored text",
+      "status": "PASS"
+    },
+    {
+      "name": "Local, synthetic, alias and optimistic references never become ordinary IDs",
+      "status": "PASS"
+    },
+    {
+      "name": "Comment and message parent references are required and cannot be synthetic",
+      "status": "PASS"
+    },
+    {
+      "name": "No fallback for absent member, ineligible record, unsupported field, kind or target",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty, oversized and control-character text is kept original without translation",
+      "status": "PASS"
+    },
+    {
+      "name": "Account, parent and record changes have distinct view bindings",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual route sources bind all seven implemented fields",
+      "status": "PASS"
+    },
+    {
+      "name": "Post body retains its full stored source independently of stripped display hashtags",
+      "status": "PASS"
+    },
+    {
+      "name": "Route guards retain real record, read, owner and conversation checks",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual PostCard eligibility and access expressions reject stale/non-live/synthetic/hidden records",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual CommentItem expressions reject pending/synthetic/local/foreign/closed-thread access",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual chat expressions require current ordinary text in the exact current conversation",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual profile binding rejects fallback records and blocks access while safety/read state changes",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual event binding rejects pending/synthetic/foreign/deleting/blocked-organizer access",
+      "status": "PASS"
+    },
+    {
+      "name": "Settings uses the existing session, no unapproved disclosure or legacy preference grant",
+      "status": "PASS"
+    },
+    {
+      "name": "Post/comment accessible summaries follow displayed text while actions keep the original record",
+      "status": "PASS"
+    }
+  ],
+  "bindings": [
+    {
+      "file": "rork-2026-main/expo/components/PostCard.tsx",
+      "values": {
+        "kind": "\"post\"",
+        "id": "{post.id}",
+        "field": "\"body\"",
+        "memberId": "{liveCurrentUserId}",
+        "original": "{post.translationBody ?? post.content}",
+        "displayText": "{contentText}",
+        "eligible": "{useLivePostInteractions && post.isSynthetic !== true && typeof post.translationBody === \"string\" && canUseLiveIdentity}",
+        "isAccessible": "{() => reactionAccount.isCurrent() && !hidden && !isAuthorHiddenByAdmin}"
+      }
+    },
+    {
+      "file": "rork-2026-main/expo/components/CommentsSheet.tsx",
+      "values": {
+        "kind": "\"comment\"",
+        "id": "{comment.id}",
+        "parentId": "{postId}",
+        "field": "\"body\"",
+        "memberId": "{liveCurrentUserId}",
+        "original": "{comment.text}",
+        "eligible": "{usesLiveDeletion && canUseLiveIdentity && !comment.isSynthetic && !isPendingLiveComment}",
+        "isAccessible": "{() => commentAccount.isCurrent() && isTranslationCurrent()}"
+      }
+    },
+    {
+      "file": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "values": {
+        "kind": "\"message\"",
+        "id": "{item.id}",
+        "parentId": "{item.conversationId}",
+        "field": "\"body\"",
+        "memberId": "{liveCurrentUserId}",
+        "original": "{item.text}",
+        "eligible": "{isLiveMode && !isSyntheticConversation && item.type === \"text\" && Boolean(activeConversationId) && item.conversationId === activeConversationId}",
+        "isAccessible": "{() => isMessageCurrent() && !liveMessagesQuery.isError && !liveMessagesQuery.isFetching}",
+        "actionColor": "{isMe ? colors.primaryButtonText : undefined}"
+      }
+    },
+    {
+      "file": "rork-2026-main/expo/app/user-profile.tsx",
+      "values": {
+        "kind": "\"profile\"",
+        "id": "{profile.id}",
+        "field": "\"about\"",
+        "original": "{profile.aboutMe ?? \"\"}"
+      }
+    },
+    {
+      "file": "rork-2026-main/expo/app/user-profile.tsx",
+      "values": {
+        "kind": "\"profile\"",
+        "id": "{profile.id}",
+        "field": "\"bio\"",
+        "original": "{profile.bio}"
+      }
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-detail.tsx",
+      "values": {
+        "kind": "\"event\"",
+        "id": "{event.id}",
+        "field": "\"title\"",
+        "original": "{event.title}",
+        "actionColor": "\"#FFFFFF\""
+      }
+    },
+    {
+      "file": "rork-2026-main/expo/app/event-detail.tsx",
+      "values": {
+        "kind": "\"event\"",
+        "id": "{event.id}",
+        "field": "\"description\"",
+        "original": "{event.description}"
+      }
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "a77b68e73e529fc04e9a602b17f7d1b6328ea41326e8693e84fa7fbe057b67c5"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "4cb1b90342de4b4aef9a0272e2519898ea2eab97d30de0d5123bc921f4eef2c9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "aab473193fbd6435d9e4dbeb50ab84d98e1cc779cdf8ed55edde2b9e3125e82e"
+    },
+    {
+      "path": "rork-2026-main/expo/components/PostCard.tsx",
+      "sha256": "0d6ccbd6736297d13219ca5144809660ac3957e838805b55d41cf29e81111630"
+    },
+    {
+      "path": "rork-2026-main/expo/components/CommentsSheet.tsx",
+      "sha256": "1f8b2791a2ef4f2bdd0cb9e6a81b6530306beb43eec53f757343d4bed9c1210d"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "9cc011d10f2d7e1b39df9cd74827ae4c7b84c4ebac303bc7b3ca886876d6463f"
+    },
+    {
+      "path": "rork-2026-main/expo/app/user-profile.tsx",
+      "sha256": "c0e9904f003eb0e398f2cd96c3dd7f28b526a368b6b886ab2b08bdb873ea0b34"
+    },
+    {
+      "path": "rork-2026-main/expo/app/event-detail.tsx",
+      "sha256": "77b3f9aede20c1dab6a3d55c01bbe4e54fa1342ab655b85738f13b63fed6c146"
+    },
+    {
+      "path": "rork-2026-main/expo/app/settings-detail.tsx",
+      "sha256": "c38709ca8c98eefd72b6379c87b6adeabaa876f339a5de225ec31f1ffb52a34b"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/(feed)/index.tsx",
+      "sha256": "e4efb3c5f666f57139256ac57302c0f4b9737288b851addf52a939ba3d995892"
+    },
+    {
+      "path": "rork-2026-main/expo/app/post-detail.tsx",
+      "sha256": "6e0b4501972407446c9d75600a5fd52b822e099ce982076aba3164d67b22518a"
+    },
+    {
+      "path": "rork-2026-main/expo/types/domain.ts",
+      "sha256": "87043318caa8f86f6a1152e96ad320d0d461e17b040d1c31d56a60d86a27f42b"
+    }
+  ],
+  "testSha256": "fd6384dae5c738abd6425255e2b9865cd539ae7f7ab572aa825c27d521d4d3e4",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Pure field-input checks and actual route AST/source contracts. Not a full mounted-route or hosted acceptance test.",
+    "Seven visible field types only. Service provider/offerings cannot be relabelled as services.title/description; those two server selectors have no complete route consumer yet.",
+    "List previews, swipe overlay, attachment labels, other fields and synthetic content remain original. Approved disclosure and hosted language/privacy acceptance remain absent."
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "at": "2026-10-31T22:09:46.480Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_SHARE_POSTCOMMIT_COLD_RETURN",
+  "androidBuild": 85,
+  "apiLevel": 36,
+  "member": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+  "recipient": "40684b8a-e94a-4bfc-94c1-9501d48b98c3",
+  "eventId": "eb302989-953a-4f9e-9405-7fb8f3bd073c",
+  "messageId": "42e980fe-6f95-4342-a11b-e1ab254849f9",
+  "clientMessageId": "6becb99a-3779-40e2-a895-93c0274259af",
+  "native": {
+    "actualInitialSendObservedAtExistingPairGate": true,
+    "responseWithheldBeforeCommit": true,
+    "withheldEncryptedBytes": 2573,
+    "independentlyConfirmedSingleCommit": true,
+    "afterFailureNoFalseSuccess": true,
+    "processStoppedAndRestartedByBoundedHelper": true,
+    "coldSessionErrorVisible": true,
+    "knownRecipientRouteReopened": true,
+    "explicitSessionThenProfileRetry": true,
+    "sameSingleMessageAndShareRecovered": true,
+    "eventLinkOpenedCorrectTarget": true,
+    "sameSingleMessageOnReopen": true,
+    "composerEmpty": true,
+    "noSavedDraftsVisible": true,
+    "nativeRecipientScreenTested": false
+  },
+  "sourceFilesVerified": 488,
+  "apkSha256": "1c1d8d4aa96a65e6a599859485967f0d9205a4d3306587c294dcbf1aee878e53",
+  "changedAppFiles": [],
+  "localChecks": 375,
+  "localSuites": 5,
+  "cleanup": {
+    "testMessagesRemoved": 1,
+    "testNotificationsRemoved": 3,
+    "originalEndedMatchRestored": true,
+    "oldMessagesAndReceiptsRestored": true,
+    "changedTables": [],
+    "settingsAndNetworkRestored": true,
+    "temporaryProxyAndReverseRemoved": true,
+    "externalPushQueuedOrAttempted": false
+  },
+  "preservation": {
+    "profilesAndSecurityPreserved": true,
+    "nativeAndAdminSessionCountsPreserved": true,
+    "sameApkUidAndFirstInstall": true,
+    "state": {
+      "at": "2026-10-31T22:09:43.683Z",
+      "pid": "10134",
+      "focus": [
+        "  mCurrentFocus=Window{7ece0f0 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8"
+  },
+  "evidence": [
+    "ack-cut.json",
+    "ui/cold-session-gate.json",
+    "readback/cold-before-retry.json",
+    "readback/after-cold-retry.json",
+    "ui/after-profile-retry.json",
+    "ui/cold-recovered-single-share.json",
+    "ui/recovered-event-link.json",
+    "ui/reopened-single-share.json",
+    "ui/no-saved-drafts.json",
+    "staging/restored.json",
+    "staging/final.json",
+    "checks/summary.json"
+  ],
+  "harnessNotes": [
+    "First fixture process received EOF before mutations. The interactive process preserved its separately named preflight and then ran the bounded test.",
+    "Two initial navigation checks ran before target controls were loaded; both stopped before sending. Fresh readiness checks completed the one marked send.",
+    "The cold helper expected the chat Retry but reached the earlier session-recovery screen. The subsequent fresh screenshot/hierarchy documents the actual safe state; no auth bypass or new login was used.",
+    "The recovery advisory-gate observer timed out during session/profile recovery and restored its temporary proxy. It is not counted as a passed retry-RPC trace. After normal network restoration, the known conversation route and its visible profile Retry recovered the single share; database and native history were verified separately.",
+    "The final local suite prints JSON plus a summary line. A parser-only harness correction re-ran that unchanged suite and validated both outputs."
+  ],
+  "limits": [
+    "One ordinary Android sender and one disclosed AI event, English/light/normal text. No recipient native screen, concurrent native clients, multiple recipients or real approved organizer acceptance.",
+    "The initial send/commit/lost response was observed directly. The recovery RPC was not independently held at the gate; recovery acceptance is bounded to the observed native single-card/empty-draft outcome and unchanged database identifiers.",
+    "Session/profile recovery required explicit retry after offline cold start. This is not acceptance of all startup transition frames, latency, direct private-file lifetime, screen readers, iOS or physical devices.",
+    "Other active B01 remainder remains open; previous completed evidence is preserved, not rerun."
+  ],
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "appCodeChanged": false,
+  "backendCodeChanged": false,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "emulatorLeftOpen": true
+}

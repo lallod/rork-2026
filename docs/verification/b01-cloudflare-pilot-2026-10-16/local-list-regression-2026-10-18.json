@@ -1,0 +1,279 @@
+{
+  "recordedAt": "2026-10-18T00:22:53.962Z",
+  "taskId": "B01",
+  "status": "LOCAL_LIST_REGRESSION_PASS",
+  "checks": [
+    {
+      "command": "node scripts/live-event-ui-check.cjs",
+      "status": "PASS",
+      "passed": 49,
+      "total": 49
+    },
+    {
+      "command": "node scripts/social-list-pagination-check.cjs",
+      "status": "PASS",
+      "passed": 16,
+      "total": 16
+    },
+    {
+      "command": "node scripts/live-event-ui-visual-check.cjs --list-regression",
+      "status": "PASS",
+      "variants": 12,
+      "screenshots": 36
+    },
+    {
+      "command": "node node_modules/typescript/bin/tsc --noEmit",
+      "cwd": "rork-2026-main/expo",
+      "status": "PASS"
+    },
+    {
+      "command": "node node_modules/eslint/bin/eslint.js app/events.tsx app/social-list.tsx --max-warnings 0",
+      "cwd": "rork-2026-main/expo",
+      "status": "PASS",
+      "warnings": 0
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/events.tsx",
+      "sha256": "49258a2e2bbd515255184d62c95a742ed77ec3246f53a14f149124f548140f1c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/social-list.tsx",
+      "sha256": "2f721174af5614fe0e3c5eecd37328c9a11c974656aef7764368b1fd9d424111"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/events/useLiveEventRsvps.ts",
+      "sha256": "3ca554eac8013f495a789acda94cd68ad3ecadedf6aebaa27e675e03b7756abd"
+    },
+    {
+      "path": "scripts/live-event-ui-check.cjs",
+      "sha256": "aaad2598a61883fdfac4fe0228c42b62b94d159d922072d4473123a8b2b40af6"
+    },
+    {
+      "path": "scripts/social-list-pagination-check.cjs",
+      "sha256": "bb238a06e5b7070d987ceb1b187b2a44a0057770198826d78bcd7453bf52f8e3"
+    },
+    {
+      "path": "scripts/live-event-ui-visual-check.cjs",
+      "sha256": "14f14fa25732c523517bb436dd91f85d21cf1016858b583eefa799e7491923df"
+    }
+  ],
+  "visual": {
+    "status": "PASS",
+    "scope": "Actual extracted EventCard/detail button, controller, RN Web and localization; fixture account/API, no full route or backend acceptance",
+    "results": [
+      {
+        "caseId": "en-kurdlove-320",
+        "status": "PASS"
+      },
+      {
+        "caseId": "en-midnight-320",
+        "status": "PASS"
+      },
+      {
+        "caseId": "ckb-kurdlove-320",
+        "status": "PASS"
+      },
+      {
+        "caseId": "ckb-midnight-320",
+        "status": "PASS"
+      },
+      {
+        "caseId": "en-kurdlove-360",
+        "status": "PASS"
+      },
+      {
+        "caseId": "en-midnight-360",
+        "status": "PASS"
+      },
+      {
+        "caseId": "ckb-kurdlove-360",
+        "status": "PASS"
+      },
+      {
+        "caseId": "ckb-midnight-360",
+        "status": "PASS"
+      },
+      {
+        "caseId": "en-kurdlove-390",
+        "status": "PASS"
+      },
+      {
+        "caseId": "en-midnight-390",
+        "status": "PASS"
+      },
+      {
+        "caseId": "ckb-kurdlove-390",
+        "status": "PASS"
+      },
+      {
+        "caseId": "ckb-midnight-390",
+        "status": "PASS"
+      }
+    ],
+    "errors": [],
+    "requests": []
+  },
+  "screenshots": [
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-320-confirmed.png",
+      "sha256": "c16c9805caca6c5fdfc0ec0252f65e84bacb6957901ec8fb17cd898a45a0de1d"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-320-error.png",
+      "sha256": "3fec2eb60509926f991b57b22b23283b42001b17819be1b4ab44ea486d409ba3"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-320-pending.png",
+      "sha256": "56f84891a7faaf2eeda5a491740ae9a0fdabd6082182b9e874ef4115dc72fe62"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-360-confirmed.png",
+      "sha256": "76cb9db2aa57b7e6ab80b0b58e18b925d941b420f3908511cc82e9c27fcd8f2c"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-360-error.png",
+      "sha256": "fd265ddf71cf0d866cefc052ac195c63753f05df42d6f6b66b3b828976c67844"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-360-pending.png",
+      "sha256": "63a80d8a3342632385fdd3f685f0b6dded80d1b78dc32c0500233f998172be43"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-390-confirmed.png",
+      "sha256": "83067295bb72ba77297871d656cfa2cc0a0764c3934cf80b17fbf0148833cd5b"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-390-error.png",
+      "sha256": "42e26e2c579fd84f1bf3d488f763cb895f37477accbc4965afffb7fdc0d2209f"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-kurdlove-390-pending.png",
+      "sha256": "79ae89935ea7b82e2eff48ed534d380fb4880b335c9a5693662cbf626e131bdd"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-320-confirmed.png",
+      "sha256": "dd7869458727016fccd589917e723acbe3571d79f7971f06d4a431bd6bdcc56b"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-320-error.png",
+      "sha256": "a4f051836e0bb22881811de4bcd91b35221902ca6309860f7aa98a298a9e24ed"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-320-pending.png",
+      "sha256": "606f6d27e8d9e69ae68f950f8c3d1f8451800624fa2a01ce782434eb0eb1f72c"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-360-confirmed.png",
+      "sha256": "0abcd055489f7fced725a36271ec3673f117405ec264dc32d1be1b3f78053977"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-360-error.png",
+      "sha256": "a8a87d42233e31b084044f1e78fac670a1e52e2dce3abe8e40e34edc071ee581"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-360-pending.png",
+      "sha256": "47b92c08e8a15e13b36627e33cc36a5f9c332f96e09cb9f23951db2f25d9bcc4"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-390-confirmed.png",
+      "sha256": "d79775194af3e8f812b37ba90c53a9c964437d50c738087c5ea5264f06ce6261"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-390-error.png",
+      "sha256": "60cec96ec13bd70a996763d4432ccb7ed3d3a0efd17e15bd24a2ce08efe57514"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/ckb-midnight-390-pending.png",
+      "sha256": "900c07a12567d1e462325bd4d3ea25f0b71e360315e81294774e50d5e1222259"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-320-confirmed.png",
+      "sha256": "3730b136bf80ec752e1fee78a4a5f017f4ea27b5a79eefbb5fb28c9e7a2c8d0d"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-320-error.png",
+      "sha256": "d9b3ef1ccc7e49ddeb27843c611bf83c2379bb31bb03e1f207a904d1e1cd4126"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-320-pending.png",
+      "sha256": "889eb413c726ed21a43e2c6ecb27b48f0bdab7e9f18e7bc955796dc400763886"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-360-confirmed.png",
+      "sha256": "04649982cbb6b6911e2962abdca84a788f9679a072c946fdfbc2d9efa2031db1"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-360-error.png",
+      "sha256": "75693f544526e8180167ad826a17428e540a0fbcc21558346e49cf192f24b196"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-360-pending.png",
+      "sha256": "43f8c542d56a2aafb39d11ae8ae732c3d5afe3e19fee09792b0fe92e8c7d6a54"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-390-confirmed.png",
+      "sha256": "4691c4c54a983d0844d8b9f59d06d138f6e6e1464c2a6ecec7ec91ead9990589"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-390-error.png",
+      "sha256": "bb14e7238e4decdfe4c40658aeaf8ff2cba3b567d70fc51189ce5584f5663254"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-kurdlove-390-pending.png",
+      "sha256": "df3c87c820224f22fe16b7872b075659764f1aba198e1bdef0b6e3a55eba9f56"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-320-confirmed.png",
+      "sha256": "fd04ab7904deed3a28619f8032d7f48566a1653fe02f23289facf7d62a25166e"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-320-error.png",
+      "sha256": "7782740bbd122277aac8567df4c4f80371b743ad9908f179557cbd972a070c70"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-320-pending.png",
+      "sha256": "465515277c7d341a74d1969d553db6495400272aa48c2f7c17a5848285673343"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-360-confirmed.png",
+      "sha256": "739f2d6b0de32daad8a07a9de6ab80c3955009e1d3509e63784bf87d28c37c1d"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-360-error.png",
+      "sha256": "5a261f7a5dc9926f1b224c9f9acdc747c2730d44a9da59f73d5b464c15e097ed"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-360-pending.png",
+      "sha256": "7eff2a4429a6887a516a43820fa1bc28477a21c70bd303b8adb58cf114a37097"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-390-confirmed.png",
+      "sha256": "54ca0588154dab469ddd1638b51561c5623da47d8d57b3fd2b795a9e52e61d84"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-390-error.png",
+      "sha256": "2c17686be77f1194146768a06817ff8e15dc21eb5afddd7a2598de4d74804023"
+    },
+    {
+      "path": "tmp/b01-lists-rsvp-2026-10-18/en-midnight-390-pending.png",
+      "sha256": "63b9560b7166946bf36572ee94befc368f7f7810b370f0fe86fc60db72ab6957"
+    }
+  ],
+  "visualInspection": [
+    "tmp/b01-lists-2026-10-18/chromium-320-ckb-dark-translated.png",
+    "tmp/b01-lists-2026-10-18/webkit-390-en-light-disabled.png",
+    "tmp/b01-lists-2026-10-18/chromium-320-ckb-dark-review-rejected.png"
+  ],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "backendChanges": false,
+  "limits": [
+    "Existing event action/controller and social pagination tests use isolated synthetic data, not production mutations.",
+    "The RSVP-only harness renders translation as original text; real translation behavior is covered by local-list-components-2026-10-18.json.",
+    "Chromium/WebKit mobile viewports do not prove native iOS/Android or full authenticated route acceptance.",
+    "Earlier verification files and screenshots were not overwritten. No new provider calls or broad scan."
+  ]
+}

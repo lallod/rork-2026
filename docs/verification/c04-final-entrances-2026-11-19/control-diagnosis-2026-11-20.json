@@ -1,0 +1,300 @@
+{
+  "format": "kurdlove.c04-supported-control-diagnosis.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-20",
+  "recordedAt": "2026-11-20T00:48:38.612Z",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "result": "HOST_KEYBOARD_CONFIRMED_CAPTURE_FAILS_IN_MAIN_AND_HELP_WINDOWS_SUPPORTED_REPAIR_NOT_IDENTIFIED",
+  "scope": "Execute only the approved C04 diagnosis of the existing supported screen-control failure; no new application acceptance test.",
+  "observations": {
+    "supportedAppInventory": {
+      "succeeded": true,
+      "emulatorFound": true,
+      "paintWasRunning": false
+    },
+    "windowsSession": {
+      "checkedAt": "2026-11-20T00:44:26.2184684Z",
+      "method": "Read-only WTSQuerySessionInformationW; WTSINFOEX prefix cross-checked against independent WTSConnectState.",
+      "windowsVersion": "10.0.19045.0",
+      "sessionId": 1,
+      "state": 0,
+      "protocolType": 0,
+      "sessionFlags": 1,
+      "interpretation": "Current session is active local console and unlocked. DWM, Explorer and the emulator are in session 1. This does not establish their state during historical failures."
+    },
+    "video": {
+      "checkedAt": "2026-11-20T00:43:16.7253370Z",
+      "name": "NVIDIA GeForce GTX 1080",
+      "status": "OK",
+      "driverVersion": "32.0.15.6094",
+      "reportedResolution": {
+        "width": 3840,
+        "height": 2160
+      }
+    },
+    "monitor": {
+      "name": "Generisk PnP-skjerm",
+      "status": "OK",
+      "availability": 8,
+      "screenWidth": null,
+      "screenHeight": null,
+      "availabilityMeaning": "Off Line",
+      "confirmationQuery": "WmiMonitorConnectionParams",
+      "confirmationQueryResult": "Not supported",
+      "interpretation": "The monitor status is a diagnostic clue, not proof that the physical display is off/disconnected. This WMI class can report inaccurate values for unsupported hardware; actual visible display state remains unconfirmed."
+    },
+    "displayEvents": {
+      "log": "System",
+      "provider": "Display",
+      "fromUtc": "2026-11-19T13:00:00Z",
+      "matchingEvents": 0,
+      "dwmOperationalLogFound": false,
+      "interpretation": "No matching Display events were returned and the named DWM operational log was unavailable; this is not proof that the graphics path is healthy."
+    },
+    "controlWindow": {
+      "app": "Paint",
+      "purpose": "One harmless non-emulator control window to distinguish general capture failure from an emulator-only failure.",
+      "launchRequests": 1,
+      "result": "Computer Use was not approved to use Paint",
+      "launched": false,
+      "screenshotRequests": 0,
+      "permissionBypass": false,
+      "approvalSource": "Computer Use app approval; not inferred to be a filesystem restriction or an automatic-review rejection."
+    },
+    "emulatorAccessibility": {
+      "windowTitle": "Android Emulator - B01Google36:5570",
+      "freshReturnedWindowId": 263142,
+      "readSucceeded": true,
+      "screenshotRequested": false,
+      "content": "Emulator host toolbar controls only; no Android app content.",
+      "moreButtonIndexObserved": 14
+    },
+    "hostControlAttempt": {
+      "purpose": "Open the already-approved emulator host controls without changing settings.",
+      "requests": 1,
+      "operation": "sky.click on the freshly observed More button",
+      "result": "coordinate input geometry is unavailable",
+      "inputOutcome": "NO_SUCCESS_CONFIRMED",
+      "controlPanelOpened": false,
+      "retry": false,
+      "interpretation": "No resulting panel state was obtained; no successful emulator or guest-app input is claimed."
+    }
+  },
+  "diagnosis": {
+    "established": [
+      "Supported app enumeration and host accessibility reads work.",
+      "The current local console was measured as active and unlocked; the owner has now confirmed the physical display and emulator are visible.",
+      "Supported F1 opened the emulator Help window, its content was read, and Alt+F4 closed it with fresh window-list confirmation.",
+      "Capture has failed in both the main emulator window and its separate host Help window; no Android image was obtained.",
+      "The earlier observed-button click failed because coordinate input geometry was unavailable."
+    ],
+    "notEstablished": [
+      "The internal cause of the capture timeout on this PC.",
+      "Whether capture fails in an independent application on this PC; Paint remains unavailable for the requested control.",
+      "An official supported repair or successful Android149 entrance."
+    ],
+    "requiredUserInformation": "The screen/emulator visibility question is resolved. The separately requested blank Paint control window is still pending; normal Computer Use app approval remains required.",
+    "currentBoundary": "C04 step 1 has documented a supported visual-control barrier. Steps 2-4 cannot proceed without an effective supported repair and observed Android content; independent hosted and platform gates also remain."
+  },
+  "actions": {
+    "appCodeChanged": false,
+    "appSettingsChanged": false,
+    "windowsSettingsChanged": false,
+    "securityChanged": false,
+    "driverChanged": false,
+    "toolFilesPatched": false,
+    "emulatorRestarted": false,
+    "apkInstalled": false,
+    "adbUsed": false,
+    "indirectCaptureOrInput": false,
+    "screenshotRequests": 1,
+    "successfulGuestAppInputs": 0,
+    "login": false,
+    "accountCreated": false,
+    "email": false,
+    "payment": false,
+    "publication": false,
+    "productionChange": false,
+    "dataDeletion": false,
+    "buildPerformed": false,
+    "ciStarted": false,
+    "successfulHostKeyboardInputs": 2,
+    "helpWindowOpenedAndClosed": true
+  },
+  "acceptance": {
+    "newAppTests": 0,
+    "newUserJourneysApproved": [],
+    "android149Installed": false,
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "stopRule": {
+    "noSameScreenshotRetry": true,
+    "noAppApprovalBypass": true,
+    "dependentUiWorkPausedForDisplayClarification": false,
+    "previousFailuresNotReset": true,
+    "dependentUiWorkBlockedByCapture": true,
+    "independentControlPending": true,
+    "newEmulatorCaptureRequiresDocumentedChangedBasis": true
+  },
+  "preservedEvidence": [
+    "docs/verification/c04-final-entrances-2026-11-19/emulator-open-2026-11-20.json",
+    "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+    "docs/verification/c04-final-entrances-2026-11-19/completion.json",
+    "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+  ],
+  "references": [
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/ns-wtsapi32-wtsinfoex_level1_w",
+      "supports": "SessionFlags 1 means unlocked on the observed Windows version."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/wtsapi32/nf-wtsapi32-wtsquerysessioninformationw",
+      "supports": "Read-only local session-information query."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/win32-desktopmonitor",
+      "supports": "Availability 8 means Off Line; unsupported hardware may return inaccurate property values."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/wmicoreprov/wmimonitorconnectionparams",
+      "supports": "Active-monitor connection metadata; query was unsupported on this host."
+    },
+    {
+      "url": "https://developer.android.com/studio/run/emulator-extended-controls",
+      "supports": "The standalone emulator F1 shortcut opens Help / Keyboard shortcuts."
+    },
+    {
+      "url": "https://github.com/openai/codex/issues/58773",
+      "supports": "Open user report with matching Windows 10 capture/geometry symptoms; not proof of the same internal cause locally."
+    },
+    {
+      "url": "https://github.com/openai/codex/issues/46435",
+      "supports": "Closed as duplicate; community workaround is not an official signed correction."
+    },
+    {
+      "url": "https://learn.chatgpt.com/docs/computer-use",
+      "supports": "Active visible Windows desktop and separate per-app approval requirements."
+    }
+  ],
+  "initialStatus": {
+    "recordedAt": "2026-11-20T00:48:38.612Z",
+    "result": "TEXT_CONTROL_AVAILABLE_VISUAL_INPUT_GEOMETRY_UNAVAILABLE_CAUSE_UNRESOLVED",
+    "diagnosis": {
+      "established": [
+        "The supported runtime can enumerate the emulator and read its host accessibility text.",
+        "The current local Windows console session is unlocked.",
+        "A supported host-button action fails because input geometry is unavailable."
+      ],
+      "notEstablished": [
+        "A cause for historical FrameArrived timeouts.",
+        "Whether screen capture fails in all applications or only the emulator.",
+        "Whether the physical monitor is currently visible to the owner.",
+        "A supported repair or successful Android149 entrance."
+      ],
+      "requiredUserInformation": "Whether the PC display is on and the existing Android emulator is visibly present. Requested through the normal question UI; unanswered at recording time."
+    },
+    "actions": {
+      "appCodeChanged": false,
+      "appSettingsChanged": false,
+      "windowsSettingsChanged": false,
+      "securityChanged": false,
+      "driverChanged": false,
+      "toolFilesPatched": false,
+      "emulatorRestarted": false,
+      "apkInstalled": false,
+      "adbUsed": false,
+      "indirectCaptureOrInput": false,
+      "screenshotRequests": 0,
+      "successfulGuestAppInputs": 0,
+      "login": false,
+      "accountCreated": false,
+      "email": false,
+      "payment": false,
+      "publication": false,
+      "productionChange": false,
+      "dataDeletion": false,
+      "buildPerformed": false,
+      "ciStarted": false
+    },
+    "stopRule": {
+      "noSameScreenshotRetry": true,
+      "noAppApprovalBypass": true,
+      "dependentUiWorkPausedForDisplayClarification": true,
+      "previousFailuresNotReset": true
+    }
+  },
+  "updatedAt": "2026-11-20T01:08:59.667Z",
+  "followupAfterOwnerVisibilityConfirmation": {
+    "recordedAt": "2026-11-20T01:08:59.667Z",
+    "ownerVisibilityConfirmation": {
+      "answer": "Ja",
+      "meaning": "Owner confirmed that the PC display is on and the Android emulator is visibly present.",
+      "source": "Direct reply in the active conversation",
+      "physicalDisplayQuestionResolved": true
+    },
+    "hostKeyboardVerification": {
+      "mainWindowTitle": "Android Emulator - B01Google36:5570",
+      "mainWindowId": 263142,
+      "openingAction": "sky.press_key F1 on the freshly selected and focused main emulator window",
+      "openingResult": "Succeeded; fresh window enumeration found Extended Controls - B01Google36:5570",
+      "helpWindowId": 1312154,
+      "accessibilityReadSucceeded": true,
+      "observedContent": "Help / Keyboard shortcuts, including F1 Help and Ctrl+H Home; host controls only, no Android application content.",
+      "screenshotRequests": 1,
+      "screenshotResult": "window capture timed out: timed out waiting on channel",
+      "imagesReceived": 0,
+      "retry": false,
+      "closingAction": "sky.press_key Alt_L+F4 after fresh selection and focus confirmation of Extended Controls",
+      "closingResult": "Fresh window enumeration confirmed that Extended Controls was closed and the main emulator remained open.",
+      "settingsChanged": false,
+      "successfulGuestAppInputs": 0,
+      "reference": "https://developer.android.com/studio/run/emulator-extended-controls"
+    },
+    "independentControlWindow": {
+      "app": "Paint",
+      "earlierLaunchDenied": true,
+      "manualOpeningRequested": true,
+      "ownerReplyReceived": false,
+      "latestSupportedWindowInventory": "Main B01Google36 emulator remains present; no Paint window returned.",
+      "screenshotRequests": 0,
+      "appApprovalBypassed": false,
+      "status": "PENDING_OWNER_OPENING_AND_SUPPORTED_APP_APPROVAL",
+      "limitation": "An independent-app capture result is not available; general all-application failure on this PC has not been established."
+    },
+    "upstreamReview": {
+      "checkedAt": "2026-11-20T01:08:59.667Z",
+      "sources": [
+        {
+          "url": "https://github.com/openai/codex/issues/58773",
+          "state": "open",
+          "updatedAt": "2026-11-19T02:27:50Z",
+          "commentsReviewed": 7,
+          "sourceType": "User reports in the official OpenAI repository",
+          "finding": "Windows 10 reports match the local pattern: accessibility and keyboard work, while capture times out and coordinate clicks lack geometry. No maintainer-specified supported correction was identified in the reviewed issue and comments."
+        },
+        {
+          "url": "https://github.com/openai/codex/issues/46435",
+          "state": "closed",
+          "stateReason": "duplicate",
+          "commentsReviewed": 2,
+          "sourceType": "User report and community workaround discussion",
+          "finding": "The resolved wording in the title does not establish an official fixed release. Binary changes discussed by users were not applied."
+        },
+        {
+          "url": "https://learn.chatgpt.com/docs/computer-use",
+          "sourceType": "Official product guidance",
+          "finding": "Windows requires a visible target in the active desktop; app-specific approval is separate from filesystem permissions. No repair specific to the observed timeout was identified on this page."
+        }
+      ],
+      "inference": "A supported Computer Use capture problem affecting both the emulator main window and its normal host Help window is established locally. Similar Windows 10 reports make a compatibility problem plausible; the same internal cause is not proven.",
+      "officialRepairIdentified": false,
+      "issueOrSupportMessageSent": false,
+      "communityPatchApplied": false,
+      "nativeHelperInspectedOrModified": false,
+      "installedDesktopVersion": "Not established; Get-AppxPackage could not load on this host, including through Windows PowerShell. This method was not retried again."
+    }
+  }
+}

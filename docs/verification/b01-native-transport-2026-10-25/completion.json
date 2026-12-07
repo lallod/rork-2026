@@ -1,0 +1,78 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-25T20:08:56.304Z",
+  "result": "PASS_NATIVE_STARTED_SEND_LOST_ACK_AND_OUTBOX_RECOVERY",
+  "versionCode": 42,
+  "wholeTaskComplete": false,
+  "physicalDevice": false,
+  "productionChanged": false,
+  "published": false,
+  "reproducedDefects": [
+    "Android 41 did not retry its saved outbox after the conversation access query changed from blocked to allowed.",
+    "Chat exposed raw database timeout and Java network/hostname details to the member."
+  ],
+  "affectedPriorEvidence": "b01-native-interruption-2026-10-25/completion.json explicitly excluded started transport and lost acknowledgements; completed access-Retry/manual-send evidence remains valid.",
+  "changes": [
+    "chat.tsx: include access availability in the saved-outbox recovery effect",
+    "chat.tsx: use the existing translated connection notice for technical transport failures"
+  ],
+  "nativeEvidence": {
+    "version41StartedSendInterrupted": "transport-cut-r2.json",
+    "samePendingMessageRecoveredAfterUpgrade": "android42-automatic-recovery.json",
+    "version42StartedSendInterrupted": "android42-transport-cut.json",
+    "version42AccessRetryResumedOutbox": "android42-access-recovery.json",
+    "serverRowsAndClientIdsIdenticalBeforeAndAfterRetry": true,
+    "savedDraftLibraryObservedEmpty": "screenshots/android42-transport-draft-library.png",
+    "readableNetworkNoticeObserved": "android42-native-offline.png",
+    "successAndEmptyComposerObserved": "screenshots/android42-transport-retry-success.png",
+    "originalScreenshots": 29,
+    "screenshotManifest": "screenshots.json"
+  },
+  "localTests": {
+    "before": "local-before-r2.json",
+    "beforeExpectedFailures": 12,
+    "after": "local-after-r2.json",
+    "afterPassed": 17,
+    "regressionChecks": "checks/results.json",
+    "regressionGroupsPassed": 7,
+    "iosAndWebAreIsolatedTestsOnly": true
+  },
+  "packaging": {
+    "sourceControls": 476,
+    "compiledSourceMatches": 376,
+    "nativeLibraries": 58,
+    "apk": "tmp/b01-transport-20261025.apk",
+    "apkSha256": "ba9493a9dc0d988209fdc73d8b330a870c4cb99799899559fa4618b2036ecf5d",
+    "signingIdentityAndPermissionsPreserved": true,
+    "temporaryKeyRemoved": true,
+    "dataPreservingUpgrade": true
+  },
+  "cleanup": {
+    "testMessagesRemoved": 2,
+    "testNotificationsRemoved": 4,
+    "changedTables": [],
+    "unchangedTables": 117,
+    "profilesAndSecurityPreserved": true,
+    "oneAdminPreserved": true,
+    "originalNativeSessionPreserved": true,
+    "externalPushQueuedOrAttempted": false,
+    "evidence": [
+      "restored.json",
+      "final.json",
+      "runtime-final.json"
+    ]
+  },
+  "unacceptedAttemptsPreserved": [
+    "transport-cut.json: first detector missed the request and caused a timeout; no send committed",
+    "transport-recovery.json and transport-open-draft-recovery.json: no observed retry before fix",
+    "local-after.json: incomplete test harness subscription, superseded by local-after-r2.json"
+  ],
+  "boundaries": [
+    "No attachment upload/interruption tested",
+    "No cold-image-cache, iOS native or physical-device acceptance",
+    "No final whole-app readiness claim",
+    "No changes to backend schema, provider configuration, security flags, admin authentication or production",
+    "No email, payment, store or OTA publication"
+  ],
+  "nextExistingRemainder": "B01: attachment interruption, then only the other previously listed uncovered native flows."
+}

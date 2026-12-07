@@ -1,0 +1,109 @@
+{
+  "task": "C01",
+  "date": "2026-11-17",
+  "result": "STAGING_EXTENSION_INSTALLED_AND_READ_ONLY_POSTFLIGHT_PASSED",
+  "project": "jajzwkfwuoxkvisvznet",
+  "environment": "staging",
+  "method": "Existing Supabase browser session and visible SQL Editor. One transactional installation, followed by one bounded read-only postflight. No browser-session extraction or administrator impersonation.",
+  "authorization": {
+    "request": "Activate only accounts.sql: three private tables and two RPCs restricted by the existing superadmin guard in staging; no production, MFA, keys, provider-account changes or publication.",
+    "ownerResponse": "Fortsett planen",
+    "interpretation": "Continuation of the exact pending scoped action, under the owner's established continuation rule; not approval for production or frontend deployment.",
+    "applied": true
+  },
+  "sources": {
+    "installation": "supabase/candidates/c01-integration-assurance/accounts.sql",
+    "installationSha256": "7333185b928e8adae264f43c3f27b641bc6f5b8e09548bf65e4896c5ab52b829",
+    "postflight": "supabase/candidates/c01-integration-assurance/accounts-postflight.sql",
+    "accessStop": "supabase/candidates/c01-integration-assurance/accounts-disable.sql",
+    "baseline": "docs/verification/c01-account-register-2026-11-17/staging-preflight.json",
+    "screenshot": "docs/verification/c01-account-register-2026-11-17/staging-postflight.jpg"
+  },
+  "installation": {
+    "transactional": true,
+    "additionalGuard": "Abort unless target is the exact staging project and the old record count, event count and record digest match the recorded baseline.",
+    "initialEditorAttempt": "Monaco setValue concatenated text with the previous query. The server rejected a syntax error before BEGIN; no installation statements executed from that attempt.",
+    "correctedEditorAttempt": "Select all and paste replaced the editor content. Copy-back equalled the full 14406-character intended SQL after CRLF normalization before Run.",
+    "visibleResult": "Success. No rows returned",
+    "legacyTablesOrFunctionsModified": false
+  },
+  "observedResult": {
+    "tables": [
+      { "rls": true, "name": "account_events", "client_acl": 0, "client_policies": 0 },
+      { "rls": true, "name": "account_state", "client_acl": 0, "client_policies": 0 },
+      { "rls": true, "name": "accounts", "client_acl": 0, "client_policies": 0 }
+    ],
+    "target": { "singleton": true, "environment": "staging", "project_ref": "jajzwkfwuoxkvisvznet" },
+    "functions": [
+      {
+        "name": "c01_integration_assurance.validate_account",
+        "config": ["search_path=\"\""],
+        "public_acl": 0,
+        "body_sha256": "8f708e99118b8a22e8974f41db2cddf1ff787c1bf1755a4c83f4614e1d29afd2",
+        "anon_execute": false,
+        "service_execute": false,
+        "security_definer": false,
+        "authenticated_execute": false
+      },
+      {
+        "name": "public.admin_read_integration_accounts",
+        "config": ["search_path=\"\""],
+        "public_acl": 0,
+        "body_sha256": "06fe233bb69bb83d26af83cebdc0561e535954467fd8e46cd785c86b63940b28",
+        "anon_execute": false,
+        "service_execute": false,
+        "security_definer": true,
+        "authenticated_execute": true
+      },
+      {
+        "name": "public.admin_record_integration_account",
+        "config": ["search_path=\"\""],
+        "public_acl": 0,
+        "body_sha256": "4ada90cf1fe593785b4d27dc3d798a478f24e939b092f611a874c47f4cb15506",
+        "anon_execute": false,
+        "service_execute": false,
+        "security_definer": true,
+        "authenticated_execute": true
+      }
+    ],
+    "admin_count": 1,
+    "legacy_digest": "c792b1fec2a9c536c600de8ac800dd40cca026902d2c8ae803f99338bdb890c3",
+    "legacy_events": 2,
+    "account_events": 0,
+    "legacy_records": 9,
+    "account_records": 0,
+    "account_revision": 0
+  },
+  "verification": {
+    "functionBodiesMatchLocallyTestedSource": true,
+    "bodyNormalization": "CRLF to LF and trim leading/trailing whitespace only, then SHA-256.",
+    "legacyRecordDigestUnchanged": true,
+    "legacyEventCountUnchanged": true,
+    "administratorCountUnchanged": true,
+    "directClientTablePrivileges": false,
+    "publicAnonServiceRpcExecution": false,
+    "superadminGuard": "Both public RPC bodies exactly match the tested source and call existing validate_target(target, true) before data access. Authenticated EXECUTE is not itself authorization to read or write.",
+    "normalAuthenticatedAppAcceptance": false,
+    "previousLocalSuitesRepeated": false
+  },
+  "nextPrerequisites": {
+    "adminBrowser": "Existing hosted admin tab still shows Admin login form; no login or password-reset attempt made.",
+    "uiCandidate": "New account-register UI remains local. Hosted frontend deployment is not part of this activation and follows the existing candidate/release step.",
+    "dataImport": "19 dated private candidate records are prepared but not imported. Actual superadmin save/read acceptance and unresolved identities remain open.",
+    "operationalFacts": "Provider operational responsibility, scope and expiry remainders in PLAN.md C01 are unchanged."
+  },
+  "boundaries": {
+    "accountRecordsImported": 0,
+    "privateContactsUploaded": false,
+    "newAdminCreated": false,
+    "providerAccountTransfers": false,
+    "mfaChanges": false,
+    "productionChanges": false,
+    "frontendDeployment": false,
+    "emailSent": false,
+    "purchases": false,
+    "pushOrCiStarted": false,
+    "newUserJourneysAccepted": []
+  },
+  "nextAuthority": "PLAN.md C01 current remainder. Installation is delivered; do not repeat it as missing. C01 as a whole, authenticated UI acceptance and M1 are not complete."
+}

@@ -1,0 +1,157 @@
+{
+  "at": "2026-11-04T05:59:18.786Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_SERVICE_REVIEW_EDIT",
+  "delivered": "An active ordinary owner can explicitly pause a coherently approved service for editing. Provider, root and live offerings return to pending review; the existing basic, catalogue and image editors remain available.",
+  "safety": "Fresh account-scoped confirmation, locked content revision, no direct member approval or published-content edits, one confirmed transition and read-only pending continuation. A stale confirmation cannot undo later reviewed changes. Listing periods and payment rows are not changed.",
+  "native": "Installed Android 101 in place. Actual ordinary staging session verified cancel, stale conflict and reload, approved-to-pending transition, description save, pending card, read-only continuation, Sorani states and second pause. Only the marked approved-but-unpaid fixture was used and soft removed.",
+  "localDatabaseChecks": 59,
+  "apiChecks": 41,
+  "screenChecks": 27,
+  "regressionGroups": 12,
+  "stagingAftertestChecks": 18,
+  "nativeChecks": 15,
+  "screenshots": 26,
+  "androidVersion": 101,
+  "sourceControls": 502,
+  "apkSha256": "4a51f9810fed7ae0326a1acd9a1a4d6fd87709f28429d65f37243d11744170f5",
+  "migrations": [
+    {
+      "file": "supabase/migrations/202611040006_service_revision_authority.sql",
+      "sha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff"
+    },
+    {
+      "file": "supabase/migrations/202611040007_service_edit_conflict_http_status.sql",
+      "sha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8"
+    },
+    {
+      "file": "supabase/migrations/202611040008_service_revision_status_guard_context.sql",
+      "sha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd"
+    }
+  ],
+  "evidence": {
+    "database": "docs/verification/b01-service-review-edit-2026-11-04/database-r6.json",
+    "api": "docs/verification/b01-service-review-edit-2026-11-04/api-r3.json",
+    "screen": "docs/verification/b01-service-review-edit-2026-11-04/ui-r3.json",
+    "regression": "docs/verification/b01-service-review-edit-2026-11-04/build-checks.json",
+    "authority": "docs/verification/b01-service-review-edit-2026-11-04/activation.json",
+    "conflictFix": "docs/verification/b01-service-review-edit-2026-11-04/conflict-activation.json",
+    "statusFix": "docs/verification/b01-service-review-edit-2026-11-04/status-activation.json",
+    "staging": "docs/verification/b01-service-review-edit-2026-11-04/staging-aftertest-final.json",
+    "native": "docs/verification/b01-service-review-edit-2026-11-04/native/acceptance.json",
+    "preservation": "docs/verification/b01-service-review-edit-2026-11-04/native/final-state.json",
+    "bundle": "docs/verification/b01-service-review-edit-2026-11-04/native101/bundle-audit.json",
+    "inventory": "docs/verification/b01-service-review-edit-2026-11-04/inventory-review.json",
+    "finalChecks": "docs/verification/b01-service-review-edit-2026-11-04/postflight.json"
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/migrations/202611040006_service_revision_authority.sql",
+      "sha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff"
+    },
+    {
+      "file": "supabase/migrations/202611040007_service_edit_conflict_http_status.sql",
+      "sha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8"
+    },
+    {
+      "file": "supabase/migrations/202611040008_service_revision_status_guard_context.sql",
+      "sha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd"
+    },
+    {
+      "file": "scripts/service-revision-check.cjs",
+      "sha256": "bedb50d1e252f18f2b69b40c69f11031aff141d89d19e38c9dacbd528768a938"
+    },
+    {
+      "file": "scripts/service-revision-api-check.cjs",
+      "sha256": "652653cd0e77ecc209b37bd33549b7aff5c93962555421f4ff960f56090ab630"
+    },
+    {
+      "file": "scripts/service-revision-ui-check.cjs",
+      "sha256": "2f095545a7d4028aface47d3e2925a9f43ee6d4ed01a4d5fd88475afe49a1429"
+    },
+    {
+      "file": "scripts/lib/service-revision-fixture.cjs",
+      "sha256": "74a51e1d989d76c61c701ad18f93b550d5572ab917bc7de8897c43871f797e8f"
+    },
+    {
+      "file": "scripts/service-basics-edit-ui-check.cjs",
+      "sha256": "f0afe04526f7f994a48597adfb5455ab446ab58d7c86fc55cc5bfb95995f8ea1"
+    },
+    {
+      "file": "rork-2026-main/expo/scripts/web-route-smoke.cjs",
+      "sha256": "a2b47e5714012129b1d1f268cd41138b02a055009f3ed7865294bc7f7a367211"
+    },
+    {
+      "file": "package.json",
+      "sha256": "e23dcc30e3a6fbce767669e5821069695d6c0ceb1f1ff9950919b2663b82b69a"
+    },
+    {
+      "file": "rork-2026-main/expo/app/my-services.tsx",
+      "sha256": "f0f6efcea564638faba2a3d45566044741b63264762f905a1973429e78c5d206"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/queryKeys.ts",
+      "sha256": "77bb10a9ed73ba344e3fb47168e611b6cbadffde19b5a78e1ebf5077d72aab07"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+      "sha256": "abc8e36ed80693ddd3347f8706953121ca5cff9da2855c8df2560b6c50fc87e2"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "6249f120301d9b0bc551a0bfab5e54a7ea14e16a5879066e11339bccda1a00c3"
+    },
+    {
+      "file": "rork-2026-main/expo/app/prepare-service-edit.tsx",
+      "sha256": "00390067dfc7c6b519dcadf23910d2393e1a6c54cd7660c7e060f7c0aa2303b3"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/api/serviceRevision.ts",
+      "sha256": "c51e372a8a183bf9c847b6e84bbed746abe98b81053f4a15d99d2358e675286d"
+    }
+  ],
+  "reproducedDefects": [
+    {
+      "issue": "The old published service guards did not cover business name and gallery edits.",
+      "resolution": "Service-specific content authority guard; direct member bypass tests now fail closed."
+    },
+    {
+      "issue": "The real Android stale request kept retrying in PostgREST 14 before the gateway returned.",
+      "resolution": "Only four existing service edit conflict codes changed from 40001 to PT409; exact definitions, privileges and rows checked. Native retry completed promptly after the correction.",
+      "evidence": "docs/verification/b01-service-review-edit-2026-11-04/native/conflict-timing.json",
+      "affectedEarlierEvidence": [
+        "docs/verification/b01-service-basics-edit-2026-11-04",
+        "docs/verification/b01-service-catalogue-edit-2026-11-04",
+        "docs/verification/b01-service-media-edit-2026-11-04"
+      ],
+      "scope": "Only transport behavior of stale service edit submissions is superseded; delivered editor functions and other evidence remain retained.",
+      "source": "https://supabase.com/kb/troubleshooting/high-cpu-and-infinite-transaction-retries-when-using-custom-error-codes-in-rpc-functions"
+    },
+    {
+      "issue": "The older security-definer status trigger rejected the real ordinary-member pause, despite the first database role-emulation probe passing.",
+      "resolution": "Only the three service status triggers now reuse the existing service-only invoker guard. The original trigger is included in the isolated authenticator-session regression, and native owner pause passed after correction."
+    }
+  ],
+  "harnessCorrections": [
+    "PGlite session reset and cross-VM object comparison were corrected before accepted local reports.",
+    "Native readback normalizes PostgreSQL Date values to the same JSON timestamps used by saved baselines. Provider-description save is correctly checked independently of the offering-root description.",
+    "The first status-trigger patch was rolled back by an exact-definition check; the final migration preserves the existing UPDATE OF status event."
+  ],
+  "newSoraniPhrases": 8,
+  "oldDictionaryEntriesPreserved": true,
+  "existingAdminPreserved": true,
+  "preExistingDataPreserved": true,
+  "scopeLockUnchanged": true,
+  "planMilestoneAchieved": false,
+  "limitations": [
+    "Only a coherent service with one live root and 1-20 live offerings can enter the new review flow. Mixed/hidden/rejected service graphs remain refused.",
+    "Native testing used a controlled approved-but-unpaid fixture, not a real paid public listing or the admin approval workflow. Public paid visibility and unchanged billing were verified with transaction-only staging fixtures rolled back in full.",
+    "Real payment, renewal and remaining event/host acceptance are still open. Android emulator evidence does not replace physical Android or iPhone testing.",
+    "This is not whole-app readiness, a new admin deployment, production change or store publication."
+  ],
+  "nextConcreteRemainder": "B01 service renewal and real payment acceptance, remaining event and host flows. Preserve completed service editing evidence.",
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false
+}

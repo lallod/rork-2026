@@ -1,0 +1,83 @@
+{
+  "at": "2026-11-11T00:20:54.105Z",
+  "taskId": "B01",
+  "relatedTaskIds": [
+    "A03",
+    "A04"
+  ],
+  "package": 1,
+  "status": "PASS_REPRODUCED_PHOTO_RETRY_FIX_NATIVE_AFTERTEST",
+  "reproduction": "../b01-package1-freshphotos139-2026-11-11/completion.json",
+  "localFix": "docs/verification/b01-package1-freshphotos139-2026-11-11/local-fix.json",
+  "localTests": 330,
+  "typecheck": true,
+  "focusedLint": true,
+  "nativeEvidence": "completion.json",
+  "android": {
+    "version": 140,
+    "apkSha256": "29b463ba41926c2901b4d7aa23bf4f5438b4107e98548a5868b36903dd0d87e4",
+    "sameIdentity": true,
+    "existingSessionPreserved": true,
+    "emulatorApi": 36,
+    "physicalDevice": false
+  },
+  "visualReview": {
+    "files": [
+      "03-picker.png",
+      "09-reopened-photos.png",
+      "10-reopened-text.png"
+    ],
+    "findings": "Only two neutral fixtures selected. Reopened editor shows original primary plus both uploaded fixtures. Both exact test text values are visible after reopening."
+  },
+  "before": {
+    "firstSaveUploads": 2,
+    "explicitRetryAdditionalUploads": 2
+  },
+  "after": {
+    "firstSaveUploads": 2,
+    "explicitRetryAdditionalUploads": 0,
+    "twoTextFieldsPersisted": true,
+    "reopened": true,
+    "exactCleanup": true
+  },
+  "controls": [
+    {
+      "table": "public.media_assets",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.media_deletion_queue",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "public.profile_photos",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    },
+    {
+      "table": "storage.objects",
+      "neutralRows": 2,
+      "priorRowsUnchanged": true
+    }
+  ],
+  "limitations": [
+    "Native onboarding path not repeated; shared callback wiring covered locally.",
+    "Earlier individual upload acknowledgement, mid-upload/process-death/account-switch and other existing storage boundaries remain open.",
+    "No physical/iOS acceptance or full package acceptance.",
+    "Unchanged-file integrity-pattern failures remain documented in local-fix.json; no claim of a green general scan."
+  ],
+  "exportEvidenceCompletedSeparately": "docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json",
+  "boundaries": {
+    "backendCodeChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchase": false,
+    "published": false,
+    "commitOrPush": false,
+    "fullB01Accepted": false,
+    "fullPackage1Accepted": false
+  }
+}

@@ -1,0 +1,10 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const assert = require('node:assert/strict');
+let source = fs.readFileSync(path.join(__dirname, 'b01-profile-sign143-20261112.cjs'), 'utf8');
+const replace = (before, after) => { assert(source.includes(before), before); source = source.replaceAll(before, () => after); };
+replace('b01-profile-sign143-2026-11-12', 'b01-profile-sign144-2026-11-12');
+replace("require('./b01-earlyphotos143-native-20261111.cjs').sources()", "require('./b01-profile-error144-native-20261112.cjs').sources()");
+replace('before.first.version, 143', 'before.first.version, 144');
+replace('b01-signing-missing-20261112.jpg', 'b01-signing-retest-20261112.jpg');
+module._compile(source, __filename);

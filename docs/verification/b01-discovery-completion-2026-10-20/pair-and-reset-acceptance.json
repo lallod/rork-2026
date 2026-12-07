@@ -1,0 +1,73 @@
+{
+  "taskIds": ["A01", "B01"],
+  "date": "2026-10-20",
+  "status": "RESET_MEMBER_ACCEPTANCE_AND_HOSTED_SQL_PAIR_CHECKS_DELIVERED",
+  "supersedes": "Only the Reset-button remainder in member-acceptance-progress.json. Installed functions, earlier deliveries and other remaining criteria are preserved.",
+  "environment": "Supabase staging jajzwkfwuoxkvisvznet; current local Expo web app at http://localhost:8091",
+  "hostedPair": {
+    "checks": 22,
+    "result": "PASS",
+    "evidence": "hosted-pair-result.json",
+    "fixture": "Only the existing, explicitly approved fictional adult staging members A and B.",
+    "baseline": "Both members already have outgoing likes to each other, so the real member A empty incoming list is correct for handled actions.",
+    "coverage": [
+      "Recipient-bound reads and outgoing/incoming separation",
+      "Like and superlike action types",
+      "Pass and withdrawal exclusion",
+      "Active and removed hides in both directions",
+      "Active and removed blocks in both directions",
+      "All four stored own-action values suppress an already handled sender",
+      "Cursor excludes current row and rejects both incomplete cursor forms"
+    ],
+    "method": "Database authenticated-role and request-subject simulation inside one rolled-back transaction; not real GoTrue sessions.",
+    "fixtureWritesCommitted": false,
+    "independentAfterRead": true,
+    "tablesPreserved": 117,
+    "soleAdminMfaStorageSchedulesAndFunctionDefinitionsPreserved": true,
+    "limitations": [
+      "Does not exercise dating-action write endpoint with two real sessions.",
+      "Single-pair cursor check does not replace hosted 21-row pagination acceptance.",
+      "Does not represent browser/native end-to-end or physical-device acceptance."
+    ]
+  },
+  "reset": {
+    "realMemberSession": true,
+    "ordinaryMember": "A",
+    "fixtureUi": false,
+    "actions": [
+      "Capture original filter fields and unrelated preference hashes independently before UI writes.",
+      "Select English, Sorani, Bachelor's degree, Never; enable Verified Only and Online Now; Apply.",
+      "Read saved values from staging and reopen actual filter screen.",
+      "Press the actual Reset swipe filters button once; saving state disables controls.",
+      "Confirm defaults and empty advanced filters by independent staging read.",
+      "Reload the entire app, reopen the filter screen and verify persisted defaults.",
+      "Restore original 18-60 age, Everyone, Friendship, photos-only false and original remaining values through UI; Apply.",
+      "Independently confirm restored values and unchanged unrelated settings, dating and privacy hashes against the pre-test baseline."
+    ],
+    "result": "PASS",
+    "evidence": [
+      "filter-reset-before.json",
+      "filter-reset-selected.json",
+      "filter-reset-reset.json",
+      "filter-reset-reset-reviewed.json",
+      "filter-reset-restored.json"
+    ],
+    "checkerCorrection": "The initial checker incorrectly expected null for Any intent. Existing settings.ts intentValue/intentLabel encode this as open. Original failed observation is preserved; corrected read passed without repeating the Reset write.",
+    "originalPreferenceValuesRestored": true,
+    "productCodeChanged": false,
+    "limitation": "Actual app in desktop browser, not physical iOS/Android."
+  },
+  "remainingDiscoveryAcceptance": [
+    "Two real member sessions exercising visible incoming cards and dating-action writes, withdrawal and UI safety flows.",
+    "Full hosted next-page acceptance beyond the single-pair cursor boundary.",
+    "Filtering against approved actual multi-dialect profile data.",
+    "Integrated native and physical-device acceptance."
+  ],
+  "newAccounts": 0,
+  "adminChanges": false,
+  "providerMfaChanges": false,
+  "redirectChanges": false,
+  "newCredentials": false,
+  "productionChanges": false,
+  "publication": false
+}

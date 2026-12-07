@@ -1,0 +1,119 @@
+{
+  "format": "kurdlove.b01-media-deletion-gate-diagnosis.v1",
+  "taskId": "B01",
+  "recordedAt": "2026-11-23T20:53:16.376Z",
+  "result": "CONFIRMED_DISABLED_MEDIA_CLEANUP_GATE_PHYSICAL_DELETION_NOT_ACCEPTED",
+  "trigger": {
+    "evidence": "docs/verification/b01-profile-removal-deadline-2026-11-23/completion.json",
+    "reason": "New after-deadline observation showed the existing exact job still pending and its Storage row present. This finite diagnosis reads the processing gate, not another identical job/object probe."
+  },
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "projectName": "kurdlove-staging",
+  "method": {
+    "queryExecutions": 1,
+    "queryType": "SELECT only",
+    "access": "Ordinary existing Supabase dashboard session",
+    "queryUrl": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/sql/4f551664-482c-4866-aef5-aed12da40932",
+    "source": "Visible SQL result row; no full feature-flag metadata, credentials or member content read.",
+    "draft": "Private untitled query, Unsaved edits; Save not clicked."
+  },
+  "observed": {
+    "observed_at": "2026-11-23 20:50:13.230742+00",
+    "key": "media_cleanup_enabled",
+    "enabled": false,
+    "production_ready": false
+  },
+  "interpretation": {
+    "confirmedBlockingCondition": "The recorded worker source requires both values to permit processing and otherwise returns 409 before heartbeat/claim. With both false, the elapsed retention boundary alone cannot start deletion.",
+    "historicalProcedure": "The production runbook is a procedure, not a current staging inventory. Its old deployment note is superseded by the 23 November installed-source receipt. Its separate deletion approval/restore boundaries are not waived.",
+    "notEstablished": [
+      "Scheduler configuration or historical invocations",
+      "Other possible blockers after activation",
+      "Zero live references or restore readiness for this object",
+      "Full activation/deletion readiness",
+      "A product code defect",
+      "Physical byte deletion"
+    ],
+    "previousEvidencePreserved": true
+  },
+  "resumption": {
+    "owners": "Lallo/operations owner for the specific deletion/operational decision; Codex for bounded preparation and execution within authorization.",
+    "condition": "Specific bounded staging-deletion authorization plus the applicable operational/recovery prerequisites. Exact target, reference protection, isolation and after-check must be prepared before requesting final approval.",
+    "notAuthorized": [
+      "General cleanup activation",
+      "Running a broad deletion batch",
+      "Creating a schedule",
+      "Permanent deletion based solely on this diagnosis"
+    ]
+  },
+  "boundaries": {
+    "sourceChanges": 0,
+    "configWrites": 0,
+    "workerInvocations": 0,
+    "jobOrObjectProbesRepeated": 0,
+    "deletions": 0,
+    "credentialsRead": 0,
+    "secretMetadataRead": 0,
+    "builds": 0,
+    "deployments": 0
+  },
+  "codingBudget": {
+    "diagnosisStartedAt": "2026-11-23T20:49:04Z",
+    "diagnosisEndedAt": "2026-11-23T20:51:47Z",
+    "activeMinutesAdded": 3,
+    "activeMinutesUsed": 30,
+    "remainingActiveMinutes": 330,
+    "maximumActiveMinutes": 360,
+    "correctionsAdded": 0,
+    "correctionsUsed": 2,
+    "correctionsRemaining": 1
+  },
+  "acceptance": {
+    "physicalDeletionAccepted": false,
+    "B01": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "governance": {
+    "taskRows": 32,
+    "allStatusesAndDeliveredColumnsPreserved": true,
+    "onlyB01RemainderChanged": true,
+    "lockedScopeBytesPreserved": true,
+    "normalizedLockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "6167f34f6134263679016c890aa4691ac99be74eaaa405eec0ab756b016bb33c",
+    "planAfterSha256": "dc2b02f8e3a63b15727bcfc804e59c03c1ebc578d0edc657edb8af7005d8c34c",
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ]
+  },
+  "references": [
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/completion.json",
+      "sha256": "1654047b96d5bdb66023b35099d37d00b9b6fed51feeaf3df529c746ef0c8ab9"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/gate-read-only.sql",
+      "sha256": "0b9f14792f8c21c4e11046a053a9f75cacc56f770b4a3cc0fc07ddfcdcbc1e82"
+    },
+    {
+      "file": "docs/verification/b01-profile-removal-deadline-2026-11-23/gate-after.jpg",
+      "sha256": "e8507044e75f73b6dceae1c92f1fbb62817ca206f6547f9313126f3d5ff68d85"
+    },
+    {
+      "file": "supabase/functions/process-media-deletions/index.ts",
+      "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda"
+    },
+    {
+      "file": "docs/verification/c04-installed-backend-remainder-2026-11-23/completion.json",
+      "sha256": "4a39ad94e5fc2248f77f05417150f8f1817f464e590305d3e263faed41d40c20"
+    },
+    {
+      "file": "docs/MEDIA_PIPELINE_PRODUCTION_RUNBOOK.md",
+      "sha256": "b2c77c6c597b22161130c77ac6bb04adaa7a8246c51302cdb6b0b6877014d373"
+    },
+    {
+      "file": "docs/kurdlove-worker-heartbeat-2026-09-30.md",
+      "sha256": "2fc5060b451fc8b493d184cb057c25424b31ed39883948bf73809b254fd4fdd3"
+    }
+  ]
+}

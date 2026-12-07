@@ -1,0 +1,66 @@
+{
+  "at": "2026-11-04T11:46:29.600Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "status": "PASS_SCOPED_APPROVED_EVENT_SHARE",
+  "project": "jajzwkfwuoxkvisvznet",
+  "versionCode": 106,
+  "apkSha256": "af50f65627aea7521d066343ee1b1818aa71f47c49d5c82bdfd87e3a2eb70ae5",
+  "accepted": [
+    "Native share from an approved non-synthetic staging event into the existing ordinary A/B match.",
+    "Exactly one message persisted with the correct event ID/title and unchanged client message ID.",
+    "Reopening the conversation preserved the shared event card and cleared the composer draft.",
+    "Opening the persisted card reached the correct event title, organizer, city and zero-attendance detail.",
+    "Ordinary recipient row-level access read the same message reference. This is not a second native recipient test."
+  ],
+  "fixture": {
+    "controlledApproval": true,
+    "nativeModerationTested": false,
+    "newEvent": 1,
+    "newMessage": 1,
+    "temporaryInAppNotifications": 3,
+    "externalPushQueuedOrAttempted": false
+  },
+  "cleanup": {
+    "eventRemoved": 1,
+    "messageRemoved": 1,
+    "notificationsRemoved": 3,
+    "fullStatePreserved": true,
+    "originalMatchAndReceiptsRestored": true,
+    "oneAdminPreserved": true,
+    "mainLoginPreserved": true,
+    "deviceSettingsPreserved": true
+  },
+  "sourceControlsPreserved": 512,
+  "appCodeChanged": false,
+  "backendChanged": false,
+  "secondNative": {
+    "status": "PREPARED_LOGIN_PENDING",
+    "evidence": "docs/verification/b01-two-native-2026-11-04/completion.json",
+    "accepted": false
+  },
+  "limitations": [
+    "No second native login, realtime two-device delivery or multiple-recipient acceptance.",
+    "No iOS or physical-device acceptance.",
+    "No new full application scan or unrelated completed test rerun."
+  ],
+  "toolingNote": "ADB draft typing initially missed its first character. Exact text was corrected and verified before the single send; this alone is not an app defect.",
+  "evidence": [
+    "baseline.json",
+    "event.json",
+    "sent.json",
+    "reopened.json",
+    "cleanup.json",
+    "staging/final.json",
+    "ui/08-reopened-history.json",
+    "ui/09-opened-shared-event.json",
+    "ui/10-cleaned-chat-list.json",
+    "screenshots/08-reopened-history.png",
+    "screenshots/09-opened-shared-event.png"
+  ],
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "published": false,
+  "milestoneAchieved": false
+}

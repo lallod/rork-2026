@@ -1,0 +1,481 @@
+{
+  "taskId": "B01",
+  "at": "2026-10-18T14:40:55.786Z",
+  "status": "LOCAL_CORRECTION_PREPARED_NOT_DEPLOYED",
+  "supersedesPendingPreparationOnly": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-prepared-2026-10-18.json",
+  "relatedAttempt": "docs/verification/b01-cloudflare-pilot-2026-10-16/staging-source-attempt-2026-10-18.json",
+  "packageDirectory": "tmp/b01-source-stage-20261018-r3",
+  "package": {
+    "taskId": "B01",
+    "format": "b01-source-staging-probe-v2",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "slug": "b01-source-host-probe",
+    "notBefore": "2026-10-18T14:00:00Z",
+    "expiresAt": "2026-10-19T14:00:00Z",
+    "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+    "artifacts": [
+      {
+        "file": "supabase/functions/b01-source-host-probe/source-host.mjs",
+        "bytes": 2595285,
+        "sha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f"
+      },
+      {
+        "file": "supabase/functions/b01-source-host-probe/NOTICE.txt",
+        "bytes": 2611,
+        "sha256": "97fd6166815000ea590e8850889d18be0e401f5647ce9a7d4a6fcd92e3131b1f"
+      },
+      {
+        "file": "supabase/functions/b01-source-host-probe/LICENSE.fasttext.txt",
+        "bytes": 1080,
+        "sha256": "d9cfdfdf548c48712f05c67eb76c79e7c9f45cba78db50794b780e3564b85ef7"
+      },
+      {
+        "file": "supabase/functions/b01-source-host-probe/LICENSE.wasm-package.txt",
+        "bytes": 1070,
+        "sha256": "968dbd948039139832db2f163941e15b9ec97ec24178af8ed4883870188b04f2"
+      },
+      {
+        "file": "supabase/functions/b01-source-host-probe/probe.mjs",
+        "bytes": 5454,
+        "sha256": "a7f277d39e2f6761cdfc027f3c2f5b0521f32169157c5f79c2d4bc489c29d3f1"
+      },
+      {
+        "file": "supabase/functions/b01-source-host-probe/index.ts",
+        "bytes": 1125,
+        "sha256": "3b9a8313b46079df0553d561ab9fd41c7dcd75cd039688ec9cd664a7a93b0895"
+      },
+      {
+        "file": "supabase/config.toml",
+        "bytes": 346,
+        "sha256": "3d4331d8c69bc628ca65b468e602a9f8f427a7cfa91e63b4930a5df033b0a4a6"
+      }
+    ],
+    "artifactsSha256": "2d165a3ff0e46642f979cd61153f4a7bf6069c266da81dddb2c962aed9c45627",
+    "sourceEvidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/local-known-names-2026-10-18.json",
+    "fixtureSha256": "a7f277d39e2f6761cdfc027f3c2f5b0521f32169157c5f79c2d4bc489c29d3f1",
+    "deploymentApproved": false,
+    "deploymentPerformed": false,
+    "hostedAcceptance": false,
+    "verifyJwt": true,
+    "newSecrets": [],
+    "sqlIncluded": false,
+    "providerCalls": 0,
+    "acceptsMemberInput": false,
+    "auth": "Existing staging service-role key only, pinned SHA-256 verifier with constant-work comparison; platform JWT check stays enabled.",
+    "credentialVerifierIncluded": true,
+    "credentialIncluded": false,
+    "limits": [
+      "Only three fixed synthetic EN/NB/CKB texts; no request text, database or external network calls.",
+      "Two successful attempts at most per isolate; this is not a durable global quota.",
+      "Absolute expiry is checked before and after work; the endpoint still must be removed after the test.",
+      "The elapsed-time guard does not preempt synchronous CPU; hosted supervisor policy remains unverified.",
+      "Memory samples are observations, not proof of a hosted allocation ceiling or peak usage."
+    ],
+    "requiredBeforeDeployment": [
+      "Owner approval for this exact new staging function and finite test/cleanup scope.",
+      "Fresh metadata must match the retained-function and secret-name baseline; probe slug must still be absent.",
+      "Exact package hashes, nonexpired time window, existing staging key bindings, and JWT=true verified."
+    ],
+    "requiredAfterDeployment": [
+      "Record platform deployment hash/version; all retained functions and secret names unchanged.",
+      "At most six sequential HTTP requests: unauthenticated, anon-key, and invalid-input rejection plus two fixed source runs.",
+      "No automatic retries, load test, model change, app activation, SQL or production changes.",
+      "Delete only the newly created probe after reconciling its exact deployment identity; recheck absence and baseline."
+    ]
+  },
+  "remoteBaseline": {
+    "at": "2026-10-18T14:40:21.517Z",
+    "taskId": "B01",
+    "mode": "read-only-staging-metadata",
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "cliVersion": "2.108.0",
+    "functions": [
+      {
+        "slug": "admin-auth-user-action",
+        "id": "1464c766-7011-4b0a-8502-bed8fa781b8b",
+        "name": "admin-auth-user-action",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "ad03e9a8855cc9ff0b719c6499384c60a62b2316873d90a2a136e6cdf037ea0f",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-create-synthetic-users",
+        "id": "9a01d59c-9581-481f-a976-774292ecc3f9",
+        "name": "admin-create-synthetic-users",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "893f0fcf604d49fbe25cd4e488a287777e51f4067b1e0a98bb01117e5ad58d4c",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-generate-curated-synthetic-users",
+        "id": "cca04344-a8f3-4ff1-a70e-8dfc039ca34e",
+        "name": "admin-generate-curated-synthetic-users",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "6854e54a0264b4a25ce50fa95408945016b309266f935e1ba920ea58a1173de6",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-moderate-content",
+        "id": "40112c47-34cf-4fe3-9b45-695d3dc96d07",
+        "name": "admin-moderate-content",
+        "status": "ACTIVE",
+        "version": 4,
+        "verify_jwt": true,
+        "ezbr_sha256": "b8191f3ad6850c4af420c2cf8923d2119c0f213ab3e6aaa0e89712a5bec7656e",
+        "updated_at": 1791583257746
+      },
+      {
+        "slug": "admin-synthetic-user-preflight",
+        "id": "fdce8bd7-17e0-401d-8b08-625f63de9534",
+        "name": "admin-synthetic-user-preflight",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "8959fb87d290f7d3a19284e85dcc4ec60a267680f2a9097be90cf13d8c8a37b3",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-update-content-data",
+        "id": "16296209-0ec3-47d3-aac0-e72c3a0df1ae",
+        "name": "admin-update-content-data",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "daf896340b4c8611571e3707da7a7a4cbaac4335037addc98e8cc50586b17d5a",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-update-profile-data",
+        "id": "9c6655e7-4c9f-4d9b-9fcc-aff006c2d8ac",
+        "name": "admin-update-profile-data",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "5d7994484f29bfa67a4bfd94a5bd060e59a8371bc8bafa314e58d431cb1c8583",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-update-safety-data",
+        "id": "626c5d71-2e28-43cd-9768-23ff72ff8b7f",
+        "name": "admin-update-safety-data",
+        "status": "ACTIVE",
+        "version": 4,
+        "verify_jwt": true,
+        "ezbr_sha256": "91181f7e0a14aed8ba131e0955a7b00b535bf5097790c2b5fb1c435d84eddd36",
+        "updated_at": 1791583262893
+      },
+      {
+        "slug": "admin-update-user-status",
+        "id": "b977ca8f-ff26-41b8-b332-df5eead69a70",
+        "name": "admin-update-user-status",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "dbd44753b255817bef81c47b46c6b5e7220c6cc45680fc7069d0e1950abf9c03",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-upload-synthetic-photo",
+        "id": "b87eca58-12ca-409e-8cb1-87852ff24607",
+        "name": "admin-upload-synthetic-photo",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "f463581fc5343fd5d163efdc14ec7581ee157a2f9109557cfa54e557af17ae7d",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "admin-upsert-master-data",
+        "id": "d1d509b3-0b8d-4152-9e34-87b9786a5610",
+        "name": "admin-upsert-master-data",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "2eb52592e4ddfbda6c54ec8856b99656c6cf3f3bba6fce54d3df7dd91ea3d4c6",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "c02-language-draft-command",
+        "id": "57bf3e9d-de36-4267-a97b-19c9af778bc8",
+        "name": "c02-language-draft-command",
+        "status": "ACTIVE",
+        "version": 4,
+        "verify_jwt": true,
+        "ezbr_sha256": "2ea51c03eacecdfa6cad93db5a42aeb23312cf346b1411af165774fb86cbea31",
+        "updated_at": 1791387932579
+      },
+      {
+        "slug": "c02-language-draft-read",
+        "id": "518a0e4c-8576-48f8-bddc-3b2a8b230ae3",
+        "name": "c02-language-draft-read",
+        "status": "ACTIVE",
+        "version": 4,
+        "verify_jwt": true,
+        "ezbr_sha256": "56a7493e3921f29aab432b76763be9f6b1e60c9772b68a6a3cb5e20448b73923",
+        "updated_at": 1791387945800
+      },
+      {
+        "slug": "complete-onboarding",
+        "id": "ac6d7353-f9d9-46e1-bb2a-7c8048bcbff2",
+        "name": "complete-onboarding",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "dda50d36ac3b3c34672f3e96f59ebb8b3a88ce297d14d3c089edbe8d2752dead",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "create-payment-checkout",
+        "id": "ea87dda5-9f17-4f96-8f39-ee2f274e3c5d",
+        "name": "create-payment-checkout",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "31117714d2ba409145c8ca9e06722021765abfcdccf85a3a5156a24b7c3392b4",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "dating-action",
+        "id": "b1096ddb-c853-4a81-8c77-f8113abedc64",
+        "name": "dating-action",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "7f4b8fc069200d00146aa54011648363114da68792d4aa9c2aecf150095549e8",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "delete-account-soft",
+        "id": "57e30ea0-c68c-4939-ba12-65986fc2a5fd",
+        "name": "delete-account-soft",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "e6d33f0f799503de74ec7c5605c2fe8e06c5257c617b0bf3bf5c5fce0a46fe5c",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "moderate-report",
+        "id": "f228b91e-8154-4e8f-aae0-1e7830424a1d",
+        "name": "moderate-report",
+        "status": "ACTIVE",
+        "version": 4,
+        "verify_jwt": true,
+        "ezbr_sha256": "5ac1a5cb38913f993b6d7ba390cb7dce99593c9b0ad845a5adaf89d0a43522d9",
+        "updated_at": 1791583260478
+      },
+      {
+        "slug": "payment-webhook",
+        "id": "710bcdfa-faca-4328-81c1-857c6865c27a",
+        "name": "payment-webhook",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": false,
+        "ezbr_sha256": "883f507eccbfb57cff621e674738db4e66178f0584436dfd389124668ff01a55",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "process-account-deletions",
+        "id": "d793f1d1-6e59-450f-9dab-1086504b5c22",
+        "name": "process-account-deletions",
+        "status": "ACTIVE",
+        "version": 5,
+        "verify_jwt": true,
+        "ezbr_sha256": "19253810ca8b6792f3e0eb0108b1c3c815e62571195c91116ed7ca223b2b15c9",
+        "updated_at": 1791661417216
+      },
+      {
+        "slug": "process-media-deletions",
+        "id": "351cbe7e-ea1a-40f5-b2ec-d41a1eccbabc",
+        "name": "process-media-deletions",
+        "status": "ACTIVE",
+        "version": 5,
+        "verify_jwt": true,
+        "ezbr_sha256": "8ba0cddbeee9d48142fc04c7b312b4c9f89788f4c5d38a71d5035887cadb933d",
+        "updated_at": 1791661418697
+      },
+      {
+        "slug": "resolve-profile-media",
+        "id": "6edcdfd1-075c-4497-9e4d-7969fa05fff8",
+        "name": "resolve-profile-media",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "c0b85c733d6dd7e59e272c164f31bbfc098b68055e5b014567f643bcf787f1e5",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "send-push-notification",
+        "id": "a5dd8064-8e00-4477-b185-237118790dfd",
+        "name": "send-push-notification",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "cbc80737e2f6b37d3583cb7c46e42f27c0902d478ee85d0f12009cd7dfc8f5ec",
+        "updated_at": 1788374263407
+      },
+      {
+        "slug": "service-listing-payment-confirmed",
+        "id": "278a6cad-c6d8-4031-b581-792f6de9664d",
+        "name": "service-listing-payment-confirmed",
+        "status": "ACTIVE",
+        "version": 3,
+        "verify_jwt": true,
+        "ezbr_sha256": "d161e1b2cc322cc2fc197147a09dab77693ff7f9d1890c0fafd8e8323e5f7e4e",
+        "updated_at": 1788374263407
+      }
+    ],
+    "functionsSha256": "43a95dc54072f4f79aadf8bf8091c996581d46eb80139462c67d40cf98140059",
+    "secretNames": [
+      "SUPABASE_ANON_KEY",
+      "SUPABASE_DB_URL",
+      "SUPABASE_JWKS",
+      "SUPABASE_PUBLISHABLE_KEYS",
+      "SUPABASE_SECRET_KEYS",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "secretNamesSha256": "747ef3a84faa827c7707a808a59307972d9c7f9ee0f10494f393a57b9a261155",
+    "secretCount": 7,
+    "credentialBinding": {
+      "existingProtectedKeyMatchesApiCatalog": true,
+      "projectAndRoleValidated": true,
+      "runtimeServiceMetadataDigestMatchesKey": false,
+      "runtimeUrlMetadataDigestMatchesExactStagingUrl": true,
+      "rawKeysRecorded": false,
+      "individualSecretMetadataDigestsRecorded": false,
+      "newKeysCreated": false
+    },
+    "probeAlreadyPresent": false,
+    "deploymentPerformed": false,
+    "secretValuesRecorded": false
+  },
+  "localChecks": {
+    "at": "2026-10-18T14:40:01.162Z",
+    "taskId": "B01",
+    "status": "LOCAL_STAGING_PROBE_PREPARATION_PASS",
+    "groupsPassed": 15,
+    "results": [
+      {
+        "name": "Missing, anonymous, forged and oversized credentials cannot load the detector",
+        "status": "PASS"
+      },
+      {
+        "name": "Wrong project and missing or malformed pinned verifiers fail closed",
+        "status": "PASS"
+      },
+      {
+        "name": "Only the pinned staging server key works, regardless of runtime-injected aliases",
+        "status": "PASS"
+      },
+      {
+        "name": "Verifier preparation validates the existing staging role and expiry without keeping a key",
+        "status": "PASS"
+      },
+      {
+        "name": "Time windows are finite, absolute and closed outside their bounds",
+        "status": "PASS"
+      },
+      {
+        "name": "Only fixed GET requests are accepted, with no browser origin or custom input",
+        "status": "PASS"
+      },
+      {
+        "name": "Fixed synthetic results omit text and keys; initialization is lazy and reused",
+        "status": "PASS"
+      },
+      {
+        "name": "Overlapping invocations are rejected without duplicate startup",
+        "status": "PASS"
+      },
+      {
+        "name": "Failures are sanitized and terminal in the isolate, with no automatic retry",
+        "status": "PASS"
+      },
+      {
+        "name": "Canceled and expired requests cannot return detector results",
+        "status": "PASS"
+      },
+      {
+        "name": "Late work is withheld; unavailable memory metrics do not fabricate values",
+        "status": "PASS"
+      },
+      {
+        "name": "Metadata baseline preserves functions but never secret values or digests",
+        "status": "PASS"
+      },
+      {
+        "name": "Isolated package retains exact tested detector bytes and JWT protection",
+        "status": "PASS"
+      },
+      {
+        "name": "Preparation refuses production, overwrites and outputs outside the isolated directory",
+        "status": "PASS"
+      },
+      {
+        "name": "Completed-attempt runner cannot replay under another filename or delete a changed deployment",
+        "status": "PASS"
+      }
+    ],
+    "sourceSha256": "c9b104818d6a42e5789dbadeb4d6f8618a30974e8042a7990fe122c7c18c5e6f",
+    "sources": [
+      {
+        "file": "scripts/member-translation-source-stage-check.cjs",
+        "sha256": "4c209885beafc122b99984e914916368abe70c686d5cde48dedc64aa41d1c5d3"
+      },
+      {
+        "file": "scripts/fixtures/member-translation-stage-source-probe.mjs",
+        "sha256": "a7f277d39e2f6761cdfc027f3c2f5b0521f32169157c5f79c2d4bc489c29d3f1"
+      },
+      {
+        "file": "scripts/member-translation-source-stage-prepare.cjs",
+        "sha256": "873eab1c5d4327d6ea01adc8dea2c71d4e2c79e958aa150c72599365ecbc5dba"
+      },
+      {
+        "file": "scripts/member-translation-source-stage-run.cjs",
+        "sha256": "4129b9bc3e76d1cae995421a753443df515f78d59ac3c59a91c1849a50c8c091"
+      }
+    ],
+    "deploymentPerformed": false,
+    "hostedAcceptance": false,
+    "realCredentialUsed": false,
+    "limitations": [
+      "Boundary tests use synthetic keys and an injected detector; actual source bytes are hash-checked, not reaccepted.",
+      "Existing source/runtime evidence remains unchanged. Hosted protection and behavior still require the separately approved probe."
+    ]
+  },
+  "exactPreparedPackageCheck": {
+    "artifactHashesMatch": true,
+    "protectedKeyMatchesPinnedVerifier": true,
+    "rawCredentialsAbsent": true,
+    "anonymousStatus": 401,
+    "existingServerKeyStatus": 200,
+    "syntheticDetector": true,
+    "sourceBytesUnchanged": true,
+    "currentBaselineMatchesCleanup": true,
+    "completedAttemptReplayRejected": true,
+    "unapprovedCandidateRejectedByRunner": true,
+    "remoteInvocations": 0
+  },
+  "approval": {
+    "granted": false,
+    "questionScope": "One corrected disposable b01-source-host-probe in existing staging, at most six sequential requests with the same three fixed synthetic texts, then delete only the confirmed owned deployment. Existing key verifier and JWT protection, no raw key upload, new key, SQL, member data, production or app activation. Original expiry remains 2026-10-19T14:00:00Z.",
+    "originalApprovalConsumed": true,
+    "unusedRequestBudgetNotReused": true,
+    "runnerStillRejectsCandidate": true
+  },
+  "handoff": [
+    "Do not deploy until owner accepts the exact changed verifier binding and one finite corrected attempt.",
+    "Before an approved run, pin this exact artifact hash, a new canonical one-shot report path and fresh unchanged baseline; do not overwrite the original attempt or package.",
+    "Verify the protected credential still matches both API catalog and prepared verifier. Do not rotate or overwrite keys to force a match.",
+    "Retain verify_jwt=true and all fixed-input, origin, method, project and expiry restrictions. Stop on first unexpected response, clean up only matching owned identity.",
+    "If the original time window expires before approval, stop; extending it is a new explicit scope decision, not an automatic rebuild."
+  ],
+  "noAppOrAdminCodeChanges": true
+}

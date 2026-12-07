@@ -1,0 +1,140 @@
+{
+  "at": "2026-12-07T12:42:16.254Z",
+  "status": "PASS_SCOPED_N159_FILTERED_LIKED_PAGES",
+  "caseId": "N159",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 168,
+  "candidateAfter": 169,
+  "scope": "Uncovered Liked filtered page windows:41 own private liked posts, first20 rejected after controlled preparation, remaining21 approved. EN/light. Eligible rows must remain reachable in20+1 with no rejected text, duplicate, or false empty/end. Full last detail/return and exact cleanup.",
+  "diagnosis": {
+    "at": "2026-12-07T12:32:04.632Z",
+    "caseId": "N159",
+    "result": "REPRODUCED",
+    "cause": "Liked reactions are paged before post status/access/author filters; UI interprets the shortened visible array as the end and advances by visible count. Twenty rejected leading reactions create a false empty list despite21 approved remaining posts.",
+    "evidence": [
+      "filtered-before168.png",
+      "filtered-before168.xml",
+      "failed-readback.json",
+      "filtered-before.json"
+    ],
+    "affectedEvidence": "N157 ordinary pages and N158 mixed next-page failure/retry are retained for unchanged criteria; their shared liked feed data path requires targeted regression checks. This is a previously uncovered filtered-page window.",
+    "productFiles": [
+      "lib/api/social.ts"
+    ],
+    "correctionStartedAt": "2026-12-07T12:32:04.632Z",
+    "correctionLimitMinutes": 35,
+    "approach": "Reuse existing visible-prefix paging helper. Scan raw reactions in bounded batches, hydrate with existing post/access/author filters, form pages from eligible rows, retain reaction order and assert current account across awaited reads. No schema/security/UI change.",
+    "procedureNote": "Initial readiness wait used an incorrect tab-profile identifier. Native tab helper then used the actual Profile control; this tooling lookup is not a product failure."
+  },
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N159",
+    "candidateBefore": 168,
+    "candidateAfter": 169,
+    "language": "en",
+    "theme": "light",
+    "reproducedFalseEmptyList": true,
+    "rejectedLeadingRowsSkipped": 20,
+    "eligibleRowsReachedExactlyOnce": 21,
+    "correctEnd": true,
+    "lastItemDetailAndReturn": true,
+    "originalSessionPreserved": true,
+    "remainingFixtureRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "counting": "One case, two native executions:168 reproduced failure and169 aftertest. Filtered first window, next visible page, detail and cleanup are subphases. No general concurrent mutation/language/theme/fulltest acceptance."
+  },
+  "resultAnalysis": "Android168 falsely showed an empty Liked list: the first20 reactions belonged to rejected posts while21 approved private posts remained. One data file now scans reactions independently of visible offsets using the existing visible-prefix helper; filtered records cannot terminate the visible list. Existing hydration/access filtering is moved unchanged, reaction order is stable and account guards protect awaited scans.64 scoped checks, typecheck and lint pass. Signed Android169 is upgraded with original A data/session preserved. Native EN/light reaches all21 approved rows exactly once in20+1, no rejected previews, correct end, full last detail and return. All41 exact private fixture posts and likes are removed. Final restart shows empty Liked and own grid. All120 protected tables and all auth-field fingerprints are identical.",
+  "productChanges": [
+    "lib/api/social.ts"
+  ],
+  "tests": {
+    "at": "2026-12-07T12:34:13.440Z",
+    "result": "PASS_SCOPED",
+    "filteredPaging": 8,
+    "existingLikedFeed": 10,
+    "pageRetry": 17,
+    "feedReads": 16,
+    "postAudienceLeafAssertions": 13,
+    "total": 64,
+    "typecheck": {
+      "command": "pnpm exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "lint": {
+      "command": "pnpm exec eslint lib/api/social.ts",
+      "exitCode": 0
+    },
+    "hydrationBlockMovedWithoutBehaviorChange": true,
+    "productFiles": [
+      "lib/api/social.ts"
+    ],
+    "boundary": "Source and isolated/SQL fixture tests, not native acceptance. Initial typecheck found a moved local tag-search variable; fixed and typecheck rerun successfully. Legacy signed-media harness fails to load both before and after due to missing import fixtures; excluded from pass count and not repaired here."
+  },
+  "fixture": {
+    "privatePostCount": 41,
+    "ordinaryLikeCount": 41,
+    "rejectedLeadingPostCount": 20,
+    "approvedPostCount": 21,
+    "remainingFixtureRows": 0,
+    "memberBVisibleRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One case with two native executions:168 reproduced false-empty failure and169 aftertest. Filtered window, next visible page, detail and cleanup are subphases, not extra cases or whole variants.",
+    "41 own private neutral posts/likes were prepared under existing member-role procedure; exact first20 status transitions reproduce unavailable content. This is not native publication, moderation or two-client acceptance. No public content, messages, account/admin creation, provider/security changes, auth rewriting or deployment.",
+    "N157 successful ordinary pages and N158 page failure/retry remain retained. Their affected shared data path is covered by targeted ordinary/mixed/filter/failure/account-guard tests and the new native filtered20+1 aftertest. Other late mutations, AI availability changes, account switching, language/theme/assistive criteria and whole S07 remain open.",
+    "The existing hydration block was extracted byte-equivalently apart from indentation. The existing visible-prefix helper rescans an eligible prefix for visible-offset pages; no large-dataset/physical performance acceptance is claimed.",
+    "Initial readiness helper used an incorrect resource ID; the normal Profile helper then succeeded. First typecheck caught a moved local tag-search variable; corrected and rerun successfully. An older signed-media harness cannot load either prior or current source because import fixtures are missing; excluded from pass counts. No new app defect inferred from that harness.",
+    "N26 and N07/N38/N43 remain subject to their existing prerequisites. Fulltest/M1/M2/M3/publication remain incomplete."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/source-binding.json",
+    "beforeScreen": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/filtered-before168.xml",
+    "beforeReadback": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/failed-readback.json",
+    "aftertest": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/recovery-walk.json",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/recovered-readback.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/final.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/visual-review.json",
+    "bundle": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/android169/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/likedfiltered168-20261207/android169/installation.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T12:29:07.745Z",
+    "endedAt": "2026-12-07T12:42:16.254Z",
+    "activeMinutes": 17,
+    "preparationReviewMinutes": 3,
+    "totalBefore": 617,
+    "totalAfter": 634,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "correctionStartedAt": "2026-12-07T12:32:04.632Z",
+    "correctionMinutes": 11,
+    "correctionLimitMinutes": 35,
+    "method": "Elapsed fixture/test/fix/build/evidence work plus three initial plan/source review minutes. One case with168 failure and169 aftertest."
+  },
+  "planCheck": {
+    "at": "2026-12-07T12:42:27.425Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1550,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

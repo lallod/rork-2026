@@ -1,0 +1,134 @@
+{
+  "at": "2026-11-04T13:27:20.873Z",
+  "status": "PASS_SCOPED_REAL_QUESTION_ANSWER_REPORTS",
+  "taskId": "B01",
+  "screenId": "S13",
+  "project": "jajzwkfwuoxkvisvznet",
+  "androidVersion": 106,
+  "apkSha256": "af50f65627aea7521d066343ee1b1818aa71f47c49d5c82bdfd87e3a2eb70ae5",
+  "checks": [
+    {
+      "name": "Real anonymous question and approved member answer loaded in native Android",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/02-question-loaded.png"
+      ]
+    },
+    {
+      "name": "Question and answer forms require a selected reason",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/03-question-report-empty.png",
+        "screenshots/14-real-answer-report.png"
+      ]
+    },
+    {
+      "name": "Android Back warns before discarding and creates no report",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/05-back-state.png",
+        "screenshots/06-discarded.png",
+        "discarded.json"
+      ]
+    },
+    {
+      "name": "Offline question submission preserves the frozen attempt without automatic sending after network return",
+      "status": "PASS",
+      "evidence": [
+        "offline.json",
+        "offline-zero.json",
+        "online-zero.json",
+        "screenshots/08-question-offline-error.png",
+        "screenshots/09-online-before-retry.png"
+      ]
+    },
+    {
+      "name": "One explicit native recovery creates one pending report for the question itself",
+      "status": "PASS",
+      "evidence": [
+        "question-report.json",
+        "screenshots/10-question-reported.png"
+      ]
+    },
+    {
+      "name": "Anonymous report does not expose question-author safety actions or author association",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/03-question-report-empty.png",
+        "screenshots/10-question-reported.png",
+        "question-report.json"
+      ]
+    },
+    {
+      "name": "Wrong answer-parent link remains disabled after selecting a reason and creates no report",
+      "status": "PASS",
+      "evidence": [
+        "invalid-parent.json",
+        "screenshots/12-invalid-parent-reason-selected.png",
+        "invalid-parent-no-write.json"
+      ]
+    },
+    {
+      "name": "Native answer control submits one separate pending answer report",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/15-answer-ready.png",
+        "screenshots/16-answer-reported.png",
+        "answer-report.json"
+      ]
+    },
+    {
+      "name": "Reporter can read both reports; reported member cannot; only reports table changed by submissions",
+      "status": "PASS",
+      "evidence": [
+        "answer-report.json"
+      ]
+    },
+    {
+      "name": "Exact two reports, one question and one answer removed; all 119 tables restored",
+      "status": "PASS",
+      "evidence": [
+        "cleanup.json"
+      ]
+    },
+    {
+      "name": "Native question list returns without test content",
+      "status": "PASS",
+      "evidence": [
+        "screenshots/18-cleaned-list.png"
+      ]
+    },
+    {
+      "name": "Same Android 106 APK, 512 app source controls, settings, accounts, admin and database rules preserved",
+      "status": "PASS",
+      "evidence": [
+        "baseline.json",
+        "cleanup.json"
+      ]
+    }
+  ],
+  "scope": "Real member question/answer native report submission, parent routing, reason/discard guards, offline/manual recovery, report read privacy and exact cleanup.",
+  "sourceControlsUnchanged": 512,
+  "harnessNotes": [
+    "Android Back already opened the discard dialog because the fill helper had dismissed the keyboard. A subsequent close-control lookup found zero targets and sent no input; the observed discard dialog was handled normally.",
+    "Report reason is the current staging category label Other safety concern, not the fallback label Other. Baseline report-table digest is excluded only during exact scoped report-count checks; all original table hashes must match after cleanup.",
+    "Initial loading snapshots are retained but not accepted as final loaded-state evidence."
+  ],
+  "limits": [
+    "Controlled question/answer approval is fixture preparation, not native admin moderation.",
+    "Member B report denial is a row-level database read check, not a second native session.",
+    "Wrong-parent rejection proves native routing protection, not a new backend write-authorization audit.",
+    "Existing report photo-upload, Sorani and recovery acceptance is preserved, not repeated or expanded.",
+    "Native admin moderation, second native member session, remaining uncovered B01 states, physical phones, screen reader, iOS and linguistic approval remain open."
+  ],
+  "appCodeChanged": false,
+  "backendRulesChanged": false,
+  "productionChanged": false,
+  "adminChanged": false,
+  "mfaChanged": false,
+  "testAccountsCreated": false,
+  "emailSent": false,
+  "pushSent": false,
+  "purchased": false,
+  "published": false
+}

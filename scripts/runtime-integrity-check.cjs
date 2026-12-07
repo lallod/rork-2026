@@ -1,9 +1,10 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
-const roots = ["apps/mobile", "rork-2026-main/expo"];
+const activeAppOnly = process.argv.includes("--active-app");
+const roots = activeAppOnly ? ["apps/web", "rork-2026-main/expo"] : ["apps/mobile", "rork-2026-main/expo"];
 const extensions = new Set([".ts", ".tsx"]);
-const ignoredDirectories = new Set([".expo", ".next", "dist", "node_modules", "scripts"]);
+const ignoredDirectories = new Set([".expo", ".next", ".next-admin-live", ".next-admin-smoke", "dist", "node_modules", "scripts"]);
 const forbiddenPatterns = [
   { name: "console call", pattern: /\bconsole\.(?:log|warn|error|debug|info)\s*\(/g },
   { name: "debugger statement", pattern: /\bdebugger\s*;/g },
@@ -24,6 +25,10 @@ function walk(directory, files = []) {
     }
 
     const fullPath = path.join(directory, entry.name);
+    // Next.js verification builds live here, outside the shipped source tree.
+    if (path.relative(process.cwd(), fullPath).replace(/\\/g, "/") === "apps/web/.tmp") {
+      continue;
+    }
     if (entry.isDirectory()) {
       walk(fullPath, files);
     } else if (extensions.has(path.extname(entry.name))) {

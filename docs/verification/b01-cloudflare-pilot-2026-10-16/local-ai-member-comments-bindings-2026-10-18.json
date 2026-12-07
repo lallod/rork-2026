@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-10-18T02:47:41.507Z",
+  "taskId": "B01",
+  "status": "LOCAL_AI_MEMBER_COMMENT_BINDINGS_PASS",
+  "passedGroups": 8,
+  "results": [
+    {
+      "name": "Member source is a single member-JWT RPC with only the comment UUID and exact unlabelled body",
+      "status": "PASS"
+    },
+    {
+      "name": "Generated/optimistic IDs and ordinary/missing/invalid parents cannot open an account",
+      "status": "PASS"
+    },
+    {
+      "name": "Response cardinality, fixed projection, exact parent and member-author metadata are validated",
+      "status": "PASS"
+    },
+    {
+      "name": "Account/access/abort changes stop source reads and reject late source output",
+      "status": "PASS"
+    },
+    {
+      "name": "Exact body, real owner, parent and member bind the displayed comment without adding/removing AI labels",
+      "status": "PASS"
+    },
+    {
+      "name": "New member field is distinct, UUID-only and restricted to the body",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual comment binding excludes generated, pending and non-live comments and retains thread/account access",
+      "status": "PASS"
+    },
+    {
+      "name": "Consent subscription, ephemeral reads, default-off switches and original long-press data are retained",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/lib/translation/aiPostMemberCommentSource.ts",
+      "sha256": "a3614898e623b7a6b379f3c721804b47eb4814ec7e758514c2456d87dc6f285e"
+    },
+    {
+      "path": "rork-2026-main/expo/components/CommentsSheet.tsx",
+      "sha256": "5d7caf23e5b7d95fc15c5a391d8ee70ae50e72d98c506f25eb59714e88fcece0"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/AiPostMemberCommentTranslation.tsx",
+      "sha256": "ab460ac5cb7169b994a828d53b2f14e43d1feeb9722c777b5598f2bb217e4cc8"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "54286542c77b8a030c35f7fcc30e7ee32aba5b359432037b4f7c3965f53c374d"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "8127337ae3dc71da6b03fa183cccee8143b28d405542fefd9f648e866efed4a8"
+    }
+  ],
+  "testSha256": "8141e1238f8e2d1cffb3960f3b4a11db50a3087d553c182059ddf5ae4d405130",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual source reader and binding expressions with synthetic ports; not hosted/native acceptance."
+  ]
+}

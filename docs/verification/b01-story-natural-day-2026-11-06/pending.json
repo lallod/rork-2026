@@ -1,0 +1,742 @@
+{
+  "at": "2026-11-06T03:35:56.332Z",
+  "taskId": "B01",
+  "status": "WAITING_NATURAL_EXPIRY",
+  "versionCode": 121,
+  "createdAt": "2026-11-06T03:29:39.093616+00:00",
+  "expiresAt": "2026-11-07T03:29:39.093616+00:00",
+  "earliestCheckAt": "2026-11-07T03:29:44.093Z",
+  "apkSha256": "e4b82f5ccc42fe3b6b88bb9c92787cb7c56aa7aefa16060cd2fff13dab880d4f",
+  "sourceFilesUnchanged": 517,
+  "fullDayWaited": false,
+  "expiryAcceptance": false,
+  "clocksChanged": false,
+  "timestampsOverridden": false,
+  "schemaAndSecurityUnchanged": true,
+  "deviceSettingsRestored": true,
+  "fixtureIntentionallyRetained": true,
+  "cleanupComplete": false,
+  "pcMustRemainRunning": false,
+  "scheduledAutomationCreated": false,
+  "additions": {
+    "public.stories": [
+      {
+        "id": "eead8b12-62c7-4211-94b7-114225659065",
+        "status": "approved",
+        "caption": "",
+        "author_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "created_at": "2026-11-06T03:29:39.093616+00:00",
+        "deleted_at": null,
+        "expires_at": "2026-11-07T03:29:39.093616+00:00",
+        "media_asset_id": "4f61a5d1-0703-4507-9a3b-cd4ecc8f2438"
+      }
+    ],
+    "public.story_views": [],
+    "public.media_assets": [
+      {
+        "id": "4f61a5d1-0703-4507-9a3b-cd4ecc8f2438",
+        "bucket": "story-media",
+        "status": "approved",
+        "metadata": {},
+        "owner_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "byte_size": 34960,
+        "mime_type": "image/jpeg",
+        "created_at": "2026-11-06T03:29:38.357547+00:00",
+        "deleted_at": null,
+        "pixel_width": null,
+        "external_url": null,
+        "pixel_height": null,
+        "processed_at": null,
+        "storage_path": "c2741ba3-9008-4a59-8e74-8c493faf8521/story-4f61a5d1-0703-4507-9a3b-cd4ecc8f2438.jpg",
+        "content_sha256": null,
+        "processing_error": null,
+        "processing_status": "legacy"
+      }
+    ],
+    "public.media_deletion_queue": [],
+    "storage.objects": [
+      {
+        "id": "a2bfa7ab-f90a-44cd-8b74-ac6d1dae0dce",
+        "name": "c2741ba3-9008-4a59-8e74-8c493faf8521/story-4f61a5d1-0703-4507-9a3b-cd4ecc8f2438.jpg",
+        "owner": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "version": "1078b77e-0e06-4ef9-9239-3a4617c2bef5",
+        "metadata": {
+          "eTag": "\"80d9929bb3db035b49e318679c24bc70\"",
+          "size": 34960,
+          "mimetype": "image/jpeg",
+          "cacheControl": "max-age=3600",
+          "lastModified": "2026-11-06T03:29:39.000Z",
+          "contentLength": 34960,
+          "httpStatusCode": 200
+        },
+        "owner_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "bucket_id": "story-media",
+        "created_at": "2026-11-06T03:29:38.154018+00:00",
+        "updated_at": "2026-11-06T03:29:38.154018+00:00",
+        "archived_at": null,
+        "path_tokens": [
+          "c2741ba3-9008-4a59-8e74-8c493faf8521",
+          "story-4f61a5d1-0703-4507-9a3b-cd4ecc8f2438.jpg"
+        ],
+        "is_versioned": false,
+        "user_metadata": {},
+        "is_delete_marker": false,
+        "last_accessed_at": "2026-11-06T03:29:38.154018+00:00"
+      }
+    ],
+    "public.beta_synthetic_activity_interactions": [
+      {
+        "user_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "reaction": null,
+        "created_at": "2026-11-06T03:29:47.895402+00:00",
+        "updated_at": "2026-11-06T03:33:22.923586+00:00",
+        "activity_id": "2270c2ec-3fcc-47c8-9b6d-ef2802c255c3",
+        "interaction_type": "view"
+      },
+      {
+        "user_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "reaction": null,
+        "created_at": "2026-11-06T03:29:54.044952+00:00",
+        "updated_at": "2026-11-06T03:29:54.044952+00:00",
+        "activity_id": "401af4ac-b8c2-4c0c-8f6b-7c78d6f2ed97",
+        "interaction_type": "view"
+      },
+      {
+        "user_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "reaction": null,
+        "created_at": "2026-11-06T03:29:59.994632+00:00",
+        "updated_at": "2026-11-06T03:29:59.994632+00:00",
+        "activity_id": "347d0cc7-79dc-471b-8c78-552bbb95f47b",
+        "interaction_type": "view"
+      },
+      {
+        "user_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "reaction": null,
+        "created_at": "2026-11-06T03:30:06.099805+00:00",
+        "updated_at": "2026-11-06T03:30:06.099805+00:00",
+        "activity_id": "bbe33a0b-0559-4a30-880f-8774819fb1c0",
+        "interaction_type": "view"
+      },
+      {
+        "user_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "reaction": null,
+        "created_at": "2026-11-06T03:30:12.239291+00:00",
+        "updated_at": "2026-11-06T03:30:12.239291+00:00",
+        "activity_id": "bfa90579-b709-4173-95f5-d33f60c7b6fb",
+        "interaction_type": "view"
+      },
+      {
+        "user_id": "c2741ba3-9008-4a59-8e74-8c493faf8521",
+        "reaction": null,
+        "created_at": "2026-11-06T03:30:18.637728+00:00",
+        "updated_at": "2026-11-06T03:30:18.637728+00:00",
+        "activity_id": "6b426a41-061e-4edc-9426-dd8ebd083ff4",
+        "interaction_type": "view"
+      }
+    ]
+  },
+  "tables": [
+    {
+      "name": "public.account_deletion_requests",
+      "rows": 6,
+      "digest": "c85e2919921e0f775e752accc8d29ed9"
+    },
+    {
+      "name": "public.account_deletion_worker_activations",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.admin_actions",
+      "rows": 37,
+      "digest": "944cd61e30e4f08cc816771009f1d10c"
+    },
+    {
+      "name": "public.admin_launch_tasks",
+      "rows": 25,
+      "digest": "7ba6795ad85149c0338b9e04699172ab"
+    },
+    {
+      "name": "public.admin_role_permissions",
+      "rows": 23,
+      "digest": "0c078dc11756099a2543c8e616eeb539"
+    },
+    {
+      "name": "public.admin_sessions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.answer_reactions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.answers",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.app_content_blocks",
+      "rows": 9,
+      "digest": "5baa23a216c095540949de72213d79b2"
+    },
+    {
+      "name": "public.beta_invites",
+      "rows": 10,
+      "digest": "682cb268806385fd6d27e60db7ca7f55"
+    },
+    {
+      "name": "public.beta_synthetic_activities",
+      "rows": 622,
+      "digest": "e94ee57cbd78f63c9610d76e5863148e"
+    },
+    {
+      "name": "public.beta_synthetic_activity_interactions",
+      "rows": 26,
+      "digest": "6c44499c5d29a8e34613732aeb41699f"
+    },
+    {
+      "name": "public.beta_synthetic_activity_settings",
+      "rows": 1,
+      "digest": "7db61e48ba843ddbba675066b913134b"
+    },
+    {
+      "name": "public.beta_synthetic_pool_settings",
+      "rows": 1,
+      "digest": "1c3d5480a17ba568a224bdb2bfc5d03c"
+    },
+    {
+      "name": "public.beta_synthetic_post_comment_reactions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.beta_synthetic_post_comments",
+      "rows": 1,
+      "digest": "013e1e29a84cee322192bc948e22e31a"
+    },
+    {
+      "name": "public.beta_synthetic_profile_interactions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.beta_synthetic_profile_messages",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.beta_synthetic_profiles",
+      "rows": 50,
+      "digest": "15664803ee87cf5f1fda107ac99da502"
+    },
+    {
+      "name": "public.beta_synthetic_question_answers",
+      "rows": 3,
+      "digest": "48791c704d6fc3430ac18a858ecdf0f2"
+    },
+    {
+      "name": "public.beta_synthetic_service_contacts",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.beta_synthetic_service_reviews",
+      "rows": 2,
+      "digest": "f8ce6bab4eb6e2ad4a82f5f8096d9e78"
+    },
+    {
+      "name": "public.blocks",
+      "rows": 1,
+      "digest": "3b2eebcb3c337e137507ab476beef4e4"
+    },
+    {
+      "name": "public.content_moderation_queue",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.conversation_members",
+      "rows": 2,
+      "digest": "b72761dedb84ff382631b10545347585"
+    },
+    {
+      "name": "public.conversations",
+      "rows": 1,
+      "digest": "3db5a00d72f787e77d0af1719a020b35"
+    },
+    {
+      "name": "public.data_export_requests",
+      "rows": 13,
+      "digest": "2244da2d13b4d734547ee957e0f3cf26"
+    },
+    {
+      "name": "public.data_retention_policies",
+      "rows": 6,
+      "digest": "bc714dcf7e39d3d3ebed287d7ef3a824"
+    },
+    {
+      "name": "public.dating_action_events",
+      "rows": 8,
+      "digest": "6c937a29a56c2b8fb1a23d881e03c640"
+    },
+    {
+      "name": "public.dating_actions",
+      "rows": 2,
+      "digest": "31fabd6feccad05a0b6f005c804c57bf"
+    },
+    {
+      "name": "public.dating_preferences",
+      "rows": 5,
+      "digest": "ba2267dcadcfa60c23dfba6bdb536b22"
+    },
+    {
+      "name": "public.event_categories",
+      "rows": 5,
+      "digest": "4ee5e02603ae9d7c4a14ad38abc1a886"
+    },
+    {
+      "name": "public.event_rsvps",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.events",
+      "rows": 17,
+      "digest": "54798399334dc4677abb1d18c366c125"
+    },
+    {
+      "name": "public.feature_flags",
+      "rows": 8,
+      "digest": "9e53c45f422c39efb3655deedd781eb5"
+    },
+    {
+      "name": "public.kurdish_culture_info",
+      "rows": 5,
+      "digest": "c903a45d9fb637de73f505fd264401f9"
+    },
+    {
+      "name": "public.legal_policy_versions",
+      "rows": 5,
+      "digest": "e8ded6f2cbbf1cb24ae916276c22c861"
+    },
+    {
+      "name": "public.matches",
+      "rows": 1,
+      "digest": "09a0b2f6097d85808acbc0ca64042c80"
+    },
+    {
+      "name": "public.media_assets",
+      "rows": 84,
+      "digest": "b35617cc9814c71a8e16bc07385318a9"
+    },
+    {
+      "name": "public.media_deletion_queue",
+      "rows": 33,
+      "digest": "9eb64df09c915cf57e259fe466069609"
+    },
+    {
+      "name": "public.media_legacy_migrations",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.media_moderation_decisions",
+      "rows": 1,
+      "digest": "0bc4f878ea4f7378133aa1ad5b8a854f"
+    },
+    {
+      "name": "public.media_processing_jobs",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.media_storage_snapshots",
+      "rows": 5,
+      "digest": "ee68324eb2cb9eba47f18c88257f28f5"
+    },
+    {
+      "name": "public.media_variants",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.membership_plans",
+      "rows": 2,
+      "digest": "18af33750d7f43219bebeb2b327e29f6"
+    },
+    {
+      "name": "public.memberships",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.message_attachments",
+      "rows": 2,
+      "digest": "114036809656e887cf0bf456b7238056"
+    },
+    {
+      "name": "public.message_read_receipts",
+      "rows": 6,
+      "digest": "f91e58b89ed7d80b21b4d4aaf4022f1c"
+    },
+    {
+      "name": "public.message_requests",
+      "rows": 1,
+      "digest": "a00dc5fb51237578f2871d9a1dd7ecbe"
+    },
+    {
+      "name": "public.messages",
+      "rows": 6,
+      "digest": "ab9add37ab66f57099d6bd8ade38c09c"
+    },
+    {
+      "name": "public.moderation_status_events",
+      "rows": 10,
+      "digest": "ab92460d1aac9b636554270bd3013892"
+    },
+    {
+      "name": "public.notifications",
+      "rows": 9,
+      "digest": "6e626f791cdf6dc95b3d46275d5b9735"
+    },
+    {
+      "name": "public.onboarding_events",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.operation_alert_deliveries",
+      "rows": 2,
+      "digest": "c910ada88e811965a06266afbb4d7e14"
+    },
+    {
+      "name": "public.operations_heartbeats",
+      "rows": 1,
+      "digest": "8c607428c717a3fcd33004fe7e657ba5"
+    },
+    {
+      "name": "public.payment_events",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.payment_receipts",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.payment_transactions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.photo_access_grants",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.photo_access_requests",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.post_comment_reactions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.post_comments",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.post_hides",
+      "rows": 1,
+      "digest": "1af612291ced376ccc6b73f168761f8a"
+    },
+    {
+      "name": "public.post_media",
+      "rows": 2,
+      "digest": "863afce8913ae910d2c1f91b92cb7fe9"
+    },
+    {
+      "name": "public.post_reactions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.posts",
+      "rows": 3,
+      "digest": "3df510ab6bbcd5730c4537c48368b42e"
+    },
+    {
+      "name": "public.profile_connections",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.profile_follows",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.profile_hides",
+      "rows": 2,
+      "digest": "fca98e34971ad87094323585345396c8"
+    },
+    {
+      "name": "public.profile_option_groups",
+      "rows": 33,
+      "digest": "d6d801fa4274eacb3fdcdb12d449d5f4"
+    },
+    {
+      "name": "public.profile_options",
+      "rows": 357,
+      "digest": "b65d6b7d6a56853d3280f6ea3ac35401"
+    },
+    {
+      "name": "public.profile_photo_privacy_settings",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.profile_photo_reviews",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.profile_photos",
+      "rows": 11,
+      "digest": "4d5412e7f02c5820d5666bc068bd17dd"
+    },
+    {
+      "name": "public.profile_verifications",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.profiles",
+      "rows": 15,
+      "digest": "55619643bb4fbf3466228205f376e3ed"
+    },
+    {
+      "name": "public.push_delivery_attempts",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.push_delivery_queue",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.push_devices",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.question_categories",
+      "rows": 5,
+      "digest": "3d6f17da1c9782791ffeb50bcf6fafb8"
+    },
+    {
+      "name": "public.questions",
+      "rows": 1,
+      "digest": "4b31ef8e7400a6ea0baf2df44ae52268"
+    },
+    {
+      "name": "public.release_provider_settings",
+      "rows": 1,
+      "digest": "04cb4f4c1613d1f7b1cdba0d6166ef2d"
+    },
+    {
+      "name": "public.release_settings",
+      "rows": 1,
+      "digest": "48b22bbbca26104d08f7ba98c2476519"
+    },
+    {
+      "name": "public.report_categories",
+      "rows": 7,
+      "digest": "770de2df726613cfc74d43bbca6196ab"
+    },
+    {
+      "name": "public.reports",
+      "rows": 2,
+      "digest": "3a72d440029125050a28028ecd179921"
+    },
+    {
+      "name": "public.safety_content_pages",
+      "rows": 3,
+      "digest": "c79edbf1f277f628ffad88985d5d7cd0"
+    },
+    {
+      "name": "public.saved_items",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.service_categories",
+      "rows": 5,
+      "digest": "e05d913a748c42fba3914bac2621f063"
+    },
+    {
+      "name": "public.service_category_options",
+      "rows": 5,
+      "digest": "7e9bbd22a898dbaaa52afc1764eb260d"
+    },
+    {
+      "name": "public.service_contacts",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.service_gallery",
+      "rows": 13,
+      "digest": "c94e6cb7a51bfcb5c10d62e04d2f8ee7"
+    },
+    {
+      "name": "public.service_listings",
+      "rows": 17,
+      "digest": "afdee95adf08b01ed90c0e6af4e0e8b0"
+    },
+    {
+      "name": "public.service_offerings",
+      "rows": 18,
+      "digest": "9ddc06c58af72d76aad66f0208617d0a"
+    },
+    {
+      "name": "public.service_providers",
+      "rows": 17,
+      "digest": "35c3757b1b613c42d9f69e7593cd2b05"
+    },
+    {
+      "name": "public.service_reviews",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.services",
+      "rows": 17,
+      "digest": "c6744f29f6b49aefc132b576508d3cb4"
+    },
+    {
+      "name": "public.spatial_ref_sys",
+      "rows": 8500,
+      "digest": "1d1085d385667bb83c89ae9b222e57b5"
+    },
+    {
+      "name": "public.store_products",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.stories",
+      "rows": 3,
+      "digest": "8777414744bde1368572943dc60004fe"
+    },
+    {
+      "name": "public.story_reactions",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.story_views",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.subscription_entitlements",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.synthetic_photo_pool",
+      "rows": 360,
+      "digest": "cfa016102a6a98c38bc26971223ded7d"
+    },
+    {
+      "name": "public.synthetic_profile_photo_assignments",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.synthetic_user_batches",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "public.user_legal_consents",
+      "rows": 95,
+      "digest": "653c5f79b922ff185e9b8d34e40b0207"
+    },
+    {
+      "name": "public.user_locations",
+      "rows": 5,
+      "digest": "38f818e4897c3d68f8f12ae6157a5680"
+    },
+    {
+      "name": "public.user_settings",
+      "rows": 13,
+      "digest": "a10ff44d89629a959f14422c1221c380"
+    },
+    {
+      "name": "storage.bucket_lifecycle_states",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "storage.buckets",
+      "rows": 8,
+      "digest": "e852b1c2d76bd9e155e052f98ee989ad"
+    },
+    {
+      "name": "storage.buckets_analytics",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "storage.buckets_vectors",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "storage.lifecycle_abandoned_artifacts",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "storage.migrations",
+      "rows": 80,
+      "digest": "9f158939be6194221f2ac2da43b4aca5"
+    },
+    {
+      "name": "storage.objects",
+      "rows": 53,
+      "digest": "ca86a4f177d0074d4b121e99f2a4ead3"
+    },
+    {
+      "name": "storage.s3_multipart_uploads",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "storage.s3_multipart_uploads_parts",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+      "name": "storage.vector_indexes",
+      "rows": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e"
+    }
+  ],
+  "changedTables": [
+    "public.beta_synthetic_activity_interactions",
+    "public.media_assets",
+    "public.stories",
+    "storage.objects"
+  ],
+  "serverNow": "2026-11-06T03:35:56.580Z"
+}

@@ -6,7 +6,8 @@ const packageJsonPath = path.join(root, "package.json");
 const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf8"));
 const scripts = packageJson.scripts ?? {};
 const failures = [];
-const ignoredPackageDirs = new Set(["node_modules", ".git", ".expo", "dist", ".next"]);
+// Local diagnostic downloads are not workspace packages, even when they contain package.json.
+const ignoredPackageDirs = new Set(["node_modules", ".git", ".expo", "dist", ".next", ".next-admin-live", "designfinish", "tmp", ".tmp"]);
 
 function collectPackageJsonFiles(dir, files = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -89,6 +90,44 @@ function validatePackageScripts(packageName, packageInfo) {
 
 for (const [packageName, packageInfo] of workspacePackages.entries()) {
   validatePackageScripts(packageName, packageInfo);
+}
+
+function requireRootScriptIncludes(scriptName, expected) {
+  const command = String(scripts[scriptName] ?? "");
+  if (!command.includes(expected)) {
+    failures.push(`root:${scriptName} must include ${expected}`);
+  }
+}
+
+requireRootScriptIncludes("production:check", "pnpm production:app-status");
+requireRootScriptIncludes("production:app-status", "scripts/production-app-readiness-status.cjs");
+requireRootScriptIncludes("production:status", "pnpm production:app-status");
+requireRootScriptIncludes("production:legacy-status", "scripts/production-readiness-status.cjs");
+for (const expected of [
+  "node scripts/button-integrity-check.cjs --active-app",
+  "node scripts/route-integrity-check.cjs --active-app",
+  "node scripts/config-integrity-check.cjs --active-app",
+  "node scripts/env-example-integrity-check.cjs --active-app",
+  "pnpm frontend:production-env-check",
+  "pnpm frontend:live-data-path-check",
+  "pnpm monitoring:check",
+  "pnpm active-app:asset-budget-check",
+  "pnpm admin:guard",
+  "pnpm implementation:check",
+  "pnpm web:build",
+  "pnpm rork:check",
+]) {
+  requireRootScriptIncludes("app:check", expected);
+}
+for (const expected of [
+  "pnpm app:check",
+  "pnpm admin:release-check",
+  "pnpm rork:web:route-smoke",
+  "pnpm rork:web:interaction-smoke",
+  "pnpm rork:web:release-smoke",
+  "pnpm release:housekeeping-check",
+]) {
+  requireRootScriptIncludes("release:ci", expected);
 }
 
 if (failures.length > 0) {

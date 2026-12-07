@@ -1,0 +1,122 @@
+{
+  "recordedAt": "2026-10-17T23:08:21.708Z",
+  "taskId": "B01",
+  "status": "ISOLATED_MOBILE_UI_PASS",
+  "results": [
+    {
+      "name": "chromium-320x740-en-light",
+      "status": "PASS",
+      "snapshots": [
+        "chromium-320x740-en-light-original.png",
+        "chromium-320x740-en-light-review.png",
+        "chromium-320x740-en-light-translated.png",
+        "chromium-320x740-en-light-rejected.png",
+        "chromium-320x740-en-light-unconfirmed-withdrawal.png",
+        "chromium-320x740-en-light-large-text.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "chromium-320x740-ckb-light",
+      "status": "PASS",
+      "snapshots": [
+        "chromium-320x740-ckb-light-original.png",
+        "chromium-320x740-ckb-light-review.png",
+        "chromium-320x740-ckb-light-translated.png",
+        "chromium-320x740-ckb-light-rejected.png",
+        "chromium-320x740-ckb-light-unconfirmed-withdrawal.png",
+        "chromium-320x740-ckb-light-large-text.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "webkit-390x844-en-light",
+      "status": "PASS",
+      "snapshots": [
+        "webkit-390x844-en-light-original.png",
+        "webkit-390x844-en-light-review.png",
+        "webkit-390x844-en-light-translated.png",
+        "webkit-390x844-en-light-rejected.png",
+        "webkit-390x844-en-light-unconfirmed-withdrawal.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "webkit-390x844-ckb-dark",
+      "status": "PASS",
+      "snapshots": [
+        "webkit-390x844-ckb-dark-original.png",
+        "webkit-390x844-ckb-dark-review.png",
+        "webkit-390x844-ckb-dark-translated.png",
+        "webkit-390x844-ckb-dark-rejected.png",
+        "webkit-390x844-ckb-dark-unconfirmed-withdrawal.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "chromium-412x915-ckb-dark",
+      "status": "PASS",
+      "snapshots": [
+        "chromium-412x915-ckb-dark-original.png",
+        "chromium-412x915-ckb-dark-review.png",
+        "chromium-412x915-ckb-dark-translated.png",
+        "chromium-412x915-ckb-dark-rejected.png",
+        "chromium-412x915-ckb-dark-unconfirmed-withdrawal.png"
+      ],
+      "errors": []
+    },
+    {
+      "name": "chromium-844x390-en-dark",
+      "status": "PASS",
+      "snapshots": [
+        "chromium-844x390-en-dark-original.png",
+        "chromium-844x390-en-dark-review.png",
+        "chromium-844x390-en-dark-translated.png",
+        "chromium-844x390-en-dark-rejected.png",
+        "chromium-844x390-en-dark-unconfirmed-withdrawal.png"
+      ],
+      "errors": []
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-mobile.tsx",
+      "sha256": "fa72f1ded23fb834ccbe950b91de2330760f6442419533df51329e8ca1af9fff"
+    },
+    {
+      "path": "scripts/member-translation-mobile-visual-check.cjs",
+      "sha256": "51388d9a7d248c0578bf0c51c1e325f21e795beebd7ef6651fd72dcf06094f4f"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "aab473193fbd6435d9e4dbeb50ab84d98e1cc779cdf8ed55edde2b9e3125e82e"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "ba7f5c24b4c7cd684f930dc4ebc438131e87c4aeb1baa80225aedcbcf0fbd116"
+    },
+    {
+      "path": "rork-2026-main/expo/components/LocalizedText.tsx",
+      "sha256": "94b256a385a22ba85144f81c3a953e20f1457d2b9b6b53af17343f98e5425441"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "sha256": "1d2d38ff13ccc108f9e4b7a47015605c1646806542ffa51b355ddbf64ea475ac"
+    }
+  ],
+  "snapshotsDirectory": "tmp/b01-mobile-translation-2026-10-18-field-regression",
+  "externalRequests": [],
+  "serverClosed": true,
+  "realMemberData": false,
+  "activation": false,
+  "deployment": false,
+  "limits": [
+    "Actual RN-web components, controller and localized text with isolated theme/language providers and synthetic ports.",
+    "Chromium/WebKit mobile viewports are not physical Android/iPhone or native accessibility acceptance.",
+    "No route, Supabase RPC, provider or real account is connected. Disclosure copy is explicitly synthetic, not an approved notice."
+  ]
+}

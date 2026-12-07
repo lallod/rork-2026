@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "at": "2026-10-22T08:38:36.393Z",
+  "taskIds": [
+    "B01",
+    "B02",
+    "C04"
+  ],
+  "milestone": "M1",
+  "milestoneAchieved": false,
+  "result": "LOCAL_SIGNED_ANDROID_36_PACKAGE_VERIFIED_NOT_INSTALLED",
+  "versionCode": 36,
+  "apk": "tmp/b01-recovery-mobile-20261022.apk",
+  "sha256": "240d853c131a1549ebf4725e54c16613fb05c4635cfec02294c9b3fbdc300f6e",
+  "bytes": 100964125,
+  "sourceCount": 471,
+  "matchedCompiledSources": 376,
+  "sourceLock": "source-lock.json",
+  "sourceLockSha256": "b45117d683a986ca5d7ff8f8c3da21745cdd349a2f802e9391736a73324798d0",
+  "sourceDeltaFromAndroid35": {
+    "added": [
+      "lib/profiles/currentProfileLoad.ts"
+    ],
+    "changed": [
+      "app/auth.tsx",
+      "contexts/AppDataContext.tsx",
+      "lib/i18n/soraniManual.ts",
+      "lib/supabase/auth.ts"
+    ],
+    "removed": [
+      "assets/images/welcome-chat-function.png",
+      "assets/images/welcome-kurdish-concert-function.png",
+      "assets/images/welcome-kurdish-party-function.png",
+      "constants/designSystem.ts"
+    ]
+  },
+  "sourceDeltaScope": "Previously delivered profile deadline, recovery wording and completion conditional, Sorani entries and comment-only cleanup; four previously approved unused source files remain absent.",
+  "newProductEditsThisTurn": 0,
+  "currentProductSourcesUnchanged": true,
+  "onlyCandidateConfigOverride": "app.json: android.versionCode=36",
+  "retainedEvidence": [
+    "docs/verification/b01-current-profile-deadline-2026-10-21/completion.json",
+    "docs/verification/b01-profile-deadline-member-2026-10-22/completion.json",
+    "docs/verification/b01-recovery-completion-2026-10-22/completion.json",
+    "docs/verification/rea-security-2026-10-22/review.json",
+    "docs/verification/rea-cleanup-2026-10-22/removal-preflight.json"
+  ],
+  "checks": {
+    "preparation": "preparation-checks.json",
+    "build": "build-01.json",
+    "bundle": "bundle-audit.json",
+    "signing": "signing.json",
+    "assets": "asset-audit.json",
+    "typecheckPassed": true,
+    "dependencyPatchChecksPassed": true,
+    "nativeLibraries": 58,
+    "allPackagedLibrariesAtLeast16Kb": true,
+    "zip16KbAlignment": true,
+    "matchedPackagedMediaAndFontResources": 465,
+    "soraniFontsExactSourceBytes": 2,
+    "previousDiagnosticRoutesAbsent": true
+  },
+  "runtimeConfiguration": {
+    "status": "PASS",
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "requireAuth": true,
+    "e2eBypass": false,
+    "appleSignInEnabled": false,
+    "googleNativeEnabled": true,
+    "paymentsEnabled": false,
+    "memberTranslationRuntimeEnabled": false,
+    "sentryUpload": false,
+    "basis": "Frozen preview environment plus verified build overrides and included product source; not live native acceptance"
+  },
+  "configurationCheckCorrection": "An initial additional check used a non-existent EXPO_PUBLIC_E2E_BYPASS_AUTH field. The actual existing source uses EXPO_PUBLIC_ENABLE_E2E_AUTH=false, which was verified from frozen preview configuration. Payments are explicitly disabled by the unchanged build procedure. No configuration or product change was needed.",
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "permissionCount": 38,
+  "permissionsUnchanged": true,
+  "backupGuardsPreserved": true,
+  "debuggable": false,
+  "signingCleanup": {
+    "privateFileAclVerified": true,
+    "privateTemporaryFileRemoved": true,
+    "existingSigningIdentityPreserved": true,
+    "providerMutation": false
+  },
+  "buildStartedAt": "2026-10-22T08:08:52.923Z",
+  "buildFinishedAt": "2026-10-22T08:35:00.115Z",
+  "buildDurationSeconds": 1567,
+  "previousAndroid35ApkPreserved": true,
+  "installedAndroid35Untouched": true,
+  "installed": false,
+  "appLaunched": false,
+  "nativeAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "nativeFontShapingAcceptance": false,
+  "finalCandidate": false,
+  "cloudBuild": false,
+  "backendChanged": false,
+  "providerSettingsChanged": false,
+  "productionChanged": false,
+  "otaPublished": false,
+  "storePublished": false,
+  "purchase": false,
+  "commitOrPush": false,
+  "unchangedBlockedExcelSupabaseDrivePathsRetried": false,
+  "remaining": [
+    "PLAN.md B01: real network/upload interruption, controlled empty image cache, actual recovery handoff and named native/physical acceptance",
+    "PLAN.md B02/H05: human Sorani quality/font rights and named native/physical acceptance",
+    "PLAN.md C02: existing private Excel download/import and least-privilege provider boundary",
+    "PLAN.md C04/C06/H09: final cross-platform candidate and other existing M1 gates; this is an intermediate local Android package"
+  ]
+}

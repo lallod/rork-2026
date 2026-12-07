@@ -1,0 +1,149 @@
+{
+  "format": "kurdlove-avif-notice-binding-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T17:54:29.413Z",
+  "result": "AVIF_CODEC_NOTICES_BOUND_AND_FRESCO_PNG_RECIPE_QUESTION_CLOSED_LOCALLY",
+  "artifact": {
+    "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+    "sha256": "daed8cba5cfccd287a77322383c9f33d63309e3bbb348484433ebaaaeabc901b",
+    "bytes": 621792
+  },
+  "prior": {
+    "receipt": "docs/verification/c04-runtime-notices-2026-11-18/completion.json",
+    "sha256": "eb2a7040090b16e87dcdef5bf4c21118d3a058323384a33709ee9f8e7459d02c",
+    "preserved": true
+  },
+  "summary": {
+    "components": 404,
+    "documents": 124,
+    "newDocuments": 3,
+    "existingOwnersUpdated": 1,
+    "deltaTestsPassed": 8
+  },
+  "owner": "org.aomedia.avif.android:avif:1.1.1.14d8e3c4",
+  "pins": {
+    "avif": "14d8e3c4b8d74158ec96b4684e663fcea9cf5fb6",
+    "dav1d": "e9986de7f4264940af6fa1df1498fd2754077de4",
+    "libyuv": "464c51a0353c71f08fe45f683d6a97a638d47833",
+    "ndk": "e52b1c3b7b38a89aa1643631e8e4fb407f9d8757",
+    "fresco": "ba4654541385c844f95ec6471efbc0b241213de0"
+  },
+  "mappings": [
+    {
+      "documentId": "165abf92cc04b39e80d29cadea7a6a7e8fddf59407d4ad2616507a7ebe8216f9",
+      "kind": "EXISTING_FULL_TEXT_CONTAINS_COMPLETE_DEPENDENCY_LICENSE",
+      "source": "https://code.videolan.org/videolan/dav1d/-/raw/e9986de7f4264940af6fa1df1498fd2754077de4/COPYING",
+      "evidenceFile": "docs/verification/c04-avif-notices-2026-11-18/sources/b327887de263238deaa80c34cdd2ff3e0ba1d35db585ce14a37ce3e74ee389e9.txt",
+      "originalTextSha256": "b327887de263238deaa80c34cdd2ff3e0ba1d35db585ce14a37ce3e74ee389e9"
+    },
+    {
+      "documentId": "165abf92cc04b39e80d29cadea7a6a7e8fddf59407d4ad2616507a7ebe8216f9",
+      "kind": "EXISTING_FULL_TEXT_CONTAINS_COMPLETE_DEPENDENCY_LICENSE",
+      "source": "https://chromium.googlesource.com/libyuv/libyuv/+/464c51a0353c71f08fe45f683d6a97a638d47833/LICENSE?format=TEXT",
+      "evidenceFile": "docs/verification/c04-avif-notices-2026-11-18/sources/dfb66f16b47c9bc2bfc1c7d70f0b398f65b3da9d6e98f2377140b399fd11055d.txt",
+      "originalTextSha256": "2b2cc1180c7e6988328ad2033b04b80117419db9c4c584918bbb3cfec7e9364f"
+    },
+    {
+      "documentId": "4da84211f947c6f9f7dd8fbce513e1522e01833407ae732b8c9a2bbb75fed495",
+      "kind": "ORIGINAL_FULL_TEXT",
+      "source": "https://chromium.googlesource.com/libyuv/libyuv/+/464c51a0353c71f08fe45f683d6a97a638d47833/PATENTS?format=TEXT",
+      "evidenceFile": "docs/verification/c04-avif-notices-2026-11-18/sources/0d6aec5f6114d1a823fefa19563e3421c4923404f783080ef5061268cc789e45.txt",
+      "originalTextSha256": "4da84211f947c6f9f7dd8fbce513e1522e01833407ae732b8c9a2bbb75fed495"
+    },
+    {
+      "documentId": "406e9dee7651ff7a415ef126fe6f649b29312ea3f2b28f11bb7f0bf458edb3bd",
+      "kind": "ORIGINAL_FULL_TEXT",
+      "source": "https://chromium.googlesource.com/libyuv/libyuv/+/464c51a0353c71f08fe45f683d6a97a638d47833/AUTHORS?format=TEXT",
+      "evidenceFile": "docs/verification/c04-avif-notices-2026-11-18/sources/2adf73c365bab397f43aa89c63cd5240d63897961061973a4295e82824be08cb.txt",
+      "originalTextSha256": "406e9dee7651ff7a415ef126fe6f649b29312ea3f2b28f11bb7f0bf458edb3bd"
+    },
+    {
+      "documentId": "c870d52f42a8f93023b99a85fe68d02637d6b04e5f35bbcd7f98759adb4e4d49",
+      "kind": "ORIGINAL_COPYRIGHT_NOTICE_WITH_APACHE_REFERENCE",
+      "source": "https://android.googlesource.com/platform/ndk/+/e52b1c3b7b38a89aa1643631e8e4fb407f9d8757/sources/android/cpufeatures/NOTICE?format=TEXT",
+      "evidenceFile": "docs/verification/c04-avif-notices-2026-11-18/sources/bf4251247e5949002d90e0b29fa67bacf81f898b5d5ca64d06cc39f59b13e5d7.txt",
+      "originalTextSha256": "c870d52f42a8f93023b99a85fe68d02637d6b04e5f35bbcd7f98759adb4e4d49"
+    },
+    {
+      "documentId": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "kind": "EXISTING_COMPLETE_APACHE_LICENSE_REUSED",
+      "reason": "NDK cpufeatures NOTICE references Apache 2.0; retain both copyright notice and complete license."
+    }
+  ],
+  "png": {
+    "result": "COPY_TASK_NOT_A_LINKED_PNG_DEPENDENCY_IN_INSPECTED_FRESCO_ANDROID_RECIPE",
+    "sources": [
+      {
+        "url": "https://raw.githubusercontent.com/facebook/fresco/ba4654541385c844f95ec6471efbc0b241213de0/static-webp/build.gradle",
+        "file": "docs/verification/c04-codec-notices-2026-11-18/sources/0294b110c3fa526fcf3df3dc4ac3766e5a2ba6c1870e14ff1322d6cb0eb6b045.txt",
+        "sha256": "0294b110c3fa526fcf3df3dc4ac3766e5a2ba6c1870e14ff1322d6cb0eb6b045"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/facebook/fresco/ba4654541385c844f95ec6471efbc0b241213de0/static-webp/src/main/jni/static-webp/Android.mk",
+        "file": "docs/verification/c04-codec-notices-2026-11-18/sources/f3cb77589136d607eff442d35d3d065b4010a119dfedffcf4e193a991d3e7cb7.txt",
+        "sha256": "f3cb77589136d607eff442d35d3d065b4010a119dfedffcf4e193a991d3e7cb7"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/facebook/fresco/ba4654541385c844f95ec6471efbc0b241213de0/static-webp/src/main/jni/third-party/libwebp-1.3.2/Android.mk",
+        "file": "docs/verification/c04-avif-notices-2026-11-18/sources/17e13288f96df53d8552d0b539a75c5426806ffa8c34ec4af0eb604edb55fb33.txt",
+        "sha256": "17e13288f96df53d8552d0b539a75c5426806ffa8c34ec4af0eb604edb55fb33"
+      }
+    ],
+    "originalPngTextPreservedUnbound": true,
+    "scope": "Exact Fresco 3.6.0 source recipe, not proof of absence from every prebuilt binary or platform.",
+    "webpCpuFeatures": "Only the armeabi-v7a branch enables cpufeatures in this recipe. The retained APK inventory has arm64-v8a and x86_64; this delivery binds the explicit AVIF cpufeatures dependency, not that inactive WebP branch."
+  },
+  "scope": "Versioned upstream Android recipe and existing APK inventory, not a byte-for-byte rebuild of AVIF or complete legal clearance.",
+  "review": {
+    "dav1dAndLibyuvFullLicensesReusedWithoutDuplication": true,
+    "libyuvPatentsAndAuthorsPreserved": true,
+    "ndkCopyrightAndFullApacheLicenseBoundTogether": true,
+    "actualAvifCmakeOverridesOutdatedLibgav1Comment": true,
+    "originalAvif404PathSupersededByExactArchiveMember": true
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "dependenciesChanged": false,
+    "appBuilt": false,
+    "published": false,
+    "mobileTestsRepeated": false,
+    "frozenCandidateChanged": false,
+    "android147Changed": false,
+    "competentLegalAcceptance": false,
+    "allNativeRightsCleared": false
+  },
+  "remaining": "Only necessary final attribution/build-condition reconciliation against the retained native inventory, standard-navigation, provider/font/other-platform rights, competent disposition and final shared source/artifact binding. CI/iOS blockers unchanged; no new general scan or repeated mobile tests.",
+  "evidence": [
+    {
+      "file": "docs/verification/c04-avif-notices-2026-11-18/collect.cjs",
+      "sha256": "fd31e14a68f940be1f1814a3de5185c49ab7c552ae020deb8f6734e243861007"
+    },
+    {
+      "file": "docs/verification/c04-avif-notices-2026-11-18/collection.json",
+      "sha256": "8a1cd2aea0b7511bb7d2327980272f2e4e92b85355b0b0b87d289823002ef24f"
+    },
+    {
+      "file": "docs/verification/c04-avif-notices-2026-11-18/extract.cjs",
+      "sha256": "1e31b2012d5b29f373012eaf80f239a55241f05252ce3cc53490b8056dd488dd"
+    },
+    {
+      "file": "docs/verification/c04-avif-notices-2026-11-18/extraction.json",
+      "sha256": "fe31a3feac8174b3efc4703a64c99024e21c3fce52ee180c13de3af4feebe9e1"
+    },
+    {
+      "file": "docs/verification/c04-avif-notices-2026-11-18/consolidate.cjs",
+      "sha256": "07801f2b8d76b33b13f3de6dc122a2d4047a13d6aa694756e859edc7ec359b3e"
+    },
+    {
+      "file": "docs/verification/c04-avif-notices-2026-11-18/consolidate.test.cjs",
+      "sha256": "c0e9ad5d089a76e4b1acc3283ec6c4b1a9b72792d565b8729eef12574a90f6f3"
+    },
+    {
+      "file": "docs/verification/c04-avif-notices-2026-11-18/tests.tap",
+      "sha256": "ef103675fadd0e608472fa5000788510eb58e5bcfe8acaccf5017196b56b20d6"
+    }
+  ]
+}

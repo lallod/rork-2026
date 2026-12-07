@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "taskId": "B01",
+  "date": "2026-10-20",
+  "status": "ACTUAL_INCOMING_LIKES_PAGINATION_UI_ACCEPTED_AND_RESTORED",
+  "scope": "Complete app, real existing approved recipient member A session, installed staging RPC, unchanged parser and UI; 45 disposable explicitly fictional source profiles. Not 45 genuine member actions.",
+  "evidence": {
+    "rehearsal": "rehearse.json",
+    "firstRehearsalFailure": "rehearsal-first-attempt.json",
+    "baseline": "baseline.json",
+    "prepared": "prepare.json",
+    "browser": "browser-observations.json",
+    "restored": "restore.json",
+    "harness": "scripts/b01-incoming-ui-fixture.cjs"
+  },
+  "acceptance": {
+    "uiStages": 5,
+    "totalRows": 45,
+    "uniqueRows": 45,
+    "pageAdditions": [
+      20,
+      20,
+      5
+    ],
+    "cumulativeRows": [
+      20,
+      40,
+      45
+    ],
+    "matchingDatabaseOrderIncludingTimestampTies": true,
+    "likeAndSuperlikeLabelsMatch": true,
+    "loadingButtonDisabled": true,
+    "noMoreButtonAfterLastPage": true,
+    "lastPageProfileOpened": 40,
+    "returnRetains45Rows": true,
+    "fullReloadStartsAt20": true,
+    "emptyAfterCleanup": true
+  },
+  "cleanup": {
+    "all117TablesExactlyMatchBaseline": true,
+    "existingAdminSchemaMfaSchedulesAndAdminSessionPreserved": true,
+    "disposableProfilesRemaining": 0,
+    "fixtureAuthPasswords": 0,
+    "fixtureProviderIdentities": 0,
+    "fixtureSessions": 0,
+    "fixtureAuthBannedUntil": "2100-01-01",
+    "notificationOrAuditRowsAdded": 0,
+    "existingMemberRowsUnchanged": true
+  },
+  "verification": {
+    "result": "PASS",
+    "method": "Parsed actual recorded UI stages, compared each entire order/action sequence to the prepared SQL expectation, checked uniqueness and footer state, then deep-compared independent 117-table snapshots.",
+    "testHarnessCorrection": "Initial rehearsal rolled back on a nullable-owner comparison bug. The exclusion predicate now preserves existing NULL-owned rows; full rehearsal and exact restoration passed. No product defect was reproduced.",
+    "productCodeChanged": false
+  },
+  "boundaries": [
+    "No production change, publication, mobile build, store upload, purchase or security-policy change.",
+    "The disposable legal-consent rows were explicitly marked fixture data, not actual legal acceptance by a person. All were removed.",
+    "Fixture image URLs use example.invalid; this run does not attest real media loading.",
+    "The requested 390x844 viewport did not apply. Actual 1280x720 was recorded and the override reset. No native/physical/mobile-size acceptance claimed.",
+    "No browser token copying, hidden state inspection or direct request injection. Existing member sessions remain signed in.",
+    "Prior SQL/parser pagination and isolated UI tests were not repeated as new work."
+  ],
+  "next": "Carry the accepted source into the final approved mobile test candidate and complete the already named native/physical acceptance. Other existing B01 provider/language/privacy remainder is unchanged. Actual multi-page incoming-likes UI is no longer open."
+}

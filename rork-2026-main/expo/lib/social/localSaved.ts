@@ -1,16 +1,14 @@
-import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { LiveSavedItem } from "@/lib/api/social";
 import { isLocalQaArtifactText } from "@/lib/dev/localQaArtifacts";
-import { mockEvents } from "@/mocks/events";
-import { mockPosts } from "@/mocks/posts";
-import { mockQuestions } from "@/mocks/questions";
-import { serviceProviders } from "@/mocks/services";
+import { toLiveUserId } from "@/lib/api/userIds";
+import { createLocalSocialStore } from "./localSocialStorage";
 
 const LOCAL_SAVED_ITEMS_STORAGE_KEY = "kurdlove_local_saved_items";
+const ENTITY_TYPES = ["post", "question", "service", "event", "profile", "person"] as const;
+export type SavedEntityType = typeof ENTITY_TYPES[number];
+type StoredSavedItem = LiveSavedItem & { userId?: string };
 
-type SavedEntityType = "post" | "question" | "service" | "event" | "profile" | "person";
-
-interface ToggleLocalSavedItemPayload {
+export interface LocalSavedItemPayload {
   entityType: SavedEntityType;
   entityId: string;
   userId: string;
@@ -19,116 +17,90 @@ interface ToggleLocalSavedItemPayload {
   route?: string;
 }
 
-function getPrefixedEntityLookupIds(input: string, prefix: string) {
-  const baseId = input.replace(/-page-\d+$/, "");
-  const prefixedId = /^\d+$/.test(baseId) ? `${prefix}${baseId}` : null;
-  return Array.from(new Set([input, baseId, prefixedId].filter(Boolean))) as string[];
+function assertId(value: unknown): asserts value is string {
+  if (typeof value !== "string" || !value.trim() || value !== value.trim()) {
+    throw new Error("LOCAL_SAVED_ID_INVALID");
+  }
 }
 
-function canonicalLocalSavedEntityId(entityType: SavedEntityType, entityId: string) {
-  if (entityType === "post") {
-    const lookupIds = getPrefixedEntityLookupIds(entityId, "p");
-    return mockPosts.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
-  }
-  if (entityType === "question") {
-    const lookupIds = getPrefixedEntityLookupIds(entityId, "q");
-    return mockQuestions.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
-  }
-  if (entityType === "service") {
-    const lookupIds = Array.from(new Set([
-      ...getPrefixedEntityLookupIds(entityId, "s"),
-      ...getPrefixedEntityLookupIds(entityId, "p"),
-    ]));
-    return serviceProviders.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
-  }
-  if (entityType === "event") {
-    const lookupIds = getPrefixedEntityLookupIds(entityId, "e");
-    return mockEvents.find((item) => lookupIds.includes(item.id))?.id ?? entityId;
-  }
-  if (entityType === "person" || entityType === "profile") {
-    return entityId.replace(/^api-person-/, "").replace(/^(\d+)$/, "u$1");
-  }
-  return entityId;
+function canonicalEntityId(type: string, id: string) {
+  if (type !== "person" && type !== "profile") return id;
+  const profileId = id.replace(/^api-person-/, "");
+  assertId(profileId);
+  return toLiveUserId(profileId);
 }
 
-function isSameSavedTarget(item: LiveSavedItem & { userId?: string }, payload: ToggleLocalSavedItemPayload) {
-  return item.userId === payload.userId
-    && item.entityType === payload.entityType
-    && canonicalLocalSavedEntityId(item.entityType as SavedEntityType, item.entityId) === canonicalLocalSavedEntityId(payload.entityType, payload.entityId);
+export function isLocalSavedTarget(item: LiveSavedItem, type: SavedEntityType, id: string) {
+  return item.entityType === type && canonicalEntityId(type, item.entityId) === canonicalEntityId(type, id);
 }
 
-function isSavedItem(value: unknown): value is LiveSavedItem & { userId?: string } {
-  if (!value || typeof value !== "object") {
-    return false;
+function assertTarget(value: LocalSavedItemPayload) {
+  assertId(value.userId);
+  assertId(value.entityId);
+  if (!ENTITY_TYPES.includes(value.entityType)) throw new Error("LOCAL_SAVED_TYPE_INVALID");
+  assertId(canonicalEntityId(value.entityType, value.entityId));
+  for (const key of ["entityTitle", "entityMeta", "route"] as const) {
+    if (value[key] !== undefined && typeof value[key] !== "string") throw new Error("LOCAL_SAVED_INVALID");
   }
-
-  const item = value as Partial<LiveSavedItem> & { userId?: unknown };
-  return typeof item.id === "string"
-    && typeof item.entityType === "string"
-    && typeof item.entityId === "string"
-    && typeof item.createdAt === "string"
-    && (typeof item.userId === "undefined" || typeof item.userId === "string")
-    && (typeof item.entityTitle === "undefined" || typeof item.entityTitle === "string")
-    && (typeof item.entityMeta === "undefined" || typeof item.entityMeta === "string")
-    && (typeof item.route === "undefined" || typeof item.route === "string");
 }
 
-async function readStoredSavedItems(): Promise<Array<LiveSavedItem & { userId?: string }>> {
-  const rawValue = await AsyncStorage.getItem(LOCAL_SAVED_ITEMS_STORAGE_KEY);
-  if (!rawValue) {
-    return [];
-  }
+function visible(item: LiveSavedItem) {
+  return !isLocalQaArtifactText(item.id, item.entityId, item.entityTitle, item.entityMeta, item.route);
+}
 
-  try {
-    const parsed = JSON.parse(rawValue) as unknown;
-    if (Array.isArray(parsed)) {
-      return parsed.filter(isSavedItem);
+function ownedItems(items: StoredSavedItem[], userId: string) {
+  return items.filter((item) => item.userId === userId && visible(item));
+}
+
+const store = createLocalSocialStore<StoredSavedItem>(LOCAL_SAVED_ITEMS_STORAGE_KEY, (parsed) => {
+  if (!Array.isArray(parsed)) throw new Error("LOCAL_SAVED_INVALID");
+  const ids = new Set<string>();
+  const targets = new Set<string>();
+  for (const item of parsed) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error("LOCAL_SAVED_INVALID");
+    assertId(item.id);
+    // Legacy unowned rows remain intact but are never assigned to the current account.
+    assertTarget({ ...item, userId: item.userId === undefined ? "legacy-unowned" : item.userId });
+    if (typeof item.createdAt !== "string" || !Number.isFinite(Date.parse(item.createdAt))) {
+      throw new Error("LOCAL_SAVED_DATE_INVALID");
     }
-  } catch {
-    return [];
+    const target = JSON.stringify([item.userId ?? null, item.entityType, canonicalEntityId(item.entityType, item.entityId)]);
+    if (ids.has(item.id) || targets.has(target)) throw new Error("LOCAL_SAVED_DUPLICATE");
+    ids.add(item.id);
+    targets.add(target);
   }
+  return parsed;
+});
 
-  return [];
+function checkSignal(signal?: AbortSignal) {
+  if (signal?.aborted) throw new Error("LOCAL_SAVED_READ_ABORTED");
 }
 
-async function saveStoredSavedItems(items: Array<LiveSavedItem & { userId?: string }>) {
-  await AsyncStorage.setItem(LOCAL_SAVED_ITEMS_STORAGE_KEY, JSON.stringify(items));
+export async function fetchLocalSavedItems(userId: string, signal?: AbortSignal): Promise<LiveSavedItem[]> {
+  assertId(userId);
+  checkSignal(signal);
+  const items = await store.read(() => checkSignal(signal));
+  checkSignal(signal);
+  return ownedItems(items, userId);
 }
 
-export async function fetchLocalSavedItems(userId: string): Promise<LiveSavedItem[]> {
-  const items = await readStoredSavedItems();
-  return items.filter((item) => item.userId === userId && !isLocalQaArtifactText(
-    item.id,
-    item.entityId,
-    item.entityTitle,
-    item.entityMeta,
-    item.route,
-  ));
-}
-
-export async function toggleLocalSavedItem(payload: ToggleLocalSavedItemPayload): Promise<{ saved: boolean; items: LiveSavedItem[] }> {
-  const items = await readStoredSavedItems();
-  const canonicalEntityId = canonicalLocalSavedEntityId(payload.entityType, payload.entityId);
-  const existingItem = items.find((item) => isSameSavedTarget(item, payload));
-  const nextItems = existingItem
-    ? items.filter((item) => item.id !== existingItem.id)
-    : [
-      {
-        id: `local-saved-${payload.entityType}-${canonicalEntityId}-${Date.now()}`,
-        userId: payload.userId,
-        entityType: payload.entityType,
-        entityId: canonicalEntityId,
-        entityTitle: payload.entityTitle,
-        entityMeta: payload.entityMeta,
-        route: payload.route,
-        createdAt: new Date().toISOString(),
-      },
-      ...items,
-    ];
-
-  await saveStoredSavedItems(nextItems);
-  return {
-    saved: !existingItem,
-    items: nextItems.filter((item) => item.userId === payload.userId),
-  };
+export async function setLocalSavedItem(payload: LocalSavedItemPayload, saved: boolean): Promise<{ saved: boolean; items: LiveSavedItem[] }> {
+  assertTarget(payload);
+  if (typeof saved !== "boolean") throw new Error("LOCAL_SAVED_STATE_INVALID");
+  const target = { ...payload, entityId: payload.entityType === "profile" || payload.entityType === "person"
+    ? payload.entityId.replace(/^api-person-/, "") : payload.entityId };
+  if (saved && !visible({ ...target, id: "local-saved", createdAt: new Date().toISOString() })) {
+    throw new Error("LOCAL_SAVED_TARGET_HIDDEN");
+  }
+  return store.update((items) => {
+    const existing = items.find((item) => item.userId === target.userId && isLocalSavedTarget(item, target.entityType, target.entityId));
+    if (Boolean(existing) === saved) return { items, result: { saved, items: ownedItems(items, target.userId) } };
+    const next = saved ? [{
+      ...target,
+      id: `local-saved-${encodeURIComponent(JSON.stringify([target.userId, target.entityType, canonicalEntityId(target.entityType, target.entityId)]))}`,
+      createdAt: new Date().toISOString(),
+    }, ...items] : items.filter((item) => item !== existing);
+    if (saved && items.some((item) => item.id === next[0].id)) throw new Error("LOCAL_SAVED_DUPLICATE");
+    return { items: next, result: { saved, items: ownedItems(next, target.userId) } };
+  });
 }

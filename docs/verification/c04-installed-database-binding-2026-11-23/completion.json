@@ -1,0 +1,138 @@
+{
+  "format": "kurdlove.c04-installed-database-binding.v1",
+  "taskId": "C04",
+  "completedAt": "2026-11-23T02:09:29.478Z",
+  "result": "PASS_EIGHT_NAMED_INSTALLED_DATABASE_BINDINGS",
+  "projectRef": "jajzwkfwuoxkvisvznet",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "scope": "Four named installed function bodies/metadata, three role access metadata rows, and receipt-table RLS flags. No product reactivation, member reads, function execution, or C03 test rerun.",
+  "candidateSourceFiles": [
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/catalog.sql",
+      "sha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13",
+      "bytes": 11106
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/operations.sql",
+      "sha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802",
+      "bytes": 11113
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/storage.sql",
+      "sha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc",
+      "bytes": 782
+    }
+  ],
+  "candidateManifest": {
+    "file": "tmp/c04-ci-passed-source-20261119/manifest.json",
+    "sha256": "ee2bae932ee76ab3bf50b10d6e40835a416494b50bf518a53fe27f120531345e"
+  },
+  "priorInstallation": {
+    "file": "docs/verification/c03-data-edit-activation-2026-10-22/database-installed.json",
+    "sha256": "2690399184ccca149707ece44b7befa868f979865e174a3bdf88585dffdb567a"
+  },
+  "method": {
+    "ordinaryExistingSupabaseSession": true,
+    "queryRuns": 1,
+    "reviewedQueryMatchesEditor": true,
+    "resultExport": "UI Export → Copy as JSON; eight rows preserved",
+    "independentLocalResultComparison": true,
+    "appFunctionsInvoked": 0,
+    "memberRowsRead": 0,
+    "appDatabaseWrites": 0,
+    "sourceDeployments": 0,
+    "explicitConsoleSavePressed": false,
+    "consoleDraft": "A new private query tab is present and shows Unsaved edits.",
+    "uiDetails": "Export was initially covered by existing banners. Cookie opt-out and dismissing the preview banner made Export accessible. The clipboard result was read after the asynchronous Copy as JSON completed. No database query was repeated."
+  },
+  "results": {
+    "namedFunctionBodiesAndMetadata": 4,
+    "namedRoleAccessRows": 3,
+    "receiptTableRlsFlags": 1,
+    "total": 8,
+    "passed": 8,
+    "unexpectedDifferences": 0
+  },
+  "functions": [
+    {
+      "name": "c03_data_edits.config",
+      "bodySha256": "81ff524087cb3fa0bb776b10178ebf74e3cc26bcb06238723142c8c8db6cfab8",
+      "installedMetadataMatchesCandidate": true
+    },
+    {
+      "name": "c03_data_edits.require_profile",
+      "bodySha256": "e68b5076a5661183ff4eec9fc90aa3fe4013ff831de02c43754b721d06666774",
+      "installedMetadataMatchesCandidate": true
+    },
+    {
+      "name": "c03_data_edits.require_content",
+      "bodySha256": "192c145c6bd83cf93f4708fab8bb5dd61602917ee21bf5c5b3cf9fb93bf6c461",
+      "installedMetadataMatchesCandidate": true
+    },
+    {
+      "name": "public.admin_execute_data_edit",
+      "bodySha256": "1fc56d2b04ea5d576f69c6f0c821453a9cf1c52a45800a5f6504ca7646f6a284",
+      "installedMetadataMatchesCandidate": true
+    }
+  ],
+  "acceptedBoundary": "Only four named installed function bodies/metadata, three named role-access metadata rows and receipt-table RLS flags are bound. These are C04 installation/configuration identities; no C03 application/role test was reopened.",
+  "notClaimed": [
+    "full database/schema/RLS identity",
+    "receipt table column/constraint identity",
+    "external dependency or runtime-engine identity",
+    "actual member/admin/API journey acceptance",
+    "native/iOS/physical acceptance",
+    "C04 or M1 completion"
+  ],
+  "codingBudget": {
+    "correctionsUsed": 0,
+    "correctionLimit": 3,
+    "activeMinutesAdded": 0,
+    "activeMinutesUsed": 2,
+    "activeMinuteLimit": 360,
+    "remainingActiveMinutes": 358,
+    "codeChanges": 0,
+    "workType": "Bounded acceptance check; no application defect investigation or code correction."
+  },
+  "evidence": [
+    {
+      "file": "expected.json",
+      "sha256": "90ea899e09398382a9ab19419c475f8dd1f197d0da320a8bb83380de5abb068d",
+      "bytes": 4008
+    },
+    {
+      "file": "read-only.sql",
+      "sha256": "e1be455dce4265dd1408f8da3399e2cb6d6f5f70281d4610bcad89a4693d1791",
+      "bytes": 4310
+    },
+    {
+      "file": "observed.json",
+      "sha256": "e07384915d341afefa4c24e65e53a3e56d1d6adfe4a4e851e2ec420c86123504",
+      "bytes": 3959
+    },
+    {
+      "file": "database-binding.jpg",
+      "sha256": "a4f09f2767991b5ed32d3cfe6fdbc11574d88c78f55e9ab8ec5af98b8c7fff6e",
+      "bytes": 111945
+    }
+  ],
+  "planPreservation": {
+    "plan": "PLAN.md",
+    "beforeSha256": "22e2a99a7cbd07afbe4bf98ecf0f827314bebe1b103a85c0b417c944d2dd8379",
+    "afterSha256": "8d1cf7c3354f147daa35430b8e9dd24b57e17801712d1d436e79252ac5d28cd0",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "C04"
+    ],
+    "otherRemaindersUnchanged": true,
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "plan-check.txt"
+  }
+}

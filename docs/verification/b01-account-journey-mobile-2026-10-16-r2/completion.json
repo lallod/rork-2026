@@ -1,0 +1,76 @@
+{
+  "at": "2026-10-16T16:15:00.428Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "SIGNED_ANDROID_28_EXPORT_ENTRY_INSTALLED_WITHOUT_DATA_RESET",
+  "versionCode": 28,
+  "apk": "tmp/b01-account-journey-mobile-20261016.apk",
+  "apkSha256": "91189c38bcafde0f2e28654974c16b2ec1cb4efc0fff9f6bc1dd9d5ed78a64cc",
+  "bytes": 100808477,
+  "sourceCount": 440,
+  "matchedCompiledSources": 341,
+  "sameProductSourcesAsVerifiedWeb": true,
+  "verifiedWeb": {
+    "file": "tmp/b01-account-journey-web-test-20261016.zip",
+    "bytes": 10938334,
+    "sha256": "087af749e44b41ea3eab3cccc765745a445c93bbc43b937a3b4e6e136764b827"
+  },
+  "productChangesSinceAndroid27": [
+    "app/(tabs)/profile/settings.tsx"
+  ],
+  "accountExportEntryAndDataRouteInCompiledBundle": true,
+  "priorChatAndAuthenticationFixesPreserved": true,
+  "sourceTestEvidenceReused": {
+    "evidence": "docs/verification/b01-account-journey-2026-10-16/regression.json",
+    "tests": 29,
+    "typecheck": true,
+    "changedScreenLint": true,
+    "sameProductSources": true,
+    "testsRerunThisBuildStep": false
+  },
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "sameSigningIdentity": true,
+  "backupGuardsPreserved": true,
+  "permissionsUnchanged": true,
+  "googleNativeLibrariesAndApkZip16KbAligned": true,
+  "privateSigningFileRemoved": true,
+  "android27AndCorrectedWebPreserved": true,
+  "activeProductSourcesUnchanged": true,
+  "buildStartedAt": "2026-10-16T15:48:25.776Z",
+  "buildFinishedAt": "2026-10-16T16:12:23.781Z",
+  "buildDurationSeconds": 1438,
+  "installed": true,
+  "installedBytesMatchSignedCandidate": true,
+  "installationEvidence": "docs/verification/b01-android28-install-2026-10-16/installed.json",
+  "cleanupEvidence": "docs/verification/b01-android28-install-2026-10-16/cleanup.json",
+  "upgradeFromVersion": 27,
+  "appUidPreserved": true,
+  "firstInstallDatePreserved": true,
+  "dataWiped": false,
+  "emulatorStopped": true,
+  "adbStopped": true,
+  "appLaunched": false,
+  "nativeAuthenticationAcceptance": false,
+  "nativeExportShareAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "iosAcceptance": false,
+  "emailRecoveryAcceptance": false,
+  "cloudBuildStarted": false,
+  "sentryUpload": false,
+  "backendChanged": false,
+  "providerSettingsChanged": false,
+  "published": false,
+  "productionChanged": false,
+  "toolingNotes": [
+    "First prebuild attempt was blocked by Windows subprocess permissions before compilation. Its candidate and log are retained; the second, separately named candidate completed with scoped execution permission."
+  ],
+  "b01Complete": false,
+  "m1Complete": false,
+  "next": "Continue only uncovered B01/H04 member-account acceptance supported by the available test surface. Native export sharing, real received/used recovery email and physical-device acceptance are still open; do not rebuild or repeat preserved tests without a relevant change."
+}

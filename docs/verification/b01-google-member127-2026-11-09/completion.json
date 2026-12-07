@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-09T01:25:51.640Z",
+  "taskId": "B01",
+  "status": "ORDINARY_SECOND_MEMBER_SIGN_IN_PREREQUISITE_OPEN",
+  "scope": "Inspect the already approved ordinary staging member B Google sign-in path on the separate logged-out Android client, without credentials or account creation.",
+  "device": "emulator-5572",
+  "versionCode": 127,
+  "observed": [
+    "The normal app Google button opened the provider's Checking info screen, then its device-account setup flow rather than a signed-in account picker.",
+    "The optional carrier/SIM account-discovery step was skipped.",
+    "The provider then requested a Google account identifier and stated the account would be added to the device and available to other Google apps.",
+    "No identifier, password, recovery request or account confirmation was submitted. Normal Back navigation returned to the app.",
+    "One UI capture during return failed to reach a settled hierarchy; a fresh postflight confirmed the actual restored app state. No cached hierarchy was accepted."
+  ],
+  "evidence": ["provider-state.json", "provider-ready.json", "provider-account-entry.json", "provider-back.json", "restored.json", "postflight.json"],
+  "preserved": {
+    "ordinaryMemberASessions": 1,
+    "ordinaryMemberBSessions": 0,
+    "sessionMetadataUnchanged": true,
+    "originalClientVersion": 124,
+    "originalClientProcessSettingsAndNetworkUnchanged": true,
+    "activeSourceHashesMatched": 517,
+    "secondClientEmptyEnglishLoginRestored": true,
+    "googleAccountAdded": false,
+    "adminOrProductionChanged": false,
+    "emailSent": false,
+    "purchaseOrPublication": false
+  },
+  "acceptance": "Provider prerequisite only, not successful native Google sign-in or two-member acceptance.",
+  "resumeCondition": "A normal usable login for the existing approved member B becomes available. Do not repeat this same empty provider setup or probe passwords without new input."
+}

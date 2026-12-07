@@ -1,0 +1,616 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01"
+  ],
+  "date": "2026-10-25",
+  "at": "2026-10-25T18:31:41.590Z",
+  "versionCode": 41,
+  "result": "PASS_BOUNDED_MEMBER_NAVIGATION_AND_NATIVE_MAP_CRASH_FIX",
+  "wholeTaskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "scope": "Existing B01 native member navigation, a reproduced crash, one loaded-feed interruption and one logged-in process restart. No new feature or design scope.",
+  "environment": {
+    "serial": "emulator-5570",
+    "avd": "B01Google36",
+    "androidApi": 36,
+    "package": "com.kurdlove.app",
+    "physicalDevice": false,
+    "stagingProject": "jajzwkfwuoxkvisvznet",
+    "userVisibleTestProfile": "STAGING TEST A / lallo.d",
+    "exactAccountEmailOrAuthMethodInspected": false
+  },
+  "findings": [
+    {
+      "id": "B01",
+      "state": "FIXED_AND_TARGETED_RETESTED",
+      "affectedEvidence": "android39-crash.txt",
+      "cause": "ServiceMapCanvas mounted the Android map SDK without com.google.android.geo.API_KEY, terminating the app process.",
+      "fix": "A local Expo native module reports only whether the compiled metadata exists. Android loads the map SDK only on an explicit true boolean; absent/throwing/false capabilities show existing translated fallback text. Web and iOS paths are preserved by controlled source tests.",
+      "limitations": "Presence is not validity. No Maps key was created and the actual embedded map provider remains unconfigured."
+    },
+    {
+      "id": "B01",
+      "state": "FIXED_AND_TARGETED_RETESTED",
+      "affectedEvidence": "screenshots/android40-ckb-location-fallback.png",
+      "cause": "The intermediate fallback was obscured by the service-name overlay in the small location preview.",
+      "fix": "The redundant preview overlay is rendered only when a map is available. English and Sorani labels are visible on installed Android 41."
+    }
+  ],
+  "delivered": {
+    "memberNavigation": "Read-only screen/navigation observations listed in the original captures. Empty chat/swipe and unavailable premium are states observed, not end-to-end feature acceptance.",
+    "mapRetest": {
+      "locales": [
+        "en",
+        "ckb"
+      ],
+      "surfaces": [
+        "service detail and scrolled location",
+        "provider location",
+        "map overview"
+      ],
+      "result": "No new app fatal during these routes; translated unavailable state visible; address/list/gallery retained."
+    },
+    "installedUpgrade": {
+      "sequence": [
+        39,
+        40,
+        41
+      ],
+      "retainedUid": "10217",
+      "retainedFirstInstall": "2026-10-14 23:15:18",
+      "noWipeOrUninstall": true,
+      "sameVisibleSessionRetained": true,
+      "signedApkSha256": "28c65de7bdf9572757b872c2d8f4c87ca0adc8318e8251f5980930ee5543a713",
+      "testApk": "tmp/b01-map-final-20261025.apk"
+    },
+    "loadedFeedNetwork": {
+      "result": "PASS_BOUNDED_RETAINED_CONTENT_AND_RECOVERY",
+      "actualDefaultNetworkRemoved": true,
+      "initialPid": "13773",
+      "offlinePid": "13773",
+      "restoredPid": "13773",
+      "offlineObservation": "Loaded feed and images remained. Refresh was still spinning after 25 seconds offline; no final offline-error or retry acceptance is claimed.",
+      "restoration": "Airplane mode and Wi-Fi restored in finally; initial 15-second radio-restoration capture still had no default network. Later default network 102 was observed and the refresh spinner disappeared.",
+      "noAttachmentOrSendTest": true
+    },
+    "loggedProcessRestart": {
+      "result": "PASS_BOUNDED_SESSION_RETAINED",
+      "beforePid": "13773",
+      "afterPid": "15119",
+      "forceStoppedWithoutDataClear": true,
+      "firstDelayedCaptureStillLoading": true,
+      "laterMemberFeedObserved": true,
+      "exactStartupDurationMeasured": false,
+      "noLogoutOrTokenInjection": true,
+      "notExpiredSessionOrDeviceRebootAcceptance": true
+    },
+    "languageRestored": "English",
+    "emulatorLeftOpen": true
+  },
+  "verification": {
+    "controlledSourceCases": {
+      "passed": 41,
+      "total": 41
+    },
+    "staticChecks": [
+      {
+        "name": "Expo TypeScript",
+        "startedAt": "2026-10-25T18:28:45.4703696Z",
+        "exitCode": 0,
+        "output": "typecheck.txt"
+      },
+      {
+        "name": "Three changed map UI files ESLint",
+        "startedAt": "2026-10-25T18:29:29.1195751Z",
+        "exitCode": 0,
+        "output": "targeted-eslint.txt"
+      }
+    ],
+    "isolationCasesPassed": 15,
+    "activeProductSourceHashesMatched": 476,
+    "compiledSourceFilesMatched": 376,
+    "nativeModuleAutolinkedAndPackaged": true,
+    "noNewFatalForCandidatePids": [
+      "13773",
+      "15119"
+    ],
+    "crashBufferCaveat": "Historical Android 39 app crash remains. A separate Android system Bluetooth SIGABRT appeared at 18:24:19 after radio restoration; it is preserved, not classified as a KurdLove crash or concealed by clearing logs.",
+    "sourceAndDeviceTestsDoNotProveFullAppReadiness": true
+  },
+  "safety": {
+    "backendSettingsChanged": false,
+    "productionChanged": false,
+    "providerSettingsChanged": false,
+    "emailSent": false,
+    "explicitMemberContentWrites": false,
+    "automaticAppDatabaseActivityExhaustivelyAudited": false,
+    "purchaseMade": false,
+    "cloudBuildStarted": false,
+    "storeOrOtaPublished": false,
+    "newAdminCreated": false,
+    "securityGatesPreserved": true,
+    "existingSigningKeyTemporarilyReadThenPrivateFileRemoved": true,
+    "signaturePermissionsAndBackupGuardsPreserved": true,
+    "scopeLockChanged": false
+  },
+  "remainderBoundary": [
+    "Other B01 authentication/recovery/native OAuth/expired-session paths",
+    "Attachment/send interruption, lost acknowledgement and explicit user Retry",
+    "Cold or cleared media cache, private-image/unmatch behavior and remaining live member/service writes",
+    "Actual Android map provider configuration and valid rendered-map behavior; device GPS and external navigation",
+    "Full accessibility, language, startup transition, iOS and physical-device acceptance",
+    "Member translation provider and store entitlement dependencies remain governed by their existing plan tasks"
+  ],
+  "evidence": [
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/android39-crash.txt",
+      "sha256": "789f63616b22ef46105574b3e1e2bae7e35f6ac59ddc3d88d040812cdd1ee2a6"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/map-check.json",
+      "sha256": "1ecdebd3ab83a5dcf3d48f9e9542c024c2c3321e241dec74342d8177aab1ae1e"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/inventory-isolation-check.txt",
+      "sha256": "d2747aa950308517990fa0259c07e31859c536375a36158c96464b1ff2e77dc6"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/build-01.json",
+      "sha256": "fa47d88987b66ce97df8d4a835c562fd9d7ab813867522a90b03414a54f0b5db"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/source-lock.json",
+      "sha256": "e25dbf6ef9356d9d63709892e7fc08e138820b6c7da1ab546b838598002560aa"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/bundle-audit.json",
+      "sha256": "2f637331c6a6dd5d2c8870bbfd732d2de8570f1aced5b03fd94b67c05e525a33"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/signing.json",
+      "sha256": "2ee34091e4cb9e9aea2f486b94fd5c5a62f50ea43bd850ae91b8aa58528b7a2f"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/install/installed.json",
+      "sha256": "56c4893dde56e6ef6856d3267340a77ad2c3926a84ebd181202bac11d35eafd1"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/native-map-packaging.json",
+      "sha256": "e76a49dff7b1445eb72867a5e563541b016507241e04a67f202ec71a656f0d72"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/network.json",
+      "sha256": "78f3232766c35e595cb4f33bee5e238dfbff06d12d4bbc03b536996e599d437b"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/restart.json",
+      "sha256": "915ef300ec92cf07baed9f2fe3a7c2004942f21088a0ba3e142e701fff9bf965"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/static-and-device-checks.json",
+      "sha256": "d4ae03c1d87b5139a25dc34fa82e4762b91871c28186ae0b303d2bfe8b69caa7"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/crash-before-ui.txt",
+      "sha256": "789f63616b22ef46105574b3e1e2bae7e35f6ac59ddc3d88d040812cdd1ee2a6"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/crash-after-ui.txt",
+      "sha256": "37397d95e25008a3c0ab2925cde9f782bfbaa630ddc63eeacfc1eb60728a3644"
+    },
+    {
+      "path": "docs/verification/b01-native-member-2026-10-25/final/crash-final.txt",
+      "sha256": "37397d95e25008a3c0ab2925cde9f782bfbaa630ddc63eeacfc1eb60728a3644"
+    }
+  ],
+  "screenshots": [
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/en-edit-profile.png",
+      "sha256": "98f27a70a8e0b5644f5f27633846335d700ed24f7025790ce3a74e8ff672edd8",
+      "bytes": 189827,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T16:54:05.487Z",
+      "observation": "Profile editor opened with Photos expanded; no save",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/en-edit-about.png",
+      "sha256": "95b2e3d3c61a3f16e8439bbc8bd14685ae3eb4c67c64cf41357f02db488e2fc9",
+      "bytes": 252150,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T16:54:44.434Z",
+      "observation": "About expanded and Photos collapsed; no edit",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/en-profile-after-edit.png",
+      "sha256": "cbd4bcd5564945a0bf73e473af69a999f37997438bbb849ab6db40c6ff4cef13",
+      "bytes": 209888,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T16:55:14.552Z",
+      "observation": "Back returned to the same staging profile",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-feed.png",
+      "sha256": "845779c838bcd96c1c57e188ba9d2c3dc04b9e060d9765915ba8ded230e9b34a",
+      "bytes": 1159701,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T16:59:51.219Z",
+      "observation": "Sorani member feed with loaded test posts and story thumbnails",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-events.png",
+      "sha256": "6da2bf20f7959ffaf39d7e36cf83106bdd2384ae7fd5a4794b66443299a0f9ca",
+      "bytes": 240774,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:00:12.109Z",
+      "observation": "Sorani events list",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-event-detail.png",
+      "sha256": "f170d072b1654d8b5c64f89e0f5d001e45d3d1574c935d00d9f55bd1e9041250",
+      "bytes": 1307459,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:00:27.898Z",
+      "observation": "Sorani event detail; no RSVP",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-questions.png",
+      "sha256": "e45c06d862bef0a07e4112eb316667283aba31311cf0cb67eabd3ef05fab3856",
+      "bytes": 295048,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:01:03.655Z",
+      "observation": "Sorani questions list",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-question-detail.png",
+      "sha256": "c0cd69d0ce5f780e1e5d41e1da7b152683b4211be03db07a693c04536a929a29",
+      "bytes": 235783,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:01:20.564Z",
+      "observation": "Sorani question detail; no answer",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-chat-list.png",
+      "sha256": "54e7fb031a3c15419aea4b8d73ac4c1f158702ffbf8bafb1e26583919b1cda9d",
+      "bytes": 164147,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:01:36.600Z",
+      "observation": "Sorani message list empty state",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-message-requests.png",
+      "sha256": "731ace63d66b9ae7e36253cb1fafe0180da2da14c9f061aa1d34b21e7688d91c",
+      "bytes": 139845,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:01:52.664Z",
+      "observation": "Sorani request list empty state",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-swipe-settled.png",
+      "sha256": "205f7ff439d52abc1336f29367be25480d0909b707df7e5c84bc09534bdaab3e",
+      "bytes": 165211,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:02:23.525Z",
+      "observation": "Swipe empty result after loading; not successful swiping",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-swipe-filters.png",
+      "sha256": "424e5bda0cdab523fa2697d7df506d45ecfab03c2231de087d72a67bf943d046",
+      "bytes": 216166,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:02:42.645Z",
+      "observation": "Swipe filter sheet; no saved change",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-swipe-after-filters.png",
+      "sha256": "d50a7c4b76961b60fe9ea1639d22faab61c83e141b26eaf799164c811ece2ad4",
+      "bytes": 165361,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:03:18.822Z",
+      "observation": "Back from filter sheet",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-premium.png",
+      "sha256": "54e45116ae4e689a86db230a6e1121664b4e0493c6424ab3629bc6c30f49f94d",
+      "bytes": 274170,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:03:34.273Z",
+      "observation": "Premium unavailable state; no purchase or restore",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 39,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/ckb-service-detail-settled.png",
+      "sha256": "370f1e8859b1e1265e74e0dd44b32082967e15897a22e8152bef32d3e4ae57cd",
+      "bytes": 298831,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:04:50.880Z",
+      "observation": "Android app drawer after the reproduced service map crash; NOT a service success",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 40,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android40-ckb-location-fallback.png",
+      "sha256": "d08fadc8c01fae6bc651557f3f3bb6d78c8e5aa4560399f5c110c6fe3f8c700f",
+      "bytes": 668080,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T17:55:33.379Z",
+      "observation": "Intermediate fix stopped the crash but the business-name overlay obscured the unavailable label",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-ckb-feed-settled.png",
+      "sha256": "e626e80672242445b39aa67ec45534c9280cd88abb4068aba7c4cec18689b934",
+      "bytes": 1151943,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:09:49.281Z",
+      "observation": "Same logged-in staging feed following data-preserving upgrade",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-ckb-services-settled.png",
+      "sha256": "74cfab95c9f00e57cd24ce0d85749b008d235f21e78d3eec6dc11aec15d8da9c",
+      "bytes": 710444,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:10:31.589Z",
+      "observation": "Sorani services: eight providers/eight services after loading",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-ckb-service-detail.png",
+      "sha256": "792a9595d48effafc158dd7fc5cc71a8f6dcf870ff08e5800bc892db1d0f4471",
+      "bytes": 1204094,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:10:46.608Z",
+      "observation": "Previously crashing service detail now open",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-ckb-location-fallback.png",
+      "sha256": "fbe2aa682a7b30b7f940f64cf7465f09d6c6a702803428aa341fa46ed86d92d2",
+      "bytes": 636183,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:11:17.357Z",
+      "observation": "Sorani unavailable label visible after overlay fix; address and gallery still present",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-ckb-provider-map.png",
+      "sha256": "833e0f6eb9defbce8708ef9b8e4a5a1fe050bb4a80b187f3cb404bd8b2b2421e",
+      "bytes": 246576,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:11:33.245Z",
+      "observation": "Sorani provider location with unavailable map and address",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-ckb-overview-unavailable.png",
+      "sha256": "6dab4a1f0543a1ca171f206440ca7558070903901c8708b2817dec52c8a4b8c8",
+      "bytes": 376723,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:12:09.528Z",
+      "observation": "Sorani map overview uses unavailable label rather than claiming rendered pins",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-ckb-profile.png",
+      "sha256": "47cdf37525c493b245e63664da70ad03489d8459bd1c352a995007eb0de107b9",
+      "bytes": 211223,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:12:25.501Z",
+      "observation": "Same staging profile retained",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-en-language-restored.png",
+      "sha256": "e6f524aedb2d4b5b3b7ab66c11dcdb10fcf028aa7245e134a0c318a51719ac58",
+      "bytes": 201718,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:13:27.747Z",
+      "observation": "Original English language selected again",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-en-services.png",
+      "sha256": "23080331fdce40bf2df79e8ce38cc5dc11160756ef96ba43c42aeb7af6187cc4",
+      "bytes": 719668,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:14:05.593Z",
+      "observation": "English services list: eight providers/eight services",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-en-service-detail.png",
+      "sha256": "b708859dad46f8883dad46daa1798cf7971a456fa15ad1605e3dd30fbc366ba4",
+      "bytes": 1178582,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:14:23.923Z",
+      "observation": "English previously crashing service detail now open",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-en-location-fallback.png",
+      "sha256": "2db2827de2eb53227cea9bbcf6d2d7fc0f30b8e037d2046cf369df394dfaedc0",
+      "bytes": 625816,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:14:57.820Z",
+      "observation": "English Map unavailable visible; address and gallery retained",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-en-provider-map.png",
+      "sha256": "be39e2e0880785fbca47ef31e50c07723c9e9b4270d583bc97c05000108a06a1",
+      "bytes": 211881,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:15:13.708Z",
+      "observation": "English provider location page; map unavailable",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-en-map-overview-final.png",
+      "sha256": "b6160617a41e2bd68ee37468da22b087aa4364c6277643a4a5f9a3eae15c92d4",
+      "bytes": 424406,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:21:01.266Z",
+      "observation": "English map overview; unavailable state and provider list",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-en-feed-before-network.png",
+      "sha256": "308ffef45efc756e51e9780f251da8c1db1d05fbab88d4247492377db8f110ad",
+      "bytes": 1070462,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:21:28.035Z",
+      "observation": "Loaded feed before actual emulator network interruption",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-offline-before-refresh.png",
+      "sha256": "fa3b4763e6f3d3425e84ea6a8d1afbcffe57ef86c8fb61f8c9163ebe3a5abbde",
+      "bytes": 1133794,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:23:30.246Z",
+      "observation": "Airplane mode and disabled Wi-Fi; cached loaded feed retained",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-offline-after-refresh.png",
+      "sha256": "311a5f99dd131ba22331d3df6b4274bc75f4ab43bebf7c62bbaaf7a0b13d6175",
+      "bytes": 1124144,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:23:58.796Z",
+      "observation": "Read-only pull to refresh still pending after 25 seconds offline; loaded content retained",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-network-restored.png",
+      "sha256": "9997aa644d599e8de2dac71ae3696b35545d8aae8eb8eefee90850fe65b42bac",
+      "bytes": 1123063,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:24:20.288Z",
+      "observation": "Radio settings restored but network reconnection still pending; not final recovery evidence",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-network-reconnected-settled.png",
+      "sha256": "cb123c6465d6b982bba0454cd215224c019149c682a35064b0dd25c621b0e35e",
+      "bytes": 1133509,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:24:54.386Z",
+      "observation": "Network reconnected; feed remains and refresh spinner gone",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-process-restart-first-observation.png",
+      "sha256": "165adf8303b1252b0877ddf1118ddff89bd8707c24bd7706cad130745056f112",
+      "bytes": 38994,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:25:52.417Z",
+      "observation": "First captured frame after force-stop/restart; not a continuous splash transition recording",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-process-restart-settled.png",
+      "sha256": "14da5134efff9182d5e1220bf48f8e6700b7fed805d56c10f818fa80de0319e0",
+      "bytes": 46250,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:26:19.239Z",
+      "observation": "Session loading still visible at the first delayed capture; NOT settled feed",
+      "originalUneditedCapture": true
+    },
+    {
+      "versionCode": 41,
+      "path": "docs/verification/b01-native-member-2026-10-25/screenshots/android41-process-restart-session-result.png",
+      "sha256": "215215f53024216d0347303013b1d1a1c85786ae0de16bf40ca26b4b3a09a925",
+      "bytes": 1131093,
+      "width": 1080,
+      "height": 2400,
+      "sourceCapturedFileMtimeUtc": "2026-10-25T18:27:14.809Z",
+      "observation": "Later capture shows the same member feed without a login screen or session injection",
+      "originalUneditedCapture": true
+    }
+  ]
+}

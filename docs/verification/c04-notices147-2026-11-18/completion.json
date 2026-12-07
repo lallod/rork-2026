@@ -1,0 +1,184 @@
+{
+  "format": "kurdlove.c04-android-notice-packaging.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-17T23:50:54.617Z",
+  "result": "LOCAL_ANDROID147_NOTICE_PACKAGING_DELIVERED",
+  "scope": "Only actual native packaging of the already tested two-file notice change. No new feature, dependency upgrade or general app test.",
+  "build": {
+    "exitCode": 0,
+    "attempt": "01",
+    "startedAt": "2026-11-17T23:26:23.132Z",
+    "finishedAt": "2026-11-17T23:49:06.218Z",
+    "offlineGradle": true
+  },
+  "signing": {
+    "task": "B06/C04",
+    "at": "2026-11-17T23:50:12.236Z",
+    "localBuildAttempt": "01",
+    "apk": "tmp/c04-notices147-20261118.apk",
+    "sha256": "48312c790bf0e4e1f05ae7ee48bf1a93f274bdc05bff0c96d5b7ef314c06c80f",
+    "bytes": 101263210,
+    "versionCode": 147,
+    "package": "com.kurdlove.app",
+    "architectures": [
+      "x86_64",
+      "arm64-v8a"
+    ],
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "existingIdentityPreserved": true,
+    "providerMutation": false,
+    "cloudBuildStarted": false,
+    "privateKeyTemporarilyRead": true,
+    "privateFileAclVerified": true,
+    "privateFileRemoved": true,
+    "sixteenKbZipAlignment": true,
+    "installed": false,
+    "physicalAcceptance": false,
+    "permissionsUnchanged": true,
+    "permissionCount": 38,
+    "backupGuardsPreserved": true,
+    "debuggable": false
+  },
+  "artifact": {
+    "notice": {
+      "entry": "assets/third_party_notices.json",
+      "bytes": 282348,
+      "sha256": "001e1af08131ba760ccf75cf8593f24f3e7521a081c905963d0994f8119fe149"
+    },
+    "controlledSources": 518,
+    "matchedSourceFiles": 412,
+    "sourceModuleCount": 4715,
+    "generatedDifferences": [
+      {
+        "source": "__debugid__",
+        "beforeSha256": "af08ff4b2f61039a26d1eb310f505250fb519b8616192c6c389262d00839b900",
+        "afterSha256": "7f252b7c0749f8f09125961b9cbb5e18b3affb2715e5488eacf2dd101a83beab",
+        "reason": "Generated bundle identifier"
+      },
+      {
+        "source": "/app?ctx=e6a1aea4960de44c18a5ce9190ce6cab071b72da",
+        "beforeSha256": "1bf01c0f0b7a1dbb748320f72c2ff7672c64c9c549ac8337464e9dbd2357e603",
+        "afterSha256": "35f94b82ae837d981519d6ed6e8937d9262d94b4c0da6b21ed4db57dbe10bad7",
+        "reason": "Generated route map uses the new isolated working directory"
+      }
+    ],
+    "nativeLibraries": 58,
+    "reusedNativeAlignmentChecks": 50,
+    "newNativeAlignmentChecks": 8
+  },
+  "payload": {
+    "components": 403,
+    "documents": 75
+  },
+  "preserved": {
+    "at": "2026-11-17T23:50:54.617Z",
+    "previousAndroidSourcesPreserved": 517,
+    "previousSignedApkPreserved": true,
+    "previousArtifactInputsPreserved": 4,
+    "frozenGitCandidate": {
+      "commit": "26ae97ca3f47752759bc33b620943f3f5f607575",
+      "clean": true,
+      "manifestUnchanged": true
+    }
+  },
+  "reusedAcceptance": {
+    "localNoticeChecks": 12,
+    "priorNativeAlignmentChecks": 50,
+    "priorAppRuntimeJourneys": "Retained for unchanged functional sources; no journey rerun or newly approved."
+  },
+  "toolingCorrections": [
+    {
+      "stage": "prepare",
+      "observed": "The source guard found eas.json as well as app.json different from Android146.",
+      "resolution": "Bound eas.json to byte-identical frozen reviewed commit 26ae97c. No EAS configuration changed."
+    },
+    {
+      "stage": "unsigned artifact check",
+      "observed": "Binary font entries in the packager map have empty source text.",
+      "resolution": "Use the previous audit's JavaScript/TypeScript/JSON filter; candidate binary bytes remain checked against the source inventory."
+    },
+    {
+      "stage": "unsigned artifact check",
+      "observed": "Generated Expo route context identifier was longer than the helper's assumed 32-character pattern.",
+      "resolution": "Match the observed exact context entry and prove that its only text difference is the isolated candidate directory."
+    },
+    {
+      "stage": "unsigned artifact check",
+      "observed": "Helper used a nonexistent generated-bundle path.",
+      "resolution": "Use the actual generated/assets/react/release/index.android.bundle path and match its bytes to the packaged bundle."
+    }
+  ],
+  "boundaries": {
+    "productCodeChangedThisRun": false,
+    "backendOrProviderConfigurationChanged": false,
+    "installed": false,
+    "appStarted": false,
+    "newUserJourneysApproved": [],
+    "physicalDevice": false,
+    "iOSBuild": false,
+    "webPackaging": false,
+    "cloudBuild": false,
+    "pushOrCi": false,
+    "email": false,
+    "purchase": false,
+    "productionChanged": false,
+    "published": false,
+    "privateSigningMaterialPrintedOrRetained": false
+  },
+  "remaining": [
+    "Bind the two-file notice delta to the next explicitly reviewed source candidate; retain 26ae97c unchanged and do not silently transfer exact-SHA upload authorization.",
+    "GitHub free-run basis is still blocked under the existing two-attempt boundary. No access retry was made.",
+    "Actual IPA/other-platform inclusion and final common artifact identity remain; no iOS or complete release acceptance is claimed.",
+    "standard-navigation text, other missing full texts/vendor notices, H05 font rights and competent final rights acceptance remain. This payload is not full license clearance.",
+    "C04, package 4 and M1 remain open."
+  ],
+  "references": [
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/candidate.json",
+      "sha256": "c9886ffceee757959b4b78eebd977856161b6ad312cae0353cdb92724b374c40"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/preflight.json",
+      "sha256": "734340721b73d4a3fd6ebbf7c1cee8f96dd6f111e13d9952c416b9c5a284c793"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/build-01.json",
+      "sha256": "34ec1bd346368abb2ffe14a76f16f5348345e437b79187dc57fb255722253631"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/artifact-check.json",
+      "sha256": "c04d479f947b7fe45ca65908bd335a9acd3ba3ffb4a9f353df0702fe3891262c"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/signing.json",
+      "sha256": "dcc8cda72ee7b9dfca5031ce8b87f3524ef46ca2ba83b0fccaeebb6763a61013"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/signed-artifact-check.json",
+      "sha256": "b7a4b982f123d99500c497b2fd4c6d0b58b8a267b6f38e4e27f7ddc4c5db8071"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/check-apk.cjs",
+      "sha256": "fd57bf8e62fb8d4f0f03db4041cef585e6cc877c6675f32d3a3535f512dbc191"
+    },
+    {
+      "file": "docs/verification/c04-notices147-2026-11-18/read-apk-entries.ps1",
+      "sha256": "ebe570f68c16d6aeb06a0d38069ea56791aa3d656142e218a737a9f5269be6c6"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/build-notices147.cjs",
+      "sha256": "9762e8750fb63dea00f940883f4541f9d334c25fe70f4e2dad07a4df465a9293"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/distribution-notice-local-check.json",
+      "sha256": "bc2de92f7eabad1300c410362e1c12e04779a398a55bea5df10231e832e25f1d"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/distribution-notice-payload.json",
+      "sha256": "2690df9953c5abf6c1b84d60eae4bb13c9b64eb240e180fcc32077f13a8a4d7a"
+    }
+  ]
+}

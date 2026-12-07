@@ -1,0 +1,65 @@
+{
+  "format": "kurdlove.c04-existing-auth-binding.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedAt": "2026-11-17T14:04:36.039Z",
+  "result": "FOUR_RECORDED_BINDINGS_MATCH_NO_NEW_PROVIDER_TEST",
+  "sources": [
+    {
+      "file": "docs/verification/c01-supabase-auth-config-2026-11-17/completion.json",
+      "sha256": "7716f085d128afb6c6745b2d554890f716d5c54fca22cec0878a13cd57a25d94",
+      "observedOn": "2026-11-17"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/environment-binding.json",
+      "sha256": "6adf6340fb56236b6e377ebbf76c8311e1126c785a496cd38549b32586528ff6"
+    }
+  ],
+  "comparisons": [
+    {
+      "name": "exact-staging-project",
+      "build": "https://jajzwkfwuoxkvisvznet.supabase.co",
+      "recorded": "https://jajzwkfwuoxkvisvznet.supabase.co",
+      "match": true
+    },
+    {
+      "name": "google-sign-in-enabled",
+      "build": true,
+      "recorded": true,
+      "match": true
+    },
+    {
+      "name": "apple-sign-in-disabled",
+      "build": false,
+      "recorded": false,
+      "match": true
+    },
+    {
+      "name": "new-registration-allowed",
+      "build": true,
+      "recorded": true,
+      "match": true
+    }
+  ],
+  "otherRecordedAuthFacts": {
+    "emailEnabled": true,
+    "emailConfirmationRequired": true,
+    "anonymousSignInsAllowed": false,
+    "manualLinkingAllowed": false
+  },
+  "notAccepted": [
+    "No new live provider read or OAuth flow; only existing exact-project evidence reused.",
+    "Database application feature flags, cloud environment, final release policy, C02 host binding and production-oriented CI target remain separate requirements.",
+    "Existing H04 sender/SMTP, redacted values and abuse-control requirements are unchanged.",
+    "No operator, credential scope, expiry or token retirement is inferred from these matches."
+  ],
+  "boundaries": {
+    "networkRequests": 0,
+    "credentialReads": 0,
+    "settingsChanged": 0,
+    "userJourneysApproved": [],
+    "appTestsRepeated": 0,
+    "wholeC04Accepted": false
+  }
+}

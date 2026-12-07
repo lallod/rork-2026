@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict');
+const {fixture,id,OWNER,OTHER}=require('./lib/community-client-fixture.cjs');
+function setup(count=41){
+ const ids=Array.from({length:count},(_,i)=>id(200+i));
+ const at=i=>new Date(Date.UTC(2026,10,20)-i*1000).toISOString();
+ const f=fixture({posts:ids.map((value,i)=>({id:value,author_id:OTHER,body:'Private fixture',visibility:'private',status:'approved',deleted_at:null,created_at:at(i)})),post_reactions:ids.map((value,i)=>({post_id:value,user_id:OWNER,reaction:'like',created_at:at(i)})),post_media:[],saved_items:[]});
+ return{...f,ids,run:(offset=0,limit=20)=>f.api('social').fetchLiveFeedPosts({likedOnly:true,offset,limit})};
+}
+async function main(){const results=[];const test=async(name,run)=>{try{await run();results.push({name,status:'PASS'});}catch(error){results.push({name,status:'FAIL',detail:error.message});}};
+ await test('Twenty rejected leading likes do not hide the twenty-one eligible posts',async()=>{const f=setup();f.state.rows.posts.slice(0,20).forEach(x=>x.status='rejected');const pages=[await f.run(0),await f.run(20),await f.run(21)];assert.deepEqual(pages.map(x=>x.length),[20,1,0]);assert.deepEqual(pages.flatMap(x=>Array.from(x,p=>p.id)),f.ids.slice(20));assert.equal(f.state.writes.length,0);});
+ await test('Filtered middle windows advance raw scan but offsets count visible rows',async()=>{const f=setup(75);f.state.rows.posts.slice(20,55).forEach(x=>x.status='hidden');const expected=[...f.ids.slice(0,20),...f.ids.slice(55)];const pages=[await f.run(0),await f.run(20),await f.run(40)];assert.deepEqual(pages.map(x=>x.length),[20,20,0]);assert.deepEqual(pages.flatMap(x=>Array.from(x,p=>p.id)),expected);});
+ await test('Deleted and policy-filtered posts are skipped without false end',async()=>{const f=setup();f.state.rows.posts.slice(0,10).forEach(x=>x.deleted_at='2026-11-21');const excluded=new Set(f.ids.slice(10,20));f.state.scopeRows=(table,rows)=>table==='posts'?rows.filter(x=>!excluded.has(x.id)):rows;assert.deepEqual(Array.from(await f.run(),x=>x.id),f.ids.slice(20,40));assert.deepEqual(Array.from(await f.run(20),x=>x.id),f.ids.slice(40));});
+ await test('Unavailable authors do not consume the visible page',async()=>{const f=setup();f.state.rows.posts.slice(0,20).forEach(x=>x.author_id=id(999));assert.deepEqual(Array.from(await f.run(),x=>x.id),f.ids.slice(20,40));});
+ await test('All-filtered finite raw pages return empty without repeating an offset',async()=>{const f=setup(50);f.state.rows.posts.forEach(x=>x.status='rejected');assert.equal((await f.run()).length,0);const reads=f.state.calls.filter(x=>x.table==='post_reactions'&&x.columns==='post_id,created_at');assert.deepEqual(reads.map(x=>x.start),[0,25,50]);});
+ await test('Later raw read failure rejects the whole page instead of a partial success',async()=>{const f=setup();f.state.rows.posts.slice(0,20).forEach(x=>x.status='rejected');f.state.fail=q=>q.table==='post_reactions'&&q.columns==='post_id,created_at'&&q.start>=25?new Error('later window offline'):null;await assert.rejects(()=>f.run(),/later window offline/);});
+ await test('Account departure during a later raw window discards the page',async()=>{const f=setup();f.state.rows.posts.slice(0,20).forEach(x=>x.status='rejected');f.state.fail=q=>{if(q.table==='post_reactions'&&q.columns==='post_id,created_at'&&q.start>=25)f.state.user=OTHER;return null;};await assert.rejects(()=>f.run(),/Not signed in/);});
+ await test('Visible ordering remains reaction order when post creation times differ',async()=>{const f=setup(7);f.state.rows.posts.forEach((x,i)=>x.created_at=new Date(Date.UTC(2026,10,20)+i*1000).toISOString());const pages=[await f.run(0,3),await f.run(3,3),await f.run(6,3)];assert.deepEqual(pages.flatMap(x=>Array.from(x,p=>p.id)),f.ids);});
+ const failed=results.filter(x=>x.status==='FAIL');console.log(JSON.stringify({status:failed.length?'FAIL':'PASS',tests:results.length,passed:results.length-failed.length,results},null,2));process.exitCode=failed.length?1:0;
+}
+main().catch(e=>{console.error(e);process.exitCode=1;});

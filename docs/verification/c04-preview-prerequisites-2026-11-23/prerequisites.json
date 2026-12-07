@@ -1,0 +1,110 @@
+{
+  "format": "kurdlove.c04-preview-prerequisites.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T00:53:04.090Z",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "result": "BROWSER_AVAILABLE_ARCHIVE_READY_OWNER_LOGIN_AND_SCOPED_APPROVAL_PENDING",
+  "artifact": {
+    "file": "tmp/c04-preview-8072c9e-20261123.zip",
+    "bytes": 10765260,
+    "sha256": "5b51986ba2e8efede0d688acaf2f555557803f08c0127c7a299d1ba323e403a0",
+    "files": 51,
+    "expandedBytes": 20723241,
+    "everyEntryReadBackAndHashMatched": true,
+    "evidence": {
+      "file": "docs/verification/c04-preview-prerequisites-2026-11-23/upload-archive.json",
+      "sha256": "8513904861df86c9c592970d6bfbeedc80e8a0e5623fb7098e70364f9f8580a4"
+    }
+  },
+  "proposedAction": {
+    "provider": "Cloudflare Pages",
+    "existingProject": "kurdlove-beta",
+    "accountReferenceEvidence": "docs/verification/c04-candidate146-github-2026-11-17/external-publish-preflight.json",
+    "environment": "preview",
+    "branch": "c04-8072c9e",
+    "package": "tmp/c04-ci-passed-web-20261119/.tmp/kurdlove-beta-pages",
+    "uploadFile": "tmp/c04-preview-8072c9e-20261123.zip",
+    "rebuild": false,
+    "productionUpdate": false,
+    "gitPush": false,
+    "newProject": false,
+    "actualPreviewUrl": null,
+    "uploadPerformed": false,
+    "publicationPerformed": false,
+    "defaultPreviewVisibility": "Public unless the project already has a restricting Access policy; actual setting not yet observed."
+  },
+  "browser": {
+    "tool": "Supported in-app browser",
+    "available": true,
+    "tabCreated": true,
+    "tabId": "1",
+    "url": "https://dash.cloudflare.com/login",
+    "observed": "Cloudflare sign-in page with the previously used Google profile; no authenticated dashboard.",
+    "nativeCaptureFixed": false,
+    "loginAutomated": false,
+    "tabKeptForOwner": true,
+    "screenshot": {
+      "file": "docs/verification/c04-preview-prerequisites-2026-11-23/cloudflare-login.jpg",
+      "sha256": "539d356eb4a883a4b354b77bd498d6f56dd1fff5badea63df27f1503127bea9c"
+    }
+  },
+  "cli": {
+    "version": "4.119.0",
+    "readOnlyCommand": "wrangler pages project list --json",
+    "exitCode": 1,
+    "result": "EXISTING_CLOUDFLARE_AUTHENTICATION_UNAVAILABLE",
+    "projectMetadataRead": false,
+    "repeat": false,
+    "rawOutputSaved": false,
+    "evidence": {
+      "file": "tmp/c04-preview-preflight-20261123/project-preflight.json",
+      "sha256": "584b95cb03565c6d9d7a6a2fd4d7eea6ec87dac7465e32b3360d597aabe24a47"
+    }
+  },
+  "approval": {
+    "status": "PENDING_EXPLICIT_OWNER_REPLY",
+    "basis": "PLAN.md C04 requires a separately authorized test deployment; generic next/full local access does not change this existing restriction.",
+    "requestedScope": "Upload the preserved 8072c9e package to one separate preview address in the existing kurdlove-beta project, potentially publicly accessible.",
+    "ordinaryLogin": "OWNER_HANDOFF_PENDING"
+  },
+  "acceptance": {
+    "newAppJourneys": 0,
+    "newHostedChecks": 0,
+    "C04": "DELLEVERT",
+    "M1Achieved": false
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "appRebuilt": false,
+    "androidInstalled": false,
+    "emulatorInput": false,
+    "paintRequested": false,
+    "newCredentialsCreated": false,
+    "securityChanged": false,
+    "providerSettingsChanged": false,
+    "accountCreated": false,
+    "push": false,
+    "ciStarted": false,
+    "email": false,
+    "payment": false,
+    "publication": false,
+    "dataDeletion": false
+  },
+  "sources": [
+    {
+      "url": "https://developers.cloudflare.com/pages/get-started/direct-upload/",
+      "supports": "The existing built assets may be uploaded as a directory or ZIP through the normal dashboard; branch selection distinguishes preview."
+    },
+    {
+      "url": "https://developers.cloudflare.com/pages/configuration/preview-deployments/",
+      "supports": "Preview URLs are public by default unless a project Access policy restricts them; preview deployment does not update the production domain."
+    }
+  ],
+  "limits": [
+    "Browser availability supersedes the earlier unavailable-browser prerequisite only; it does not solve the native screenshot error.",
+    "Project production-branch/access settings and the actual preview URL must be observed after normal owner login before any approved preview upload.",
+    "The archive is a byte-verified copy of the delivered package; it is not a new build or new app acceptance."
+  ]
+}

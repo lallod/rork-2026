@@ -1,0 +1,81 @@
+{
+  "format": "kurdlove.c04-generated-language-reconciliation.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "recordedAt": "2026-11-17T13:38:16.926Z",
+  "result": "PASS_LOCAL_GENERATED_METADATA_RECONCILIATION",
+  "reproduced": {
+    "checkedAt": "2026-11-17T13:29:54.618Z",
+    "catalog": "Admin language snapshot is stale",
+    "export": "Admin language snapshot is stale",
+    "source": "Catalog and mapping identity differ",
+    "consequence": "Current admin source package could not satisfy its existing snapshot/export identity checks."
+  },
+  "before": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/snapshot-refresh/before.json",
+    "bytes": 1526,
+    "sha256": "aad9a2b99cccee1fa093881e4299cc7255f2aff6e5f9c4e72892ae196f168e11"
+  },
+  "outputs": [
+    {
+      "name": "catalog",
+      "file": "apps/web/app/admin/language-catalog.generated.json",
+      "bytes": 1723038,
+      "sha256": "e64639d87220eac4b059bdcc91f59cb30bdbf9ed275f6ca95465132a1e69699f",
+      "sourceHash": "48f34a3ee6287b8d7d8426c493d0919d535c330f37329b8ef54465d599f6d45b"
+    },
+    {
+      "name": "export",
+      "file": "apps/web/app/admin/language-export.generated.json",
+      "bytes": 2246763,
+      "sha256": "309e8d6e5d5dd5e41486c2829b486327c42b84f3ba40a92d14f37827bb9d7f61",
+      "sourceHash": "8714567d18a9b719bc35cf5e3f0fb8a4e29d4eff0658b895f97fb4df3b521ebc"
+    },
+    {
+      "name": "source",
+      "file": "apps/web/app/admin/language-source.generated.json",
+      "bytes": 3354925,
+      "sha256": "3f2a49c792daaff40f67997bf35dc6f40c2829f78ac0fb58ae512e9af835fdaf",
+      "sourceHash": "75f2d45a06b4ada007c06bdef44ede76a9a42aa8ba2c4d78a069eaca40db5903"
+    }
+  ],
+  "catalogDelta": {
+    "before": 4595,
+    "after": 4605,
+    "added": [
+      "runtime.2aa607184a58390b18f78edcdedcfc1c048a162652f107b0341e46bd9d5145a8",
+      "runtime.2c8b3c69a4dbadfff578c418a4d8a2e1709f2fbfd6c5399e6d0b363cea79b2a7",
+      "runtime.2f0dc6b522c2cf50acd0dede589141a0f07ea7796fc537644d5533ae43445cd1",
+      "runtime.322fc8619c89303be0c7dce3fc60b2f2f737d3f337d8e7c90fce676912474d72",
+      "runtime.34428d7def795c56a21e3ca8b6422341ea1ab952a496791277cf6229d6333be3",
+      "runtime.7c183a51660fad5c87dd9e97995ed287e89f7370c7fc32586967e09ed58c67e1",
+      "runtime.8548ec4bd5eff6adfc84477c3d8e7c1da7a8dc0d0d50c42b531106835ca135ee",
+      "runtime.88e9864b878fc3dfad92f696c7378891ebd05446378d2bcef7aed1449f8bb4ab",
+      "runtime.b729851395a01b36e7512aaad2e1aaec821d9d0f87d6c160df1302e5d75eb602",
+      "runtime.d5dabe06380316294014cee6796f9376369d3064194625bef08174676de6ee00"
+    ],
+    "removed": [],
+    "changedExisting": []
+  },
+  "tests": [
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/snapshot-refresh/export-check/export-results.json",
+      "bytes": 2034,
+      "sha256": "210b6e6d1b984afe8dea7d0f88cc013fbc103471802e4e0e19cc7c445625b7a6"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/snapshot-refresh/source-check/source-results.json",
+      "bytes": 12265,
+      "sha256": "0170027fcd6df4ce2394085e5d96a8fbf999dbc04ed187de7c9325c78a994876"
+    }
+  ],
+  "checks": {
+    "export": 16,
+    "source": 50
+  },
+  "languageReviewAccepted": false,
+  "appTranslationsEdited": false,
+  "runtimeJourneysApproved": [],
+  "limitation": "Generated catalog/provenance and local XLSX bytes only. No new Excel browser, device, backend, human-language review or hosted-admin acceptance."
+}

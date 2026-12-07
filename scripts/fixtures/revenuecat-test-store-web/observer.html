@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H07 Test Store observer</title>
+<style>
+body{margin:0;padding:24px;background:#f5f6f7;color:#192421;font:15px system-ui,sans-serif;letter-spacing:0}
+main{max-width:850px;margin:auto}h1{font-size:22px}label{display:block;margin:20px 0 6px}
+input{box-sizing:border-box;width:100%;max-width:520px;padding:12px;border:1px solid #9aa4a0;border-radius:6px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}button{min-height:44px;padding:10px 16px;border:1px solid #bbc4c0;border-radius:6px;background:white;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}pre{background:white;border:1px solid #d9dedb;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5}
+</style></head>
+<body data-identity="__IDENTITY__" data-control="__CONTROL__"><main><h1>H07 / Test Store lifecycle</h1>
+<label for="key">Test Store public SDK key</label><input id="key" type="password" autocomplete="off" spellcheck="false">
+<div class="actions"><button id="connect">Connect existing test customer</button><button id="refresh" disabled>Refresh customer</button><button id="original" disabled>Read original test customer</button><button id="control" disabled>Read empty test customer</button><button id="close" disabled>Close test session</button></div>
+<pre id="results" aria-live="polite"></pre></main><script type="module" src="./client.mjs"></script></body></html>

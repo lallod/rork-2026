@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-09T23:18:21.834Z",
+  "status": "PASS_BOUNDED_REVIEW",
+  "visuallyReviewed": [
+    {
+      "file": "05-interrupted.png",
+      "sha256": "b8a2da1a92d698f0a2b6f859701a43642da72de9488bfe6d71b8795b17fc2e5d"
+    },
+    {
+      "file": "09-reopened-photos.png",
+      "sha256": "479b6f32b7fdf0b8392ac1b424b15dc8728246b37ca11ee81d482f8a344e992f"
+    },
+    {
+      "file": "10-reopened-text.png",
+      "sha256": "a025a28d0d8d0e3856e925b83d708675ca54bc7dfbcff94f67d118df356e7920"
+    },
+    {
+      "file": "11-restored-profile.png",
+      "sha256": "70b71b81cdc11f88dc448687978f9c1977426f3da56398cf3c194e4666d4e584"
+    }
+  ],
+  "cleanupEvidence": "compensating-cleanup.json",
+  "cleanupWasNotNativeAcceptance": true,
+  "knownTestDriverCorrections": [
+    "Header Save is outside scrolling form bounds; fixed test selector before retry was tapped.",
+    "Cleanup accordion toggle and missing first input character caught before Save; UI cleanup stopped and exact test mutations restored atomically."
+  ],
+  "acceptanceScope": "Three persisted photos reordered plus two changed text fields; lost final photo-order commit acknowledgement with unavailable recovery read, photo order persisted while text stayed unsaved, retained draft and later explicit retry without duplicate media; reopen and exact restore.",
+  "appCodeChanged": false,
+  "fullPackageAccepted": false
+}

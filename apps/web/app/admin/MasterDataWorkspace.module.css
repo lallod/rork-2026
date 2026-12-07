@@ -1,0 +1,8 @@
+.root { min-width: 0; }
+.root > [hidden] { display: none; }
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border, #dfe5df); margin-bottom: 20px; }
+.tabs button { display: flex; gap: 8px; align-items: center; justify-content: center; min-height: 44px; padding: 10px 14px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent; color: var(--text-muted, #687169); font: inherit; font-size: 14px; cursor: pointer; }
+.tabs button[aria-selected="true"] { color: var(--text, #202720); border-bottom-color: var(--accent, #205c40); }
+.tabs button:hover { background: var(--surface-elevated, #f7f8f6); }
+.tabs button:focus-visible { outline: 2px solid var(--accent, #205c40); outline-offset: -3px; }
+@media (max-width: 420px) { .tabs button { flex: 1; font-size: 13px; padding-inline: 8px; } }

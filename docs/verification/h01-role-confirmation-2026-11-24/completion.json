@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "H01"
+  ],
+  "date": "2026-11-24",
+  "recordedAt": "2026-11-24T20:09:36.022Z",
+  "status": "UNCONFIRMED_ROLE_DRAFT_DISCARDED_AFTER_APPROVAL_REJECTION",
+  "destination": {
+    "url": "https://kurdlove-admin-staging.pages.dev/admin/",
+    "project": "jajzwkfwuoxkvisvznet",
+    "environment": "staging"
+  },
+  "proposal": {
+    "name": "Lallo Darsim",
+    "fields": [
+      "privacy_owner",
+      "security_owner",
+      "moderation_owner",
+      "child_safety_owner"
+    ],
+    "ownerReply": "fortsett",
+    "explicitRoleConfirmationReceived": false
+  },
+  "rejection": {
+    "action": "Save operator details with the four proposed responsibility fields",
+    "source": "automatic approval review",
+    "reason": "Saving Lallo Darsim as responsible for privacy, security, moderation, and child safety is a consequential responsibility assignment, but the user only said fortsett rather than explicitly confirming all four roles; the plan requires confirmed names and forbids inventing roles.",
+    "saveExecuted": false,
+    "saveRetried": false,
+    "bypassed": false
+  },
+  "resolution": {
+    "action": "Discard draft and reload",
+    "readbackRevision": 4,
+    "filledFields": 7,
+    "totalFields": 19,
+    "supportContact": "Lallo Darsim",
+    "fourRoleFieldsEmpty": true,
+    "saveButtonDisabled": true,
+    "priorSavedRecordPreserved": true,
+    "publication": false,
+    "roleQuestionNotRepeated": true
+  },
+  "resume": {
+    "responsible": "Owner confirms named responsibility; Codex records only that explicit answer.",
+    "condition": "Explicit confirmation of the four named roles or other responsible names. Generic continuation does not restart the parked role step."
+  },
+  "governance": {
+    "stableTaskCount": 32,
+    "changedRemainders": [
+      "H01"
+    ],
+    "statusesAndDeliveredColumnsPreserved": true,
+    "lockedScopeBytesPreserved": true,
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "planBeforeSha256": "c49470460bbd9067b86568bba70065e0904ef52ac3fecfb8b752c856ad628d19",
+    "planAfterSha256": "f8da19327c5f012b5c6b46fc4a1cb40703d27d6af80809d6afac9615125d42ed",
+    "codingCorrectionsAdded": 0,
+    "codingMinutesAdded": 0,
+    "cumulativeCorrections": 2,
+    "cumulativeCodingMinutes": 40,
+    "requiredPostUpdateCommands": [
+      "node scripts/admin-plan-snapshot.cjs",
+      "pnpm plan:check"
+    ]
+  },
+  "evidence": [
+    {
+      "file": "docs/verification/h01-support-contact-2026-11-24/completion.json",
+      "sha256": "da3fc16e0f7142a50b750f724ea8d1a16321c980978034f51463802d08a71da8"
+    },
+    {
+      "file": "docs/verification/h01-role-confirmation-2026-11-24/readback.txt",
+      "sha256": "99c7aa7abba6bc803c6741a87b3fb44d36ad8d2886e08bfbc44e7047e1c0eada"
+    },
+    {
+      "file": "docs/verification/h01-role-confirmation-2026-11-24/restored-record.jpg",
+      "sha256": "27dc6c60d77227a41f89c8e28ac74b704eb8c8fc189078be34b86a011cc8aacf"
+    }
+  ]
+}

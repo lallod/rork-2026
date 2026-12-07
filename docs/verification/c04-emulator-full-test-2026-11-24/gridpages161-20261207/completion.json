@@ -1,0 +1,179 @@
+{
+  "at": "2026-12-07T08:45:19.183Z",
+  "status": "PASS_SCOPED_N147_GRID_PAGING_COUNT_LAYOUT",
+  "caseId": "N147",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidateBefore": 161,
+  "candidateAfter": 162,
+  "language": "en",
+  "theme": "light",
+  "accountAlias": "A",
+  "scope": "Native own-grid pagination across page size20: deterministic21 private text fixtures, exact page order and no duplicates, last item detail and return. Exact cleanup and preservation.",
+  "resultAnalysis": "Native161 loaded all21 private posts, but its initial header counted only20 loaded rows and float-width grid tiles wrapped into two columns. Footer margins also clipped the right border. Android162 uses an account-bound aggregate count, whole-unit square tile widths and a bounded footer. Initial count21, all21 unique ordered tiles in three columns, exact last detail and return, count20 after native deletion and count0/empty grid after exact cleanup and restart passed.",
+  "initialFailure": {
+    "at": "2026-12-07T08:38:21.846Z",
+    "result": "FAIL_COUNT_AND_GRID_LAYOUT",
+    "candidate": 161,
+    "initialDisplayedCount": 20,
+    "expectedTotal": 21,
+    "all21UniquePostIdsObserved": true,
+    "duplicateIdsInSingleDump": false,
+    "observedColumns": 2,
+    "expectedColumns": 3,
+    "footerRightEdgeClipped": true,
+    "sourceBinding": "diagnosis.json",
+    "evidence": [
+      "grid-first-page.xml",
+      "grid-middle-one.xml",
+      "grid-last-page.xml",
+      "grid-end-before.xml"
+    ]
+  },
+  "native": {
+    "at": "2026-12-07T08:45:19.166Z",
+    "result": "PASS_SCOPED",
+    "candidate": 162,
+    "language": "en",
+    "theme": "light",
+    "accountAlias": "A",
+    "screenPixels": [
+      1080,
+      2400
+    ],
+    "fontScale": 1,
+    "initialTotalBeforeScrolling": 21,
+    "firstThreeTileBounds": [
+      [
+        0,
+        1035,
+        354,
+        1389
+      ],
+      [
+        360,
+        1035,
+        714,
+        1389
+      ],
+      [
+        719,
+        1035,
+        1074,
+        1389
+      ]
+    ],
+    "columns": 3,
+    "uniqueFixturePostIdsSeen": 21,
+    "duplicatesWithinSingleDump": false,
+    "orderedFullGrid": true,
+    "lastItemExactDetail": true,
+    "lastItemReturn": true,
+    "footerFullyVisible": true,
+    "afterNativeDeletionCount": 20,
+    "afterCleanupRestartCount": 0,
+    "emptyGridAfterCleanup": true,
+    "originalAStillSignedIn": true,
+    "visuallyInspected": [
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/162-profile-count21.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/162-grid-first.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/162-grid-end.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/162-last-detail.png",
+      "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/162-grid-empty.png"
+    ]
+  },
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx",
+    "lib/api/social.ts"
+  ],
+  "tests": {
+    "targeted": {
+      "passed": 6,
+      "total": 6,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/tests-after.json"
+    },
+    "before": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/tests-before.json",
+    "existingTranslationAndPaging": {
+      "passed": 20,
+      "total": 20,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/translation-paging-check.txt"
+    },
+    "typecheck": {
+      "exitCode": 0,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/typecheck.txt"
+    },
+    "lint": {
+      "exitCode": 0,
+      "evidence": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/lint.txt"
+    },
+    "build": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/android162/build-01.json"
+  },
+  "fixture": {
+    "count": 21,
+    "visibility": "private",
+    "setup": "Existing authenticated-member fixture procedure; not native publication acceptance.",
+    "memberBVisibleRows": 0,
+    "nativeSoftDeletedCount": 1,
+    "exactFixturesRemoved": 21,
+    "remainingFixtureRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "adminsAdminSessionCountSchemaSchedulesPreserved": true,
+    "prepared": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/prepare.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/cleanup.json",
+    "restoration": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/final.json"
+  },
+  "preservation": {
+    "originalAStillSignedIn": true,
+    "dataPreservingUpgrade": true,
+    "newAccount": false,
+    "newAdmin": false,
+    "providerChange": false,
+    "externalCommunication": false,
+    "storeOrProductionPublication": false,
+    "priorEvidence": [
+      "N146 one-post grid and native deletion",
+      "N145 Saved/Liked",
+      "Earlier source paging guards"
+    ],
+    "affectedPriorEvidence": "N146 count0-1/grid geometry source affected; native count21-to20 after deletion and zero/empty after restart now verified. Its existing cancellation/ownership/publication evidence is retained. N145 Saved/Liked fetching and actions unchanged."
+  },
+  "boundaries": [
+    "One native EN/light original-A own private text grid with21 fixtures crossing page size20. No concurrent insertion/removal during paging, media grid, other language/theme, full S07 or fulltest/M1/publication acceptance.",
+    "Existing Supabase own aggregate count uses its authenticated account and approved/nondeleted rows. Local/legacy behavior is preserved. Source account/error tests are not a second native account-switch/offline count acceptance."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/intent.json",
+    "diagnosis": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/diagnosis.json",
+    "before": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/before-native-analysis.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/visual-review.json",
+    "bundleBinding": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/android162/bundle-check.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/android162/installation.json",
+    "localChecks": "docs/verification/c04-emulator-full-test-2026-11-24/gridpages161-20261207/local-checks.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T08:28:20Z",
+    "endedAt": "2026-12-07T08:45:19.183Z",
+    "activeMinutes": 17,
+    "totalBefore": 407,
+    "totalAfter": 424,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Conservative rounded session time including remainder review, controlled setup, diagnosis, correction, build/verification, native aftertest, cleanup and documentation; original failure and aftertest count as two executions of N147."
+  },
+  "planCheck": {
+    "result": "PASS",
+    "at": "2026-12-07T08:45:54.301Z",
+    "command": "pnpm plan:check",
+    "stableTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "evidenceLinks": 1512,
+    "scope": "Plan governance only; not full app readiness."
+  }
+}

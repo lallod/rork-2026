@@ -1,0 +1,209 @@
+{
+  "at": "2026-11-09T18:59:06.479Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_NATIVE_PROFILE_COMMIT_ACK_RECOVERY",
+  "androidBuilds": [
+    137,
+    129
+  ],
+  "apkSha256": "bfe6259afd1921189abeaadc2f03b82075ec0a975a0ac7d64560d710816e9d74",
+  "changedProductSources": [
+    "lib/supabase/profilePhotos.ts"
+  ],
+  "sourceControls": 517,
+  "localChecks": 295,
+  "delivered": [
+    "Local signed Android137 installed without clearing existing ordinary staging-member data or session.",
+    "One neutral image appended and reopened through native UI.",
+    "Primary-order commit was observed waiting on the original test photo row. Response traffic was suppressed before releasing that temporary row lock.",
+    "Independent readback proved the server committed the exact requested order while encrypted response bytes were withheld.",
+    "Connections were closed and recovery traffic immediately permitted. Native UI returned to the profile without another Save and without a process restart.",
+    "The same two photo rows persisted; only primary/order columns changed. No extra upload, asset or object was created during the lost-acknowledgement switch.",
+    "Original primary was restored; neutral photo was removed through the native UI. Original profile and gallery were restored."
+  ],
+  "acknowledgementEvidence": {
+    "withheldEncryptedResponseBytes": 715,
+    "requestWaiterObserved": true,
+    "serverStateObserved": true,
+    "noSecondSave": true,
+    "sameProcess": true,
+    "exactJavaScriptRecoveryBranchTraced": false,
+    "transportRetryExcluded": false
+  },
+  "checks": {
+    "profileRowsetsRestoredExcludingNeutralTombstone": 5,
+    "tableControls": 119,
+    "unchangedTables": 115,
+    "controlledTestOnlyAdditions": [
+      {
+        "name": "public.media_assets",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.media_deletion_queue",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "public.profile_photos",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      },
+      {
+        "name": "storage.objects",
+        "addedRows": 1,
+        "originalRowsUnchanged": true
+      }
+    ],
+    "sourceControls": 517,
+    "sessionsDevicesSettingsPreserved": true
+  },
+  "retainedNeutralTestArtifacts": {
+    "softDeletedPhotos": 1,
+    "mediaAssets": 1,
+    "storedObjects": 1,
+    "deletionQueueEntries": 1,
+    "retentionDays": 14,
+    "automaticDeletionExecuted": false
+  },
+  "captures": [
+    {
+      "file": "00-after-initial-route.png",
+      "sha256": "f754924ec8b108c7b62c255ba0008daa530c65ebfe30889f94f7f4460464722a"
+    },
+    {
+      "file": "00-launch-ready.png",
+      "sha256": "c44a12c2636b6f57df6f10a64ec6668fd7397f2cbe7717fdd02291aab74b71ea"
+    },
+    {
+      "file": "00-normal-launch.png",
+      "sha256": "46d8a03870dcd36d0c4a57f37e5ef02fd54a62c65f4b92c37c8b28db8330ad0d"
+    },
+    {
+      "file": "00-relayed-startup.png",
+      "sha256": "e8e1c22cd5eb9fda6f6b009c2411d5aca0a4963246072353531dccf66ba3ccec"
+    },
+    {
+      "file": "01-original.png",
+      "sha256": "7b5d438df34bfe6715841679d33cb95a07ed603a991cf84a2e3e92352711961b"
+    },
+    {
+      "file": "02-picker.png",
+      "sha256": "42ba23663b53f6b2e242462b89acbbc760d7ba2d950e779d40044e14389c7aaa"
+    },
+    {
+      "file": "03-one-selected.png",
+      "sha256": "bcbbb39faf29ea62745cffd1271f318d58b039404fbf1b406eb35d1a81e0662d"
+    },
+    {
+      "file": "04-two-photo-draft.png",
+      "sha256": "eea95a0917e5e4a8512ec3c4e3108cb3829ae743b29f057605345765db08d0aa"
+    },
+    {
+      "file": "05-upload-result.png",
+      "sha256": "6c411d6e07ae0cb83b60932688c40b4f767abc0da132ce92fa82205535822bf4"
+    },
+    {
+      "file": "06-upload-reopened.png",
+      "sha256": "f72d895cc54fefdc8a3770c81528d5172af27c3a5c6b272393847cf2421fd687"
+    },
+    {
+      "file": "07-removal-draft.png",
+      "sha256": "d596403a74159bce77466e7ddbb9c88bab2c2ff97bb854818c8f530af99a8309"
+    },
+    {
+      "file": "08-removal-saved.png",
+      "sha256": "1ce56bc61b0fb6a190de601e401075aac888da904b2dd675f799211f13ecd185"
+    },
+    {
+      "file": "09-original-reopened.png",
+      "sha256": "a5a1384ee69d712860c2ad75a6d786a272238df492cbdc885654fdbc92260741"
+    },
+    {
+      "file": "10-final-profile.png",
+      "sha256": "c8eeb3a92d6d032853f168a6685b7b3eac8837ee92a357345a00b467006f298f"
+    },
+    {
+      "file": "11-ack-primary-draft.png",
+      "sha256": "331bf14f96d1cbc2782f6eaf8230b568f94fb38635f6d7471cd502f6fc8e947d"
+    },
+    {
+      "file": "11-ack-restarted-editor.png",
+      "sha256": "18ba996e203b745d3d048dd822990988a6e110f979bfc4f3db8d656963867507"
+    },
+    {
+      "file": "11-ack-save-result.png",
+      "sha256": "ad27a8e91453ce47bb14bd04db9b58d87a6a6aa6ba8ee891f28089a26a099df9"
+    },
+    {
+      "file": "11-neutral-primary-reopened.png",
+      "sha256": "0bf6cf63a17d8a5ac69a594ef6629d2d57f25c60142dbb06ebe219e1002f05dc"
+    },
+    {
+      "file": "12-original-primary-draft.png",
+      "sha256": "fbd1b042c679618767d05af2f027c8d438d93e20b0bbe44687ba7fecb100ca42"
+    },
+    {
+      "file": "12-original-primary-reopened.png",
+      "sha256": "5b8f953e8e26c77845e060015f4c34e57b61a187200868eedbfa25eb1e736deb"
+    },
+    {
+      "file": "12-original-primary-saved.png",
+      "sha256": "ec8fc0f3979835a4020290c9f062373cd1ee6823a2ef497b40d6936971e3ef98"
+    }
+  ],
+  "startupObservation": {
+    "initialDeepLinkAndFirstNormalRestartWaitedForSession": true,
+    "opaquePassThroughNormalRestartReachedFeed": true,
+    "diagnosticProxyRestored": true,
+    "unassistedDirectRestartAccepted": false,
+    "initialReadinessPredicateCorrected": true,
+    "supersededEvidence": "direct-restart.json",
+    "correctedEvidence": "direct-restart-review.json",
+    "explicitRetryOnceRestoredLiveFeed": true,
+    "retryEvidence": "direct-profile-retry.json",
+    "rootCauseEstablished": false,
+    "performanceAccepted": false
+  },
+  "finalDirectRetryCapture": {
+    "file": "15-direct-profile-retry.png",
+    "sha256": "e74b5c92d82f3b36ad398211d082d0b4af8842eacbee879d8830d33463ad1c95"
+  },
+  "visuallyReviewed": [
+    "00-after-initial-route",
+    "00-normal-launch",
+    "01-original",
+    "05-upload-result",
+    "11-ack-save-result",
+    "11-neutral-primary-reopened",
+    "09-original-reopened",
+    "10-final-profile",
+    "13-direct-restart",
+    "14-direct-restart-readiness",
+    "15-direct-profile-retry"
+  ],
+  "limitations": [
+    "One English/light/default-font Android emulator case, using two already persisted photos. Not physical Android or iOS acceptance.",
+    "Controlled local function tests cover exact readback recovery; the opaque native test proves user-visible recovery, not which internal JavaScript or transport retry branch completed it.",
+    "Unavailable readback followed by later explicit retry, earlier upload acknowledgements, signing errors, multiple partially saved photos, process death and account switching remain open.",
+    "Direct cold start showed a profile-loading error; one visible Retry restored the live feed without a proxy or reauthentication. This remains an observation within the existing startup/performance boundary, not accepted cold-start reliability.",
+    "Private cache, signed-link lifetime, 14-day automatic deletion, v2, other languages/themes and performance are not accepted by this test."
+  ],
+  "boundaries": {
+    "temporaryReadLockOnly": true,
+    "directDatabaseMutations": false,
+    "proxyRestored": true,
+    "temporaryReverseRemoved": true,
+    "providerConfigurationChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

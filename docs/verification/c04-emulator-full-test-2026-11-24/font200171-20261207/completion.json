@@ -1,0 +1,367 @@
+{
+  "at": "2026-12-07T14:08:30.289Z",
+  "status": "PASS_SCOPED_N163_FONT_200_COLLECTION_VARIANTS",
+  "caseId": "N163",
+  "taskIds": [
+    "B01",
+    "B03",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 172,
+  "newBuild": true,
+  "productChanges": [
+    "components/AppBottomNav.tsx"
+  ],
+  "scope": "Populated Saved/Liked at900x1600/font2.0 across EN/ckb x light/dark. Reachable rows, mixed-script detail end and return, original account/settings and exact fixture cleanup. Includes the reproduced navigation-label overlap and scoped172 correction.",
+  "native": {
+    "at": "2026-12-07T14:07:12.968Z",
+    "result": "PASS_SCOPED",
+    "variants": [
+      {
+        "key": "en-light",
+        "language": "en",
+        "theme": "light",
+        "candidate": 172,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "rowBounds": [
+              37,
+              827,
+              863,
+              1142
+            ],
+            "backBounds": [
+              42,
+              132,
+              158,
+              247
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              1195
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-saved.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-saved-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-saved-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-saved-return.xml"
+            ]
+          },
+          {
+            "tab": "liked",
+            "rowBounds": [
+              37,
+              827,
+              863,
+              1087
+            ],
+            "backBounds": [
+              42,
+              132,
+              158,
+              247
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              1237
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-liked.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-liked-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-liked-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-light-liked-return.xml"
+            ]
+          }
+        ],
+        "pid": "29194"
+      },
+      {
+        "key": "en-dark",
+        "language": "en",
+        "theme": "dark",
+        "candidate": 172,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "rowBounds": [
+              37,
+              827,
+              863,
+              1142
+            ],
+            "backBounds": [
+              42,
+              132,
+              158,
+              247
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              1240
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-saved.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-saved-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-saved-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-saved-return.xml"
+            ]
+          },
+          {
+            "tab": "liked",
+            "rowBounds": [
+              37,
+              827,
+              863,
+              1087
+            ],
+            "backBounds": [
+              42,
+              132,
+              158,
+              247
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              1049
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-liked.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-liked-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-liked-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/en-dark-liked-return.xml"
+            ]
+          }
+        ],
+        "pid": "29194"
+      },
+      {
+        "key": "ckb-dark",
+        "language": "ckb",
+        "theme": "dark",
+        "candidate": 172,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "rowBounds": [
+              37,
+              809,
+              863,
+              1131
+            ],
+            "backBounds": [
+              42,
+              173,
+              158,
+              288
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              932
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-saved.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-saved-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-saved-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-saved-return.xml"
+            ]
+          },
+          {
+            "tab": "liked",
+            "rowBounds": [
+              37,
+              809,
+              863,
+              1131
+            ],
+            "backBounds": [
+              42,
+              173,
+              158,
+              288
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              1146
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-liked.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-liked-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-liked-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-dark-liked-return.xml"
+            ]
+          }
+        ],
+        "pid": "29194"
+      },
+      {
+        "key": "ckb-light",
+        "language": "ckb",
+        "theme": "light",
+        "candidate": 172,
+        "result": "PASS_SCOPED",
+        "tabs": [
+          {
+            "tab": "saved",
+            "rowBounds": [
+              37,
+              809,
+              863,
+              1131
+            ],
+            "backBounds": [
+              42,
+              173,
+              158,
+              288
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              932
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-saved.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-saved-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-saved-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-saved-return.xml"
+            ]
+          },
+          {
+            "tab": "liked",
+            "rowBounds": [
+              37,
+              809,
+              863,
+              1131
+            ],
+            "backBounds": [
+              42,
+              173,
+              158,
+              288
+            ],
+            "textBounds": [
+              43,
+              91,
+              857,
+              932
+            ],
+            "normalizedBodyLength": 478,
+            "correctDetailAndReturn": true,
+            "evidence": [
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-liked.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-liked-detail-top.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-liked-detail-bottom.xml",
+              "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after172/ckb-light-liked-return.xml"
+            ]
+          }
+        ],
+        "pid": "29194"
+      }
+    ],
+    "settingsChanges": [],
+    "settingsRestored": true,
+    "fixtureRemoved": true,
+    "sourceMatchesCandidate172": true
+  },
+  "resultAnalysis": "Android171 reproduced overlapping Sorani bottom-navigation labels at200-percent font. One component now gives labels4dp horizontal padding and clips painted glyphs within the label column; two-line ellipsis, font multiplier2, full accessible names, equal buttons, icons and order are preserved. Android172 after the scoped navigation fix passes populated Saved/Liked with enlarged text at900x1600/font2.0 in the four variants EN/light, EN/dark, Sorani/dark and Sorani/light. Each collection reaches the correct private mixed-script post, full text with final marker and Android Back return to the selected tab. Scrolling stays below the system status strip in all eight detail visits. The fixture contains479 characters; existing detail whitespace normalization renders478 without losing words. Native theme/language selection and database readback confirm transitions. Exact post/save/like cleanup and ordinary app restart show empty Saved/Liked/grid with original A. EN/light,1080x2400/font1.0 are restored. All120 protected tables and all auth-field fingerprints are identical.",
+  "fixture": {
+    "privatePostCount": 1,
+    "ordinaryLikeCount": 1,
+    "savedCount": 1,
+    "bodyLength": 479,
+    "displayBodyLength": 478,
+    "remainingFixtureRows": 0,
+    "memberBVisibleRows": 0,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "changedSettingsFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One composite case: three171 executions (EN/light,dark and Sorani/dark), followed by four affected172 language/theme retests. The original Sorani visual failure is retained. Two tabs, detail/return, settings transitions and cleanup are subphases. Earlier130-percent N161/N162 and N128/N152 evidence are retained;200-percent font is a distinct previously uncovered boundary.",
+    "One existing ordinary member and one own private neutral Sorani/ASCII post, save and like prepared through the existing member-role fixture procedure. Member B cannot read it. This is not native publication/save/like acceptance. No public content, messages, accounts/admins, provider/security change, auth rewrite or deployment. One signed172 build and data-preserving upgrade.",
+    "The two collection summaries use intentional one-line ellipsis; full content is reached in detail. Content is tested in its original mixed-script form. Visual review covers shaping, wrapping, final marker and controls; it is not a human Sorani linguistic certification.",
+    "Initial capture during display/font reconfiguration was a transient loading tree. A fresh observation restored normal control. Helpers use the observed1259-pixel navigation boundary at200-percent font; Separate navigation correction documented in repair-scope.json.",
+    "Rows and header Back remain reachable. Actual return in this case uses Android Back for all eight detail visits. Exact row/footer positions vary with scroll and text size. Footer reaction/comment/share controls are not acceptance targets in this case; no general touch-target audit or keyboard/TalkBack acceptance.",
+    "Initial post-upgrade session checking took longer than the first observations; the existing session reached feed without new credentials or restart. Exact completion time and cause unmeasured; broader startup-performance acceptance remains open. See preparation-observations.json.",
+    "200-percent font is observed, but the OS maximum preset is not independently certified. No landscape, physical-device or whole-S07/fulltest/M1/M2/M3/publication acceptance. AI availability, concurrency/account/member-type and other assistive criteria retain their current remainder. N26 and N07/N38/N43 gates remain unchanged."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/source-binding.json",
+    "source": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/source-binding172.json",
+    "failure": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/navigation-failure171.json",
+    "repair": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/repair-scope.json",
+    "installed": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/android172/installation.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/visual-review.json",
+    "before": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/baseline.json",
+    "readback": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/after-variants-readback.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/final.json",
+    "languageBefore": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/language-before.json",
+    "languageSorani": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/language-ckb.json",
+    "languageRestored": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/language-restored.json",
+    "displayRestored": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/device-restored.json",
+    "initialTransition": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/compact-initial.xml",
+    "preparationObservations": "docs/verification/c04-emulator-full-test-2026-11-24/font200171-20261207/preparation-observations.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T13:34:37.412Z",
+    "endedAt": "2026-12-07T14:08:30.289Z",
+    "activeMinutes": 36,
+    "preparationReviewMinutes": 2,
+    "totalBefore": 691,
+    "totalAfter": 727,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Elapsed private fixture/native variants/restoration/evidence work plus two rounded initial plan/procedure review minutes. One case, three before-fix executions and four affected172 retests."
+  },
+  "planCheck": {
+    "at": "2026-12-07T14:07:46.687Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1563,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

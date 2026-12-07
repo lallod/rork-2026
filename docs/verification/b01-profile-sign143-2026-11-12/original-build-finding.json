@@ -1,0 +1,29 @@
+{
+  "at": "2026-11-12T03:58:49.762Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "REPRODUCED_EDITOR_LOAD_ERROR_HIDDEN_BY_ACCOUNT_GATE",
+  "accepted": false,
+  "androidBuild": 143,
+  "evidence": [
+    "01-missing-object-load.png",
+    "02-after-first-restore.png",
+    "failure-fixture-readback.json",
+    "fixture-restored.json",
+    "regression-before.json",
+    "regression-after.json",
+    "original-build-postflight.json"
+  ],
+  "impact": "A failed private-photo/profile load leaves the editor showing only Loading your profile, without its existing Retry control. The outer account gate returns before the inner error UI.",
+  "boundedFix": "Pass current-user error state through the existing account gate only while authenticated; never render a mismatched member form.",
+  "nativeRetestRequired": true,
+  "newTaskIdCreated": false,
+  "planScopeChanged": false,
+  "notClaimed": [
+    "Exact HTTP response status",
+    "All signer failure types",
+    "Loss of the member session",
+    "Photo deletion",
+    "Package 1 completion"
+  ]
+}

@@ -1,0 +1,504 @@
+{
+  "format": "kurdlove-provider-contract-reconciliation-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T16:38:02.417Z",
+  "result": "TECHNICAL_MAPPING_COMPLETE_CONTRACT_DISPOSITION_OPEN",
+  "candidate": {
+    "commit": "8cf7e6ece363b97a7e207c7980c89b1877bc4240",
+    "androidVersionCode": 147,
+    "changed": false
+  },
+  "summary": {
+    "componentReferences": 20,
+    "declaredAgreementGroups": 2,
+    "googleComponents": 19,
+    "amazonComponents": 1,
+    "mappingsVerified": 20,
+    "agreementsAcceptedInThisStep": 0,
+    "rightsApproved": 0
+  },
+  "agreementGroups": [
+    {
+      "url": "https://developer.android.com/studio/terms.html",
+      "components": [
+        {
+          "coordinate": "com.android.billingclient:billing:8.3.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/android/billingclient/billing/8.3.0/billing-8.3.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/0a95a069ebb58005e69067f4a32849b3ce89ca9e8c93c0de1277ca5543680241.pom",
+            "sha256": "7093e31afe926ef2b208c72c2941e8dc6b5b4b5dc972387e3048eb4ddd91f524"
+          },
+          "retainedGraphId": "com.android.billingclient:billing:8.3.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.android.installreferrer:installreferrer:2.2",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/android/installreferrer/installreferrer/2.2/installreferrer-2.2.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/0bce50313e9124f220877716edc45afe2729327ce838d6b7da8071acc9d381a5.pom",
+            "sha256": "901ee79908dbf6ca5518120039e8394c64866b55c2aeffa965f0376a39a73813"
+          },
+          "retainedGraphId": "com.android.installreferrer:installreferrer:2.2@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-ads-identifier:17.0.1",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-ads-identifier/17.0.1/play-services-ads-identifier-17.0.1.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/2c6135fd23aee52f8747c3692049f42a17b7e83653fed56cf3bd2f16c838a803.pom",
+            "sha256": "4f726a3a5f40f576baa15a33820575f058e11607578aa2b2b440f98beaede6a5"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-ads-identifier:17.0.1@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-auth-api-phone:18.0.2",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-auth-api-phone/18.0.2/play-services-auth-api-phone-18.0.2.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/1718d96cbbd337f1252cd3fe10f1021f56458f381bc9b08e3331fbe8c6dba7b6.pom",
+            "sha256": "9e0b47a568a8deb9cb0b82f3c176d69c14d603bca78bb367bb37010b4a64b184"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-auth-api-phone:18.0.2@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-auth-base:18.0.10",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-auth-base/18.0.10/play-services-auth-base-18.0.10.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/ca60cbcfaafdc1b42fdcf68c3ff72d936dce0e45e6a51ff91cf074e7e9a2c3d4.pom",
+            "sha256": "853ea5c46999d5435c923f7021b033bd5ec0a2f37f995b9b7a13a565518d700a"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-auth-base:18.0.10@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-auth-blockstore:16.4.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-auth-blockstore/16.4.0/play-services-auth-blockstore-16.4.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/5e7e3592bf502317be3f7990bb8456a7184f9a76d22f238e91a826da16e47ba4.pom",
+            "sha256": "0b2d13c0ad3d5142085c3a455f239419dffd4867cb41fce313d5c2c0de5cc475"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-auth-blockstore:16.4.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-auth:22.0.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-auth/22.0.0/play-services-auth-22.0.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/9801caebcf34584e1caa483eef97d112026edec4efddd698b90e7a27f633abab.pom",
+            "sha256": "c845afe37988b22a89bee1808279503c3eec52a1f044f275d2aa9021e0f2c4ae"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-auth:22.0.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-base:18.5.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-base/18.5.0/play-services-base-18.5.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/972ea882934c41862e6ca69ddc42a1391929d2066017c5938b3fa111291d4114.pom",
+            "sha256": "2570b515c2717af386c890e97f644782e3f86da7b677a4ff1036147e7ea622a4"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-base:18.5.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-basement:18.9.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-basement/18.9.0/play-services-basement-18.9.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/58609f7797784b12af6efc5432d96f43817885eff4234cc136b25ceed0b9ac9a.pom",
+            "sha256": "601ef047167c6c280b8b190942d9e94a0463e891acd9c6ccf532eb298a5efe5b"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-basement:18.9.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-cloud-messaging:17.2.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-cloud-messaging/17.2.0/play-services-cloud-messaging-17.2.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/904aa7534f3b21ebc5c92996b1726d95c49d0a29ed3c79b01da8603371357e98.pom",
+            "sha256": "65f5833e621368dfb0eb203dcafcf070c5cece5a60ca18842ce7081d440e0419"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-cloud-messaging:17.2.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-fido:21.0.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-fido/21.0.0/play-services-fido-21.0.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/e7735b8dcb40be83a8a1ebc42d52f10e175c132051caee5984905cc14c153fe7.pom",
+            "sha256": "232d7f09fb0e5975796eaaa4576d0b3728b36563ac537ec21dd381d773932fa6"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-fido:21.0.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-identity-credentials:16.0.0-alpha08",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-identity-credentials/16.0.0-alpha08/play-services-identity-credentials-16.0.0-alpha08.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/46a3937cfb90614c4a87aa354a018369763a16a53eb8ae7ed5abdd2d103918d9.pom",
+            "sha256": "a3346239aee96fafca045a68b794b0527248425e189aa1f7bb85a817f0d2d9d0"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-identity-credentials:16.0.0-alpha08@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-location:21.3.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-location/21.3.0/play-services-location-21.3.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/c79b8d0f56d86dac78131cf2938cedc14ee11a16bdd95f53a3dde4505f4865d2.pom",
+            "sha256": "d39695bcf029afb9ace67bf04d03454a0622c956641353fba16064d1fdc7b791"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-location:21.3.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-maps:19.1.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-maps/19.1.0/play-services-maps-19.1.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/740e8357039f73848b337343709e262fb6aa42c02b8645a8d0eb250c60e8bf05.pom",
+            "sha256": "f184a7d706f924fe86ccd3572ed5a2a80dd0cf7989c6e36375a4e6e73bc7cf89"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-maps:19.1.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-stats:17.0.2",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-stats/17.0.2/play-services-stats-17.0.2.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/341feef1fe6fd569a297c9f246542296a606815daf34c0cf9e8cd66b150364e1.pom",
+            "sha256": "68bb2bc131c0939858e3166f777c63903b990c7fcae3c1dea70a312937f6a73f"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-stats:17.0.2@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.gms:play-services-tasks:18.2.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/gms/play-services-tasks/18.2.0/play-services-tasks-18.2.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/87105c92f75b21cba21e5e03db47753b171737e2566c9de8e50fabcae8acbc70.pom",
+            "sha256": "6b99c48a895d155e58abcee66cc22146db83abd5d84caf6c8f7a2aea9b1bcd21"
+          },
+          "retainedGraphId": "com.google.android.gms:play-services-tasks:18.2.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.android.libraries.identity.googleid:googleid:1.2.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/android/libraries/identity/googleid/googleid/1.2.0/googleid-1.2.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/d176a5aa11be445085240098363557f88fa71edf8b7da8c923da8fc2f310b5d2.pom",
+            "sha256": "afd107c02c767bff5fd3527dbc3f64b9d3ac287c983f19f0b0983b2d88fc4ed7"
+          },
+          "retainedGraphId": "com.google.android.libraries.identity.googleid:googleid:1.2.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.firebase:firebase-iid-interop:17.1.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-iid-interop/17.1.0/firebase-iid-interop-17.1.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/580d5854cc2ffd5c4c55ea490dffef9d7a98eee42d649881eaf1bde4f8d80221.pom",
+            "sha256": "53f269f5e127ac21eba2d80a985abc8d2c8f24cdca9be0284448ee9ea343e34b"
+          },
+          "retainedGraphId": "com.google.firebase:firebase-iid-interop:17.1.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        },
+        {
+          "coordinate": "com.google.firebase:firebase-measurement-connector:19.0.0",
+          "declaration": {
+            "name": "Android Software Development Kit License",
+            "url": "https://developer.android.com/studio/terms.html"
+          },
+          "pom": {
+            "url": "https://dl.google.com/dl/android/maven2/com/google/firebase/firebase-measurement-connector/19.0.0/firebase-measurement-connector-19.0.0.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/90d52550b3b3db321c536442c029d7d9bdedce7872b69697c6d370688c12a865.pom",
+            "sha256": "9544235442a95b542eed5f63e3dfe786e3ed0bf26a1f6031dab4dfa965a4cc1a"
+          },
+          "retainedGraphId": "com.google.firebase:firebase-measurement-connector:19.0.0@aar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        }
+      ]
+    },
+    {
+      "url": "https://developer.amazon.com/support/legal/pml",
+      "components": [
+        {
+          "coordinate": "com.amazon.device:amazon-appstore-sdk:3.0.5",
+          "declaration": {
+            "name": "Program Materials License",
+            "url": "https://developer.amazon.com/support/legal/pml"
+          },
+          "pom": {
+            "url": "https://repo.maven.apache.org/maven2/com/amazon/device/amazon-appstore-sdk/3.0.5/amazon-appstore-sdk-3.0.5.pom",
+            "cachedFile": "tmp/c04-native-license-poms-20261118/ad141194a87d129b4bc1d1d8cddec1a6829bb959b7aa6ddeb8c218439ede94e7.pom",
+            "sha256": "adeea1fb5a12103444bfb1d070986d4fe7721eb9f7e37c4b41b822ac0dc387d1"
+          },
+          "retainedGraphId": "com.amazon.device:amazon-appstore-sdk:3.0.5@jar",
+          "classification": "PROVIDER_CONTRACT_REFERENCE_NOT_OSS_FULLTEXT",
+          "runtimeUseProved": false,
+          "contractAcceptanceProved": false
+        }
+      ]
+    }
+  ],
+  "sourceReview": {
+    "method": "Read-only public primary documents through browser retrieval; no login or acceptance action",
+    "date": "2026-11-18",
+    "rawPagesArchived": false,
+    "sources": [
+      {
+        "id": "android-sdk-contract",
+        "url": "https://developer.android.com/studio/terms.html",
+        "title": "Android Software Development Kit License Agreement",
+        "displayedRevision": "April 28, 2026",
+        "reviewedSections": [
+          "2.1-2.4",
+          "3.1-3.5",
+          "3.8",
+          "4.3",
+          "5.1",
+          "8.1",
+          "13.1"
+        ],
+        "summary": "Use requires agreement and authority. The license has purpose and redistribution limits, distinguishes separately licensed open-source components, preserves notices, and requires privacy protections and credential confidentiality. API use can carry additional terms. A Maven declaration alone does not demonstrate acceptance or all service-specific rights."
+      },
+      {
+        "id": "amazon-program-materials",
+        "url": "https://developer.amazon.com/support/legal/pml",
+        "title": "Program Materials License Agreement",
+        "displayedRevision": "January 9, 2020",
+        "reviewedSections": [
+          "Introduction",
+          "1",
+          "3",
+          "4",
+          "5",
+          "9"
+        ],
+        "summary": "The agreement covers receipt or use of program materials and requires authority. Incorporation and distribution depend on materials designated for that purpose and applicable documentation. Preserve notices; separate licenses and additional terms may apply. A transitive dependency does not establish that an Amazon account is configured or that all distribution requirements have been satisfied."
+      },
+      {
+        "id": "google-oss-notices",
+        "url": "https://developers.google.com/android/guides/opensource",
+        "title": "Include open source notices",
+        "summary": "Google Play services may include or depend on open-source libraries. Their notices remain a developer responsibility separate from a proprietary SDK declaration. This does not require installing a new notices plugin in the frozen app."
+      },
+      {
+        "id": "revenuecat-store-configuration",
+        "url": "https://www.revenuecat.com/docs/getting-started/configuring-sdk",
+        "title": "Configuring the SDK",
+        "summary": "RevenueCat documents separate store configuration, including useAmazon for React Native Amazon builds. This is context for the observed configure call, not a substitute for proving runtime behavior or store agreements."
+      }
+    ],
+    "limitation": "Current public pages do not prove which historical version was accepted by the owner"
+  },
+  "amazonInclusion": {
+    "dependencyChain": [
+      {
+        "from": "react-native-purchases@10.5.0",
+        "to": "com.revenuecat.purchases:purchases-hybrid-common:18.26.0",
+        "file": "rork-2026-main/expo/node_modules/react-native-purchases/android/build.gradle"
+      },
+      {
+        "from": "com.revenuecat.purchases:purchases-hybrid-common:18.26.0",
+        "to": "com.revenuecat.purchases:purchases-store-amazon:10.15.1",
+        "scope": "compile",
+        "file": "tmp/c04-native-license-poms-20261118/7edfb076a6257a667fb9fef59517bec1b562fcf22a52f59351aa0bca3b952e67.pom",
+        "sha256": "aaa05a184b16e2500643f9a76fabb28471d81a886501fcecc15b384525fe9708"
+      },
+      {
+        "from": "com.revenuecat.purchases:purchases-store-amazon:10.15.1",
+        "to": "com.amazon.device:amazon-appstore-sdk:3.0.5",
+        "scope": "runtime",
+        "file": "tmp/c04-native-license-poms-20261118/6581786cd343db6ec6677c2e6988bfecf1c72c250dfeb0fc956c6b2001ecf191.pom",
+        "sha256": "818238eb6cf36e7d08ebadd70970ad22ae2319645b471c9826e12459e96c58e8"
+      }
+    ],
+    "sourceConfigureProperties": [
+      "apiKey",
+      "appUserID"
+    ],
+    "previewPaymentsFlag": false,
+    "interpretation": "The SDK is part of the retained dependency graph through RevenueCat. The inspected configure call does not select Amazon explicitly. This does not prove that every SDK class is shipped or executed, and does not remove license obligations."
+  },
+  "remainingDispositions": [
+    {
+      "class": "C",
+      "group": "Both declared agreements",
+      "prerequisite": "Document the responsible legal party and an existing valid agreement basis, or obtain explicit scoped acceptance when actually required; a general next message is not recorded as acceptance.",
+      "existingScope": "B06/C04 competent rights acceptance; no new development task"
+    },
+    {
+      "class": "B",
+      "group": "Google",
+      "prerequisite": "Bind the intended incorporation/distribution and actually used Google services to their applicable SDK/API terms, preserving the already collected open-source notices. Do not reopen completed Google login or mobile tests for this paperwork."
+    },
+    {
+      "class": "B",
+      "group": "Amazon",
+      "prerequisite": "Resolve incorporation/distribution requirements for the exact transitive SDK and applicable documentation. Lack of explicit Amazon configuration is not itself an exemption."
+    },
+    {
+      "class": "D",
+      "group": "Dependency optimization",
+      "prerequisite": "Removing the Amazon module solely because it is transitive is outside the frozen delivery unless an existing acceptance criterion is demonstrably blocked; no dependency edits are authorized by this receipt."
+    }
+  ],
+  "preserved": {
+    "priorFullTextBindings": 208,
+    "unresolvedRootBindings": 48,
+    "standardNavigationGap": true,
+    "fontAndOtherPlatformGates": true,
+    "privateCiAccessStop": true
+  },
+  "boundaries": {
+    "productCodeChanged": false,
+    "providerAccountsRead": false,
+    "secretsRead": false,
+    "accountsCreated": false,
+    "agreementsAccepted": false,
+    "paymentActivated": false,
+    "testsRepeated": false,
+    "emailsSent": false,
+    "published": false,
+    "legalOpinion": false
+  },
+  "inputs": [
+    {
+      "file": "docs/verification/c04-native-fulltexts-2026-11-18/fulltext-reconciliation.json",
+      "sha256": "2288e7ce806110e5b376745fdefda02a747403c01582ff0bf20ad0ac5594d45f"
+    },
+    {
+      "file": "rork-2026-main/expo/node_modules/react-native-purchases/android/build.gradle",
+      "sha256": "3d551288169d30aee3afb9f42446515d0394ed7c714945d3b1cf2b1fa9d9dd4d",
+      "packageVersion": "10.5.0",
+      "limitation": "Installed Gradle declaration; matching lock version is not a fresh package-byte integrity audit"
+    },
+    {
+      "file": "rork-2026-main/expo/lib/payments/nativePurchases.ts",
+      "sha256": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+      "matchesFrozen8cf7e6e": true
+    },
+    {
+      "file": "rork-2026-main/expo/lib/payments/config.ts",
+      "sha256": "2ae540c6fb11d8a4679c4a37404d2b6cd5e98f1683edf124db11119d722e4c87",
+      "matchesFrozen8cf7e6e": true
+    },
+    {
+      "file": "rork-2026-main/expo/eas.json",
+      "sha256": "fe41cba49954a8f6803ebc5032f4a586615ef9c171b78d53d59fb8d9dfbe6a22",
+      "matchesFrozen8cf7e6e": true
+    }
+  ]
+}

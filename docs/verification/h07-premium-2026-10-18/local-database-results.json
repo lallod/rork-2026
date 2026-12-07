@@ -1,0 +1,112 @@
+{
+  "taskId": "H07",
+  "startedAt": "2026-10-18T17:23:57.727Z",
+  "results": [
+    {
+      "name": "Rejected changed inputs cannot reach SQL or leave billing rows",
+      "status": "PASS",
+      "ms": 266
+    },
+    {
+      "name": "apple purchase and negative refund persist the correct amounts and access state",
+      "status": "PASS",
+      "ms": 114
+    },
+    {
+      "name": "google purchase and negative refund persist the correct amounts and access state",
+      "status": "PASS",
+      "ms": 97
+    },
+    {
+      "name": "A refund received before its delayed purchase cannot create active membership",
+      "status": "PASS",
+      "ms": 91
+    },
+    {
+      "name": "A newer verified refund reversal restores access without discarding the refund receipt",
+      "status": "PASS",
+      "ms": 81
+    },
+    {
+      "name": "Valid early renewal dates survive the handler and SQL without becoming the event date",
+      "status": "PASS",
+      "ms": 75
+    },
+    {
+      "name": "Explicit non-renewing null expiry survives SQL without fabricated expiry or auto-renewal",
+      "status": "PASS",
+      "ms": 88
+    },
+    {
+      "name": "Receipt preserves unknown price",
+      "status": "PASS",
+      "ms": 82
+    },
+    {
+      "name": "Receipt preserves zero-price trial",
+      "status": "PASS",
+      "ms": 90
+    },
+    {
+      "name": "A disabled product is rejected by actual SQL with no successful acknowledgment or partial rows",
+      "status": "PASS",
+      "ms": 91
+    },
+    {
+      "name": "A failure at the receipt write rolls back the entire billing RPC before a valid retry",
+      "status": "PASS",
+      "ms": 87
+    }
+  ],
+  "sourceSha256Before": {
+    "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+    "scripts/payment-webhook-contract-check.cjs": "adfbd2d50075da7781f16a7c9be37b397e658ab2592287d8600b76f591ca4ff5",
+    "scripts/admin-language-draft-concurrency-check.ps1": "782f5c7afc48f87c30da93d201ec4304ee5a426579fb2d5ce80a3fcaf87c46df",
+    "scripts/payment-webhook-database-check.cjs": "710633e28bfe70ff6c474243078ee7f2093fcd300b358e22180871466aa1a800",
+    "supabase/migrations/202606260001_initial_platform.sql": "5bfbab1d3df15b1a0a318822f774334e5c9e74339eb18a79fa081b6cd0c384f5",
+    "supabase/migrations/202606270002_master_data_gaps.sql": "faf0eef0d0ba74ecb32606d3e00cc53bd50f6e9b9c92439fc31e2dd4da53809f",
+    "supabase/migrations/202607270003_store_billing_receipts.sql": "45abe4f2a2b4bc449859c67816f1d395eb27afae01879a31d0b707c57fbf281b",
+    "supabase/migrations/202608020016_revenuecat_event_log_ownership.sql": "72f386cf9ee16d5a6110633a0f30779b3e52749f320e93726a5395aa61116ec1",
+    "supabase/migrations/202608020017_revenuecat_event_constraint_target.sql": "dea64b48daa463f39434081b0053e7588f4bcf10ba0d8a59a1265eeba4c993fe",
+    "supabase/migrations/202608150004_internal_test_account_integrity.sql": "4f782662c02c9b8ba0626f23095f827f16f2d3b9e709430062286529c9fd1889"
+  },
+  "scope": "Changed webhook input/refund boundary through the actual ordered billing SQL on disposable loopback PostgreSQL.",
+  "realMemberData": false,
+  "liveSupabaseConnection": false,
+  "externalProviderCalls": 0,
+  "accountCreation": false,
+  "activation": false,
+  "deployment": false,
+  "charges": 0,
+  "limits": [
+    "Actual TypeScript handler, HMAC, Request/Response and payment SQL; a test adapter replaces Supabase HTTP/PostgREST.",
+    "Minimal synthetic profiles and auth/admin helpers, not the complete Supabase schema, Auth or hosted RLS acceptance.",
+    "Sequential delivery and rollback checks, not independent-session concurrency or provider/store delivery.",
+    "No mobile SDK, real purchase, store product configuration, restore, physical-device acceptance or T17 completion."
+  ],
+  "runId": "7d8b6d54-79ad-4cf2-a34c-477675a9d5db",
+  "server": {
+    "version": "16.13",
+    "host": "127.0.0.1",
+    "port": 60784,
+    "isolatedClusterVerified": true,
+    "writerRole": "service_role"
+  },
+  "sourceSha256After": {
+    "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+    "scripts/payment-webhook-contract-check.cjs": "adfbd2d50075da7781f16a7c9be37b397e658ab2592287d8600b76f591ca4ff5",
+    "scripts/admin-language-draft-concurrency-check.ps1": "782f5c7afc48f87c30da93d201ec4304ee5a426579fb2d5ce80a3fcaf87c46df",
+    "scripts/payment-webhook-database-check.cjs": "710633e28bfe70ff6c474243078ee7f2093fcd300b358e22180871466aa1a800",
+    "supabase/migrations/202606260001_initial_platform.sql": "5bfbab1d3df15b1a0a318822f774334e5c9e74339eb18a79fa081b6cd0c384f5",
+    "supabase/migrations/202606270002_master_data_gaps.sql": "faf0eef0d0ba74ecb32606d3e00cc53bd50f6e9b9c92439fc31e2dd4da53809f",
+    "supabase/migrations/202607270003_store_billing_receipts.sql": "45abe4f2a2b4bc449859c67816f1d395eb27afae01879a31d0b707c57fbf281b",
+    "supabase/migrations/202608020016_revenuecat_event_log_ownership.sql": "72f386cf9ee16d5a6110633a0f30779b3e52749f320e93726a5395aa61116ec1",
+    "supabase/migrations/202608020017_revenuecat_event_constraint_target.sql": "dea64b48daa463f39434081b0053e7588f4bcf10ba0d8a59a1265eeba4c993fe",
+    "supabase/migrations/202608150004_internal_test_account_integrity.sql": "4f782662c02c9b8ba0626f23095f827f16f2d3b9e709430062286529c9fd1889"
+  },
+  "sourcesUnchanged": true,
+  "finishedAt": "2026-10-18T17:23:59.099Z",
+  "passed": 11,
+  "total": 11,
+  "status": "LOCAL_HANDLER_SQL_CHAIN_PASS"
+}

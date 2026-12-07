@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { router } from "expo-router";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { createPost } from "@/services/mock-api";
 import { pickImageFromLibrary } from "@/services/media";
 import { appQueryClient } from "@/services/query-client";
@@ -42,7 +43,9 @@ export function useCreatePost() {
         mediaBase64: imageBase64,
         mediaMimeType: imageMimeType
       });
-      addDraftPost(post);
+      if (ALLOW_LOCAL_DATA_FALLBACK) {
+        addDraftPost(post);
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["home"] }),
         appQueryClient.invalidateQueries({ queryKey: ["notifications"] })

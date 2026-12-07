@@ -5,6 +5,7 @@ import { fetchEventDetail } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 import { getEventStatusBadges } from "@/lib/status-badges";
 import { useSavedItems } from "@/hooks/use-saved-items";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 
 export function useEventDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -21,8 +22,9 @@ export function useEventDetail() {
     enabled: !!id
   });
 
-  const resolvedEvent = id ? draftedEvents.find((item) => item.id === id) ?? eventQuery.data : undefined;
-  const isLocalRsvp = Boolean(resolvedEvent && rsvpedEventIds.includes(resolvedEvent.id));
+  const localDraftEvent = ALLOW_LOCAL_DATA_FALLBACK && id ? draftedEvents.find((item) => item.id === id) : undefined;
+  const resolvedEvent = localDraftEvent ?? eventQuery.data;
+  const isLocalRsvp = Boolean(ALLOW_LOCAL_DATA_FALLBACK && resolvedEvent && rsvpedEventIds.includes(resolvedEvent.id));
   const event = resolvedEvent
     ? {
         ...resolvedEvent,
@@ -37,7 +39,7 @@ export function useEventDetail() {
         city,
         country,
         savedEventIds,
-        draftedEventIds: draftedEvents.map((item) => item.id)
+        draftedEventIds: ALLOW_LOCAL_DATA_FALLBACK ? draftedEvents.map((item) => item.id) : []
       })
     : [];
 

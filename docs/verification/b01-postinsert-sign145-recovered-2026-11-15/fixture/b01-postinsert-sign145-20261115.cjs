@@ -1,0 +1,21 @@
+const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
+let source = fs.readFileSync(path.join(__dirname, 'b01-secondphoto145-20261115.cjs'), 'utf8');
+const replace = (a, b) => { assert(source.includes(a), a); source = source.replaceAll(a, () => b); };
+replace('b01-secondphoto145-2026-11-15', 'b01-postinsert-sign145-2026-11-15');
+replace('KurdLove-B01-Second145-20261115', 'KurdLove-B01-Sign145-20261115');
+replace('STAGING TEST A. B01 second-photo retry.', 'STAGING TEST A. B01 signing retry.');
+replace('Neutral second-photo acknowledgement test.', 'Neutral post-insert signing test.');
+replace("replace('if(require.main===module)', 'if(false)');", "replace(\"await nav.find(id);await h.ui('fill',id,value);\", \"await nav.find(id);await nav.tap(id);await h.delay(500);await h.ui('fill',id,value);\");\nreplace('if(require.main===module)', 'if(false)');");
+replace('suppress second new photo insertion acknowledgement and recovery reads', 'forward the first photo insertion response, then block the next encrypted outbound request during signing');
+replace("for (const k of ['photos', 'assets', 'objects']) assert.equal(added[k].length, 2, k);", "for (const k of ['photos', 'assets', 'objects']) assert.equal(added[k].length, 1, k);");
+replace('cut.photoRowsAtCut, 2', 'cut.photoRowsAtCut, 1');
+replace('cut.objectRowsAtCut, 2', 'cut.objectRowsAtCut, 1');
+replace('assert(cut.withheldBytes > 0)', 'assert(cut.forwardedAcknowledgementBytes > 0); assert(cut.blockedNextRequestBytes > 0); assert.equal(cut.responseBytesSuppressed, 0)');
+replace('unavailableRecoveryRead: true', 'postInsertResponseForwarded: true, subsequentSigningNetworkBlocked: true');
+replace("for (const k of ['photos', 'assets', 'objects']) assert.deepEqual(added[k].map(v => v.id).sort(), beforeRetry[k].map(v => v.id).sort(), k + ' identities must be reused');", "for (const k of ['photos', 'assets', 'objects']) { assert.equal(added[k].length, 2, k); assert.equal(added[k].filter(v => v.id === beforeRetry[k][0].id).length, 1, k + ' first identity reused'); }");
+replace('bothPhotoIdentitiesReused: true, noAdditionalAssetsOrObjects: true', 'firstPhotoAssetAndObjectReused: true, onlySecondPhotoAdded: true, noDuplicateAssetsOrObjects: true');
+replace('NATIVE_SECOND_PHOTO_ACK_RETRY_OBSERVED_VISUAL_REVIEW_PENDING', 'NATIVE_POST_INSERT_SIGNING_RETRY_OBSERVED_VISUAL_REVIEW_PENDING');
+replace('Second of two new profile photo insertions committed before lost response and unavailable recovery. One explicit retry, stable photo/asset/object IDs, two text fields persisted, reopened, test data restored.', 'First photo insertion response forwarded; next encrypted outbound request blocked at the following signing step. Retained draft and one explicit retry reuse the first photo/asset/object, add only the second photo, persist both fields, reopen and restore test data. TLS payloads are not inspected; the signing step is bound by source control flow.');
+replace('SECOND_PHOTO_NATIVE_CONTROLS_PASS', 'POST_INSERT_SIGNING_NATIVE_CONTROLS_PASS');
+module._compile(source, __filename);
+

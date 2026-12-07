@@ -1,0 +1,60 @@
+{
+  "at": "2026-10-17T15:13:56.850Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "result": "PUBLIC_BETA_DELIVERED_MEMBER_AFTERTEST_HELD",
+  "deployment": "008ed04e-a951-4d3c-a061-1a3e16fca7f3",
+  "origin": "https://kurdlove-beta.pages.dev",
+  "archiveSha256": "2839190af062268c221fa183a8a9771cabdce3424a88e759c283346ce0a3a6b7",
+  "deploymentReceipt": "docs/verification/b02-online-public-2026-10-17/deployment.json",
+  "hostedReceipt": "docs/verification/b02-online-public-2026-10-17/hosted.json",
+  "exactPublicFiles": 47,
+  "verifiedRoutes": 10,
+  "sourceCount": 440,
+  "guestSmoke": {
+    "welcomeRendered": true,
+    "loginRouteRendered": true,
+    "width": 390,
+    "documentWidth": 390,
+    "googleButtonPresent": true,
+    "passwordInputPresent": true,
+    "inputsUnfilled": true
+  },
+  "memberAftertest": {
+    "accepted": false,
+    "reason": "Browser safety review rejected starting Google authentication, requesting exact account/destination authorization.",
+    "requestedAccount": "peshawa.halabjayi@gmail.com",
+    "requestedDestination": "https://kurdlove-beta.pages.dev",
+    "confirmationRequested": true,
+    "workaroundUsed": false,
+    "sessionCreated": false,
+    "temporaryFixtureActivated": false,
+    "languageChanged": false
+  },
+  "preservationReceipt": "docs/verification/b02-online-published-2026-10-17/member/final.json",
+  "browser": {
+    "heldTab": "62",
+    "recoveryTab": "31",
+    "publicTab": "51",
+    "deploymentTab": "61",
+    "viewportReset": true
+  },
+  "android": {
+    "versionCode": 34,
+    "rebuild": false,
+    "completion": "docs/verification/b02-online-mobile-2026-10-17/completion.json"
+  },
+  "backendChanged": false,
+  "productionDatabaseChanged": false,
+  "adminChanged": false,
+  "storePublished": false,
+  "otaPublished": false,
+  "purchase": false,
+  "milestoneAchieved": false,
+  "remaining": [
+    "Specific ordinary-member sign-in confirmation, then only scoped published Online/Remote EN/Sorani aftertest",
+    "Existing native/device-location/owner-recovery/human-language/physical-iOS-Android acceptance tracked separately"
+  ]
+}

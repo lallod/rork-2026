@@ -1,0 +1,347 @@
+{
+  "format": "kurdlove.c04-favicon-delivery-correction.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T01:05:10.779Z",
+  "baseCandidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "result": "MIME_ONLY_DELIVERY_OVERLAY_PREPARED",
+  "package": "tmp/c04-preview-8072c9e-mime-20261123",
+  "reason": "Both ZIP and directory uploads returned the byte-correct favicon with no Content-Type. No third identical upload is attempted. Cloudflare documented _headers override adds the expected image/x-icon type for that one existing path.",
+  "authority": "Necessary bounded correction of the reproduced C04 delivery defect within the owner-authorized preview on the same existing project/branch; no additional audience, credential, setting, production branch, app runtime code or data change.",
+  "sourceFile": "rork-2026-main/expo/public/_headers",
+  "originalHeadersSha256": "1d3dc920fc1a08ea822024222661aa592ba02a9943675d4bb5f87bb518fafd43",
+  "correctedHeadersSha256": "b287af4ef7eb721eb23081386c26d3d54a56a1d9fea456ace608f07a32b596f8",
+  "exactAddition": "\n/favicon.ico\n  Content-Type: image/x-icon\n",
+  "packagedFiles": [
+    {
+      "file": "_expo/static/css/default-styles-2e00b4e7501f7bba74b02fc5cbed8c86.css",
+      "bytes": 6783,
+      "sha256": "5da5e678a9b0f160ccb5a6cae8af7ec4aeb25fffee5c4378fec358a316a05779",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "_expo/static/js/web/__common-a1cd5247387aa29aee5cb7edc1844c42.js",
+      "bytes": 1753,
+      "sha256": "ae5512ea91152aedbe2d9e67dde9610b783b25d3bb20786995fd9a555c2c2488",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "_expo/static/js/web/__expo-metro-runtime-9f1a7b6acd20011e290bc79f0164ae37.js",
+      "bytes": 10238,
+      "sha256": "8ce10a6ce18e55bb13298702f7088dc4007c7d16ed1bf44fc5829f4c380421c4",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "_expo/static/js/web/entry-94336b68c0fedb972492c4e9b1e9fc17.js",
+      "bytes": 10530940,
+      "sha256": "5ec6541ab0737384c5a849d924f19a8e785aabf6fd2c88caa9873859a6150bfe",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "_expo/static/js/web/index-2d4f20a2dd39d58ea87ce69515e010d4.js",
+      "bytes": 930667,
+      "sha256": "420a0b17678d5af85dc9643b22573d7383fd1b42a79df43a66e38bcc7ea4da85",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "_expo/static/js/web/languageAuthorityClient-5a268039f3f802ae38b332d91dfe75e3.js",
+      "bytes": 1559,
+      "sha256": "8f9d3ad96786ad2746e5f5b3f925d8369a105cb9b0fa4f0dc0cbf438ae3cabdc",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "_expo/static/js/web/languagePackDevice-71e626697727b75ff81732de6b5a36a1.js",
+      "bytes": 6135,
+      "sha256": "0aa736c5d6f7078381cb148723f9dd6955900f918d4261b7f0d76ae990162533",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "_headers",
+      "bytes": 230,
+      "sha256": "b287af4ef7eb721eb23081386c26d3d54a56a1d9fea456ace608f07a32b596f8",
+      "unchangedFromBase": false
+    },
+    {
+      "file": "_redirects",
+      "bytes": 19,
+      "sha256": "6036983e5fc00f0169c9e939b1816ed771eee00e27f2fcc517b819041460b9ef",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "apple-touch-icon.png",
+      "bytes": 2935,
+      "sha256": "1ae7f29e140953e27c8c5adcd8322f5b99d2ef0045090163ff7e522f1d8a211d",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.b06871f281fee6b241d60582ae9369b9.ttf",
+      "bytes": 165548,
+      "sha256": "aa58f33f239a0fb02f5c7a6c45c043d7a9ac9a093335806694ecd6d4edc0d6a8",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png",
+      "bytes": 9456,
+      "sha256": "6deca32b56b97fa1fa87facd6996b46cc45190a553400e7febdf1d2093099b57",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png",
+      "bytes": 469,
+      "sha256": "c15ec72a74d13957211808313d5c35deb7f7606c6d22dbddceb0000d4e0547ad",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png",
+      "bytes": 138,
+      "sha256": "a69a2edb5b6c60b8433d5b6d23c69f520ccd8a602f3f60e7996e489718bc175c",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png",
+      "bytes": 188,
+      "sha256": "708a79cf561b8a2a4850ce0254584d3a5231046be08fb7fadf4b6edfdb31178b",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png",
+      "bytes": 364,
+      "sha256": "27f4d229d440925bf7212d5dfffa45d596b2c7b3bb2905c96b839b2081a1dbeb",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png",
+      "bytes": 653,
+      "sha256": "9adb8c5efca932e2b732b293da813bd2e31952263056bce9e2517fec0f0b6a76",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png",
+      "bytes": 207,
+      "sha256": "84cf5eb3b20250f69e0e4733beb4da5f417f0682892a5ad1b5e62570753c21b1",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png",
+      "bytes": 220,
+      "sha256": "d03a5cd7a66ef10c5147916f9d5878b2d0a0a5ad46f405a31cd9967efaa55afd",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@2x.png",
+      "bytes": 334,
+      "sha256": "ab5613d2ce70fa67c5926e831353664945199fc195fa6fe76c5fe3cec452e31a",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@3x.png",
+      "bytes": 502,
+      "sha256": "c4e54e6a0a7de636aa153378fbc62ea4a41695bfedf807f90df7b18ffd733f67",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55@4x.png",
+      "bytes": 645,
+      "sha256": "c86bb485eee687e06c500fc4234f51a6784b4530c2ae11d0c76481110bce3105",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png",
+      "bytes": 141,
+      "sha256": "b1bc1810ca23e2c38cd76971c43591d726161061240d8b792b05757196ddb528",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@2x.png",
+      "bytes": 201,
+      "sha256": "cbdf9213e55f65c48d076acd8423b7c9aee4f1b81101ff6c95a38c4cd8a86461",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@3x.png",
+      "bytes": 266,
+      "sha256": "d05c9d30d79f45a78e5585a2e7ec67c6a06a883dd9137e1d5059e8c87b33ce76",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7@4x.png",
+      "bytes": 332,
+      "sha256": "2325c53a73e54c438cbbc60dffdd8b513d471ba42e2f56713ef404b95e0ca1fc",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png",
+      "bytes": 928,
+      "sha256": "5d075e0c287c4f4441b5b5c8fc7ea5cd27c11bb617ecea09755955bcb1889083",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png",
+      "bytes": 465,
+      "sha256": "acf691957a3bcce7d195856dce98a5cf14dce10bea28aa5c10b3550c078e23b5",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png",
+      "bytes": 4752,
+      "sha256": "efc79da3c4c97dfb1571bff6202958ab0529c5aa31e8392600578b3e359d1447",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/fonts/NotoSansArabic-Bold.6c185fb913fb3a1acc75f57485c6ffcb.ttf",
+      "bytes": 194520,
+      "sha256": "4c6cc5ba3ffc975d2c80eb545fc1b5eb2267951d3cb2c0b3ea4d61c411ce655c",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/fonts/Rudaw-Regular.a18d5685fac011f6fa82f46d62982c7c.ttf",
+      "bytes": 57316,
+      "sha256": "987ea6a68f06631078e893d8cbe04cdf6230982391a4ee52c9544689ce401fd4",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-community-card.ac96b737c3646621be19e4aa89dad604.png",
+      "bytes": 545710,
+      "sha256": "38501b47f6969c770f37ef7c43ae1640c160b3dbd8c2b908df3b30ec106868ee",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdish-bg-edge.8d44c8cb720aa9f00117de697c05278f.png",
+      "bytes": 601860,
+      "sha256": "b72e0ab25c9fcd4338cbce0a13f389a26f3606a0ea24fa88a0c2d9311b5adfae",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdish-dance-concert-function.39ed0dd2233c0c26ac994d8e97921b96.png",
+      "bytes": 636688,
+      "sha256": "af0be81203305978355095545edc9ecadf87403c7b376c56e1b50079db57ef21",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdish-hero.2f805f728680a9ca5d3fd5b93404a16a.png",
+      "bytes": 563061,
+      "sha256": "2652b6f93f83308d3b4b97ee50a1e2046cca7fe2438e86e6661d320db734e2c3",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdistan-map-hero.7a954be81555d26ee11309153b23a747.png",
+      "bytes": 677595,
+      "sha256": "f9f7f616f3baa32a64d8359f02f1025f24a94da369aa32ecbf83143532247bce",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-match-card.4d642060110971a72d22d3e4d1665ced.png",
+      "bytes": 423673,
+      "sha256": "a331605c17695566d02100c0c1126f26789c65af5ddd1554fd72b11b746e455e",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-premium-function.c23e0c280f8acbba62dabf16e14bbf24.png",
+      "bytes": 387700,
+      "sha256": "5e8a787485492956e9bade78d848e260067078d9a0749e03ad6d5f24dd223daf",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-search-function.b7a38d6ee0ef0c0e245552a7d40e6803.png",
+      "bytes": 444593,
+      "sha256": "a91c7ba36d305b4b24420485af036994c639a8c35439c4ebe99103ec30b06600",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-services-function.8c87691bf4b38f62193554e33e1204d3.png",
+      "bytes": 478892,
+      "sha256": "a443e53c935bb8295ad4a7ae000d6024c9ce2095462a94189ce55408770a611d",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-services-market-function.2b70dab194ecba39b0279808188d0004.png",
+      "bytes": 705651,
+      "sha256": "671e4393d3aeac80092c784edccb80ecbb1a3dd9f0fc12ed055cbcc142e0f577",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-user-community-music.bb186d7acc2cd4d7781a4a993cb09007.png",
+      "bytes": 662269,
+      "sha256": "7ce15b95c8d6c98089427ae88760ec8cf37f2972b3c56bbcec9c6d154e1231c1",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-user-food-love.89ff4d33ba5cea17d3655f6a4799fcfa.png",
+      "bytes": 637257,
+      "sha256": "fa0cb8226d7c6ad1f72a817ecb94ad386ca83031cb27b31cb6a8cd6f0a9b8207",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-user-love-event.1f9e67246b65b4fa543070a03ff36651.png",
+      "bytes": 689018,
+      "sha256": "ab4ecf29f3c6a9f62d50292ee9124b009d16f5f1bbdd629682843d349ae944d9",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "assets/assets/images/welcome-user-love-mountain.2f9cb4e01c88a02daf662d3b308fb0f7.png",
+      "bytes": 675745,
+      "sha256": "a2c79f863152a1a8dfdacec28f86211986a4830edee9d7d11e2453f9523f7942",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "favicon.ico",
+      "bytes": 14510,
+      "sha256": "a619dca63043c77b0728594ee5e35d44e2263ef2445138b6f1ab24f361013ac3",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "icon-512.png",
+      "bytes": 10621,
+      "sha256": "d40f786ebe7fd54e29a2175bf95582e4278eb5fc6bbd1a0f03213926324d4e08",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "index.html",
+      "bytes": 2216,
+      "sha256": "12b1dcd2f97445deb52943b3869d967060fc03d0e21bc778dc22e6402e309efc",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "legal/third-party-notices.json",
+      "bytes": 636902,
+      "sha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "manifest.webmanifest",
+      "bytes": 370,
+      "sha256": "1761dc374489e1360dcb8a70cc472727a0e785cc2271f0fd214158ed9c10d2a0",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "metadata.json",
+      "bytes": 49,
+      "sha256": "aa5f19cc84d41c0f8c70ececb2bc82e863227ea1e121632aca879eb616056991",
+      "unchangedFromBase": true
+    }
+  ],
+  "unchangedFiles": 50,
+  "unchangedPublicFiles": 49,
+  "files": 51,
+  "bytes": 20723284,
+  "boundaries": {
+    "baseArtifactModified": false,
+    "appRuntimeCodeChanged": false,
+    "rebuild": false,
+    "ci": false,
+    "production": false,
+    "securityHeadersPreserved": true,
+    "sourceHeaderUpdated": true
+  },
+  "affectedEvidence": [
+    "docs/verification/c04-preview-delivery-2026-11-23/hosted-check.json",
+    "docs/verification/c04-preview-delivery-2026-11-23/targeted-diagnostic.json",
+    "docs/verification/c04-preview-delivery-2026-11-23/folder-hosted-check.json"
+  ],
+  "source": {
+    "url": "https://developers.cloudflare.com/pages/configuration/headers/",
+    "supports": "Path-specific static response headers override defaults and inherit matching wildcard rules."
+  },
+  "validation": "Exact one-control-file diff checked against the frozen manifest; unchanged 49 served file hashes and redirect rule. Existing prepared hosted checker will verify real delivery after upload."
+}

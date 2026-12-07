@@ -1,0 +1,104 @@
+{
+  "at": "2026-12-07T00:23:43.851Z",
+  "status": "PASS_SCOPED_N118",
+  "caseId": "N118",
+  "taskIds": [
+    "B01",
+    "C04",
+    "A03",
+    "A04"
+  ],
+  "originalFailurePreserved": true,
+  "originalNativeCaseSha256": "b1fb403846cef621b3e8ce9d50e355efdfa6fddb1ca1e01287b81360daeed999",
+  "acceptance": [
+    {
+      "criterion": "Exact Private/Followers persistence, failure retention and one post per retry",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/four-posts-published.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/offline-before-retry.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/stage-package.json"
+      ],
+      "retainedLocalChecks": "109 publication recovery and57 composer upload recovery checks; no rerun of unchanged sources"
+    },
+    {
+      "criterion": "Existing ordinary A/B and anonymous parent/media access; public path preserved; account switch and denied writes",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native-live-acceptance.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/anonymous-private-access.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/rls-nonfollower.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/rls-follower.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/rls-unfollowed.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/denied-write-rehearsal.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/saved-guard-apply.json"
+      ]
+    },
+    {
+      "criterion": "Actual native recipient image and current-follow access; block/deletion/moderation/offline/background revocation under30s",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/completion.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/deadline/completion.json"
+      ],
+      "boundary": "Controlled remote mutations; actual signed-in native recipient. Historical153 delay root cause remains unproven;155 same-session ordinary Follow/image flow passed without restart."
+    },
+    {
+      "criterion": "Active-match native Share/Send stores neutral ID only; recipient denial/grant/revocation",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/completion.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/messages-after.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/revoke-timed.json"
+      ],
+      "boundary": "Actual A sender and recipient UI; B incoming fixture and remote relationship changes controlled, not a new simultaneous B-native UI claim."
+    },
+    {
+      "criterion": "Existing sole-admin protected list/detail preview, media revocation and logout",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/admin-completion.json"
+      ]
+    },
+    {
+      "criterion": "Linked source/build/native evidence, changed EN/ckb dark/light controls and exact cleanup",
+      "status": "PASS_SCOPED",
+      "evidence": [
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native-live-acceptance.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/native155-20261206/completion.json",
+        "docs/verification/b03-navigation156-2026-12-06/completion.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/admin-rowfix-binding.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/cleanup.json",
+        "docs/verification/c04-emulator-full-test-2026-11-24/n118-local-20261128/chat-admin156-20261207/admin-cleanup.json"
+      ]
+    }
+  ],
+  "countsBefore": {
+    "uniqueCases": 139,
+    "executionAttempts": 156,
+    "passed": 134,
+    "failed": 2,
+    "blocked": 3
+  },
+  "countsAfter": {
+    "uniqueCases": 139,
+    "executionAttempts": 157,
+    "passed": 135,
+    "failed": 1,
+    "blocked": 3,
+    "fullyAcceptedVariants": 0
+  },
+  "counting": "One aggregate affected N118 retest now resolves the existing case; detailed intermediate observations are evidence, not new unique cases. Prior failed executions retained.",
+  "remainingFailures": [
+    "N26"
+  ],
+  "remainingBlocked": [
+    "N07",
+    "N38",
+    "N43"
+  ],
+  "fullTestAccepted": false,
+  "M1Achieved": false,
+  "appPublicationReady": false,
+  "next": "Continue only the current remainder in PLAN.md; no automatic repeat of parked N26/N07/N38/N43 investigations or completed checks."
+}

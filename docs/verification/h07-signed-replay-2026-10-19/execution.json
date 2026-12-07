@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "latestEvidence": "docs/verification/h07-signed-replay-2026-10-19/live-result.json",
+  "finalFollowUp": {"date":"2026-10-19","status":"RESOLVED_BY_ACTUAL_LIVE_TEST_AND_COMPLETE_CLEANUP","evidence":"docs/verification/h07-signed-replay-2026-10-19/live-result.json","oldIntegrationDeleted":true,"newIntegrationDeleted":true,"actualStaleSignedReplay":true,"priorFailurePreserved":true},
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "PREFLIGHT_STOPPED_BEFORE_TEST_OR_STAGING_WRITE_LOCAL_HANDOFF_FIXED_CLEANUP_PENDING",
+  "authorization": {
+    "source": "Owner's neste approved the exact scoped TEST/replay question.",
+    "scope": "One temporary Cloudflare route, one synthetic RevenueCat TEST, one unchanged replay after 306 seconds; at most 20 minutes and four temporary staging settings. No purchase.",
+    "providerDeletion": "Owner's neste on 2026-10-19 approves the exact requested deletion of whintgr09ff7f5765. Approval received; execution not completed because no browser is connected."
+  },
+  "staging": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "observedFunctionVersion": 8,
+    "verifyJwt": false,
+    "bundleSha256": "70597ebf72e2f79cab173313520ab69c3fa80d2e86ea311377437aa5537577b2",
+    "bundleMatchesPreviouslyReviewedEvidence": true,
+    "priorEvidenceReportedVersion": 6,
+    "versionNumberNotUsedAsSourceParityProof": true,
+    "deploymentPerformed": false,
+    "temporarySettingsSaved": 0,
+    "originalAndFinalSecretNames": [
+      "SUPABASE_ANON_KEY",
+      "SUPABASE_DB_URL",
+      "SUPABASE_JWKS",
+      "SUPABASE_PUBLISHABLE_KEYS",
+      "SUPABASE_SECRET_KEYS",
+      "SUPABASE_SERVICE_ROLE_KEY",
+      "SUPABASE_URL"
+    ],
+    "finalInventoryAt": "2026-10-19T03:57:45.6067071Z",
+    "closedProbe": {
+      "at": "2026-10-19T03:57:46.005Z",
+      "status": 503,
+      "message": "RevenueCat webhook security is not fully configured"
+    }
+  },
+  "provider": {
+    "projectId": "3906f7c9",
+    "webhookId": "whintgr09ff7f5765",
+    "name": "H07 signed TEST replay - temporary staging 2026-10-19",
+    "appId": "appdaa2f89acd",
+    "environment": "Sandbox only",
+    "hmacEnabled": true,
+    "testEventsSent": 0,
+    "eventsObserved": 0,
+    "purchases": 0,
+    "deleted": false,
+    "deleteDialogOpen": true,
+    "emptyEventFilterNormalizedToAllEvents": true,
+    "authorizationTransferEmpty": true
+  },
+  "transport": {
+    "tool": "cloudflared",
+    "version": "2026.10.1",
+    "officialAsset": "https://github.com/cloudflare/cloudflared/releases/download/2026.10.1/cloudflared-windows-amd64.exe",
+    "sha256": "4d2490e74082c5d48dbfedaf92576fa5bd1702379ab88eb7faa0cfbe8dc891b6",
+    "officialDigestMatched": true,
+    "systemInstalled": false,
+    "hostOverride": "127.0.0.1:61171",
+    "startedAt": "2026-10-19T03:53:13Z",
+    "publicRouteCreatedAt": "2026-10-19T03:53:19Z",
+    "targetWasUnconfigured503At": "2026-10-19T03:54:27.810Z",
+    "processStopped": true,
+    "networkOrFirewallSettingsChanged": false,
+    "documentation": "https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/"
+  },
+  "preflightDefect": {
+    "source": "Temporary operational handoff, not member app, backend, or signed packet validation.",
+    "observed": "Reading the password-type temporary authorization through browser evaluate returned an empty string; detected before Bulk save and before Send test event.",
+    "stopRuleApplied": true,
+    "secondaryObservation": "The ad-hoc REPL receiver binding was later unavailable. Dedicated CLI process used for the corrected local-only check instead; no inference about the exact runtime cause.",
+    "redactionIncident": "A malformed empty-string replacement interleaved the temporary signing key in tool output. Never activated in staging or committed; this key must not be reused. Its temporary provider integration remains pending deletion."
+  },
+  "localCorrection": {
+    "launcher": "scripts/revenuecat-signed-replay-session.cjs",
+    "tests": "scripts/revenuecat-signed-replay-session-check.cjs",
+    "assertionsPassed": 39,
+    "externalRequestsInAutomatedChecks": 0,
+    "receiverMockedInSetupChecks": true,
+    "existingProbeGroupsPassed": 17,
+    "existingProbeLoopbackTests": 3,
+    "realBrowserLocalCheck": {
+      "method": "Read-only textarea using getByRole(textbox, exact name).textContent(), validate before any provider action.",
+      "authorizationLength": 71,
+      "validBearerHex": true,
+      "externalTransmission": false
+    },
+    "cliWithoutApprovalFlag": {
+      "exitCode": 1,
+      "listenersStarted": false
+    },
+    "separateSetupAndPublicReceiverPorts": true,
+    "exactHostOriginAndRandomPathRequired": true,
+    "emptyMismatchedOrDuplicateAuthorizationRejected": true,
+    "requestBodyLimit": 4096,
+    "hardSessionLimitMinutes": 20,
+    "keysStoredOnDisk": false,
+    "memberAppAndBackendChanged": false
+  },
+  "cleanup": {
+    "unsavedStagingFormDiscarded": true,
+    "providerIntegrationDeletionPending": true,
+    "providerSecretsMustNotBeReused": true,
+    "inMemoryBrowserKeyBindingsCleared": true,
+    "temporaryTransportStopped": true,
+    "localTestProcessesStopped": true,
+    "portsChecked": [
+      61171,
+      61172,
+      61186,
+      61464,
+      61465
+    ],
+    "verifiedListenerCount": 0,
+    "portsCheckedAt": "2026-10-19T04:01:05.1329090Z",
+    "portCheckUsedSuccessfulElevatedRead": true,
+    "earlierSandboxReadDeniedNotUsedAsEvidence": true,
+    "providerDeletionTabRetained": true
+  },
+  "acceptance": {
+    "actualProviderPacketCaptured": false,
+    "actualStaleSignedReplay": false,
+    "memberAppNative": false,
+    "realStores": false,
+    "databaseEntitlements": false,
+    "T17": false
+  },
+  "nextAction": "Wait for the requested exact deletion confirmation, delete only the named integration through the existing dialog, verify removal, then continue the approved bounded TEST and unchanged stale-signature replay.",
+  "verification": {
+    "planGovernance": "PASS: one locked plan, 32 fixed tasks, 751 plan/evidence links and matching generated admin snapshot. Governance only, not launch readiness.",
+    "sourceInventory": "PASS: 950 files, 206653 occurrences, 71640 translation decisions and 44702 exclusions. All 12 historical/prior accepted fingerprints verified; only generated admin status occurrence rows changed. Ten historical CSV test inputs unchanged.",
+    "inventoryReview": "docs/verification/h07-signed-replay-2026-10-19/execution-inventory-review.json",
+    "syntaxAndScopedWhitespace": "PASS",
+    "sourceHashes": {
+      "scripts/revenuecat-signed-replay-session.cjs": "3ce8d8a07d1af9392fa711a500313dccee9f2b56473a2377a3a99ace37cbd7cc",
+      "scripts/revenuecat-signed-replay-session-check.cjs": "136aa33813a22c23dc44e9d8d2e98701e3fb3c8e237898d06121638655c56849",
+      "supabase/functions/payment-webhook/index.ts": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+      "supabase/functions/_shared/supabase.ts": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "supabase/functions/_shared/cors.ts": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+      "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+    }
+  },
+  "cleanupFollowUp": {
+    "date": "2026-10-19",
+    "status": "DELETION_APPROVED_BROWSER_UNAVAILABLE_STAGING_CLOSED",
+    "browser": {
+      "originalTabId": "14",
+      "originalBrowserId": "1",
+      "getTabResult": "Browser is not available: 1",
+      "inventories": [
+        {
+          "apps": 0,
+          "browsers": 0
+        },
+        {
+          "apps": 0,
+          "browsers": 0
+        }
+      ],
+      "recovery": "Requested exact RevenueCat integration in Codex panel; returned queued, not opened. Fresh inventory still empty.",
+      "providerDeletionAttempted": false,
+      "providerDeleted": false,
+      "newIntegrationCreated": false
+    },
+    "staging": {
+      "inventoryAt": "2026-10-19T06:35:09.9128033Z",
+      "secretCount": 7,
+      "secretNames": [
+        "SUPABASE_ANON_KEY",
+        "SUPABASE_DB_URL",
+        "SUPABASE_JWKS",
+        "SUPABASE_PUBLISHABLE_KEYS",
+        "SUPABASE_SECRET_KEYS",
+        "SUPABASE_SERVICE_ROLE_KEY",
+        "SUPABASE_URL"
+      ],
+      "closedProbe": {
+        "at": "2026-10-19T06:35:23.326Z",
+        "status": 503,
+        "message": "RevenueCat webhook security is not fully configured"
+      },
+      "settingsChanged": 0
+    },
+    "testEventsSent": 0,
+    "purchases": 0,
+    "newProcessesStarted": 0,
+    "memberAppOrBackendChanged": false,
+    "nextAction": "Resume the already-approved exact integration deletion when browser access is restored, verify removal, then continue the approved bounded live test. Do not repeat completed tests or interpret approval as completion.",
+    "verification": {
+      "planGovernance": "PASS: one locked plan, 32 fixed tasks, 753 plan/evidence links, matching generated admin status. Governance only, not readiness.",
+      "sourceInventory": "PASS: 950 files, 206653 occurrences, 71640 translation decisions, 44702 exclusions; 10 historical CSV inputs unchanged.",
+      "inventoryReview": "docs/verification/h07-signed-replay-2026-10-19/cleanup-followup-inventory-review.json",
+      "allOtherOccurrencesIdentical": true,
+      "sourceHashesUnchanged": 6,
+      "lockedScopeUnchanged": true,
+      "liveTestCompleted": false
+    }
+  },
+  "reconnectionFollowUp": {
+    "at": "2026-10-19T06:43:17Z",
+    "status": "BROWSER_RECONNECTED_EXACT_DELETION_BLOCKED_BY_CONFIRMATION_REVIEW",
+    "recovery": {
+      "method": "Navigated the most recently focused Codex window to this same thread, then requested its exact RevenueCat integration tab. Browser inventory subsequently returned the in-app browser and tabs.",
+      "threadId": "019f4377-df22-76b3-ade9-f28ef3d15d8d",
+      "browserId": "1",
+      "integrationTabId": "1",
+      "providerSessionAuthenticated": true,
+      "duplicateAgentCreatedTabClosed": true
+    },
+    "provider": {
+      "projectId": "3906f7c9",
+      "webhookId": "whintgr09ff7f5765",
+      "name": "H07 signed TEST replay - temporary staging 2026-10-19",
+      "eventCountObserved": 0,
+      "environmentObserved": "Sandbox only",
+      "appObserved": "Test Store (Test Store)",
+      "deleteDialogOpened": true,
+      "deleteClickRejectedBeforeExecution": true,
+      "deleted": false
+    },
+    "confirmation": {
+      "priorOwnerNesteRecorded": true,
+      "reviewerDidNotAcceptPriorConventionForIrreversibleDeletion": true,
+      "exactConfirmationRequestedAgain": true,
+      "question": "Approve deletion of only whintgr09ff7f5765, an empty temporary test integration pointing to a closed endpoint. Irreversible; customers, products and purchase history retained.",
+      "answerReceived": false,
+      "noBypassAttempted": true
+    },
+    "testEventsSent": 0,
+    "purchases": 0,
+    "stagingSettingsChanged": 0,
+    "processesStarted": 0,
+    "memberAppOrBackendChanged": false,
+    "productionChanged": false,
+    "nextAction": "Wait for the requested exact deletion confirmation, delete only the named integration through the existing dialog, verify removal, then continue the approved bounded TEST and unchanged stale-signature replay.",
+    "verification": {
+      "planGovernance": "PASS: one locked plan, 32 fixed tasks, 754 plan/evidence links, matching generated admin snapshot. Governance only, not readiness.",
+      "sourceInventory": "PASS: 950 files, 206653 occurrences, 71640 translation decisions, 44702 exclusions; 10 historical CSV inputs unchanged.",
+      "inventoryReview": "docs/verification/h07-signed-replay-2026-10-19/reconnection-inventory-review.json",
+      "allOtherOccurrencesIdentical": true,
+      "sourceHashesUnchanged": 6,
+      "lockedScopeUnchanged": true,
+      "liveTestCompleted": false
+    }
+  }
+}

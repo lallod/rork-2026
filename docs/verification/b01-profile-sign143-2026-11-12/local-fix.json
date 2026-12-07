@@ -1,0 +1,25 @@
+{
+  "at": "2026-11-12T03:59:32.936Z",
+  "taskId": "B01",
+  "package": 1,
+  "changedProductSources": [
+    {
+      "file": "app/edit-profile.tsx",
+      "before": "b44922565dccd60a595a6ced54782aa2d3cd6f1d47020e92806a3eb93717a1fe",
+      "after": "cde3f96e4a07c49e6b504ba75f12ed835bec91fe62afe4e87412c6c14f491c61"
+    }
+  ],
+  "passedTests": 85,
+  "failedTests": 0,
+  "reports": [
+    "regression-before.json",
+    "regression-after.json",
+    "account-read-regression.json",
+    "image-ownership-regression.json"
+  ],
+  "typecheck": true,
+  "focusedLint": true,
+  "typecheckCommand": "pnpm exec tsc --noEmit",
+  "lintCommand": "pnpm exec eslint app/edit-profile.tsx --max-warnings=0",
+  "nativeAcceptance": false
+}

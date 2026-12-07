@@ -1,0 +1,258 @@
+{
+  "recordedAt": "2026-10-18T02:07:35.336Z",
+  "taskId": "B01",
+  "status": "LOCAL_STORY_REGRESSION_PASS",
+  "results": [
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-fields-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 16,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-services-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 11,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-chat-extras-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 13,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-chat-context-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 11,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-mobile-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 70,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-boundary-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 27,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-runtime-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 56,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/ordinary-message-shares-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 106,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/message-send-foreground-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 46,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-service-secondary-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 8,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "scripts/member-translation-story-check.cjs"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "checks": 10,
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit"
+      ],
+      "cwd": "rork-2026-main/expo",
+      "status": "PASS",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/eslint/bin/eslint.js",
+        "app/story-viewer.tsx",
+        "lib/translation/storyTranslationSource.ts",
+        "components/translation/StoryCaptionTranslation.tsx",
+        "components/translation/MemberTranslationField.tsx",
+        "components/translation/MemberTranslationControls.tsx",
+        "lib/translation/memberTranslationField.ts",
+        "lib/translation/memberTranslationText.ts",
+        "--max-warnings",
+        "0"
+      ],
+      "cwd": "rork-2026-main/expo",
+      "status": "PASS",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "node",
+        "node_modules/typescript/bin/tsc",
+        "--noEmit",
+        "--strict",
+        "--target",
+        "es2022",
+        "--lib",
+        "es2022,dom",
+        "--module",
+        "esnext",
+        "--moduleResolution",
+        "bundler",
+        "--allowImportingTsExtensions",
+        "--skipLibCheck",
+        "supabase/candidates/b01-member-translation/contentFields.ts",
+        "supabase/candidates/b01-member-translation/supabaseAccess.ts"
+      ],
+      "cwd": ".",
+      "status": "PASS",
+      "stderr": ""
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/story-viewer.tsx",
+      "sha256": "b65c21d77125c1864b3414f193fb5049cf51c947e97e1bddcaee6459ae1a5570"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/storyTranslationSource.ts",
+      "sha256": "84ba68357cb4e0897be2aa2d8d58196b0c358955d09e037441e1cfa025300a64"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/StoryCaptionTranslation.tsx",
+      "sha256": "dbc08eebd57e9427b4fef77a0d1d742f6112bcbf4ce4ce8d079b2f3774c3d6af"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "f4806e8a1570250259ce7051333911309a6c6ad01958ea05bbfd1635fb9f50e7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "fff17c230e3177885830f0eaf1cbd85a5dbb07bae4d7991eb24faa450a732214"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "d671a28ff0db7d55d3e609fc83c16c01813d0e664bd97974bde8c0edbe30d2ee"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "5cf6761c42ecfb47eb74f2c6e0dace17828695446404496745046b8514254ce5"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "sha256": "aaa5f0416783d9c97d1573f14b04b6b290184b39627f69976e106d4462fbce74"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/supabaseAccess.ts",
+      "sha256": "b2d6244607060a10115b164de0fc15788dad05a19a7c96a3b921c7f980556dc9"
+    },
+    {
+      "path": "scripts/member-translation-fields-check.cjs",
+      "sha256": "2bebbf74a40f4c196a9022ecdd4ce45d4ddd75c7c25382448e01173a4ad4f43d"
+    },
+    {
+      "path": "scripts/member-translation-services-check.cjs",
+      "sha256": "076bed46cb1613ab9f9238869419192d9bb460f546307f4e1b93902de970e9ec"
+    },
+    {
+      "path": "scripts/member-translation-chat-extras-check.cjs",
+      "sha256": "c0c1901d054bbf561cce42954eac6d8b11aa9f538b8cea089953617542053423"
+    },
+    {
+      "path": "scripts/member-translation-chat-context-check.cjs",
+      "sha256": "2d117e90d25ed61310587de534bb4eb9d776e38d95eefcf2c262159dff2a2d94"
+    },
+    {
+      "path": "scripts/member-translation-mobile-check.cjs",
+      "sha256": "afa479215494e6232c52c25a4360bee8e7301ddc3b8c5c056cd1a618980463d5"
+    },
+    {
+      "path": "scripts/member-translation-boundary-check.cjs",
+      "sha256": "66380ce0368a02cf66d7b1a4fba8548a51230e2016a02f24cd094d18b7e57f5d"
+    },
+    {
+      "path": "scripts/member-translation-runtime-check.cjs",
+      "sha256": "87225166355d4e8b9d1617b27869f9bc42c601e1dc9bd6cabbe383a4a21dbbe3"
+    },
+    {
+      "path": "scripts/ordinary-message-shares-check.cjs",
+      "sha256": "ccf984ba04c4826847b10a7957826f96219d1990a070b9205b68052f29259d7c"
+    },
+    {
+      "path": "scripts/message-send-foreground-check.cjs",
+      "sha256": "549addf23242fbc5979897ef2c9f82d289e930e410def452cde39edbb750bab3"
+    },
+    {
+      "path": "scripts/member-translation-service-secondary-check.cjs",
+      "sha256": "0d3acca40365d58ff50d49421fc30986d4f3317200dde75984fe68ce24587b08"
+    },
+    {
+      "path": "scripts/member-translation-story-check.cjs",
+      "sha256": "c38a3665188069bfc1da15bcd0973b0cdeef9b03cf29237cf7318835f9ab7000"
+    }
+  ],
+  "testSha256": "d523d6b6affd5bdce8512525d6b1e66dc531d3ad52cf82de4301d02f0df15221",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Local source/runtime regression and strict app/candidate types; no hosted or physical-device acceptance.",
+    "Earlier receipts remain unchanged. Relevant source changes are evidenced in this new receipt."
+  ]
+}

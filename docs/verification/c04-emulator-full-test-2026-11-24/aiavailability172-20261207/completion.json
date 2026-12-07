@@ -1,0 +1,93 @@
+{
+  "at": "2026-12-07T14:56:51.590Z",
+  "status": "PASS_SCOPED_N164_SAVED_AI_AVAILABILITY",
+  "caseId": "N164",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 173,
+  "newBuild": true,
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx"
+  ],
+  "scope": "One existing disclosed synthetic saved event becomes unavailable while original A keeps Saved open; observe cached row and detail availability, then restore the exact availability flag and remove only the temporary own save. EN/light, original normal geometry. No global AI toggle, new entity/account or public interaction.",
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N164",
+    "candidate": 173,
+    "language": "en",
+    "theme": "light",
+    "beforeCandidate": 172,
+    "beforeStaleSeconds": 59.052,
+    "hiddenObservedWithinSeconds": 14.422,
+    "restoredObservedWithinSeconds": 9.05,
+    "sameProcessAfter173": "3555",
+    "correctRestoredDetailAndReturn": true,
+    "emptyAfterCleanup": true,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "counting": "One composite case, one172 before-fix execution and one173 corrected execution. Setup/loading/detail/cleanup captures are subphases; no extra full-test claims.",
+    "timingBoundary": "Observed upper bounds include tool/readback/capture overhead. Not a network latency benchmark or hard maximum refresh SLA."
+  },
+  "resultAnalysis": "On172 an existing disclosed synthetic event remained actionable in Saved59 seconds after its visibility flag was turned off. Server Saved/detail omitted it and native detail correctly showed Event not found; returning still showed the stale row. One profile-screen effect now refreshes live Saved on entry/foreground and every15 seconds while focused and visible, skips background and cleans up listeners/timer on leaving. It does not cancel an ongoing read. On173 the saved event disappears without navigation, reappears after exact visibility restoration, opens the correct available detail, and Android Back returns to Saved. Removing the temporary own save restores the empty list without restart. The same original-A process persists throughout173 availability/detail/cleanup. EN/light, original geometry/font/WiFi and account preserved. All120 protected tables and all auth-field fingerprints are identical.",
+  "fixture": {
+    "existingEventId": "eb302989-953a-4f9e-9405-7fb8f3bd073c",
+    "temporaryPrivateSaveCount": 1,
+    "remainingFixtureRows": 0,
+    "exactEventRestored": true,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One case with one172 failing execution and one173 corrected execution. Loading/setup observations and detail/restore/cleanup are subphases. N153 static entity navigation and N155-N156 ordinary post access are preserved; this is a new synthetic-event availability boundary.",
+    "One existing marked synthetic event only; no global AI setting, new content/account/admin, public reaction/RSVP/message, provider/security change, auth rewrite or deployment. A private save was prepared/removed through the existing authenticated-member fixture procedure; no new native save acceptance.",
+    "The15-second timer is a refresh schedule, not instantaneous revocation or a network-response guarantee. Observed upper bounds include tool/capture overhead. Other AI entity types and all surfaces, network stalls, simultaneous native clients, account/member-type transitions and assistive states are not accepted by this case.",
+    "The initial fixture save required ordinary process restart to populate the172 mounted cache. A preliminary setup hide/restore and loading captures are retained separately. The definitive failure follows confirmed visible saved content and server omission.173 tests start after a data-preserving upgrade and the original session becomes ready without new credentials.",
+    "Full S07, fulltest, M1/M2/M3 and publication remain open. N26 and blocked N07/N38/N43, N118233/270 and prior delivered evidence are unchanged."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/source-binding.json",
+    "source": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/android173/candidate.json",
+    "failure": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/failure172.json",
+    "validation": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/repair-validation.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/android173/installation.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/visual-review.json",
+    "baseline": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/baseline.json",
+    "hiddenServer": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/hidden-server173.json",
+    "restoredServer": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/restored-server173.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/final.json",
+    "deviceAfter": "docs/verification/c04-emulator-full-test-2026-11-24/aiavailability172-20261207/device-after.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T14:45:10.269Z",
+    "endedAt": "2026-12-07T14:56:51.590Z",
+    "activeMinutes": 18,
+    "preparationReviewMinutes": 6,
+    "totalBefore": 727,
+    "totalAfter": 745,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Rounded elapsed fixture/reproduction/repair/build/native/restoration/evidence time plus six initial plan/procedure review minutes. One composite case, one before and one corrected execution."
+  },
+  "planCheck": {
+    "at": "2026-12-07T14:57:11.550Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1566,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

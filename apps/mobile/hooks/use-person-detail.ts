@@ -6,6 +6,7 @@ import { fetchPersonDetail } from "@/services/mock-api";
 import { useAppStore } from "@/store/app-store";
 import { getPersonStatusBadges } from "@/lib/status-badges";
 import { useSavedItems } from "@/hooks/use-saved-items";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 
 export function usePersonDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -29,15 +30,17 @@ export function usePersonDetail() {
   const savedProfileIds =
     visibleSavedItems?.filter((item) => item.entityType === "person" || item.entityType === "profile").map((item) => item.entityId) ?? [];
   const isSaved = person ? savedProfileIds.includes(person.profile.id) : false;
-  const isFollowed = person ? followedProfileIds.includes(person.profile.id) : false;
-  const isConnected = person ? connectedProfileIds.includes(person.profile.id) : false;
+  const visibleFollowedProfileIds = ALLOW_LOCAL_DATA_FALLBACK ? followedProfileIds : [];
+  const visibleConnectedProfileIds = ALLOW_LOCAL_DATA_FALLBACK ? connectedProfileIds : [];
+  const isFollowed = person ? visibleFollowedProfileIds.includes(person.profile.id) : false;
+  const isConnected = person ? visibleConnectedProfileIds.includes(person.profile.id) : false;
   const personBadges = person
     ? getPersonStatusBadges(person, {
         city,
         country,
         language,
-        followedProfileIds,
-        connectedProfileIds,
+        followedProfileIds: visibleFollowedProfileIds,
+        connectedProfileIds: visibleConnectedProfileIds,
         savedProfileIds
       })
     : [];

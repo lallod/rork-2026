@@ -1,0 +1,192 @@
+{
+  "at": "2026-11-04T19:55:46.560Z",
+  "taskId": "B01",
+  "milestone": "M1",
+  "status": "PASS_SCOPED_CAMERA_INTERRUPTION_NOTICE",
+  "versionCode": 110,
+  "apkSha256": "c27179834ae6afb90a26da787f459cb27910295cd589452f13c60924a07a99f7",
+  "sourceControls": 515,
+  "environment": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "device": "emulator-5570",
+    "androidApi": 36,
+    "physicalDevice": false
+  },
+  "supersedesOpenObservation": {
+    "packet": "docs/verification/b01-native-closeout-2026-11-04/completion.json",
+    "affectedEvidence": [
+      "camera-return-settled",
+      "camera-return-diagnostic"
+    ],
+    "originalObservedAt": "2026-11-04T17:36:39.498Z",
+    "resolution": "An owner/project-bound interrupted-camera marker now produces a localized notice after process death. The former empty return without explanation is resolved for this verified mechanism. A lost image is not automatically restored or published."
+  },
+  "delivered": {
+    "cameraInterruption": {
+      "originalPid": "6734",
+      "expiredAt": "2026-11-04T19:44:41.849Z",
+      "naturalExpiry": true,
+      "noticeVisible": true,
+      "restartPersistence": true,
+      "soraniAtFontScale1_3": true,
+      "dismissTargetAtLeast48dp": true,
+      "dismissalSurvivesRestart": true
+    },
+    "normalCamera": {
+      "denialExplained": true,
+      "composerCancelWithoutAttachment": true,
+      "artificialPhotoReturnedToDraft": true,
+      "publishEnabledOnlyWithPhoto": true,
+      "photoRemovedThroughApp": true,
+      "directStoryCameraCancel": true,
+      "noFalseInterruptionNotice": true,
+      "noImageUploadedOrPublished": true
+    },
+    "privacy": {
+      "ownerAndProjectBound": true,
+      "markerContainsNoImageUriOrDraftContent": true,
+      "automaticPendingResultImport": false,
+      "staleAccountGuards": true,
+      "normalCompletionClearsMarker": true,
+      "markerExpiresAfterHours": 24,
+      "verifiedAccountDeletionCleanupCoveredLocally": true,
+      "nativeAccountDeletionPerformed": false
+    },
+    "focusedTests": {
+      "cameraState": "37/37",
+      "cameraNotice": "16/16",
+      "directStoryRecovery": "42 passed",
+      "cleanupJournals": "45 passed",
+      "storyAccountDeletion": "31/31",
+      "pickerOptions": "11/11",
+      "typecheck": "PASS",
+      "creationDraftFixtureUpdatedAndRechecked": true
+    },
+    "visualReview": {
+      "inspected": [
+        "interruption-return-en",
+        "notice-ckb-large",
+        "normal-photo-after-camera",
+        "final-feed"
+      ],
+      "scope": "The new notice fits at ordinary English and Sorani 1.3 text scale; dismissal remains at least 48dp. This does not approve unrelated existing feed layout, spoken screen-reader behavior or physical-device typography."
+    }
+  },
+  "preservation": {
+    "all119TablesUnchanged": true,
+    "schemaAndControlsUnchanged": true,
+    "administratorCount": 1,
+    "sessionPreserved": true,
+    "noDataWipe": true,
+    "noAuthInjection": true,
+    "sourceControlsMatchInstalledCandidate": true,
+    "settingsAndCameraPermissionExactlyRestored": true,
+    "emulatorLeftOpenOnEnglishFeed": true,
+    "artificialCameraOnly": true,
+    "privateCacheDeletionNotClaimed": true
+  },
+  "unchangedDependencies": [
+    "Second native member login and existing-admin native moderation still require their documented access basis; neither was retried.",
+    "Native auth/recovery/Apple, remaining private export/receiver and map boundaries, and B01/H07 provider/payment prerequisites retain their existing remainder.",
+    "Physical iPhone/Android, camera hardware/HEIC, spoken screen-reader, language-expert review, actual startup performance and the historical focus ANR are not accepted by this packet."
+  ],
+  "noEmail": true,
+  "noPurchase": true,
+  "noProductionChange": true,
+  "noPublication": true,
+  "newPlanCreated": false,
+  "scopeExpanded": false,
+  "wholeTaskAccepted": false,
+  "milestoneAchieved": false,
+  "allComputerTestingComplete": false,
+  "evidence": [
+    {
+      "file": "baseline.json",
+      "sha256": "58909b01c2044ed1cd460d858c15d5f2307383a30ead98c5130caaa86ec5717b"
+    },
+    {
+      "file": "prebuild.json",
+      "sha256": "f1cb38c4228017e2d8c295690e5cdaff682eff7c55110650f8f88c5783ad9764"
+    },
+    {
+      "file": "checks/02/summary.json",
+      "sha256": "f3e44a5543f1d3772b2896871a34f46a5f14733caa10d96de4d2eb126f021370"
+    },
+    {
+      "file": "creation-draft-recheck.json",
+      "sha256": "fefb8ca963d2da8137c571de1da0bf08b64a6281f56b43524903268852b4ab65"
+    },
+    {
+      "file": "native110/source-lock.json",
+      "sha256": "71e7a1e30f9aecc6e50caeb21904357a223a4845dab29fc070199ed097dbc22f"
+    },
+    {
+      "file": "native110/signing.json",
+      "sha256": "a8acabe5013343c88724496b0bbc32eec5117b04788ee185466d41d057aa451b"
+    },
+    {
+      "file": "native110/install.json",
+      "sha256": "dfd9c29ab69c306127963901572d852d2c3c29191b00ed4fc1d139d37538bad2"
+    },
+    {
+      "file": "interruption-start.json",
+      "sha256": "9a437db23ad4c16cac4f9efd74f15ef77ba62e9bc4640cee705039089901389f"
+    },
+    {
+      "file": "interruption-exit.json",
+      "sha256": "d60326810de0b9b2e01a9c75d1fab15aa78660c28f3b011e6524526aa9eda4ea"
+    },
+    {
+      "file": "notice-followup.json",
+      "sha256": "740d30427deb9a56a99cabed7c857dbe168230636ab1b7bd125c245b918739d4"
+    },
+    {
+      "file": "final-state.json",
+      "sha256": "c792e573ac2da18054a504aae0582be7aa2def4abac36ee1c6ac874d8e7b03a0"
+    },
+    {
+      "file": "screenshots/interruption-return-en.png",
+      "sha256": "055e4d59fbae38d22d4d9e9b57d2c707838863a7e95837392a18f2a25bdff24b"
+    },
+    {
+      "file": "screenshots/notice-second-restart.png",
+      "sha256": "0d78cc4183f34d680cb6aa461fe055a2fea7c89c8f00d575d2fcef1d46e26349"
+    },
+    {
+      "file": "screenshots/notice-ckb-large.png",
+      "sha256": "81ec6e1b096836343ee874054af9189ad6bbe3bf2394f9bd8d38ea82314f2896"
+    },
+    {
+      "file": "screenshots/notice-dismissed-ckb.png",
+      "sha256": "0cb5343c38673d73c92a7c70f92e589c9cf1f951007993ec46c4f8e04c28fd98"
+    },
+    {
+      "file": "screenshots/notice-dismissed-restart.png",
+      "sha256": "5d9701ad158c53f8476bffa49a980144eabf1cab44a099a3b33935cd36f45702"
+    },
+    {
+      "file": "screenshots/permission-denied.png",
+      "sha256": "dfd26520f72d373d768181b3dbd57972aa3d7e83b6e585d2c84c87851ee18a48"
+    },
+    {
+      "file": "screenshots/normal-cancel-return.png",
+      "sha256": "393046c3f9cb1c65ea6aee07d0d50916ab74aa926224e928914fa08cb9bba310"
+    },
+    {
+      "file": "screenshots/normal-photo-after-camera.png",
+      "sha256": "e8a449321990ee9fb85d5f9b35fd097799598faf9250e9380991d5b9b0d81b13"
+    },
+    {
+      "file": "screenshots/normal-photo-removed.png",
+      "sha256": "4edae3ac7e3841ac157b829560d11d3bc2d6f89002e613a76d6695230a683bc4"
+    },
+    {
+      "file": "screenshots/direct-story-cancel-return.png",
+      "sha256": "d908b56588939d83fd6148de964d9fac40e0290754ab0cc73f8ab31802e64979"
+    },
+    {
+      "file": "screenshots/final-feed.png",
+      "sha256": "e82d2ea5b879a61a2289085cfda2995fdae083a05bc39fb6d658b0f4e8b67d77"
+    }
+  ]
+}

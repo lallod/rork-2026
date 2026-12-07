@@ -1,25 +1,30 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { execFileSync } = require("node:child_process");
+const { scanSource } = require("./lib/secrets-scan-policy.cjs");
 
-const roots = ["apps", "rork-2026-main", "scripts"];
+const activeAppOnly = process.argv.includes("--active-app");
+const roots = activeAppOnly ? ["apps/web", "rork-2026-main", "scripts", "supabase"] : ["apps", "rork-2026-main", "scripts"];
 const extensions = new Set([".ts", ".tsx", ".js", ".cjs", ".md", ".json"]);
-const ignoredDirectories = new Set(["node_modules", ".expo", ".next", "dist", "build", "coverage"]);
-const secretPatterns = [
-  { name: "Stripe key", pattern: /\b(?:sk|pk)_(?:live|test)_[0-9A-Za-z]{16,}\b/g },
-  { name: "Firebase API key", pattern: /\bAIza[0-9A-Za-z_-]{20,}\b/g },
-  { name: "Private key block", pattern: /-----BEGIN (?:RSA |OPENSSH |EC |DSA |)PRIVATE KEY-----/g },
-  { name: "Hardcoded JWT_SECRET assignment", pattern: /\bJWT_SECRET\s*=\s*["'][^"']{12,}["']/g },
-  { name: "Hardcoded DATABASE_URL assignment", pattern: /\bDATABASE_URL\s*=\s*["']postgres(?:ql)?:\/\/[^"']+["']/g },
-];
-const authTokenStorageKeyPattern = /["'](?:kurdlove-api-token|kurdlove\.authToken)["']/g;
+const ignoredDirectories = new Set(["node_modules", ".expo", ".next", ".next-admin-live", ".next-admin-smoke", "dist", "build", "coverage"]);
 const allowedAuthTokenStorageFiles = new Set([
-  path.normalize("apps/mobile/services/auth-token.ts"),
+  ...(!activeAppOnly ? [path.normalize("apps/mobile/services/auth-token.ts")] : []),
   path.normalize("rork-2026-main/expo/lib/api/client.ts"),
-  path.normalize("apps/mobile/scripts/web-route-smoke.cjs"),
-  path.normalize("apps/mobile/scripts/web-interaction-smoke.cjs"),
+  ...(!activeAppOnly ? [
+    path.normalize("apps/mobile/scripts/web-route-smoke.cjs"),
+    path.normalize("apps/mobile/scripts/web-interaction-smoke.cjs"),
+  ] : []),
   path.normalize("rork-2026-main/expo/scripts/web-route-smoke.cjs"),
   path.normalize("rork-2026-main/expo/scripts/web-interaction-smoke.cjs"),
+  path.normalize("scripts/active-app-accessibility-scan.cjs"),
+  path.normalize("scripts/client-session-race-check.cjs"),
+  // Actual auth adapter tested only against isolated in-memory stores and fabricated tokens.
+  path.normalize("scripts/api-auth-storage-check.cjs"),
+  // Isolated API-browser fixture with fabricated credentials and intercepted HTTP requests.
+  path.normalize("scripts/message-pagination-visual-check.cjs"),
+]);
+const allowedFirebaseClientConfigFiles = new Set([
+  path.normalize("rork-2026-main/expo/google-services.json"),
 ]);
 
 function walk(directory, files = []) {
@@ -42,11 +47,10 @@ function walk(directory, files = []) {
   return files;
 }
 
-function lineNumberForIndex(source, index) {
-  return source.slice(0, index).split(/\r?\n/).length;
-}
-
 const failures = [];
+const files = roots.flatMap((root) => walk(root));
+const temporaryFiles = files.filter((file) => path.normalize(file).split(path.sep).includes(".tmp"));
+let ignoredTemporaryFiles = new Set();
 
 try {
   const trackedEnvFiles = execFileSync("git", ["ls-files", "--", "*.env", "*.env.*"], { encoding: "utf8" })
@@ -64,51 +68,37 @@ try {
     });
   }
 } catch {
-  failures.push({
-    file: "git",
-    line: 1,
-    name: "Git environment file check failed",
-    value: "Could not verify tracked .env files",
-  });
+  failures.push({ file: ".git", line: 1, name: "Could not verify tracked environment files" });
 }
 
-for (const root of roots) {
-  for (const file of walk(root)) {
-    const source = fs.readFileSync(file, "utf8");
-    for (const { name, pattern } of secretPatterns) {
-      pattern.lastIndex = 0;
-      let match;
-      while ((match = pattern.exec(source))) {
-        failures.push({
-          file,
-          line: lineNumberForIndex(source, match.index),
-          name,
-          value: match[0].slice(0, 80),
-        });
-      }
-    }
-
-    if (!allowedAuthTokenStorageFiles.has(path.normalize(file))) {
-      authTokenStorageKeyPattern.lastIndex = 0;
-      let match;
-      while ((match = authTokenStorageKeyPattern.exec(source))) {
-        failures.push({
-          file,
-          line: lineNumberForIndex(source, match.index),
-          name: "Direct auth token storage key access",
-          value: match[0],
-        });
-      }
-    }
+if (temporaryFiles.length) {
+  try {
+    const ignored = execFileSync("git", ["check-ignore", "--stdin", "-z"], {
+      encoding: "utf8", input: `${temporaryFiles.join("\0")}\0`, windowsHide: true,
+    });
+    ignoredTemporaryFiles = new Set(ignored.split("\0").filter(Boolean).map((file) => path.normalize(file)));
+  } catch (error) {
+    // Exit 1 means no input path is ignored; tracked temporary files stay subject to the rule.
+    if (error.status !== 1) failures.push({ file: ".git", line: 1, name: "Could not verify temporary-file scope" });
   }
 }
 
+for (const file of files) {
+  const findings = scanSource(fs.readFileSync(file, "utf8"), {
+    allowedFirebaseClientConfig: allowedFirebaseClientConfigFiles.has(path.normalize(file)),
+    allowedTokenStorage: allowedAuthTokenStorageFiles.has(path.normalize(file)),
+    ignoredTemporaryFile: ignoredTemporaryFiles.has(path.normalize(file)),
+  });
+  failures.push(...findings.map((finding) => ({ file, ...finding })));
+}
+
 if (failures.length > 0) {
-  console.error("Secrets integrity check failed: possible hardcoded secret found.");
+  console.error("Secrets integrity check failed: secret or auth-storage policy findings.");
   for (const failure of failures) {
-    console.error(`${failure.file}:${failure.line} ${failure.name}: ${failure.value}`);
+    console.error(`${failure.file}:${failure.line} ${failure.name}: [value withheld]`);
   }
   process.exit(1);
 }
 
 console.log("Secrets integrity check passed: no obvious hardcoded secrets found.");
+console.log(`${files.length} source files scanned; secret patterns also checked in ${ignoredTemporaryFiles.size} Git-ignored temporary files. Only the app auth-storage architecture rule excludes those temporary files.`);

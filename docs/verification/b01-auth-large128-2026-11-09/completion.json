@@ -1,0 +1,177 @@
+{
+  "date": "2026-11-09",
+  "recordedAt": "2026-11-09T02:14:53.832Z",
+  "taskId": "B01",
+  "criterion": "T06",
+  "status": "BOUNDED_NATIVE_AUTH_KEYBOARD_FIX_DELIVERED",
+  "milestoneAchieved": false,
+  "scope": "Logged-out Android API 36 client 2, existing light theme, English and Sorani. Standard English password focus plus 2.0 system-font login/recovery/start-registration checks. No whole-app or whole-T06 acceptance.",
+  "defect": {
+    "build": 127,
+    "language": "ckb",
+    "fontScale": "2.0",
+    "focusedPasswordBounds": "[189,1694][962,1858]",
+    "boundedScrollDidNotMoveField": true,
+    "visualEvidence": "../b01-auth-large127-2026-11-09/ckb-password-keyboard.png",
+    "scrollEvidence": "../b01-auth-large127-2026-11-09/ckb-password-keyboard-scrolled.png"
+  },
+  "fix": {
+    "file": "rork-2026-main/expo/app/auth.tsx",
+    "change": "Use height on the existing Android KeyboardAvoidingView. Keep iOS padding and web behavior unchanged.",
+    "authenticationLogicChanged": false,
+    "fontScalingCapped": false,
+    "source": {
+      "file": "app/auth.tsx",
+      "before": "42d99ea7e50a9d746c7a82f7b79255fcf7baf354f4dc28372ed74bcb6f42e8e0",
+      "after": "71c2f191f2588b53dd17b781b32c326fd4884528a85a68775bb85f2d531e90ca"
+    },
+    "regressionScript": "scripts/auth-keyboard-layout-check.cjs",
+    "beforeRegression": {
+      "passed": 4,
+      "failed": 1,
+      "failure": "Android keyboard avoidance was undefined instead of height."
+    },
+    "passedLocalChecks": 44,
+    "typecheck": true,
+    "focusedLint": true,
+    "checksEvidence": "../b01-auth-large127-2026-11-09/local-fix.json"
+  },
+  "nativeObservations": [
+    {
+      "file": "en-standard-password-keyboard",
+      "fontScale": "1.0",
+      "focusedPasswordBounds": "[189,1454][962,1580]",
+      "visibleAboveKeyboard": true
+    },
+    {
+      "file": "en-password-keyboard",
+      "fontScale": "2.0",
+      "focusedPasswordBounds": "[189,1425][962,1580]",
+      "visibleAboveKeyboard": true
+    },
+    {
+      "file": "ckb-password-keyboard",
+      "fontScale": "2.0",
+      "focusedPasswordBounds": "[189,1416][962,1580]",
+      "visibleAboveKeyboard": true
+    },
+    {
+      "file": "en-password-keyboard-scrolled",
+      "passwordAndActionsReachableWithKeyboard": true,
+      "submissionDisabled": true
+    },
+    {
+      "file": "ckb-password-keyboard-scrolled",
+      "passwordAndActionsReachableWithKeyboard": true,
+      "submissionDisabled": true
+    },
+    {
+      "file": "en-recovery-keyboard",
+      "emptyRecoveryFieldAndActionsReachableWithKeyboard": true,
+      "submissionDisabled": true
+    },
+    {
+      "file": "ckb-recovery-actions-keyboard",
+      "emptyRecoveryFieldAndActionsReachableWithKeyboard": true,
+      "submissionDisabled": true
+    }
+  ],
+  "additionalObservation": "Sorani registration-start consent text and full disabled Continue with email button are reachable at system font scale 2.0. Checkboxes were not changed; subsequent registration stages were not entered.",
+  "measurementLimit": "Native accessibility-node bounds are recorded in 1080x2400 coordinates. Keyboard visibility and lack of occlusion were checked on original screenshots; 1580 is the observed content/keyboard edge, not a claimed WindowManager IME measurement.",
+  "excludedProvisionalFrames": [
+    {
+      "file": "ckb-login-top.json",
+      "reason": "Captured a transient English welcome screen during language change, not accepted as Sorani auth evidence."
+    },
+    {
+      "file": "ckb-recovery-keyboard-scrolled.json",
+      "reason": "Immediate first swipe did not move content; superseded by the settled-focus, form-area swipe in ckb-recovery-actions-keyboard."
+    }
+  ],
+  "build": {
+    "version": 128,
+    "sourceControls": 517,
+    "bundledSourceMatches": 412,
+    "sha256": "1a5075e0931d20f2067c3ffe4f3405ecec9355c14a9722cac2fa84f1d5af889f",
+    "signingIdentityPreserved": true,
+    "permissionsUnchanged": true,
+    "backupGuardsPreserved": true,
+    "onlyClient2Upgraded": true,
+    "appDataPreserved": true,
+    "installationEvidence": "../b01-auth-keyboard128-2026-11-09/installation.json",
+    "signingEvidence": "../b01-auth-keyboard128-2026-11-09/signing.json"
+  },
+  "restoration": {
+    "at": "2026-11-09T02:14:19.278Z",
+    "fontRestored": true,
+    "displayUnchanged": true,
+    "firstClientPreserved": true,
+    "sourcesMatched": 517,
+    "sessionMetadataUnchanged": true,
+    "emptyEnglishLogin": true,
+    "submissions": 0,
+    "policyConsentChanged": false,
+    "evidence": "final-restored.json",
+    "client1Build": 124,
+    "client2Build": 128,
+    "emulatorsLeftOpen": true
+  },
+  "screenshots": [
+    {
+      "file": "en-standard-password-keyboard.png",
+      "sha256": "e9fe651b981d8061447924c0e27c3812d0de73ab822a4b53c55a947c98c3f421",
+      "visuallyInspected": true
+    },
+    {
+      "file": "en-password-keyboard-scrolled.png",
+      "sha256": "27940ff08b3bcd17c2fff0d3965b01e1d237c2f3a1c161530bb53078abd95c90",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-password-keyboard.png",
+      "sha256": "84e8f28e5909f771ca3323fd19191a4c2436ade63b488e2929e98507fae8d3cf",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-password-keyboard-scrolled.png",
+      "sha256": "a616149dbd6569257ec32919b952ba0e156a6a91e8ab1f40b37f9c77b17b2553",
+      "visuallyInspected": true
+    },
+    {
+      "file": "en-recovery-keyboard.png",
+      "sha256": "1b62fc3837585ac5bf8398f3cc1af1e5037eeffb5f2645cb5dab3bb6fff5adfc",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-recovery-actions-keyboard.png",
+      "sha256": "603328126ec4c94614afd4e39ba3eb47e6c00f40498f8b9ba5f88e442d212ffd",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-register-bottom.png",
+      "sha256": "c32485705b6c3b66950506b5a59adb6a6ab7430bfadf5698d427504069b838b1",
+      "visuallyInspected": true
+    },
+    {
+      "file": "final-restored-login.png",
+      "sha256": "f8b227a7cf242b44e46f5e9375bdce1d9145188634993c847429cf337e11c721",
+      "visuallyInspected": true
+    }
+  ],
+  "remaining": [
+    "Actual registration, activation and password-reset completion; normal client B login and two-native-member flows.",
+    "Other themes/surfaces/font scales, actual TalkBack/VoiceOver, physical devices and iOS remain under their existing B01/B02/T04-T07 criteria.",
+    "All other current-remainder items in PLAN.md are preserved; no completed unrelated evidence reopened."
+  ],
+  "safety": {
+    "emailSent": false,
+    "purchase": false,
+    "productionChanged": false,
+    "backendWritten": false,
+    "adminChanged": false,
+    "passwordsEntered": false,
+    "policyConsentChanged": false,
+    "formsSubmitted": 0,
+    "publication": false
+  }
+}

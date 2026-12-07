@@ -1,0 +1,76 @@
+{
+  "format": "kurdlove.b01-h07-owner-listing-prices.v1",
+  "taskIds": [
+    "B01",
+    "H07"
+  ],
+  "recordedAt": "2026-11-23T08:04:19.166Z",
+  "result": "OWNER_LISTING_PRICES_RECORDED_PAYMENT_DEPENDENCIES_OPEN",
+  "owner": "Lallo",
+  "ownerReply": "149 kr for en uke og 299 for en mnd",
+  "context": "Reply to the pending question about service-listing price and active period; separate from Premium membership.",
+  "currency": "NOK",
+  "approvedOffers": [
+    {
+      "amount": 149,
+      "amountMinor": 14900,
+      "period": {
+        "count": 1,
+        "unit": "week"
+      }
+    },
+    {
+      "amount": 299,
+      "amountMinor": 29900,
+      "period": {
+        "count": 1,
+        "unit": "month"
+      }
+    }
+  ],
+  "resolved": [
+    "Service-listing prices",
+    "The two offered listing periods"
+  ],
+  "remainingExistingDependency": {
+    "file": "docs/verification/b01-package1-profile-rebuild-2026-11-09/service-payment-dependency.json",
+    "sha256": "51ae6c4283967c88bb47899ca90b9053102bafd2b815c804f37867e6e1401e92",
+    "required": "Exact listing-specific store/product bindings and authorized sandbox/receipt configuration, followed by verified payer-to-listing activation/renewal within the existing coding limit."
+  },
+  "renewal": "The reply does not separately specify a renewal model. No automatic renewal or payment activation is inferred or performed.",
+  "changes": {
+    "plan": true,
+    "appCode": false,
+    "providerConfiguration": false,
+    "storeProductsCreated": false,
+    "payment": false,
+    "publication": false,
+    "lockedScope": false
+  },
+  "codingBudget": {
+    "correctionsUsed": 0,
+    "activeMinutesUsed": 2,
+    "activeMinuteLimit": 360,
+    "remainingActiveMinutes": 358
+  },
+  "planPreservation": {
+    "plan": "PLAN.md",
+    "beforeSha256": "8d1cf7c3354f147daa35430b8e9dd24b57e17801712d1d436e79252ac5d28cd0",
+    "afterSha256": "444ebf1430b6c48338837ecb31f02e97a4c39fdf35c73abe9f9c749d8b218492",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "B01",
+      "H07"
+    ],
+    "otherRemaindersUnchanged": true,
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "plan-check.txt"
+  }
+}

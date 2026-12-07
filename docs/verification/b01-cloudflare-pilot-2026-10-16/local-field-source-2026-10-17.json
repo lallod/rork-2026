@@ -1,0 +1,159 @@
+{
+  "recordedAt": "2026-10-17T21:54:18.325Z",
+  "taskId": "B01",
+  "version": "b01-fasttext-lid176-v1",
+  "status": "LOCAL_SOURCE_PASS",
+  "results": [
+    {
+      "name": "Pinned model/WASM reject wrong sizes and changed bytes before initialization",
+      "status": "PASS"
+    },
+    {
+      "name": "Actual pinned fastText WASM/model initialize without network access",
+      "status": "PASS"
+    },
+    {
+      "name": "Natural synthetic en text is classified locally",
+      "status": "PASS"
+    },
+    {
+      "name": "Natural synthetic nb text is classified locally",
+      "status": "PASS"
+    },
+    {
+      "name": "Natural synthetic ckb text is classified locally",
+      "status": "PASS"
+    },
+    {
+      "name": "Short, empty, non-language, oversized and control-bearing text remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "Unsupported German, Arabic, Persian, Danish and Kurmanji are not forced into a supported language",
+      "status": "PASS"
+    },
+    {
+      "name": "A low-scoring Norwegian/Danish ambiguity is withheld rather than relabelled with the UI locale",
+      "status": "PASS"
+    },
+    {
+      "name": "Mixed scripts and identifiable mixed-language sentences are withheld",
+      "status": "PASS"
+    },
+    {
+      "name": "Only an allowlisted selected field is accepted; missing or additional field data is rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "Known names, URLs, email, handles, hashtags and numerical literals stay exact and are not used to guess language",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid, missing or excessive protected literals reject rather than silently dropping protection",
+      "status": "PASS"
+    },
+    {
+      "name": "Newlines are classified as one bounded text, not only the first model line",
+      "status": "PASS"
+    },
+    {
+      "name": "Repeated requests and changed caller resource bytes cannot replace the already loaded model",
+      "status": "PASS"
+    },
+    {
+      "name": "The model is disposed and no detector network request occurred",
+      "status": "PASS"
+    }
+  ],
+  "passedGroups": 15,
+  "totalGroups": 15,
+  "samples": [
+    {
+      "language": "en",
+      "text": "I enjoy spending time with my family and meeting new people. I would like to share a quiet walk and an honest conversation with someone who is kind.",
+      "detected": "en"
+    },
+    {
+      "language": "nb",
+      "text": "Jeg ønsker å bli kjent med deg før vi avtaler å møtes.",
+      "detected": "nb"
+    },
+    {
+      "language": "ckb",
+      "text": "من حەز دەکەم کات لەگەڵ خێزانەکەم بەسەر ببەم و کەسانی نوێ بناسم. دەمەوێت لەگەڵ کەسێکی میهرەباندا پیاسەیەکی ئارام بکەم و گفتوگۆیەکی ڕاستگۆیانە بکەین.",
+      "detected": "ckb"
+    }
+  ],
+  "sources": [
+    {
+      "path": "supabase/candidates/b01-member-translation/localSource.ts",
+      "sha256": "d18c5f87610ce3865b07be3d1771051f076947f69271c24fe8bdfa3837df9298"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/fasttext.d.ts",
+      "sha256": "02599d6569d04bbd1d40fc2741919f27e4ea4dda9c12b17c76a9d95b9562a084"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/contentFields.ts",
+      "sha256": "3138e55307e43c168b6bf693e6d83b9e904e0ac07a9d513e91e41de6a5e412f6"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/supabaseAccess.ts",
+      "sha256": "ece4b8872b5923a1c6b92a223edee0982255366df702338a1a551cfd626399e5"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/memberBoundary.ts",
+      "sha256": "e94523e1284e72fcde3afe0f7a8cb3e506caec1a9d99abb182a62e41d4f16be8"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/package.json",
+      "sha256": "d10ad780b109aeb2d1ee7cd7f7036ce41c7d798e980541997bc438286af6bd73"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/package-lock.json",
+      "sha256": "a013a4a29803a9a9a8975db3fbe7d7c3dd84cdda33c74899f2c58f5c73ff3b83"
+    },
+    {
+      "path": "supabase/candidates/b01-member-translation/NOTICE.txt",
+      "sha256": "84a514a9d73dbea588bb51d85a3a493d0f11f8b2efb318667acfa01bdecd424d"
+    }
+  ],
+  "testSha256": "f572fa61e895e2a16ee741c32f63fd848aefcbb47fcb060886c26d6df9219a7e",
+  "resources": [
+    {
+      "name": "lid.176.ftz",
+      "sha256": "8f3472cfe8738a7b6099e8e999c3cbfae0dcd15696aac7d7738a8039db603e83"
+    },
+    {
+      "name": "fasttext_wasm.wasm",
+      "sha256": "b670788a65dd0f7d1ecbec5107269b1013d0a879d39f1d0269148436656863ab"
+    },
+    {
+      "name": "fasttext_wasm.cjs",
+      "sha256": "a0310236cd188918389f948bcf880eb8b4af909fe1aad298e7d9b396e208fbdd"
+    }
+  ],
+  "modelMatchesPreviouslyVerifiedUpstreamSha256": true,
+  "networkCalls": 0,
+  "disposed": true,
+  "providerCalls": 0,
+  "realMemberData": false,
+  "activation": false,
+  "deployment": false,
+  "limits": [
+    "Synthetic local fixtures are regression evidence, not measured language accuracy or native/hosted acceptance. Thresholds do not prove semantic correctness.",
+    "Short, uncertain, unsupported and detected mixed text stays original. Subtle code-switching and very short foreign fragments are not fully detectable.",
+    "Conservative thresholds also withhold ordinary valid Norwegian samples because the model confuses Norwegian and Danish. This is a usability/coverage limitation, not a reason to assume the UI language.",
+    "Names require server-owned protected literals where known; this is not a named-entity recognition system. No names or metadata may be supplied by the translation requester.",
+    "The host must bundle the pinned model/WASM, retain model attribution, bound startup, and wire the resolver after authorized reading. No production runtime or app UI is wired.",
+    "Consent UI, remaining content kinds, full-schema/staging Auth, provider v2 tests, Sorani/privacy acceptance and deployment remain open."
+  ],
+  "documentation": [
+    "https://fasttext.cc/docs/en/language-identification.html",
+    "https://github.com/wooorm/franc"
+  ],
+  "rejectedAlternative": {
+    "package": "franc@6.2.0",
+    "observation": "The tested Sorani sentence was ranked as Urdu; the packaged ckb trigram model used Latin-script data. Not selected, retained as a dependency or activated."
+  }
+}

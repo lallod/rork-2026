@@ -1,0 +1,129 @@
+{
+  "at": "2026-11-01T01:50:31.883Z",
+  "taskId": "B01",
+  "screenId": "S21",
+  "result": "PASS_NATIVE_EXPORT_OFFLINE_EN_CKB_AND_EXPLICIT_RECOVERY",
+  "androidBuild": 88,
+  "scope": "Native account-export failure without a network in English and Sorani; recovery without automatic generation, then one explicit retry. Same ordinary staging account, no logout, recipient or private file read. Restore network/language; retain one export audit and ordinary setting timestamps. No production, admin/security changes, email, purchase or publication.",
+  "app": {
+    "changedFiles": [],
+    "sourceFilesUnchanged": 488,
+    "apkSha256": "8a5d1cca844aebde2d72007c5eb813866405917cda49863992b9311169c6a6e5",
+    "uid": 10217,
+    "firstInstall": "2026-10-14 23:15:18",
+    "processAndLoginPreserved": true
+  },
+  "native": {
+    "rounds": [
+      {
+        "locale": "en",
+        "tag": "en-r2",
+        "actualNoDefaultNetwork": true,
+        "error": "Could not create your data export.",
+        "actionEnabledAfterFailure": true,
+        "offlineExports": 0,
+        "exportsAfterNetworkReturn": 0,
+        "errorToOnlineReadbackMs": 65729,
+        "networkRestored": true,
+        "sameAppProcess": true
+      },
+      {
+        "locale": "ckb",
+        "tag": "ckb",
+        "actualNoDefaultNetwork": true,
+        "error": "نەتوانرا هەناردەی داتاکانت دروست بکرێت.",
+        "actionEnabledAfterFailure": true,
+        "offlineExports": 0,
+        "exportsAfterNetworkReturn": 0,
+        "errorToOnlineReadbackMs": 50852,
+        "networkRestored": true,
+        "sameAppProcess": true
+      }
+    ],
+    "explicitRetry": {
+      "actualChooserOpened": true,
+      "generatedExports": 1,
+      "recipientSelected": false,
+      "privatePayloadRead": false,
+      "translatedReadyNotice": true,
+      "actionEnabled": true,
+      "filename": "1793497591606-5e4ba723-8a13-476d-8cb7-f66385b517dd-kurdlove-personal-data-2026-11-01.json",
+      "exportFingerprint": "3af5a291aced88e9411a0f38fe4e0c19756b1081651876912c112206391cac8b"
+    },
+    "languageRestored": "en"
+  },
+  "localChecks": {
+    "newlyRun": {
+      "name": "data-export-session-check",
+      "passed": 7,
+      "path": "tests/data-export-session-check.json"
+    },
+    "reusedUnchangedEvidence": [
+      "docs/verification/b01-native-export-transfer-2026-11-01/postflight.json",
+      "docs/verification/b01-native-export-2026-10-26/completion.json"
+    ],
+    "limitation": "Prior successful recipient, chooser cancellation, cooldown and 24-hour simulated-clock tests are preserved evidence, not new acceptance in this slice."
+  },
+  "staging": {
+    "project": "jajzwkfwuoxkvisvznet",
+    "readOnlyVerification": true,
+    "generatedExports": 1,
+    "otherAccountExports": 0,
+    "changedTables": [
+      "public.data_export_requests"
+    ],
+    "retainedCompletedExportAuditRows": 1,
+    "accountLanguageRestored": true,
+    "allSettingsExactlyRestored": true,
+    "settingTimestampUnchanged": true,
+    "settingTimestampNotRewritten": true,
+    "allOtherSettingsAndDataPreserved": true,
+    "accountsAndSessionsPreserved": true,
+    "adminCount": 1,
+    "policiesAndFunctionsUnchanged": true
+  },
+  "cleanup": {
+    "networkAndDeviceSettingsRestored": true,
+    "languageRestored": true,
+    "noRecipientOrTemporaryReceiver": true,
+    "noPrivatePayloadCopiedToWorkspace": true,
+    "sourceFilesLeftToExistingCachePolicy": true,
+    "emulatorOpenAndLoggedIn": true
+  },
+  "harnessNotes": [
+    "First setup stopped before pressing export because airplane mode plus Wi-Fi off still had a cellular default network. Restored connectivity, then used explicit mobile-data off and verified no default network. This setup failure is not an app failure or accepted offline test."
+  ],
+  "limitations": [
+    "Natural 24-hour source-cache expiry is not tested by this short native run.",
+    "No new native expired-session, account-switch, unavailable-share or failed-file-write acceptance.",
+    "No recipient-transfer repeat, iOS, physical-device or whole-app acceptance.",
+    "No production, admin/security change, email, purchase, new build or publication."
+  ],
+  "evidence": [
+    "baseline.json",
+    "network-en.json",
+    "network-en-r2.json",
+    "network-ckb.json",
+    "staging/before.json",
+    "staging/offline-en.json",
+    "staging/online-en.json",
+    "staging/ckb-ready.json",
+    "staging/offline-ckb.json",
+    "staging/online-ckb.json",
+    "staging/after-retry.json",
+    "staging/final.json",
+    "explicit-retry.json",
+    "final-device.json"
+  ],
+  "screenshots": [
+    "screenshots/offline-error-en-r2.png",
+    "screenshots/online-no-auto-retry-en-r2.png",
+    "screenshots/data-ckb.png",
+    "screenshots/offline-error-ckb.png",
+    "screenshots/online-no-auto-retry-ckb.png",
+    "screenshots/explicit-retry-chooser.png",
+    "screenshots/ckb-retry-return.png",
+    "screenshots/data-en.png",
+    "screenshots/88-final-data-access.png"
+  ]
+}

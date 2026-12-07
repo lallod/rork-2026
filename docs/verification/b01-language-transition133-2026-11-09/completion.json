@@ -1,0 +1,89 @@
+{
+  "at": "2026-11-09T13:36:33.390Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_LANGUAGE_TRANSITION_AND_OFFLINE_ROLLBACK",
+  "androidBuilds": [
+    133,
+    129
+  ],
+  "delivered": [
+    "Account-scoped preference mutations cancel older reads; hydration/refetch is deferred during writes and both language choices are locked.",
+    "Immediate editor navigation after choosing Sorani retains Sorani through a later observation and back navigation.",
+    "Offline selection rolls back to English with an error and both choices usable; database unchanged.",
+    "Reconnect does not save automatically during the bounded observation; one explicit retry persists Sorani.",
+    "English and all original profile data restored through the app."
+  ],
+  "localChecks": 216,
+  "typecheck": true,
+  "focusedLint": true,
+  "sourceControls": 517,
+  "databaseTableControls": 119,
+  "captures": [
+    {
+      "file": "01-installed-profile.png",
+      "sha256": "a81c7d2eba47128d95e63980627255d32722b8f229c59f0c7202d43f7bb0abbe"
+    },
+    {
+      "file": "02-language-baseline.png",
+      "sha256": "b4cf0ee5e8ad3c04afcc21c6672ed108415ee048f5e079eec903e9cf57205b4f"
+    },
+    {
+      "file": "03-immediate-editor.png",
+      "sha256": "7ede6fc1f401ad7dafd3b2a26e40a4c330941c7995779b26596e1f4e72a65b9c"
+    },
+    {
+      "file": "04-settled-editor.png",
+      "sha256": "d2f3b5888c621d3bb20d8d583558e692d0ba23e9cccde89b871edc0ab6dade43"
+    },
+    {
+      "file": "05-returned-language.png",
+      "sha256": "0db1074b2a45f1a1cd60e2bdd6fddacda9bb1a98811093dbec5805c10d294bb0"
+    },
+    {
+      "file": "06-offline-rollback.png",
+      "sha256": "c57849dfe205fc884fc5f0591da4fd968fbccdc22450c6ed335ff9fa26d5d7a9"
+    },
+    {
+      "file": "07-reconnected-before-retry.png",
+      "sha256": "1e1180f158ab4178b85ab489e6e0fb5c51017e3b5321342842e4c6574f3e9d4d"
+    },
+    {
+      "file": "08-explicit-retry.png",
+      "sha256": "017e385a3f3fc38aa124da227d1053d5720079b80128f2cfb115c5ed4120d7da"
+    },
+    {
+      "file": "09-restored-profile.png",
+      "sha256": "c2058ec39de39a4640e6111c344802c5bed22412508fac6b8d1685e4ce994536"
+    },
+    {
+      "file": "startup-second-observation.png",
+      "sha256": "44eff462518e30788522d5eac66dd69ddf132a3133beae53b9b8f82aa0eff68e"
+    },
+    {
+      "file": "startup-wait.png",
+      "sha256": "3206351a4e7b5de27f375ac5c0528ea5f14daba9f7bae10dccff9b8f2c1df44c"
+    }
+  ],
+  "limitations": [
+    "The stale-response race is reproduced deterministically in the source/query-engine tests, not forced on the staging server.",
+    "This does not accept all B01 flows, concurrent multi-setting saves, account switching, iOS, physical devices, or all lost-response timing cases."
+  ],
+  "boundaries": {
+    "productFilesChanged": [
+      "app/settings-detail.tsx"
+    ],
+    "backendChanged": false,
+    "directDatabaseWrites": false,
+    "hostNetworkChanged": false,
+    "sessionsPreserved": true,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01"
+  ],
+  "date": "2026-10-24",
+  "result": "ANDROID36_EN_PUBLIC_INFORMATION_NAVIGATION_DELIVERED_LEGAL_VIEW_BLOCKED",
+  "environment": {
+    "existingAvd": "B01Google36",
+    "windowId": 393384,
+    "windowTitle": "Android Emulator - B01Google36:5570",
+    "installedCandidate": "Previously verified APK 36; same existing emulator window, no install/restart/rebuild actions in this test.",
+    "priorIdentityEvidence": "../keyboard-input-route/completion.json",
+    "freshApkHashMeasured": false,
+    "screenshotSize": {
+      "width": 1080,
+      "height": 2400
+    },
+    "language": "en",
+    "authenticated": false
+  },
+  "control": {
+    "method": "@oai/sky keyboard actions only, one input followed by immediate accessibility refresh; emulator Ctrl+S PNG viewed before the next state-dependent input.",
+    "guestAccessibilityAvailable": false,
+    "windowsGeometryAvailable": false,
+    "windowsGraphicsCaptureRetried": false,
+    "adbUiInputOrCaptureUsed": false,
+    "inventedCoordinatesUsed": false,
+    "authenticationAutomated": false,
+    "androidBack": "Control_L+BackSpace",
+    "androidOverview": "Control_L+o"
+  },
+  "checks": [
+    {
+      "name": "Public keyboard traversal and focus-driven scroll",
+      "result": "PASS_LIMITED",
+      "detail": "Observed controls from header through all four information cards to footer. Tab auto-scroll, not touch/gesture or screen-reader acceptance."
+    },
+    {
+      "name": "Dating modal and Close button",
+      "result": "PASS",
+      "detail": "Actual open, full copy/actions visible at this size, visible Close focus and dismissal with card focus/scroll retained."
+    },
+    {
+      "name": "Services, Events and public Safety modals",
+      "result": "PASS",
+      "detail": "Each actually opened and inspected; each dismissed with Android Back, retaining card focus and scroll."
+    },
+    {
+      "name": "Terms browser handoff",
+      "result": "PASS_LIMITED",
+      "detail": "Chrome launches, but first-use setup blocks document viewing. Exact target URL, document rendering and other public links are not accepted."
+    },
+    {
+      "name": "Return from browser via Android task switcher",
+      "result": "PASS",
+      "detail": "Overview, visible KurdLove selection and Return restore the same English footer and Terms focus. No process-death claim."
+    }
+  ],
+  "supersedes": {
+    "evidence": "../keyboard-input-route/completion.json",
+    "portions": [
+      "Current absence of actual public keyboard scrolling, lower-page navigation and information-modal evidence"
+    ],
+    "preserves": [
+      "The earlier Page Down no-op remains accurate",
+      "Windows capture failures remain historical evidence",
+      "All touch, authenticated, network/cache, iOS and physical remainders"
+    ]
+  },
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendChanged": false,
+    "installedCandidateChanged": false,
+    "accountButtonsActivated": false,
+    "chromeFirstUseControlsActivated": false,
+    "privacyOrSecuritySettingsChanged": false,
+    "consentSubmitted": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "productionChanged": false,
+    "published": false
+  },
+  "finalState": {
+    "emulatorLeftOpen": true,
+    "appVisible": "KurdLove English public welcome footer",
+    "focusedControl": "Terms",
+    "chromeSetupLeftUnchanged": true
+  },
+  "captures": [
+    {
+      "path": "welcome-en.png",
+      "sourceFilename": "Screenshot_1792873619.png",
+      "atUtc": "2026-10-24T20:26:59.220Z",
+      "sha256": "e481659cf0b0b295cff245a4558050dd7b36d2b6bd47386508caf4e18ac93c85",
+      "bytes": 2634067,
+      "width": 1080,
+      "height": 2400,
+      "observation": "English welcome; public language control focused."
+    },
+    {
+      "path": "header-join-focus.png",
+      "sourceFilename": "Screenshot_1792873671.png",
+      "atUtc": "2026-10-24T20:27:52.063Z",
+      "sha256": "99565bdd4007c83802cc627014920e78aa561fa376709e305ac825ab2ef208e9",
+      "bytes": 2633222,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focuses Join. Not activated."
+    },
+    {
+      "path": "hero-start-focus.png",
+      "sourceFilename": "Screenshot_1792873755.png",
+      "atUtc": "2026-10-24T20:29:15.535Z",
+      "sha256": "c0993f2234ec62a10fe4574dc7506b8e159804f47a51a871402a894d14d840d2",
+      "bytes": 2633770,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focuses Get Started. Not activated."
+    },
+    {
+      "path": "hero-login-focus.png",
+      "sourceFilename": "Screenshot_1792873838.png",
+      "atUtc": "2026-10-24T20:30:38.681Z",
+      "sha256": "57df2635ac4727e4a3182af8aeecf5866a54ab85840d0a68aff91e037ea3b242",
+      "bytes": 2632378,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focuses Login. Not activated."
+    },
+    {
+      "path": "dating-focus-scroll.png",
+      "sourceFilename": "Screenshot_1792873895.png",
+      "atUtc": "2026-10-24T20:31:35.829Z",
+      "sha256": "58d626a92914efa92bceda79fffebca9b0006d1ef17dc61aaf33afc27f953b45",
+      "bytes": 2651357,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab auto-scrolls the Dating card into view with visible focus."
+    },
+    {
+      "path": "dating-modal-en.png",
+      "sourceFilename": "Screenshot_1792873981.png",
+      "atUtc": "2026-10-24T20:33:01.207Z",
+      "sha256": "2564aecd0983be2e85a32560fe14f7987e8de2e73d7f3c1941b60a2417b4e769",
+      "bytes": 2185863,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return opens Dating information. Complete modal copy and both actions fit this viewport."
+    },
+    {
+      "path": "dating-close-focus.png",
+      "sourceFilename": "Screenshot_1792874047.png",
+      "atUtc": "2026-10-24T20:34:07.916Z",
+      "sha256": "74755d00e54230b84e4203f6228b7dae5228755cd1a102c28f815dbe0a021064",
+      "bytes": 2194213,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focuses Close in the Dating modal."
+    },
+    {
+      "path": "dating-closed.png",
+      "sourceFilename": "Screenshot_1792874118.png",
+      "atUtc": "2026-10-24T20:35:18.810Z",
+      "sha256": "433f0ee2f746480b332a36a6fb1dfec853feec3378afe6f596e7d7ff1ffa7538",
+      "bytes": 2651780,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return on Close dismisses the modal and retains the card focus and scroll position."
+    },
+    {
+      "path": "services-focus.png",
+      "sourceFilename": "Screenshot_1792874194.png",
+      "atUtc": "2026-10-24T20:36:34.343Z",
+      "sha256": "7d03c306e12e0331952f9229162d84333e8e37aa53a89470225e9043e34e073f",
+      "bytes": 2649866,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focuses Services."
+    },
+    {
+      "path": "services-modal-en.png",
+      "sourceFilename": "Screenshot_1792874247.png",
+      "atUtc": "2026-10-24T20:37:27.655Z",
+      "sha256": "c0a143324bbacf26d10b131940e17a838f5fc6c7a56324d10e2a6c16c271ea0b",
+      "bytes": 2245040,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return opens Services information. Complete modal copy and both actions fit this viewport."
+    },
+    {
+      "path": "services-back-return.png",
+      "sourceFilename": "Screenshot_1792874313.png",
+      "atUtc": "2026-10-24T20:38:33.907Z",
+      "sha256": "bca09fe35900d9edcfb0e52b55cd8d5c17dc64ad61b5001efb37d4a52da62f18",
+      "bytes": 2649577,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Android Back dismisses Services and restores its card focus and scroll position."
+    },
+    {
+      "path": "events-focus-scroll.png",
+      "sourceFilename": "Screenshot_1792874369.png",
+      "atUtc": "2026-10-24T20:39:29.758Z",
+      "sha256": "c1215331144c2311b29e927d852c43fd4b2ede8f0f032ef16496de4c63c2f2b8",
+      "bytes": 2552117,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab focuses Events and auto-scrolls the lower row into view."
+    },
+    {
+      "path": "events-modal-en.png",
+      "sourceFilename": "Screenshot_1792874445.png",
+      "atUtc": "2026-10-24T20:40:45.539Z",
+      "sha256": "19e3ab30933f426ad1887302463bbed5206de0832b82517aa680e3bbf3bdeb2d",
+      "bytes": 2425803,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return opens Events information. Complete modal copy and both actions fit this viewport."
+    },
+    {
+      "path": "events-back-return.png",
+      "sourceFilename": "Screenshot_1792874509.png",
+      "atUtc": "2026-10-24T20:41:49.638Z",
+      "sha256": "ca5572c3da50b0494a6f1a4950e82af18d2a2ba5678225f99c4db913aaef5918",
+      "bytes": 2551873,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Android Back dismisses Events and retains its card focus and scroll position."
+    },
+    {
+      "path": "safety-focus.png",
+      "sourceFilename": "Screenshot_1792874571.png",
+      "atUtc": "2026-10-24T20:42:51.287Z",
+      "sha256": "cd26b0f0b3743f631b245235e585b2ee16da0fb9b36800831b7c75b4fa24e735",
+      "bytes": 2551061,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focuses the public Safety information card."
+    },
+    {
+      "path": "safety-modal-en.png",
+      "sourceFilename": "Screenshot_1792874630.png",
+      "atUtc": "2026-10-24T20:43:50.899Z",
+      "sha256": "52e70d00f29c3605ae4bd708f46f1c745d658d499ecac9222c26bbd2fc001ca5",
+      "bytes": 2574987,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return opens public Safety information. Complete modal copy and both actions fit. No safety settings were opened or changed."
+    },
+    {
+      "path": "safety-back-return.png",
+      "sourceFilename": "Screenshot_1792874713.png",
+      "atUtc": "2026-10-24T20:45:13.782Z",
+      "sha256": "1283f826b11aa94389e6ccef8882321af5eaa35d764cc34fb8dfd4a3f8d3a148",
+      "bytes": 2550912,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Android Back dismisses public Safety information and retains its card focus and scroll position."
+    },
+    {
+      "path": "footer-create-focus.png",
+      "sourceFilename": "Screenshot_1792874780.png",
+      "atUtc": "2026-10-24T20:46:20.776Z",
+      "sha256": "8ab30f1cd628af525195aacddac1a566a81eb752121435d079237a57696cf2ea",
+      "bytes": 2057172,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab auto-scrolls to Create Account. Not activated."
+    },
+    {
+      "path": "terms-focus.png",
+      "sourceFilename": "Screenshot_1792874856.png",
+      "atUtc": "2026-10-24T20:47:36.896Z",
+      "sha256": "b1f1b22d68d6866b83759e4c46ed6b9991c2879ef8a1d7d16d713fd8a1591f83",
+      "bytes": 1726810,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Tab visibly focuses Terms; four public document links are visible."
+    },
+    {
+      "path": "chrome-first-use-blocker.png",
+      "sourceFilename": "Screenshot_1792874929.png",
+      "atUtc": "2026-10-24T20:48:49.900Z",
+      "sha256": "8d8d18725b2251a5a0f572ba1dcccd6574ec9c5a0acba507c2c87e20fe6b1a0f",
+      "bytes": 224379,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return on Terms launches Chrome, which stops at first-use account/privacy setup. No target URL or legal document is visible; no setup control was activated."
+    },
+    {
+      "path": "android-overview.png",
+      "sourceFilename": "Screenshot_1792875172.png",
+      "atUtc": "2026-10-24T20:52:52.698Z",
+      "sha256": "17000afcb306f6bebdf3fb01153afe7f82da86e79ddf4e3cd183a09a7f0db36a",
+      "bytes": 350922,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Ctrl+O opens Android Overview outside the Chrome setup controls."
+    },
+    {
+      "path": "kurd-love-overview-selection.png",
+      "sourceFilename": "Screenshot_1792875197.png",
+      "atUtc": "2026-10-24T20:53:17.977Z",
+      "sha256": "844117aa210a6ba9b249b160e621e3321ec1d771402427332e1c14967185a4c2",
+      "bytes": 966306,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Left selects the visible KurdLove task in Overview."
+    },
+    {
+      "path": "returned-public-footer.png",
+      "sourceFilename": "Screenshot_1792875225.png",
+      "atUtc": "2026-10-24T20:53:45.218Z",
+      "sha256": "81c85f2b8132bbe594645c2b47b24ecb9aa452577fa07fcd1a0174dc1f27ea3f",
+      "bytes": 1727218,
+      "width": 1080,
+      "height": 2400,
+      "observation": "Return restores KurdLove with the same footer position and Terms focus. English retained."
+    }
+  ],
+  "remaining": [
+    "Chrome first-use requires personal handoff before actual legal-document rendering can be tested; do not repeat unchanged launches.",
+    "Sorani lower-page/modal visual acceptance and competent language review are not covered by this English test.",
+    "Personal authentication handoff and remaining authenticated native flows; no session injection.",
+    "Actual network interruption, lost receipt/retry, cold image cache and attachment/unmatch behavior.",
+    "Touch, gestures, screen reader, other viewports, iOS and physical-device acceptance.",
+    "Final candidate packaging including separately delivered C04 local brand resources."
+  ],
+  "sources": [
+    "https://android.googlesource.com/platform/frameworks/base/+/84bf8073a8a80cf464eba1dada0eb7585f9943d5/docs/html/tools/devices/emulator.jd",
+    "https://developer.android.com/studio/run/emulator-extended-controls"
+  ],
+  "milestoneAchieved": false
+}

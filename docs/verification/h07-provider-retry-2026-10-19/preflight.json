@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "PREPARED_AWAITING_SCOPED_ACCESS_CONFIRMATION",
+  "purpose": "Continue the existing same-event provider retry remainder, without new purchase, rebuilding or repeating delivered acceptance.",
+  "provider": {
+    "projectId": "3906f7c9",
+    "appId": "appdaa2f89acd",
+    "customerId": "H07_WEB_20261019_2b5a5992295beedcfeefe0fa",
+    "eventId": "76fe3902-d9c3-4ef3-ba0f-703576ecf6ab",
+    "eventType": "INITIAL_PURCHASE",
+    "eventTimestampMs": 1792375327460,
+    "store": "TEST_STORE",
+    "environment": "SANDBOX",
+    "integrationsShown": 0,
+    "creationFormOpened": true,
+    "creationFormSubmitted": false,
+    "keysReadOrCreated": false,
+    "historicalResendAvailability": "Not proven yet. Event details have no destination while no integration exists. Stop if the old event cannot be sent after scoped setup; do not create another purchase."
+  },
+  "staging": {
+    "projectRef": "jajzwkfwuoxkvisvznet",
+    "url": "https://jajzwkfwuoxkvisvznet.supabase.co/functions/v1/payment-webhook",
+    "at": "2026-10-19T02:39:01.583Z",
+    "unauthenticatedSyntheticPreflightStatus": 503,
+    "message": "RevenueCat webhook security is not fully configured",
+    "noConfigurationChange": true,
+    "authenticatedDeploymentInventory": "Refresh before any live setup; current check proves closed response, not deployed source parity."
+  },
+  "localPreflight": {
+    "at": "2026-10-19T02:39:26.769Z",
+    "source": "supabase/functions/payment-webhook/index.ts",
+    "sha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+    "fixtureSha256": "b2104cd0d1e942347dbaf78902bc0f179f03ac6cad186fbbcd8974c38b074bf0",
+    "fixtureKind": "Reconstructed UI-derived event subset; id and type from event details. Not raw provider wire bytes and not an actual provider signature.",
+    "passed": 8,
+    "total": 8,
+    "checks": [
+      {
+        "case": "Valid HMAC on existing TEST_STORE event",
+        "status": 400
+      },
+      {
+        "case": "Same ID/body with new signature timestamp",
+        "status": 400
+      },
+      {
+        "case": "Signature older than five minutes",
+        "status": 401
+      },
+      {
+        "case": "Signature more than five minutes in future",
+        "status": 401
+      },
+      {
+        "case": "Incorrect authorization",
+        "status": 401
+      },
+      {
+        "case": "Incorrect signing key",
+        "status": 401
+      },
+      {
+        "case": "Changed raw bytes",
+        "status": 401
+      },
+      {
+        "case": "Unlisted app",
+        "status": 403
+      }
+    ],
+    "serviceClientCreations": 0,
+    "databaseCalls": 0,
+    "productSourceUnchanged": true
+  },
+  "proposedLiveBoundary": {
+    "requiresActionTimeConfirmation": true,
+    "newWebhookCount": 1,
+    "app": "appdaa2f89acd",
+    "environment": "SANDBOX",
+    "eventFilter": "INITIAL_PURCHASE only; verify saved filter before any sending",
+    "manualDeliveryLimit": 2,
+    "minimumSecondsBetweenManualDeliveries": 301,
+    "maximumTemporaryAccessMinutes": 20,
+    "automaticAttempts": "Provider retries non-200 responses; observe and bound by closing authorization at test end.",
+    "authorizationAndHmac": "Fresh temporary values; original app/environment restrictions and five-minute HMAC tolerance retained.",
+    "expectedResponse": "400 missing required identity fields after authentication/HMAC. TEST_STORE and synthetic identity must remain rejected before service client construction.",
+    "temporarySettings": [
+      "REVENUECAT_WEBHOOK_AUTHORIZATION",
+      "REVENUECAT_WEBHOOK_SIGNING_SECRET",
+      "REVENUECAT_ALLOWED_APP_IDS",
+      "REVENUECAT_ALLOWED_ENVIRONMENTS"
+    ],
+    "cleanup": "Remove only the four temporary server settings; confirm 503 and original secret-name inventory. Provider integration deletion requires its own action-time confirmation; do not delete other configuration or test history.",
+    "stopConditions": [
+      "Relevant deployed source/settings differ from reviewed baseline",
+      "New charges, card or plan upgrade required",
+      "HMAC unavailable or unexpected app/environment/event filter",
+      "Existing event cannot be delivered to this new integration",
+      "Unexpected 200, database access, member data or grant",
+      "Twenty-minute access window reached"
+    ]
+  },
+  "acceptanceLimits": {
+    "actualProviderRetry": false,
+    "actualStaleSignedRequestReplay": false,
+    "serverDuplicatePersistence": false,
+    "nativeMemberApp": false,
+    "realStore": false,
+    "T17": false,
+    "transportGoal": "If two actual deliveries show the same event identity and pass current HMAC more than five minutes apart, only provider same-event delivery/signature freshness can be accepted. No membership acceptance."
+  },
+  "documentationSource": {
+    "url": "https://www.revenuecat.com/docs/integrations/webhooks",
+    "readOn": "2026-10-19",
+    "summary": "Official guidance distinguishes event Retry from dashboard TEST. Retry preserves event id/time and signs each attempt again; non-200 responses are retried with backoff. This describes the contract, not observed live retry."
+  },
+  "noPurchase": true,
+  "noProviderChange": true,
+  "noSecretsCreated": true,
+  "noProductCodeChange": true,
+  "noProductionChange": true,
+  "noPublication": true,
+  "nativeBlockedAttemptNotRepeated": true,
+  "unsavedBrowserFormClosed": true,
+  "verification": {
+    "protectedProductAndPlanLockSourcesUnchanged": 12,
+    "planCheck": "PASS: one locked plan, 32 fixed tasks, 736 evidence links, generated admin snapshot matches",
+    "inventoryCheck": "PASS: 950 files, 206643 occurrences, 71635 translation decisions, 44697 exclusions; ten historical CSV inputs unchanged",
+    "inventoryReview": "docs/verification/h07-provider-retry-2026-10-19/plan-inventory-review.json",
+    "scopedWhitespaceCheck": "PASS",
+    "actualProviderRetryApprovedOrRun": false,
+    "launchReadinessImplied": false
+  }
+}

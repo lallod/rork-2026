@@ -1,0 +1,263 @@
+{
+  "format": "kurdlove.c04-web-static-references.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "at": "2026-11-18T15:25:11.961Z",
+  "result": "PASS_CURRENT_ARTIFACT_STATIC_REFERENCES",
+  "candidate": "8cf7e6ece363b97a7e207c7980c89b1877bc4240",
+  "packagedFilesVerified": 51,
+  "uniqueLocalAssetsReferenced": 40,
+  "references": [
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/back-icon-mask.0a328cd9c1afd0afe8e3b1ec5165b1b4.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/back-icon.35ba0eaec5a4f5ed12ca16fabeae451d.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/clear-icon.c94f6478e7ae0cdd9f15de1fcb9e5e55.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/close-icon.808e1b1b9b53114ec2838071a7e6daa7.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/react-navigation/elements/search-icon.286d67d3f74808a60a78d3ebf1a5fb57.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/error.d1ea1496f9057eb392d5bbf3732a61b7.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/file.19eeb73b9593a38f8e9f418337fc7d10.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/pkg.ab19f4cbc543357183a20571f68380a3.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/forward.d8b800c443b8972542883e0b9de2bdc6.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/sitemap.412dd9275b6b48ad28f5e3d81bb1f626.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/arrow_down.017bc6ba3fc25503e5eb5e53826d48a8.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/expo-router/assets/unmatched.20e71bdf79e3a97bf55fd9e164041578.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/fonts/Rudaw-Regular.a18d5685fac011f6fa82f46d62982c7c.ttf",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/fonts/NotoSansArabic-Bold.6c185fb913fb3a1acc75f57485c6ffcb.ttf",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "_expo/static/js/web/languagePackDevice-71e626697727b75ff81732de6b5a36a1.js",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "_expo/static/js/web/languageAuthorityClient-5a268039f3f802ae38b332d91dfe75e3.js",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "_expo/static/js/web/index-2d4f20a2dd39d58ea87ce69515e010d4.js",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/____rork-2026-main/expo/vendor_modules/@expo/vector-icons/build/vendor/react-native-vector-icons/Fonts/FontAwesome.b06871f281fee6b241d60582ae9369b9.ttf",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdish-hero.2f805f728680a9ca5d3fd5b93404a16a.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-user-love-mountain.2f9cb4e01c88a02daf662d3b308fb0f7.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-user-food-love.89ff4d33ba5cea17d3655f6a4799fcfa.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-community-card.ac96b737c3646621be19e4aa89dad604.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdish-bg-edge.8d44c8cb720aa9f00117de697c05278f.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-services-market-function.2b70dab194ecba39b0279808188d0004.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-services-function.8c87691bf4b38f62193554e33e1204d3.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-search-function.b7a38d6ee0ef0c0e245552a7d40e6803.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-premium-function.c23e0c280f8acbba62dabf16e14bbf24.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-user-community-music.bb186d7acc2cd4d7781a4a993cb09007.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-user-love-event.1f9e67246b65b4fa543070a03ff36651.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-match-card.4d642060110971a72d22d3e4d1665ced.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdish-dance-concert-function.39ed0dd2233c0c26ac994d8e97921b96.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "assets/assets/images/welcome-kurdistan-map-hero.7a954be81555d26ee11309153b23a747.png",
+      "sources": [
+        "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js"
+      ]
+    },
+    {
+      "file": "manifest.webmanifest",
+      "sources": [
+        "index.html"
+      ]
+    },
+    {
+      "file": "apple-touch-icon.png",
+      "sources": [
+        "index.html"
+      ]
+    },
+    {
+      "file": "favicon.ico",
+      "sources": [
+        "index.html"
+      ]
+    },
+    {
+      "file": "_expo/static/css/default-styles-2e00b4e7501f7bba74b02fc5cbed8c86.css",
+      "sources": [
+        "index.html"
+      ]
+    },
+    {
+      "file": "_expo/static/js/web/__expo-metro-runtime-9f1a7b6acd20011e290bc79f0164ae37.js",
+      "sources": [
+        "index.html"
+      ]
+    },
+    {
+      "file": "_expo/static/js/web/__common-a1cd5247387aa29aee5cb7edc1844c42.js",
+      "sources": [
+        "index.html"
+      ]
+    },
+    {
+      "file": "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js",
+      "sources": [
+        "index.html"
+      ]
+    },
+    {
+      "file": "icon-512.png",
+      "sources": [
+        "manifest.webmanifest"
+      ]
+    }
+  ],
+  "limit": "Structured HTML/JavaScript/manifest static file references only. Not browser rendering, runtime requests, live routes, auth or hosted Cloudflare acceptance.",
+  "productChanged": false,
+  "rebuild": false,
+  "network": false,
+  "appUserJourneysRepeated": 0,
+  "input": {
+    "file": "docs/verification/c04-web-build-2026-11-18/artifact-manifest.json",
+    "sha256": "e1903bb6cfdf3b99cd0f8287fe6aa0249656f8bba0ea462d9c80df3434ea3110"
+  }
+}

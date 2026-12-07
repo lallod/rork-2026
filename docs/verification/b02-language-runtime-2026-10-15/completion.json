@@ -1,0 +1,79 @@
+{
+  "taskIds": [
+    "B01",
+    "B02",
+    "B06",
+    "C02"
+  ],
+  "at": "2026-10-15T21:04:56.190Z",
+  "result": "SIGNED_ANDROID_24_AND_BOUNDED_LANGUAGE_RUNTIME_DELIVERED",
+  "versionCode": 24,
+  "apk": "tmp/b02-language-app-20261015.apk",
+  "apkSha256": "a054cbc97421872abf880c6593e97c02730be994727b91ff09ab3b89c79ae703",
+  "sourceCount": 439,
+  "dictionaryEntries": 4415,
+  "newTranslationsInCompiledApp": 17,
+  "dataPreservingUpgrade": true,
+  "scenarios": 5,
+  "languageRestoredToEnglish": true,
+  "settingsUnchanged": true,
+  "screenshots": [
+    {
+      "file": "01-welcome-en.png",
+      "sha256": "b926a0d1739b6f5915b536108ad7240a9cc6b90629b9bf7c748b7671a5f51871",
+      "width": 1080,
+      "height": 2400,
+      "visuallyInspected": true
+    },
+    {
+      "file": "02-welcome-ckb.png",
+      "sha256": "a06a3b67c5e14652f141d79226c22f9db09b1762c3d58af076e224c1f473f7c6",
+      "width": 1080,
+      "height": 2400,
+      "visuallyInspected": true
+    },
+    {
+      "file": "03-login-ckb.png",
+      "sha256": "1ba2efe43ec11558af88bc8a287720ecf139dc0fb7d92f08fb3fc956c7e57065",
+      "width": 1080,
+      "height": 2400,
+      "visuallyInspected": true
+    },
+    {
+      "file": "04-registration-ckb.png",
+      "sha256": "3ca474ac9cbb5770e0a5c07c78a2c2bd614b24c203e4d5a7aa998c3cf36df857",
+      "width": 1080,
+      "height": 2400,
+      "visuallyInspected": true
+    },
+    {
+      "file": "05-welcome-en-restored.png",
+      "sha256": "fa178697be4d0dbddf43feb92d70d76c6e663008d349fc2a7ac318e7141d8656",
+      "width": 1080,
+      "height": 2400,
+      "visuallyInspected": true
+    }
+  ],
+  "visualObservation": "The five captured guest frames render their assets and text; Sorani is joined and right-aligned where shown. No new visible text overlap was observed in these frames. This is not a full-screen, accessibility, linguistic or physical-device acceptance.",
+  "nativeErrorsObserved": 0,
+  "emulatorStopped": true,
+  "adbStopped": true,
+  "activeSourcesUnchanged": true,
+  "priorApkAndWebArchivePreserved": true,
+  "cleanupLegacyLabel": "Raw cleanup.json retains the inherited B01/C01/H04 task label and installedDiagnosticBuildRetained field name. The installed APK is the normal, non-diagnostic build 24; no C01/admin action was performed.",
+  "limitations": [
+    "Authenticated member-content screens not rendered",
+    "17 rare error messages verified in compiled bytecode, not triggered in UI",
+    "Corrected current web build/acceptance still open",
+    "Ordinary provider success and account separation still open",
+    "iOS compilation and physical-device tests still open",
+    "Human Sorani review and rights still open"
+  ],
+  "accountCreated": false,
+  "credentialsEntered": false,
+  "consentSubmitted": false,
+  "backendChanged": false,
+  "adminChanged": false,
+  "published": false,
+  "productionChanged": false
+}

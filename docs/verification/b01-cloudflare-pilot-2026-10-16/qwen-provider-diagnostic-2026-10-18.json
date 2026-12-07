@@ -1,0 +1,232 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T13:30:38.918Z",
+  "status": "READ_ONLY_DIAGNOSIS_COMPLETE_ROOT_CAUSE_UNDETERMINED",
+  "scope": {
+    "inferenceCalls": 0,
+    "newCredentials": 0,
+    "credentialReads": 0,
+    "credentialCommands": 0,
+    "candidateSourceChanges": 0,
+    "externalMessagesSent": 0,
+    "memberDataSent": false,
+    "deployed": false,
+    "appActivated": false,
+    "purchases": false,
+    "providerMfaChanged": false
+  },
+  "previousTrial": {
+    "file": "docs/verification/b01-cloudflare-pilot-2026-10-16/api-qwen-results-2026-10-18.json",
+    "sha256": "7c52071a286e5ed5de74b85ee57a9b6316f16ddbf1ff3947fb28b2c6ef88cba0",
+    "model": "@cf/qwen/qwen3.8-27b",
+    "startedAt": "2026-10-18T13:15:50.411Z",
+    "finishedAt": "2026-10-18T13:16:05.414Z",
+    "clientDeadlineMs": 15000,
+    "elapsedMs": 15003,
+    "observedHttpStatus": null,
+    "observedProviderError": null,
+    "observedRequestId": null,
+    "attempted": 1,
+    "notSent": 3,
+    "retry": false,
+    "limit": "This was a client deadline with no response observed, not an observed Cloudflare 3046 error. Client cancellation does not prove provider cancellation or zero usage."
+  },
+  "schema": {
+    "url": "https://developers.cloudflare.com/workers-ai/models/qwen3.8-27b/sync-input.json",
+    "status": 200,
+    "fetchedAt": "2026-10-18T13:22:34.730Z",
+    "sha256": "cb6dd091b56550d51a1148a2112e71419e3badf2d4d0659347c90315ca2048c2",
+    "unchangedFromPreflight": true,
+    "requestChecks": [
+      {
+        "id": "A",
+        "valid": true,
+        "errors": null,
+        "sha256": "8c85009d47be6ab2195c8738deed028f2dfdba0e720666fb7cbb5e363b6fc082",
+        "bytes": 1707,
+        "thinking": {
+          "enable_thinking": false
+        },
+        "reasoningEffortPresent": false
+      },
+      {
+        "id": "B",
+        "valid": true,
+        "errors": null,
+        "sha256": "99fe10c99b85aa1de5b4e12048b7c454b9997d1387737b3f475f5f2b3b4f8860",
+        "bytes": 1768,
+        "thinking": {
+          "enable_thinking": false
+        },
+        "reasoningEffortPresent": false
+      }
+    ],
+    "documentedFields": {
+      "chat_template_kwargs": {
+        "enable_thinking": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "reasoning_effort": {
+        "values": [
+          "low",
+          "medium",
+          "xhigh",
+          null
+        ],
+        "default": "xhigh"
+      },
+      "response_format": "json_schema with json_schema.name, schema and strict is supported by the input schema"
+    },
+    "actualRequest": {
+      "enable_thinking": false,
+      "reasoning_effort": "omitted",
+      "temperature": 0,
+      "max_completion_tokens": 1024,
+      "stream": false,
+      "store": false
+    },
+    "conclusion": "Both exact payloads still validate against the complete published schema. Runtime precedence between disabled thinking and omitted reasoning effort is not established by schema validation."
+  },
+  "localCapture": {
+    "script": "scripts/member-translation-qwen-diagnostic.cjs",
+    "scriptSha256": "5f6c8ecd24f24497d2c5f04612abf7982577c8f2c6a0bc3382e917c5d71026cd",
+    "evidence": "docs/verification/b01-cloudflare-pilot-2026-10-16/local-qwen-diagnostic-2026-10-18.json",
+    "passed": 6,
+    "total": 6,
+    "method": "Extract only the actual runner fetch adapter through the TypeScript AST; test it with the unchanged candidate contract/transport, fake fetches and a deterministic deadline. Never execute the live runner entrypoint.",
+    "conclusion": "Complete responses, 401/403, absent responses, stalled bodies and late responses are distinguished correctly in these local tests. Empty live observation supports no response reaching the adapter before the deadline, not a proven remote root cause."
+  },
+  "upstream": {
+    "url": "https://huggingface.co/Qwen/Qwen3.8-27B",
+    "observed": "The model card documents enable_thinking=false for non-thinking mode.",
+    "limit": "Upstream examples do not prove how Cloudflare combines disabled thinking with reasoning_effort defaults or constrained generation."
+  },
+  "relatedReport": {
+    "url": "https://api.github.com/repos/cloudflare/workers-sdk/issues/16165",
+    "status": 200,
+    "fetchedAt": "2026-10-18T13:22:35.245Z",
+    "sha256": "048d77ea55b02880b76093a98fe7e7f46ebf51bbc8a655708094836df9efc01c",
+    "page": "https://github.com/cloudflare/workers-sdk/issues/16165",
+    "state": "open",
+    "updatedAt": "2026-10-09T00:15:44Z",
+    "commentCount": 1,
+    "comparison": "Reporter uses a much larger input, reasoning_effort=low and a provider 3046 timeout after roughly 120 seconds. Our request is short, disables thinking, omits reasoning_effort, and stops at a 15-second client deadline without a provider response.",
+    "comments": {
+      "url": "https://api.github.com/repos/cloudflare/workers-sdk/issues/16165/comments",
+      "status": 200,
+      "fetchedAt": "2026-10-18T13:22:35.466Z",
+      "sha256": "c818252c9b9d74a43b54d8a05b557b312b352cad16391fbab1508db0a661b72e",
+      "items": [
+        {
+          "id": 6071542073,
+          "url": "https://github.com/cloudflare/workers-sdk/issues/16165#issuecomment-6071542073",
+          "createdAt": "2026-10-09T00:09:46Z",
+          "updatedAt": "2026-10-09T00:15:44Z",
+          "type": "automated triage",
+          "reproduction": "blocked before a model result",
+          "verifiedFix": false
+        }
+      ]
+    },
+    "conclusion": "Related failure signal only. No successful maintainer reproduction or verified fix is present in the inspected comment. It does not establish the cause of our timeout."
+  },
+  "serviceStatus": {
+    "url": "https://www.cloudflarestatus.com/api/v2/summary.json",
+    "status": 200,
+    "fetchedAt": "2026-10-18T13:22:35.719Z",
+    "sha256": "8640fe3108bd34af52409f4fc93bc2dac18852e73d803bf9940488ffcbce8f94",
+    "overall": {
+      "indicator": "major",
+      "description": "Partial System Outage"
+    },
+    "workersAi": {
+      "id": "zvm7mqn92xzc",
+      "name": "Workers AI",
+      "status": "operational",
+      "updatedAt": "2026-10-16T18:04:05.000Z"
+    },
+    "activeIncidents": [
+      {
+        "id": "9g65dxfbcjln",
+        "name": "Incorrect geo location for some Cloudflare WARP users",
+        "status": "identified",
+        "components": [
+          "WARP"
+        ]
+      }
+    ],
+    "history": {
+      "url": "https://www.cloudflarestatus.com/api/v2/incidents.json",
+      "status": 200,
+      "fetchedAt": "2026-10-18T13:22:35.803Z",
+      "sha256": "8470b0d030c7b87a7d5ee4c84b2c5255a3aeef82ce037b65845b2883764e0ca1",
+      "returnedCount": 50,
+      "oldestStartedAt": "2026-10-03T05:54:59.716Z",
+      "relevant": [
+        {
+          "id": "alzmexlqangd",
+          "url": "https://www.cloudflarestatus.com/incidents/alzmexlqangd",
+          "name": "Cloudflare Workers AI Issues",
+          "status": "resolved",
+          "startedAt": "2026-10-15T07:10:58.804Z",
+          "resolvedAt": "2026-10-15T09:37:03.607Z",
+          "overlapsTrial": false,
+          "affectedModelsFromUpdates": [
+            "DeepSeek V4",
+            "GLM5"
+          ]
+        }
+      ]
+    },
+    "conclusion": "Workers AI was listed operational at inspection. None of the checked published AI incidents overlapped the trial. The global status was not fully operational. This cannot rule out an unreported or model-specific problem."
+  },
+  "dashboardObservation": {
+    "date": "2026-10-18",
+    "surface": "Authenticated Workers AI overview, Neurons metric / Last 24 hours",
+    "todayNeurons": 35.95,
+    "dailyFreeAllocationDisplayed": 10000,
+    "visibleModelRows": [
+      {
+        "model": "@cf/google/gemma-4-26b-a4b-it",
+        "neurons": 113.36
+      }
+    ],
+    "qwenRowVisible": false,
+    "limit": "Dashboard aggregation did not expose this attempt. Absence of a model row is not proof of no provider processing, zero cost, cancellation or refund. Today and last-24-hour values are different windows."
+  },
+  "supportRoute": {
+    "date": "2026-10-18",
+    "surface": "Authenticated Cloudflare support > Submit a case > Other",
+    "observed": "Free plans can open cases only for billing, account or registrar topics. Technical questions are directed to the community, AI assistant or docs.",
+    "noCaseCreated": true,
+    "noMessageEntered": true,
+    "noUpgrade": true,
+    "nextRoute": "Sanitized technical clarification through Cloudflare's free developer/community channel. Do not misclassify as a billing/account issue or buy support."
+  },
+  "providerQuestionDraft": {
+    "sent": false,
+    "containsAccountIdentifiers": false,
+    "containsCredentials": false,
+    "containsMemberData": false,
+    "subject": "Qwen3.8-27B: non-thinking mode with strict JSON schema and a 15-second client deadline",
+    "text": "We are evaluating @cf/qwen/qwen3.8-27b through the Workers AI REST endpoint using only synthetic translation text. One short request at 2026-10-18 13:15:50 UTC reached our 15-second client deadline before HTTP headers were observed. No provider error code or request ID was received, and we did not retry.\n\nThe request uses chat_template_kwargs.enable_thinking=false, omits reasoning_effort, and sets temperature=0, max_completion_tokens=1024, stream=false and store=false. response_format is a strict json_schema requiring only a translation string. Both test payloads validate against the published sync-input schema.\n\nIs disabled thinking honored with strict json_schema on this route? How does it interact with the documented omitted reasoning_effort default of xhigh? Does issue workers-sdk#16165 affect this different, short, non-thinking configuration, and is there a confirmed fix or supported configuration preserving strict schema?\n\nWe are not claiming the provider returned 3046 or that cancellation stopped computation. We need clarification before another bounded test, not a weaker response schema or an arbitrary timeout increase."
+  },
+  "disposition": {
+    "localDiagnosticComplete": true,
+    "rootCauseConfirmed": false,
+    "translationQualityAccepted": false,
+    "next": "Obtain or document provider clarification on the exact parameter interaction before defining any new bounded inference test. The previous four-call grant is closed; its three unused calls are not reusable.",
+    "unchangedRemaining": "Stable provider execution; representative H05 Sorani acceptance; existing privacy, hosted authorization/runtime and native/device acceptance remain within B01. Previously delivered field bindings and tests are not reopened.",
+    "exclusions": [
+      "No identical retry",
+      "No arbitrary deadline increase",
+      "No weaker schema",
+      "No silent model switch",
+      "No new subscription or payment card",
+      "No language activation",
+      "No claim of app readiness from local test counts"
+    ]
+  }
+}

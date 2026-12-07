@@ -1,0 +1,69 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T13:43:25Z",
+  "status": "COMMUNITY_QUESTION_RECEIVED_PENDING_MODERATOR_APPROVAL",
+  "supersedesPendingActionIn": "docs/verification/b01-cloudflare-pilot-2026-10-16/qwen-community-access-2026-10-18.json",
+  "scope": {
+    "newInferenceCalls": 0,
+    "newApiCredentials": 0,
+    "appOrCandidateChanges": 0,
+    "deployments": 0,
+    "purchases": 0,
+    "cardAdded": false,
+    "memberDataShared": false,
+    "forumAccountsActivated": 1,
+    "technicalQuestionsSubmitted": 1,
+    "publicTopicsConfirmed": 0
+  },
+  "consent": {
+    "status": "approved_at_action",
+    "ownerReply": "Neste",
+    "meaning": "Reply to the immediately pending scoped request for Community Terms/Privacy acceptance, account activation and one sanitized technical question.",
+    "termsLink": "https://community.cloudflare.com/tos",
+    "observedTermsDestination": "https://www.cloudflare.com/service-specific-terms-other-terms/",
+    "observedTermsRevision": "2026-09-28",
+    "privacyLink": "https://community.cloudflare.com/privacy",
+    "activationCompleted": true,
+    "method": "The previously received confirmation link was opened, then the account activation button was clicked. Authenticated forum navigation and the topic composer became available.",
+    "activationTokenStored": false
+  },
+  "question": {
+    "provider": "Cloudflare Community",
+    "category": "Workers AI",
+    "categoryUrl": "https://community.cloudflare.com/c/developers/workers-ai/97",
+    "sourceDraft": "docs/verification/b01-cloudflare-pilot-2026-10-16/qwen-provider-diagnostic-2026-10-18.json#providerQuestionDraft",
+    "originalSubject": "Qwen3.8-27B: non-thinking mode with strict JSON schema and a 15-second client deadline",
+    "submittedSubject": "Qwen3.8-27B: disabled thinking, strict JSON schema and a 15s client deadline",
+    "validationAdjustment": "The first submission was rejected by visible title validation: maximum 83 characters. The title was shortened without changing the question. Only the corrected submission was accepted.",
+    "issueText": "We are evaluating @cf/qwen/qwen3.8-27b through the Workers AI REST endpoint using only synthetic translation text. One short request at 2026-10-18 13:15:50 UTC reached our 15-second client deadline before HTTP headers were observed. No provider error code or request ID was received, and we did not retry. The request uses chat_template_kwargs.enable_thinking=false, omits reasoning_effort, and sets temperature=0, max_completion_tokens=1024, stream=false and store=false. response_format is a strict json_schema requiring only a translation string. Both test payloads validate against the published sync-input schema. Is disabled thinking honored with strict json_schema on this route? How does it interact with the documented omitted reasoning_effort default of xhigh? Does issue workers-sdk#16165 affect this different, short, non-thinking configuration, and is there a confirmed fix or supported configuration preserving strict schema? We are not claiming the provider returned 3046 or that cancellation stopped computation. We need clarification before another bounded test, not a weaker response schema or an arbitrary timeout increase.",
+    "additionalRequiredFields": {
+      "model": "@cf/qwen/qwen3.8-27b",
+      "errorNumber": "None received; client-side deadline",
+      "errorMessage": "No provider error message was received. The client deadline was reached after 15 seconds, before HTTP response headers.",
+      "stepsTaken": "Validated both synthetic request payloads against the published sync-input schema. Checked local timeout handling without additional provider calls. We did not retry or weaken the schema.",
+      "reproduction": "Send one short synthetic translation request to the Workers AI REST endpoint for @cf/qwen/qwen3.8-27b using the configuration above, with a 15-second client deadline. Observe whether HTTP headers and strict JSON output arrive before the deadline. This was observed once; reproducibility is not yet established."
+    },
+    "attachments": 0,
+    "containsAccountIdentifiers": false,
+    "containsCredentials": false,
+    "containsMemberData": false,
+    "formAdaptation": "The forum uses structured fields; the approved question is preserved in the issue field with paragraph breaks converted to spaces. No private logs, screenshots or identifiers were uploaded."
+  },
+  "receipt": {
+    "source": "Visible authenticated browser dialog after the corrected submission",
+    "heading": "Post Needs Approval",
+    "message": "We've received your new post but it needs to be approved by a moderator before it will appear. Please be patient.",
+    "pendingPosts": 1,
+    "publicTopicUrl": null,
+    "publiclyPublished": false,
+    "duplicateSubmitted": false
+  },
+  "interpretation": {
+    "delivered": "Scoped forum consent, activation and one received technical question are complete.",
+    "notDelivered": "Public publication, a provider answer, a confirmed fix, live model/schema acceptance and Sorani language acceptance are not established.",
+    "technicalCause": "undetermined",
+    "appTranslationEnabled": false,
+    "earlierLocalDiagnostic": "6/6 local adapter checks remain delivered; not rerun because no relevant code changed."
+  },
+  "next": "Wait for moderation and a substantive reply on this same question. Do not resubmit, infer a fix from receipt, recreate AI credentials, extend the client deadline or repeat the closed trial without relevant new evidence and a specifically bounded test."
+}

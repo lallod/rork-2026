@@ -1,0 +1,217 @@
+{
+  "at": "2026-10-30T20:31:34.411Z",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_COMMITTED_ACK_PROCESS_REOPEN",
+  "androidBuild": 72,
+  "environment": "Existing Android API 36 emulator and ordinary staging member A; not a physical phone.",
+  "project": "jajzwkfwuoxkvisvznet",
+  "apkSha256": "1363de91f5f3ccb4d79f66d349a82b27be33b81c2d284bb6c1aa7af5e3db6252",
+  "sourceFilesVerified": 482,
+  "changedAppFiles": [],
+  "nativeChecks": [
+    {
+      "name": "Actual native event insert commits while downstream TLS response bytes are withheld",
+      "result": "PASS",
+      "evidence": [
+        "attempt03/ack-cut.json"
+      ]
+    },
+    {
+      "name": "App process is stopped while still awaiting acknowledgement; no app process remains before relay closeout",
+      "result": "PASS",
+      "evidence": [
+        "attempt03/ack-cut.json",
+        "attempt03/screenshots/unacknowledged-before-stop.json"
+      ]
+    },
+    {
+      "name": "Normal cold launch preserves member session and does not create another event",
+      "result": "PASS",
+      "evidence": [
+        "attempt03/database-cold-launch.json",
+        "attempt03/screenshots/cold-launch.json"
+      ]
+    },
+    {
+      "name": "Profile > Events > My events manually recovers one existing pending event with the same ID and correct date/capacity",
+      "result": "PASS",
+      "evidence": [
+        "attempt03/ui/profile-menu.json",
+        "attempt03/ui/events-menu.json",
+        "attempt03/ui/recovered-own-list.json",
+        "attempt03/ui/recovered-detail.json",
+        "attempt03/database-recovered.json"
+      ]
+    },
+    {
+      "name": "Only the marked pending event is soft-removed through ordinary app controls; owner list becomes empty",
+      "result": "PASS",
+      "evidence": [
+        "attempt03/ui/remove-confirmation.json",
+        "attempt03/ui/after-removal.json",
+        "attempt03/database-after.json"
+      ]
+    },
+    {
+      "name": "APK/source, scoped other data and device/network settings are preserved; emulator remains open in the feed",
+      "result": "PASS",
+      "evidence": [
+        "attempt03/final-device.json",
+        "attempt03/relay-final02.json",
+        "attempt03/screenshots/final-feed.json"
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "at": "2026-10-30T20:14:35.195Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/72-before.png",
+      "sha256": "1b4e0708436278966acac49bc6ed7f329647f786dcd041959fb9d134fb4c46ab"
+    },
+    {
+      "at": "2026-10-30T20:26:56.096Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/after-removal.png",
+      "sha256": "53d885e777a270e44e44f31b91f0cdfe852b19a42492b0a33d96f7c90b21ffd4"
+    },
+    {
+      "at": "2026-10-30T20:19:41.497Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/cold-launch.png",
+      "sha256": "0e260b1b5e2548370f3656d270407f067561a35560219d17c331d4220070c504"
+    },
+    {
+      "at": "2026-10-30T20:24:15.202Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/events-menu.png",
+      "sha256": "ba4a3e1cad3f4efb28f78f142a13d6c8281729c2e5e9804a760d56f1113d397b"
+    },
+    {
+      "at": "2026-10-30T20:28:20.897Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/final-feed.png",
+      "sha256": "23528ef00f823586eb8f2a81e9856a7c5bd5761b54a22ad04aa41cc6a2ba505d"
+    },
+    {
+      "at": "2026-10-30T20:21:16.253Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/profile-menu.png",
+      "sha256": "6ceeb0b567b9db65d8937695aac80ddf8224a5bf31d10d6e5e8eb4316889e21d"
+    },
+    {
+      "at": "2026-10-30T20:17:45.908Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/ready-to-submit.png",
+      "sha256": "eb01c703e1ad9ca66d75e1bcbb5b2c7e95a22fa93b4bb91a8bd6e22d2d82ba5a"
+    },
+    {
+      "at": "2026-10-30T20:25:25.735Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/recovered-detail.png",
+      "sha256": "f5b6bf6a07ea486da762e626d4533c4c247b130834411f0979ed7bbf224fe4de"
+    },
+    {
+      "at": "2026-10-30T20:24:44.094Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/recovered-own-list.png",
+      "sha256": "fd54eb9da36c8560fbdcb7fdb78dceda167d6d988a91aacb8106c15d00893b3f"
+    },
+    {
+      "at": "2026-10-30T20:26:22.531Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/remove-confirmation.png",
+      "sha256": "20e5692d46b6306755800c7a7bb57584f0df980076607bd0aee5af9bff60af58"
+    },
+    {
+      "at": "2026-10-30T20:18:15.878Z",
+      "screenshot": "docs/verification/b01-event-restart-2026-10-27/attempt03/screenshots/unacknowledged-before-stop.png",
+      "sha256": "f811389a3393172d1c7af7030c722bbfa8acf80abec034dbe3bab3162b121ec0"
+    }
+  ],
+  "eventId": "d8d4e712-6878-45a8-bfaf-c3c083d1ba01",
+  "fault": {
+    "actualNativeWrite": true,
+    "commitIndependentlyObserved": true,
+    "suppressedEncryptedBytes": 1148,
+    "appStoppedBeforeAcknowledgement": true,
+    "stoppedPid": "5370",
+    "reopenedPid": "6494",
+    "coldResubmissionPerformed": false,
+    "tlsTerminated": false,
+    "payloadsLogged": false,
+    "loopbackOnly": true,
+    "stagingAuthorityOnly": true,
+    "databaseCoordination": "Brief FOR UPDATE lock on only the existing test member profile, always rolled back. No direct record writes; native event insert was observed waiting at the FK boundary."
+  },
+  "cleanup": {
+    "throughOrdinaryAppActions": true,
+    "directDatabaseWrites": false,
+    "createdEvents": 2,
+    "softDeletedEvents": 2,
+    "activeTestEventsRemaining": 0,
+    "newAssets": 0,
+    "newStorageObjects": 0,
+    "retainedHistory": "Two marked pending soft-deleted events: one interrupted setup attempt, one accepted fault test. Neither approved nor published.",
+    "setupCleanupEvidence": "database-attempt02-cleaned.json",
+    "acceptedTestCleanupEvidence": "attempt03/database-after.json"
+  },
+  "preservation": {
+    "otherEventsUnchanged": 7,
+    "bothOrdinaryProfilesSettingsLocationsUnchanged": true,
+    "presenceTimestampsExcluded": true,
+    "scopedOtherDataFingerprintsUnchanged": true,
+    "policiesAndTriggersUnchanged": true,
+    "sessionPreserved": true,
+    "uidAndFirstInstallPreserved": true,
+    "appCodeChanged": false,
+    "backendOrSchemaChanged": false,
+    "adminOrMfaChanged": false,
+    "providerSettingsChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchases": false,
+    "published": false
+  },
+  "previousLocalChecks": {
+    "evidence": "docs/verification/b01-event-time-2026-10-27/checks/results.json",
+    "distinctChecks": 493,
+    "typecheck": true,
+    "rerunThisTurn": false,
+    "basis": "All 482 app source files and installed Android 72 APK match the prior verified candidate."
+  },
+  "finalDevice": {
+    "at": "2026-10-30T20:31:32.167Z",
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-30T20:31:32.717Z",
+      "pid": "6494",
+      "focus": [
+        "  mCurrentFocus=Window{6bd3801 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "proxy": "null",
+    "proxyHost": "",
+    "proxyPort": "0",
+    "reverse": "",
+    "emulatorLeftOpen": true
+  },
+  "observations": [
+    "The October 27 unsent form did not survive the emulator restart needed after Android system UI became unresponsive on October 30. No event existed before resuming; this is not evidence of durable live draft recovery.",
+    "Initial relay setup ended on closed stdin. The next setup had an existing direct connection and failed its active-TLS-route guard; the event committed normally and was removed via the app. These attempts are not counted as fault-test passes.",
+    "Accepted attempt03 starts the local relay before restarting the app, proves a proxied TLS connection at the insert gate, and withholds 1148 encrypted bytes before stopping the process.",
+    "The before-stop PNG visibly shows disabled fields and Please wait. Cold-launch and final-feed PNGs visibly show settled feed content with the same staging avatar. Their UI XML remained stale and is not used for feed assertions.",
+    "Own-list/detail/removal XML and screenshots are fresh and agree. Recovery is manual navigation to an already-saved row, not automatic form restoration."
+  ],
+  "limits": [
+    "Only process stop after the server commit but before its acknowledgement is proven, followed by manual recovery through the owner list without resubmission.",
+    "A durable live draft, same-ID retry from a new form after process death, interruption before commit and media-upload interruption are not proven.",
+    "Approved attendee/host paths, capacity concurrency and other uncovered event surfaces remain open. No RSVP, physical iOS/Android or store acceptance is claimed."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "physicalDevice": false
+}

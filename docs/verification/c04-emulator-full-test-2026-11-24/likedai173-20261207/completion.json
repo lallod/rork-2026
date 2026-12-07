@@ -1,0 +1,96 @@
+{
+  "at": "2026-12-07T15:12:52.964Z",
+  "status": "PASS_SCOPED_N165_LIKED_AI_AVAILABILITY",
+  "caseId": "N165",
+  "taskIds": [
+    "B01",
+    "C04"
+  ],
+  "group": "S07",
+  "candidate": 174,
+  "newBuild": true,
+  "productChanges": [
+    "app/(tabs)/profile/index.tsx",
+    "app/post-detail.tsx"
+  ],
+  "scope": "Previously uncovered Liked synthetic-post availability: one existing disclosed AI post, one temporary original-A like, EN/light. Hide exact post, observe loaded Liked and detail, restore exact flag and clean up only the temporary reaction. Preserve pagination and prior Saved fix; no global AI setting or account/content creation.",
+  "native": {
+    "result": "PASS_SCOPED",
+    "caseId": "N165",
+    "candidate": 174,
+    "language": "en",
+    "theme": "light",
+    "beforeCandidate": 173,
+    "beforeStaleSeconds": 57.583,
+    "hiddenObservedWithinSeconds": 5.64,
+    "restoredObservedWithinSeconds": 8.569,
+    "sameProcessAfter174": "5117",
+    "correctRestoredDetailAndReturn": true,
+    "correctUnavailableDetailMessage": true,
+    "emptyAfterCleanup": true,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "counting": "One composite case, one173 failing execution and one174 corrected execution. Detail error probe, repeated exact hide/restore, startup and cleanup are subphases.",
+    "timingBoundary": "Observed upper bounds include tool/capture overhead; not a latency benchmark or instantaneous revocation guarantee.",
+    "paginationBoundary": "Existing expanded-prefix callback unchanged; mixed42-row filter and pagination/mutation automated checks pass. No new full native mixed multi-page acceptance."
+  },
+  "resultAnalysis": "Android173 retained the liked AI post caption57.583 seconds after its exact visibility flag was disabled, although server liked IDs/detail omitted it. Native detail denied the content but wrongly blamed the connection. Android174 adds an account-bound read of visible AI liked IDs, refreshed on focus/foreground and every15 seconds only when the loaded Liked list contains AI. It filters synthetic rows without resetting the expanded ordinary list or next-page callback. Initial/error reads use loading/alert/retry; an availability-only retry leaves ordinary pages intact. The exact AI unavailable error now yields Post not found instead of Connection unavailable. Native174 confirms automatic disappearance/restoration, correct available detail/Android Back and the corrected unavailable detail through a normal app deep link. Exact visibility and temporary own-like cleanup restore empty Liked, original account/settings and the same174 process. All120 protected tables and all auth-field fingerprints are identical.",
+  "fixture": {
+    "existingPostId": "9f6e3530-c4b3-44d1-bc82-8efff79c587b",
+    "temporaryLikeCount": 1,
+    "remainingFixtureRows": 0,
+    "exactPostRestored": true,
+    "protectedTablesCompared": 120,
+    "changedTables": [],
+    "changedAuthFields": [],
+    "timestampsArtificiallyRestored": false
+  },
+  "boundaries": [
+    "One composite case with one173 failing execution and one174 corrected execution. Startup, readbacks, two exact hide/restore cycles, deep-link detail check and cleanup are subphases. N164 Saved event availability and N155-N160 ordinary post access/pagination remain delivered.",
+    "One existing disclosed synthetic post and one temporary original-A reaction through the authenticated-member fixture procedure. This is not native like/publication acceptance. No new content/account/admin, global AI setting, real-user message, RSVP, provider/security change, auth rewrite or deployment.",
+    "The15-second schedule is not instantaneous revocation or a network-response guarantee. Mixed42-row filtering and existing pagination/mutation checks pass; the pagination/Saved source paths are unchanged. No new full native mixed multi-page or simultaneous-client acceptance.",
+    "Other AI types/surfaces, account/member-type transitions, network stalls and assistive states remain open. Human translation/physical-device/full-S07/fulltest/M1/M2/M3/publication are not accepted. N26 and blocked N07/N38/N43 and N118233/270 are unchanged."
+  ],
+  "evidence": {
+    "intent": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/intent.json",
+    "sourceBefore": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/source-binding.json",
+    "source": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/android174/candidate.json",
+    "failure": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/failure173.json",
+    "validation": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/repair-validation.json",
+    "installation": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/android174/installation.json",
+    "nativeAssertions": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/native-assertions.json",
+    "visual": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/visual-review.json",
+    "baseline": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/baseline.json",
+    "hiddenServer": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/hidden-server174.json",
+    "restoredServer": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/restored-server174.json",
+    "unavailableDetailServer": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/hidden-detail-server174.json",
+    "cleanup": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/cleanup.json",
+    "final": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/final.json",
+    "deviceAfter": "docs/verification/c04-emulator-full-test-2026-11-24/likedai173-20261207/device-after.json"
+  },
+  "accounting": {
+    "startedAt": "2026-12-07T14:59:08.565Z",
+    "endedAt": "2026-12-07T15:12:52.964Z",
+    "activeMinutes": 17,
+    "preparationReviewMinutes": 3,
+    "totalBefore": 745,
+    "totalAfter": 762,
+    "maximumActiveMinutes": 7200,
+    "n118MinutesUnchanged": 233,
+    "method": "Rounded elapsed fixture/reproduction/repair/build/native/restoration/evidence work plus three initial plan/procedure review minutes. One case with one before and one corrected execution."
+  },
+  "planCheck": {
+    "at": "2026-12-07T15:13:15.055Z",
+    "command": "pnpm plan:check",
+    "exitCode": 0,
+    "result": "PASS",
+    "fixedTasks": 32,
+    "sourceMappings": 39,
+    "screenGroups": 22,
+    "physicalTests": 20,
+    "retiredFilesAbsent": 23,
+    "planEvidenceLinksChecked": 1569,
+    "boundary": "Plan governance and matching admin snapshot only; not app/publication readiness."
+  }
+}

@@ -1,0 +1,220 @@
+{
+  "format": "kurdlove.c04-known-dependency-review.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "checkedAt": "2026-11-17T22:48:52.567Z",
+  "result": "KNOWN_CONTROLS_REUSED_NEW_OFFICIAL_FORGE_PASSES_SCOPED_TESTS",
+  "candidate": {
+    "commit": "26ae97ca3f47752759bc33b620943f3f5f607575",
+    "treeUnchanged": true,
+    "controlledFiles": 13,
+    "packageVersionsUnchanged": true
+  },
+  "packages": [
+    {
+      "name": "node-forge",
+      "version": "1.4.0",
+      "advisory": "GHSA-86w9-cpqp-85rv",
+      "preservedControls": [
+        {
+          "file": "rork-2026-main/expo/build-support/verify-forge-patch.cjs",
+          "sha256": "7c6a88e4461dba1e45ed14165981399aedcd41d3397d413c0fa9ed321f174bf7"
+        },
+        {
+          "file": "rork-2026-main/expo/patches/node-forge+1.4.0.patch",
+          "sha256": "48c0200e978c28fce9160f19ef34dc4b4fb2e9f072a5f679450a71b57f6d1320"
+        }
+      ],
+      "directConsumers": [
+        {
+          "package": "node_modules/@expo/code-signing-certificates",
+          "version": "0.0.6"
+        },
+        {
+          "package": "node_modules/expo/node_modules/@expo/cli",
+          "version": "57.0.23"
+        }
+      ],
+      "priorFunctionalEvidence": "docs/verification/b06-forge-canonical-2026-10-17/integration-completion.json",
+      "oldFunctionalTestsRepeated": false,
+      "residual": "No general cryptographic certification. New package source or signing consumers require scoped review.",
+      "registry": {
+        "url": "https://registry.npmjs.org/node-forge/latest",
+        "version": "1.4.3",
+        "gitHead": "936b24d939dc7261ee37982576f9cf2b410084ee",
+        "license": "(BSD-3-Clause OR GPL-2.0)",
+        "integrity": "sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g=="
+      },
+      "advisoryState": {
+        "url": "https://github.com/advisories/GHSA-86w9-cpqp-85rv",
+        "id": "GHSA-86w9-cpqp-85rv",
+        "summary": "node-forge RSA PKCS#1 v1.5 signature verification accepts extra nested DigestAlgorithm elements",
+        "updatedAt": "2026-10-01T21:09:10Z",
+        "withdrawnAt": null,
+        "affected": [
+          {
+            "package": "node-forge",
+            "range": "<= 1.4.0",
+            "firstPatched": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "braces",
+      "version": "3.0.3",
+      "advisory": "GHSA-vfj7-8cjw-p6xm",
+      "preservedControls": [
+        {
+          "file": "rork-2026-main/expo/build-support/verify-braces-patch.cjs",
+          "sha256": "0b003b2a3e90bcaef228e30946c6d464cf096d28f8f0a6701cde44575fe915a9"
+        },
+        {
+          "file": "rork-2026-main/expo/patches/braces+3.0.3.patch",
+          "sha256": "165c5e5921739fec69ff3c537432df33797ee9aa00def20d1e990b6d40d5b16e"
+        }
+      ],
+      "directConsumers": [
+        {
+          "package": "node_modules/micromatch",
+          "version": "4.0.8"
+        }
+      ],
+      "priorFunctionalEvidence": "docs/verification/b06-braces-candidate-2026-10-14/completion.json",
+      "oldFunctionalTestsRepeated": false,
+      "residual": "Callers must handle rejection. Cartesian expansion, generated regular expressions and arbitrary hostile object behavior are not qualified.",
+      "registry": {
+        "url": "https://registry.npmjs.org/braces/latest",
+        "version": "3.0.3",
+        "gitHead": "74b2db2938fad48a2ea54a9c8bf27a37a62c350d",
+        "license": "MIT",
+        "integrity": "sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA=="
+      },
+      "advisoryState": {
+        "url": "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
+        "id": "GHSA-vfj7-8cjw-p6xm",
+        "summary": "Withdrawn Advisory: braces vulnerable to stack-exhaustion denial of service through deeply nested patterns",
+        "updatedAt": "2026-10-23T12:53:05Z",
+        "withdrawnAt": "2026-10-23T12:53:02Z",
+        "affected": [
+          {
+            "package": "braces",
+            "range": "<= 3.0.3",
+            "firstPatched": null
+          }
+        ]
+      }
+    },
+    {
+      "name": "http-cache-semantics",
+      "version": "4.2.0",
+      "advisory": "GHSA-ch52-4w7c-c8xp",
+      "preservedControls": [
+        {
+          "file": "rork-2026-main/expo/build-support/verify-cache-patch.cjs",
+          "sha256": "4cca679d9dcbedc954e4df9161dde0499cb10a34d4f04d100d2ba04b22c0437d"
+        },
+        {
+          "file": "rork-2026-main/expo/patches/http-cache-semantics+4.2.0.patch",
+          "sha256": "470fd0527358005a929f77fd712eb7bd498efb07a5548bbc1e1f98fa02de67b7"
+        }
+      ],
+      "directConsumers": [
+        {
+          "package": "node_modules/cacheable-request",
+          "version": "7.0.4"
+        }
+      ],
+      "priorFunctionalEvidence": "docs/verification/b06-cache-candidate-2026-10-15/completion.json",
+      "oldFunctionalTestsRepeated": false,
+      "residual": "Cache owners still need correct partitioning and response directives. No member-data exploit is claimed. Published 4.3.0 failed 37/57 scoped cases on October 20 and is not an accepted replacement.",
+      "registry": {
+        "url": "https://registry.npmjs.org/http-cache-semantics/latest",
+        "version": "4.3.0",
+        "gitHead": "b1d4bd682fbab0252985de45219f4e7497c0067c",
+        "license": "BSD-2-Clause",
+        "integrity": "sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA=="
+      },
+      "advisoryState": {
+        "url": "https://github.com/advisories/GHSA-ch52-4w7c-c8xp",
+        "id": "GHSA-ch52-4w7c-c8xp",
+        "summary": "Withdrawn Advisory: http-cache-semantics max-stale handling can disclose cross-user cached responses",
+        "updatedAt": "2026-10-28T21:13:40Z",
+        "withdrawnAt": "2026-10-28T21:13:39Z",
+        "affected": [
+          {
+            "package": "http-cache-semantics",
+            "range": "<= 4.2.0",
+            "firstPatched": null
+          }
+        ]
+      }
+    }
+  ],
+  "officialAdvisories": [
+    {
+      "id": "GHSA-2g46-22mc-6gwp",
+      "url": "https://github.com/digitalbazaar/forge/security/advisories/GHSA-2g46-22mc-6gwp",
+      "observedVia": "Primary publisher page read with web tool on 2026-11-17",
+      "affected": "<= 1.4.0",
+      "firstPatched": "1.4.1",
+      "publishedOn": "2026-10-27"
+    },
+    {
+      "id": "GHSA-6qrw-m8cv-hcxf",
+      "url": "https://github.com/digitalbazaar/forge/security/advisories/GHSA-6qrw-m8cv-hcxf",
+      "observedVia": "Primary publisher page read with web tool on 2026-11-17",
+      "affected": "<= 1.4.0",
+      "firstPatched": "1.4.1",
+      "publishedOn": "2026-10-27"
+    }
+  ],
+  "isolatedRelease": {
+    "name": "node-forge",
+    "version": "1.4.3",
+    "gitHead": "936b24d939dc7261ee37982576f9cf2b410084ee",
+    "tarball": "https://registry.npmjs.org/node-forge/-/node-forge-1.4.3.tgz",
+    "integrity": "sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==",
+    "sha256": "0a872d932911012524495ab07dbf49351bd8ac23f12ea4766dc400f29ffc3356",
+    "archiveEntries": 59,
+    "noInstallScripts": true,
+    "passed": 36,
+    "failed": 0,
+    "testedConsumer": {
+      "file": "rork-2026-main/expo/node_modules/@expo/code-signing-certificates/build/main.js",
+      "sha256": "3670cfbd69934b475257649886517d0314890ca4139708d2c812efaab04bc6d1"
+    },
+    "evidence": "forge143-isolated-check.json"
+  },
+  "decisions": [
+    "Do not count withdrawn braces/cache advisory records as active findings; retain local guards and historical technical evidence.",
+    "The publisher identifies the previously mitigated Forge issues as fixed from 1.4.1; the older aggregate advisory still says no patched version. Record both, prefer publisher-specific patch evidence.",
+    "This isolated test is not adoption: current application locks, postinstall guards and candidate 26ae97c remain unchanged. No fresh-install, all-consumer, CI or final-artifact acceptance of 1.4.3 is claimed.",
+    "Existing 1.4.0 canonical mitigation remains verified by unchanged source controls. New release notes are not proof of an exploitable KurdLove defect or a reason to restart all mobile tests."
+  ],
+  "remaining": [
+    "C04 exact candidate CI within verified no-cost allowance",
+    "B06/C04 final candidate-wide license/security/artifact and residual-risk decision; any Forge adoption needs scoped lock/guard and installation-consumer acceptance",
+    "Existing iOS and physical acceptance gates"
+  ],
+  "boundaries": {
+    "oldTestsRepeated": 0,
+    "newAppJourneysAccepted": [],
+    "appCodeChanged": false,
+    "activeDependenciesChanged": false,
+    "candidateRepacked": false,
+    "credentialsRead": false,
+    "billingAttempts": 0,
+    "pushOrCi": false,
+    "publication": false,
+    "email": false,
+    "purchase": false
+  },
+  "toolCorrection": "First attempt stopped before tests: global advisory API returned 404 for a publisher-specific advisory. Existing primary-page observations were used; downloaded archive and metadata reused after integrity verification. No historical result overwritten.",
+  "procedure": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/review-known-dependencies.cjs",
+    "sha256": "8d2d5d84b243fed05dabf270d5f821b120dee65861e8a6035971e2fd0c15ee4f"
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { isBlockedAnswer, isBlockedQuestion } from "@/lib/blocked-content";
+import { ALLOW_LOCAL_DATA_FALLBACK } from "@/lib/demo-access";
 import { showAppAlert } from "@/lib/ui-alerts";
 import { handleToggleSavedEntry } from "@/services/actions";
 import { createQuestionAnswer, fetchQuestionAnswers, fetchQuestionDetail } from "@/services/mock-api";
@@ -26,7 +27,8 @@ export function useQuestionDetail() {
     queryFn: () => fetchQuestionDetail(id!),
     enabled: !!id
   });
-  const resolvedQuestion = id ? draftedQuestions.find((item) => item.id === id) ?? questionQuery.data : undefined;
+  const localDraftQuestion = ALLOW_LOCAL_DATA_FALLBACK && id ? draftedQuestions.find((item) => item.id === id) : undefined;
+  const resolvedQuestion = localDraftQuestion ?? questionQuery.data;
   const question = resolvedQuestion && !isBlockedQuestion(blockedUserIds, resolvedQuestion) ? resolvedQuestion : undefined;
   const [answerBody, setAnswerBody] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -48,7 +50,7 @@ export function useQuestionDetail() {
     ? getQuestionStatusBadges(question, {
         city,
         country,
-        draftedQuestionIds: draftedQuestions.map((item) => item.id),
+        draftedQuestionIds: ALLOW_LOCAL_DATA_FALLBACK ? draftedQuestions.map((item) => item.id) : [],
         savedQuestionIds
       })
     : [];
@@ -59,7 +61,7 @@ export function useQuestionDetail() {
     }
 
     const remote = answersQuery.data ?? [];
-    const local = draftedAnswers.filter((item) => item.questionId === question.id);
+    const local = ALLOW_LOCAL_DATA_FALLBACK ? draftedAnswers.filter((item) => item.questionId === question.id) : [];
     const merged = [...local, ...remote];
     const seen = new Set<string>();
     return merged.filter((item) => {
@@ -84,10 +86,12 @@ export function useQuestionDetail() {
 
     try {
       const createdAnswer = await createQuestionAnswer(question.id, answerBody.trim());
-      addDraftAnswer({
-        ...createdAnswer,
-        author: profile
-      });
+      if (ALLOW_LOCAL_DATA_FALLBACK) {
+        addDraftAnswer({
+          ...createdAnswer,
+          author: profile
+        });
+      }
       await Promise.all([
         appQueryClient.invalidateQueries({ queryKey: ["question-answers", question.id] }),
         appQueryClient.invalidateQueries({ queryKey: ["questions"] }),

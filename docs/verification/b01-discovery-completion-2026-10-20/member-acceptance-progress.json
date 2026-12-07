@@ -1,0 +1,129 @@
+{
+  "taskIds": [
+    "A01",
+    "B01"
+  ],
+  "date": "2026-10-20",
+  "status": "PARTIAL_REAL_MEMBER_ACCEPTANCE_PASS_TWO_USER_REMAINDER_OPEN",
+  "supersedes": "Only the local callback pending/approval-requested statements in staging-install-completion.json; completed installation and earlier evidence remain valid.",
+  "stagingProject": "jajzwkfwuoxkvisvznet",
+  "browser": {
+    "origin": "http://localhost:8091",
+    "actualCurrentExpoSource": true,
+    "syntheticFixture": false,
+    "role": "ordinary test member A",
+    "accountExplicitlyApproved": true,
+    "profileMarker": "STAGING TEST A. Fictional adult profile for app testing only.",
+    "sessionExtraction": false,
+    "sessionInjection": false,
+    "adminAccountUsed": false,
+    "consoleErrorsAtFinalRead": []
+  },
+  "completed": [
+    {
+      "check": "Google PKCE callback returns to exact local app origin and reaches feed",
+      "status": "PASS"
+    },
+    {
+      "check": "Profile route confirms existing ordinary test account A",
+      "status": "PASS"
+    },
+    {
+      "check": "Incoming-likes route passes loading and renders No new likes yet, not an error",
+      "status": "PASS"
+    },
+    {
+      "check": "Four real filters save successfully and appear after full app reload and route reopening",
+      "status": "PASS",
+      "values": {
+        "language": "English",
+        "dialect": "Sorani",
+        "education": "Bachelor's degree",
+        "smoking": "never"
+      }
+    },
+    {
+      "check": "Independent read-only staging SQL confirms saved four filter values",
+      "status": "PASS",
+      "evidence": "member-filters-saved.json"
+    },
+    {
+      "check": "Four test filters restored individually to original Any values; original visible age/distance/gender/intent/region/toggles retained",
+      "status": "PASS",
+      "values": {
+        "language": "",
+        "dialect": "",
+        "education": "",
+        "smoking": ""
+      }
+    },
+    {
+      "check": "Independent readback confirms restored filters and unchanged other privacy/settings/dating hashes between saved and restored snapshots",
+      "status": "PASS",
+      "evidence": "member-filters-restored.json"
+    },
+    {
+      "check": "Temporary OAuth redirect removed after test; all original 12 redirects and site URL preserved in dashboard",
+      "status": "PASS"
+    }
+  ],
+  "redirect": {
+    "userApproval": "Ja, tillat denne lokale stagingtesten og fjern tillegget etterpå",
+    "configurationUrl": "https://supabase.com/dashboard/project/jajzwkfwuoxkvisvznet/auth/url-configuration",
+    "siteUrlBefore": "https://kurdlove-beta.pages.dev",
+    "siteUrlAfter": "https://kurdlove-beta.pages.dev",
+    "originalUrls": [
+      "kurdlove://auth",
+      "kurdlove://auth?mode=recovery",
+      "exp://localhost:8081",
+      "http://localhost:8091/auth",
+      "http://localhost:8091/auth?mode=recovery",
+      "http://127.0.0.1:8091/auth",
+      "http://127.0.0.1:8091/auth?mode=recovery",
+      "http://localhost:3000/admin",
+      "http://127.0.0.1:3000/admin",
+      "https://kurdlove-beta.pages.dev/auth",
+      "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+      "https://kurdlove-admin-staging.pages.dev/admin?mode=recovery&context=admin"
+    ],
+    "finalUrls": [
+      "kurdlove://auth",
+      "kurdlove://auth?mode=recovery",
+      "exp://localhost:8081",
+      "http://localhost:8091/auth",
+      "http://localhost:8091/auth?mode=recovery",
+      "http://127.0.0.1:8091/auth",
+      "http://127.0.0.1:8091/auth?mode=recovery",
+      "http://localhost:3000/admin",
+      "http://127.0.0.1:3000/admin",
+      "https://kurdlove-beta.pages.dev/auth",
+      "https://kurdlove-beta.pages.dev/auth?mode=recovery",
+      "https://kurdlove-admin-staging.pages.dev/admin?mode=recovery&context=admin"
+    ],
+    "temporaryRule": "http://localhost:8091/auth\\?provider=google&mode=login&oauth_attempt=*",
+    "added": 1,
+    "removed": 1,
+    "temporaryRuleRemaining": false,
+    "newCredentialCreated": false,
+    "otherProviderSettingsTouched": false,
+    "reference": "https://supabase.com/docs/guides/auth/redirect-urls"
+  },
+  "testScriptCorrection": {
+    "firstReadback": "42703: checker incorrectly referenced profiles.id",
+    "correctedTo": "profiles.user_id, matching installed schema",
+    "dataWrites": 0,
+    "retriedOnce": true,
+    "applicationDefect": false
+  },
+  "remainder": [
+    "Real two-user incoming-like lifecycle, recipient isolation, block/hide/handled-action and pagination acceptance.",
+    "Full Reset-button workflow; individual four-field restoration is not equivalent to testing Reset.",
+    "Real multi-dialect filtering against approved member fixtures.",
+    "Integrated native and physical-device acceptance; this run was desktop browser execution of the actual app, not a phone."
+  ],
+  "productionChanged": false,
+  "newWebPublication": false,
+  "newNativePublication": false,
+  "adminChanged": false,
+  "providerMfaChanged": false
+}

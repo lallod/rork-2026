@@ -1,0 +1,1004 @@
+{
+  "format": "kurdlove.c04-candidate-evidence-bridge.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-18T19:07:48.972Z",
+  "result": "PASS_NAMED_CANDIDATE_BINDINGS_NOT_LIVE_ACCEPTANCE",
+  "candidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+  "method": "Finite comparison of named prior receipts against the already verified frozen manifest and APK-bound bundle. No directory discovery, new general scan or repeated user test.",
+  "migrations": [
+    {
+      "file": "supabase/migrations/202609250001_synthetic_message_history_pages.sql",
+      "sha256": "6ff9c152f0930136e6adbe304d2db4a66edb8623cc412d04616fad0ff8d9a9b4",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609250002_synthetic_message_send_receipts.sql",
+      "sha256": "55b1a95d4df3035feab96bb2ffe357b7d22c98675a20a80238df53f06ba4daec",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609280001_private_profile_photo_access.sql",
+      "sha256": "8f86cb595fea26d352604a1fa04bb14b551012e624d1f6413c2fa55f6c4f6e4b",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609280002_private_attachment_reference_guards.sql",
+      "sha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290001_synthetic_message_private_media.sql",
+      "sha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290002_synthetic_message_shared_entities.sql",
+      "sha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290003_message_shared_content_reference_guard.sql",
+      "sha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290004_private_report_target_membership.sql",
+      "sha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290005_report_user_binding.sql",
+      "sha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290006_report_moderation_field_guards.sql",
+      "sha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290007_report_synthetic_parent_guards.sql",
+      "sha256": "43f4f79b79fada26e88b3503b14aebd846086ebd108c6eb5cfe5e2bb0fb681b1",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290008_content_audience_read_guards.sql",
+      "sha256": "39f95ba607eb41c4e6bdb58f787b30fab74dfee12ec1e3d7cc88990cfd731e26",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290009_reaction_value_contracts.sql",
+      "sha256": "f5be054eb83a5bf4ecd636d88ccbf537989a0fa0c50057c77784a6c2b795abd3",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290010_persistent_member_identity_lock.sql",
+      "sha256": "3ba8c8033af76c81882fb00f775aaee37789c9d0b24931dfbcbc9a327e8a732b",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290011_synthetic_event_rsvp_capacity.sql",
+      "sha256": "8c17ee2adf4a1ab0dcba6a90edc2d2e4a3a8022ac76465290202b3c186240aaa",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290012_ordinary_reaction_target_guards.sql",
+      "sha256": "4f3d6d234f93e566f85e34a93968e25e617257913a02538b93ac07317a672239",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290013_ai_reaction_parent_guards.sql",
+      "sha256": "f637d47648fe258146b22d01f968654733d493160f72a05be7cce5bc98ed961b",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290014_child_content_read_guards.sql",
+      "sha256": "ebc3147be8c1161343e764e7fd8989fdff2805578fd3a55c175b0c1ed9e1185e",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290015_ai_child_read_parent_guards.sql",
+      "sha256": "e63d7f56a5189f7b1f6606b1d0088af70ba85fe31692a02191e45a4790876399",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609290016_ai_personal_safety_restoration.sql",
+      "sha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609300001_ai_blocked_contact_guards.sql",
+      "sha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609300002_ai_blocked_content_write_guards.sql",
+      "sha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609300003_content_media_reference_guards.sql",
+      "sha256": "3b19c164f325cf05715884c4d3f10119b368735848992b6f637b2ceac84008de",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202609300004_private_verification_media_metadata.sql",
+      "sha256": "12b092353efa999e65b82857e3f027d39db9459e252ef31212d33adbf4e1b196",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202610050001_c02_language_drafts_disabled.sql",
+      "sha256": "a387e84ac649877dbb1be11ccbc3bbd9529d60338464be1d5067e609d04fcfd5",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202610070001_c02_language_review_release_disabled.sql",
+      "sha256": "bf6fe76cfb98e0d1f0c82142fd9a12c87a039069f69cdfd3033e3e0eda1f9fc7",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202610160001_unmatched_conversation_access.sql",
+      "sha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202610270001_synthetic_question_answer_idempotency.sql",
+      "sha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202610310001_report_media_owner_recovery_listing.sql",
+      "sha256": "839e51a701414ce4e01975252e2e330ca2716b87f0b987b9da40086f03501978",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611030001_service_creation_idempotency.sql",
+      "sha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040001_service_listing_visibility_window.sql",
+      "sha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040002_service_listing_member_authority.sql",
+      "sha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040003_pending_service_basics_edit.sql",
+      "sha256": "6a51fb2280e0d0e84ecc1ca181f68deade2c0b6836d5b89177d40c0479560d5c",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040004_pending_service_catalogue_edit.sql",
+      "sha256": "76c42906b03511da70bbe9112fbdc7fa42fe80cb541c9e4505394aca0d052491",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040005_pending_service_media_edit.sql",
+      "sha256": "362fb1c3a072a1b806b1b6bf050f22b90ff31b13dfbe07b9474a49d0f9933f7b",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040006_service_revision_authority.sql",
+      "sha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040007_service_edit_conflict_http_status.sql",
+      "sha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040008_service_revision_status_guard_context.sql",
+      "sha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040009_event_host_checkin.sql",
+      "sha256": "27448efeb931bb8cd8a01ceca137e65ad8a93b2b100b2868c476e918e60525b8",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040010_event_waitlist.sql",
+      "sha256": "851526fef39197490e2136e9eee2062539c6a0ac454627a3c78bc66e67c85f36",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040011_event_updates.sql",
+      "sha256": "ccdf2fe9958bbd306c594ddf884694034e68c74e2708a10c68863fc9dd73e500",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040012_anonymous_question_answer_reads.sql",
+      "sha256": "60a87cb84b77ef8572e41c021afea0d622946a8f9349311e7ce55e119c97dccd",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/migrations/202611040013_post_hashtag_search.sql",
+      "sha256": "a5fc6eba361affaa1fadf49c4920a15d74b64cc1bf923e76597a191c0c1f26e1",
+      "role": "historically-reconciled-migration",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    }
+  ],
+  "backend": [
+    {
+      "file": "supabase/config.toml",
+      "sha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/_shared/supabase.ts",
+      "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/admin-moderate-content/index.ts",
+      "sha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/admin-update-content-data/index.ts",
+      "sha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/admin-update-profile-data/index.ts",
+      "sha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/admin-update-safety-data/index.ts",
+      "sha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/admin-upsert-master-data/index.ts",
+      "sha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/moderate-report/index.ts",
+      "sha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/payment-webhook/index.ts",
+      "sha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/process-account-deletions/index.ts",
+      "sha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/process-media-deletions/index.ts",
+      "sha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/_shared/admin-data-edit.ts",
+      "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/_shared/moderation.ts",
+      "sha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/_shared/providerEmailBinding.ts",
+      "sha256": "c311e042f9acc7e647d05b5616c170daac0bac45d2ae85bc2f9df2a4ae719291",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/_shared/providerEmailEvent.ts",
+      "sha256": "f063f5b6f879a9dd8310b4bcdac7d4f5256524b6314007618e5a81a21c043f3f",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/_shared/providerEmailLocale.ts",
+      "sha256": "48ee1db58c0da1c3f561b6cc3779f528d860e40e002e7353e8812d61178bca89",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/functions/_shared/workerScope.ts",
+      "sha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+      "role": "historically-reconciled-backend-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    }
+  ],
+  "c03": [
+    {
+      "slug": "admin-upsert-master-data",
+      "observedOn": "2026-10-22T04:04:26.048Z",
+      "recordedVersion": 10,
+      "recordedStatus": "ACTIVE",
+      "files": [
+        {
+          "file": "supabase/functions/_shared/admin-data-edit.ts",
+          "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/_shared/cors.ts",
+          "sha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/_shared/supabase.ts",
+          "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/admin-upsert-master-data/index.ts",
+          "sha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        }
+      ]
+    },
+    {
+      "slug": "admin-update-profile-data",
+      "observedOn": "2026-10-22T04:04:26.048Z",
+      "recordedVersion": 10,
+      "recordedStatus": "ACTIVE",
+      "files": [
+        {
+          "file": "supabase/functions/_shared/admin-data-edit.ts",
+          "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/_shared/cors.ts",
+          "sha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/_shared/supabase.ts",
+          "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/admin-update-profile-data/index.ts",
+          "sha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        }
+      ]
+    },
+    {
+      "slug": "admin-update-content-data",
+      "observedOn": "2026-10-22T04:04:26.048Z",
+      "recordedVersion": 10,
+      "recordedStatus": "ACTIVE",
+      "files": [
+        {
+          "file": "supabase/functions/_shared/admin-data-edit.ts",
+          "sha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/_shared/cors.ts",
+          "sha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/_shared/supabase.ts",
+          "sha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        },
+        {
+          "file": "supabase/functions/admin-update-content-data/index.ts",
+          "sha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+          "role": "C03-historical-installed-source",
+          "result": "MATCHED_FROZEN_MANIFEST",
+          "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+        }
+      ]
+    }
+  ],
+  "transactions": [
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/catalog.sql",
+      "sha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13",
+      "role": "C03-historical-transaction-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/operations.sql",
+      "sha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802",
+      "role": "C03-historical-transaction-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    {
+      "file": "supabase/candidates/c03-data-edit-transactions/storage.sql",
+      "sha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc",
+      "role": "C03-historical-transaction-source",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    }
+  ],
+  "city": {
+    "file": "services/city-lookup/worker.mjs",
+    "sha256": "2e2f113137bb895ccbbf9dab1b241ac449b588c3bcdfdb24d3e99279e1bcfe62",
+    "role": "historical-city-worker",
+    "result": "MATCHED_FROZEN_MANIFEST",
+    "basis": "Existing package/source-manifest bytes, not a repeated live or app test",
+    "recordedVersion": "7af49427-9207-42df-bd8e-e91c61a0b868"
+  },
+  "language": {
+    "outputs": [
+      {
+        "file": "apps/web/app/admin/language-catalog.generated.json",
+        "sha256": "e64639d87220eac4b059bdcc91f59cb30bdbf9ed275f6ca95465132a1e69699f",
+        "role": "tested-generated-language-snapshot",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test",
+        "recordedSourceHash": "48f34a3ee6287b8d7d8426c493d0919d535c330f37329b8ef54465d599f6d45b"
+      },
+      {
+        "file": "apps/web/app/admin/language-export.generated.json",
+        "sha256": "309e8d6e5d5dd5e41486c2829b486327c42b84f3ba40a92d14f37827bb9d7f61",
+        "role": "tested-generated-language-snapshot",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test",
+        "recordedSourceHash": "8714567d18a9b719bc35cf5e3f0fb8a4e29d4eff0658b895f97fb4df3b521ebc"
+      },
+      {
+        "file": "apps/web/app/admin/language-source.generated.json",
+        "sha256": "3f2a49c792daaff40f67997bf35dc6f40c2829f78ac0fb58ae512e9af835fdaf",
+        "role": "tested-generated-language-snapshot",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test",
+        "recordedSourceHash": "75f2d45a06b4ada007c06bdef44ede76a9a42aa8ba2c4d78a069eaca40db5903"
+      }
+    ],
+    "runtimeInputs": [
+      {
+        "file": "rork-2026-main/expo/lib/i18n/appLanguagePacks.ts",
+        "sha256": "c5cdd9f75fae28f3c86ed05b12cab391f72ec63bc8a8c331e4c7a5349e8f50d2",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/format-data/README.md",
+        "sha256": "07ea75477f919212b174a054347e26dd421ec39083f5a3161799badf31098a7c",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/format-data/ckb-date.json",
+        "sha256": "32d266af09267e0dcb4cc0db1c153316749a592948395f157c86a2422a5a5fa5",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/format-data/ckb-number.json",
+        "sha256": "9b7d0b9edc66c6142afecf8aebe18e35b8ffef838976837ed538551229f5abc6",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/format-data/intl-datetimeformat-LICENSE.txt",
+        "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/format-data/intl-numberformat-LICENSE.txt",
+        "sha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/format-data/manifest.json",
+        "sha256": "5bde3f42dc313c091aa08b39f11ece40f0c4f5d6b0bba09d32c40085156d5174",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/format-data/time-zones.json",
+        "sha256": "2975179b3b8d744374906c7ab29dbb2053aa3ebeb3235a2574eb34102369041a",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/formatters.ts",
+        "sha256": "61322aecbe790310b39355107b3ce43301e221a9c456c83c896d1a5b18d78e39",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/index.ts",
+        "sha256": "3187e80584af06134b13cd64892659e7eb078d7440565b777405f17affe2b6bc",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+        "sha256": "2ea1ac2a0dce6bd43d369e363e3fcd8012f1c411da0291d7c064792a8734c4cb",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/languageAuthorityClient.ts",
+        "sha256": "22349aa4de52fcd36c74192cd303c6b61df9c7a1b0674a566bd7ea2b7b5e5aa5",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/languagePackCache.ts",
+        "sha256": "8d2ab6b5a0f92c4f15c1aa25ee51def18758c1abcbc1ea5c098a402df7f8c59a",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/languagePackDevice.ts",
+        "sha256": "a74e93caa575d25ccb5494042efcbc6e6a6a687da3eaee2805edd8c909209f1b",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/languagePackLoader.ts",
+        "sha256": "bf95409cbe91fcb74e5246633758579b0e06c3552a0228fadbb7726b20d8d257",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/languagePackRelease.ts",
+        "sha256": "77030d5f55576da15a527e72afca12a079b582cabcfe7b19ddb53d801ce6c8c3",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/languagePackRuntime.ts",
+        "sha256": "19a2678d38321b5ee5aecac1d5ae757f57c29e9509d4ca7013d04a2e95301a4d",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/languagePackTransport.ts",
+        "sha256": "d8bfd70da7af044e63086cee8f609f1b4df0f7b742352a0000eb99da98eddbf1",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/pack-contract.generated/languageAuthorityContract.ts",
+        "sha256": "ac84d1c66ad4b05bb62f68fe7accb57d0056a15866700635827354319e3ea505",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/pack-contract.generated/languagePackContract.ts",
+        "sha256": "013d786ea453648536598007244c7c1173722647f053396c14a607a80132252c",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/pack-contract.generated/languageTemplateRules.ts",
+        "sha256": "0de5cd755358e4fbd884db6e3c94abcd459038f95fedc09ce4b462b8084dc800",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/soraniDynamic.ts",
+        "sha256": "ccf06c9c4e5c977746695b6689f09042112d59bb9521a352a64ec94bddf8f833",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/soraniLegacy.generated.ts",
+        "sha256": "95f83565025b5a7f52538cc0af89b106117fef35a27a8597ae190b7fe4a67a8f",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+        "sha256": "defe8568c50456900281b74d8d0e135ab56e5cdebcb1bdb46d04e455488cebc5",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/typography.ts",
+        "sha256": "239fcf82e50371404ca649958ad346311d5804acd932f8d4abd1376e4b86b84d",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "rork-2026-main/expo/lib/i18n/useSoraniFonts.ts",
+        "sha256": "6354b755eeba4cfd867ecde040990218d2efa6751f8ecd314e9fe1d27445920d",
+        "role": "Android148-language-runtime-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      }
+    ],
+    "hostGuard": {
+      "file": "apps/web/app/admin/languageAdminDeployment.ts",
+      "sha256": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52",
+      "role": "language-host-remains-unapproved",
+      "result": "MATCHED_FROZEN_MANIFEST",
+      "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+    },
+    "generatedMetadataAcceptanceReused": true,
+    "humanLanguageAcceptance": false,
+    "approvedHostedRuntime": false,
+    "note": "Stored snapshots and compiled language inputs are bound; this does not revalidate every current generator input or approve a hosted language release."
+  },
+  "admin": {
+    "namedTestedInputs": [
+      {
+        "file": "apps/web/app/admin/IntegrationAccounts.tsx",
+        "sha256": "7a6495620c9e9ddbf1d261ad3790ac9c2ab6fc7391e32bd20a6234d6af59b4da",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "apps/web/app/admin/IntegrationAccounts.module.css",
+        "sha256": "b5ca1d82870bafb49cae3bf6a2bbf9a288ec8b504123e08efaf8f2b372c65539",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "apps/web/app/admin/integrationAccountsEditor.ts",
+        "sha256": "2e756f396cbe89360c439f7adbe39f4e47783cb66a9c9f70d36fa0c0dafecc95",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "apps/web/app/admin/ProviderIntegrations.tsx",
+        "sha256": "35872930f680137d2d27744f469d78f3243d28a918b3ac81a12ecbfa291cc4d6",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "packages/shared/src/integrationAccounts.ts",
+        "sha256": "c2677fad31c5bf45d1859b822e1ad84eea49983d0300d0ec2d62e931f31c5f04",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "apps/web/next.config.mjs",
+        "sha256": "4ec6d073de214bda07644bdafb0e4a4fd4aa1c7a8e09b3e8ebb60d670c7131b2",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "scripts/admin-pages-export.cjs",
+        "sha256": "64605bd9f020bb8be89d5a16af26b005b01ddb956f3199b3a2ba3f29ce290ff3",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "scripts/lib/admin-pages-headers.cjs",
+        "sha256": "6ab6acdbf20a5848dbf1b571cf64d2949a2eb35b3a6c8092b6ad92e77b77adca",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      },
+      {
+        "file": "apps/web/next-env.d.ts",
+        "sha256": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0",
+        "role": "C01-tested-hosted-register-input",
+        "result": "MATCHED_FROZEN_MANIFEST",
+        "basis": "Existing package/source-manifest bytes, not a repeated live or app test"
+      }
+    ],
+    "hostedRegisterTestsReused": true,
+    "fullCurrentHostedArtifactEqualityClaimed": false,
+    "note": "Only the nine named inputs are bridged; PLAN/admin status bytes are deliberately historical in the frozen candidate."
+  },
+  "google": {
+    "applicationIdentifier": "com.kurdlove.app",
+    "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+    "matchesRecordedExpoDefaultSigner": true,
+    "matchesHistoricalGoogleCertificateSha1": true,
+    "clients": [
+      {
+        "platform": "web",
+        "id": "927812738547-7l6mc5k7dgfiq9bs0rg7j8cm31jaiv60.apps.googleusercontent.com",
+        "presentInApkBoundHermesBundle": true,
+        "matchesCurrentWebBuildEnvironment": true,
+        "matchesHistoricalRegisteredClientEvidence": true
+      },
+      {
+        "platform": "android",
+        "id": "927812738547-sle30lbvtbsb9lgvn3229f2e90kjds6k.apps.googleusercontent.com",
+        "presentInApkBoundHermesBundle": true,
+        "matchesCurrentWebBuildEnvironment": true,
+        "matchesHistoricalRegisteredClientEvidence": true
+      }
+    ],
+    "apkBoundBundle": {
+      "file": "tmp/c04-notices148/android/app/build/generated/assets/react/release/index.android.bundle",
+      "sha256": "7f39b92d68ddcb829717df378abeeafe5712d2dc064c15d298be6c5494c213c3"
+    },
+    "providerObservationDate": "2026-11-17T16:35:52.897Z",
+    "historicalGoogleEvidenceDate": "2026-10-12T15:52:41.448Z",
+    "newOAuthSignIn": false,
+    "currentProviderStateRechecked": false
+  },
+  "auth": {
+    "priorProjectAndFlagComparisonsReused": 4,
+    "publicKeyServerAcceptance": "BLOCKED_BY_NEWER_401_EVIDENCE",
+    "staleDecodedClaimsNotPromotedToServerAcceptance": true
+  },
+  "counts": {
+    "migrations": 43,
+    "backend": 17,
+    "c03Endpoints": 3,
+    "c03TransactionFiles": 3,
+    "cityWorkers": 1,
+    "generatedLanguageFiles": 3,
+    "androidLanguageInputs": 26,
+    "hostedAdminNamedInputs": 9,
+    "googlePublicClients": 2,
+    "testsRepeated": 0,
+    "newUserJourneysApproved": 0
+  },
+  "limits": [
+    "Historical source equality is not fresh database/runtime parity or provider acceptance.",
+    "Staging 401, exact submission/free CI, final runtime entrances, rights and iOS requirements remain open in PLAN.md.",
+    "No functional or end-to-end test is replaced by this metadata/binary binding."
+  ],
+  "boundaries": {
+    "networkRequests": 0,
+    "credentialsRead": 0,
+    "providerChanges": 0,
+    "productChanges": 0,
+    "buildOrInstall": false,
+    "gitWrites": false,
+    "email": false,
+    "purchase": false,
+    "publication": false,
+    "newUserJourneysApproved": [],
+    "wholeC04Accepted": false
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/completion.json",
+      "sha256": "5ddc8f049484d212dd22ae5b4b49b23b76fe5fa771083b9eedc61c4fbd471391"
+    },
+    {
+      "file": "docs/verification/c04-native-final-reconciliation-2026-11-18/source-candidate.json",
+      "sha256": "fc0a10fde8f5a041eab7733a746fcd0ef93354c2890988f0176154b04ba00c27"
+    },
+    {
+      "file": "tmp/c04-native-notices-source-20261118/manifest.json",
+      "sha256": "f8deeca3544f7711a8327995e86d4e7e5b18f897eb11e744c01f876ee342c2d0"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/delivery-binding.json",
+      "sha256": "2e459cf7f9d4406641b64b78519c9e1271549253b81b485701bd86ff4393a126"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/edge-installed.json",
+      "sha256": "f4d25bc669a7b54a308851022cca9ae9f62e29b725bf28d1bb6efc13e4e0462d"
+    },
+    {
+      "file": "docs/verification/c03-data-edit-activation-2026-10-22/completion.json",
+      "sha256": "736e305616c5c91360b5b6be41b82017ad15a94dd2fa2a848be834fedc86899d"
+    },
+    {
+      "file": "docs/verification/b01-city-lookup-cause-2026-11-07/deployment.json",
+      "sha256": "be5f4e5111c47dd43d993fed5238183e746ef294d62def67a8d917b5dfe5714d"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/snapshot-refresh/completion.json",
+      "sha256": "212ff15522367d3dd5e44a447c778dfef40672880ca4b76e644a45461385f8a4"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/candidate.json",
+      "sha256": "b33a371c19692d6bd397c3648dc397c48ebabe5c798499d33f2ed8771897da07"
+    },
+    {
+      "file": "docs/verification/c01-account-register-2026-11-17/hosted-candidate.json",
+      "sha256": "48c02c23c9fe41f45cab361d7759a191eaa3e7e00d4b57a42b59fe98e70eb5b4"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/signing.json",
+      "sha256": "f82ac6e53286262e50d7a50d1604a00e7b68c5944f5915875857f0abb1af26fc"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/android/artifact-check.json",
+      "sha256": "4860bb95da397a10c0ea0b46e0b3652c82a1159ac5dd864ea35c4444191519c2"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/environment-expo-identity.json",
+      "sha256": "9836241939596bbcd6cb378763f187bacdc2931281293c842e5884229e34037c"
+    },
+    {
+      "file": "docs/verification/c01-google-enabled-app-2026-10-12/completion.json",
+      "sha256": "c749819e71281a8931e43ffb1dc2df05b8edb5de04222fe9c49c4cd9ee26e58e"
+    },
+    {
+      "file": "docs/verification/c04-consolidated-package-2026-11-18/web/preflight.json",
+      "sha256": "7d2d8b5f7cc5031790885477d8bb100d3ba3f3e0805623fb5ee17a4dcf685097"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/environment-auth-binding.json",
+      "sha256": "34b8a77b71da50f1143bcb19192ea590768a171c13490a37b294e9314ad3eb6f"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/completion.json",
+      "sha256": "b63c7e835f7129b08eaa6dbdbdba856d39f696589277eff6bb1ee3b1f8734709"
+    }
+  ]
+}

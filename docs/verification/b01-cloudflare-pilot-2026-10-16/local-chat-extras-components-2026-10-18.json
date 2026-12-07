@@ -1,0 +1,629 @@
+{
+  "recordedAt": "2026-10-18T01:13:15.914Z",
+  "taskId": "B01",
+  "status": "LOCAL_CHAT_EXTRAS_COMPONENTS_PASS",
+  "passedChecks": 90,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Disabled shipping path makes no translation/source/auth requests; canonical attachment labels localize without altering duration",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Six manual fields become available only in the test bundle; only real post/event source tables are read and no automatic translation occurs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Six exact field references translate; complete post source is bound separately from its shortened preview; business/person names remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "EN/Sorani narrow layouts retain 44/48px independent controls, loaded media and no nested actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Translated service selection keeps the original value; shared navigation and voice playback receive original IDs/URLs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Original and sent-message colors remain readable; disabling booking actions does not change source values",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "source-text cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "scope cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "removed cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Stale preview mismatches and blocked source owners cannot translate, even with a readable cached field",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Owner visibility loss aborts an in-flight share translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Losing conversation access aborts the additional member-scoped source read",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Missing/denied shared content stays original; unmounted source records are removed from the ephemeral cache",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Review-only provider output stays hidden and preserves the original choice",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Wrong provider parent, local/synthetic content and a different account fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Disabled shipping path makes no translation/source/auth requests; canonical attachment labels localize without altering duration",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Six manual fields become available only in the test bundle; only real post/event source tables are read and no automatic translation occurs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Six exact field references translate; complete post source is bound separately from its shortened preview; business/person names remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "EN/Sorani narrow layouts retain 44/48px independent controls, loaded media and no nested actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Translated service selection keeps the original value; shared navigation and voice playback receive original IDs/URLs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Original and sent-message colors remain readable; disabling booking actions does not change source values",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "source-text cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "scope cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "removed cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Stale preview mismatches and blocked source owners cannot translate, even with a readable cached field",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Owner visibility loss aborts an in-flight share translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Losing conversation access aborts the additional member-scoped source read",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Missing/denied shared content stays original; unmounted source records are removed from the ephemeral cache",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Review-only provider output stays hidden and preserves the original choice",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Wrong provider parent, local/synthetic content and a different account fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Disabled shipping path makes no translation/source/auth requests; canonical attachment labels localize without altering duration",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Six manual fields become available only in the test bundle; only real post/event source tables are read and no automatic translation occurs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Six exact field references translate; complete post source is bound separately from its shortened preview; business/person names remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "EN/Sorani narrow layouts retain 44/48px independent controls, loaded media and no nested actions",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Translated service selection keeps the original value; shared navigation and voice playback receive original IDs/URLs",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Original and sent-message colors remain readable; disabling booking actions does not change source values",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "source-text cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "scope cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "removed cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Stale preview mismatches and blocked source owners cannot translate, even with a readable cached field",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Owner visibility loss aborts an in-flight share translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Losing conversation access aborts the additional member-scoped source read",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Missing/denied shared content stays original; unmounted source records are removed from the ephemeral cache",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Review-only provider output stays hidden and preserves the original choice",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Wrong provider parent, local/synthetic content and a different account fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Disabled shipping path makes no translation/source/auth requests; canonical attachment labels localize without altering duration",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Six manual fields become available only in the test bundle; only real post/event source tables are read and no automatic translation occurs",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Six exact field references translate; complete post source is bound separately from its shortened preview; business/person names remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "EN/Sorani narrow layouts retain 44/48px independent controls, loaded media and no nested actions",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Translated service selection keeps the original value; shared navigation and voice playback receive original IDs/URLs",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Original and sent-message colors remain readable; disabling booking actions does not change source values",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "source-text cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "scope cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "removed cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Stale preview mismatches and blocked source owners cannot translate, even with a readable cached field",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Owner visibility loss aborts an in-flight share translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Losing conversation access aborts the additional member-scoped source read",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Missing/denied shared content stays original; unmounted source records are removed from the ephemeral cache",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Review-only provider output stays hidden and preserves the original choice",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Wrong provider parent, local/synthetic content and a different account fail closed",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Disabled shipping path makes no translation/source/auth requests; canonical attachment labels localize without altering duration",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Six manual fields become available only in the test bundle; only real post/event source tables are read and no automatic translation occurs",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Six exact field references translate; complete post source is bound separately from its shortened preview; business/person names remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "EN/Sorani narrow layouts retain 44/48px independent controls, loaded media and no nested actions",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Translated service selection keeps the original value; shared navigation and voice playback receive original IDs/URLs",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Original and sent-message colors remain readable; disabling booking actions does not change source values",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "source-text cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "scope cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "removed cancels attachment translation and rejects its late reply",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Stale preview mismatches and blocked source owners cannot translate, even with a readable cached field",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Owner visibility loss aborts an in-flight share translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Losing conversation access aborts the additional member-scoped source read",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Missing/denied shared content stays original; unmounted source records are removed from the ephemeral cache",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Review-only provider output stays hidden and preserves the original choice",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Wrong provider parent, local/synthetic content and a different account fail closed",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "screenshots": [
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "bdcdf9710c6e30bf214640a1ca606903ffcee918a98d934c377ed038dc0ae4ac"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-ckb-dark-own-disabled.png",
+      "sha256": "a2935f6160bfcc983595fe29ef81bd75e735b3252ba2bd9b7d47c0d1207ada8a"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-ckb-dark-review-rejected.png",
+      "sha256": "b0d7ee9ee195f35f2bb5bc7809f3563560440b6c5f20fed2ce8a6f42edf43871"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "4f93d779944b756622633492770ad9c8aea5f6afa321f430063d4a6014d5f04d"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "b697bce599922736cf70fa0dfe00df6a8d6896ffe98edc8ad764819ed80a4daa"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-en-light-own-disabled.png",
+      "sha256": "197c55ce3a51d97e7389d5fcb03c40bd3da5f5b7abd0dfd07d14cc5c415f296c"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-en-light-review-rejected.png",
+      "sha256": "2f2dc5b4845cc59fad3c3195eb2d0b00fc83e6e05608efffbe4803e28b26b578"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "ad3108db73e50d44054f8c15ff1792af0dd4542dfc048aa73a7e6a53e43b5354"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "0426668287c8820d39db7f1e6d12eeadd57fda2565fa84a4fcdfcff74d0b9e5f"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-412-ckb-dark-own-disabled.png",
+      "sha256": "145f5d5e3213279b599bff9c9bc8b0c3aface54836484d81c9091958b3445e0d"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-412-ckb-dark-review-rejected.png",
+      "sha256": "0a753c3bcd5b49a3c4dc66e5f8760dca56f0ab3ac33ef853141910dd6018a146"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "6ce61b714a5b5ad9c69e63963eb323e43472716f251d1ec5d670643f1a575ce8"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "5cd35f610acd816c2553e00f63a303f7f42097cd84c184e901d4bcf435295e52"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-ckb-dark-own-disabled.png",
+      "sha256": "4a18f586f9eb25e72c8bce12f7d8fe3aa744436371589de817b49700cb60df97"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-ckb-dark-review-rejected.png",
+      "sha256": "3ebfda64094cd5d84fb86b407363fb5ce6829f784f47fcdd3b0b7e369322d622"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "ce283f434deb7cb05535cac24b4e23e23d477656ea2cff67ee3f4731b47b5a88"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "9c94bb421e82d48a9c2490a0cfb8b438efc7060b65bd9ab94f436019abff6cd2"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-en-light-own-disabled.png",
+      "sha256": "e48e3eed390b58a44c9a3a72b15e396cd552e08e1220d371bb112a2a04f300e1"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-en-light-review-rejected.png",
+      "sha256": "97a36033e2018614513f041bb688078eeeb93f0ed121367839e647199b58c07f"
+    },
+    {
+      "path": "tmp/b01-chat-extras-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "39b5f3dc3f29022b21947e426adc7c0aaea01f0e1822b34455ef7df7e295d9d5"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-chat-extras.tsx",
+      "sha256": "5fe4228d33241cd846362da69ea556f7c5193c0e109826abae1f8fb05088d3ab"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-extras-ports.tsx",
+      "sha256": "2d9f1501155759a1144b2d0212d90dfc9075f96bad0042519efc634fed3eb1b5"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-lists-ports.tsx",
+      "sha256": "f2e7a746eb56a513e63841c36db8f234b2794011d015b03188120fd23ede8455"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-previews-ports.tsx",
+      "sha256": "f96ce8d61c5014e797ba035da7766f97e23cbc7a67828d7e35fd7cc2c7682eb7"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "7e3644914e02afede19ee0f408e13b3ba865341907b0d5a020571766d97a4348"
+    },
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/messages/chat.tsx",
+      "sha256": "c9df5cb313c27436a914c34782c448b4253f3e8784f0945ea7124bfe46749d53"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/SharedMemberTranslation.tsx",
+      "sha256": "2931bbe7f3cf231a47b218ecd5cfd561c15b8e60800c334b833a2bdd99e10a21"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/sharedTranslationSource.ts",
+      "sha256": "20986aef828cf5d1534e72838c593b6389f785d0a67c89729c05b76f413320cb"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/messages/attachmentLabel.ts",
+      "sha256": "52ad7abba5297c4eee98626edf343eec38b2d38cf5246620c89baa6efd38b662"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "9ed54e14631d4017b797c422290d959a7e4897f49187032d3c646ca8c8b3bac9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "8f1a388af66dfc1c09cab024bb6e0749564189975938e31eef5cb7656063c6a3"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "579ec97d7c35babb722b1d8a945c4e738dac5c9210fd99f57b24f1c51989f460"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "82edac612e44a6d03fdbb390d951a2c72b8ca3bad6ad669c2763d8684dcdc1ef"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "a392b3e7be3d464f4416c443a1032dbcb1af707ee3d6b1f085a9d7f1bc86b7ce",
+  "limits": [
+    "Actual request-choice and chat components/styles, shared-source loader and translation runtime; synthetic member database, consent, responses and action callbacks.",
+    "Not full logged-in routes, hosted RLS/provider acceptance or native physical device acceptance. Both shipping switches remain off."
+  ]
+}

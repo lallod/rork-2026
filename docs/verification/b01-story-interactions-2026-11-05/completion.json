@@ -1,0 +1,187 @@
+{
+  "taskId": "B01",
+  "screenIds": [
+    "S05"
+  ],
+  "at": "2026-11-05T21:38:02.653Z",
+  "milestone": "M1",
+  "status": "PASS_SCOPED_STORY_REPLY_LAYOUT_AND_AI_INTERACTIONS",
+  "taskStatus": "DELLEVERT",
+  "milestoneAchieved": false,
+  "sourceFile": "rork-2026-main/expo/app/story-viewer.tsx",
+  "testFile": "scripts/story-reply-layout-check.cjs",
+  "installedVersion": 118,
+  "previousDeliveredVersion": 116,
+  "sourceCount": 515,
+  "compiledSourceBindings": 410,
+  "apk": "tmp/b01-story-interactions118-20261105.apk",
+  "apkSha256": "5ff11e885fe53491300c98fc0ce4275c2a0a5b6d8e5974323f9f24771f205e3f",
+  "certificateSha256": "62a0412fa350e86ea7e6a0efcd9195f095ec11a2705c0d4560b4de66e31119df",
+  "changedSourceFilesSinceAndroid116": [
+    "app/story-viewer.tsx"
+  ],
+  "scope": "Existing B01/S05 story reply layout, keyboard behavior and bounded AI story interactions only. Prior delivered own-story publication/deletion is preserved, not rerun.",
+  "closedReproducedDefects": [
+    {
+      "evidence": "reproduced-reply-layout.json",
+      "result": "Existing translated short Reply placeholder with descriptive accessibility hint. Unavailable own-story/photo message uses wrapping Text instead of a clipped disabled input.",
+      "nativeAftertest": "screenshots/18-own-photo-sorani-130.png",
+      "limitation": "The actual own-profile-photo route uses the same unavailable-reply branch. No new own story was published for this visual aftertest."
+    },
+    {
+      "evidence": "reproduced-keyboard-overlap.json",
+      "result": "Full-scene native KeyboardAvoidingView with a flex inner viewport keeps composer above the visible keyboard without changing reply persistence or account checks.",
+      "nativeAftertest": "keyboard/native-aftertest.json",
+      "observedKeyboardTopPx": 1517,
+      "inputBottomPx": 1432,
+      "sendBottomPx": 1426
+    }
+  ],
+  "deliveredNativeAcceptance": [
+    "Android117 ordinary staging member liked the selected disclosed AI story, then app restart retained both like and exact unsent draft.",
+    "Native unlike restored the original no-like state before cleanup.",
+    "One neutral English story reply was saved once, carried the correct source story and AI recipient, and was visible in chat after restart.",
+    "Android118 Sorani at 130 percent: composer and send control remained above the software keyboard while typing and sending a second neutral reply.",
+    "Both distinct replies were visible exactly once in the restarted native chat with the one-way AI test disclosure.",
+    "Confirmed reply draft was empty and Send disabled; keyboard dismissal returned the composer to the bottom; Close returned to chat."
+  ],
+  "targetedValidation": {
+    "evidence": "keyboard/recheck/final.json",
+    "groupsPassed": 5,
+    "layoutCases": 54,
+    "widths": [
+      320,
+      390,
+      412
+    ],
+    "languages": [
+      "en",
+      "ckb"
+    ],
+    "simulatedTextScales": [
+      1,
+      1.3,
+      2
+    ],
+    "modes": [
+      "own",
+      "member",
+      "synthetic"
+    ],
+    "browserFixtureIsNotNativeAcceptance": true,
+    "assets": [
+      {
+        "path": "layout/ckb-member-320-130.png",
+        "sha256": "6b0c41d29b4ec4c331c15f215c59a2c704bd51619e9b9574f27ffc613b67afb3"
+      },
+      {
+        "path": "layout/ckb-own-320-130.png",
+        "sha256": "bb21a8a4cecba38680bb6f2ac03f464d38c551c7095befe4e472c7f6dfff2144"
+      },
+      {
+        "path": "layout/ckb-synthetic-320-130.png",
+        "sha256": "6b0c41d29b4ec4c331c15f215c59a2c704bd51619e9b9574f27ffc613b67afb3"
+      },
+      {
+        "path": "layout/en-member-320-130.png",
+        "sha256": "256de3c8ed6c94ee4e6b6d00b109103146755a64b0881f933ffa7cb7333d369e"
+      },
+      {
+        "path": "layout/en-own-320-130.png",
+        "sha256": "1791abfef097df24f4869569cb4549d0cf3aff77f462a3d4c31c9dd75de84898"
+      },
+      {
+        "path": "layout/en-synthetic-320-130.png",
+        "sha256": "256de3c8ed6c94ee4e6b6d00b109103146755a64b0881f933ffa7cb7333d369e"
+      },
+      {
+        "path": "layout/results.json",
+        "sha256": "47fa2cd0352e78281c7b4caaf23a896229261726d5a510f22451790ccee932aa"
+      }
+    ]
+  },
+  "visualReview": [
+    {
+      "path": "screenshots/18-own-photo-sorani-130.png",
+      "sha256": "687e2f0a7a8179419b2d3960d5ce4b81ef00bdd8c92822d16ca8edf6473b2e78"
+    },
+    {
+      "path": "screenshots/19-ai-reply-sorani-130.png",
+      "sha256": "c9388a0a11e029027d3bc82e19148140ca6d002fc67233caa0824f522f1184b9"
+    },
+    {
+      "path": "screenshots/keyboard-01-focused-sorani-130.png",
+      "sha256": "145c9fc23454c06279effbfb31b45a05b7da71cd53964729ae82f2300a8caf80"
+    },
+    {
+      "path": "screenshots/keyboard-02-draft-visible.png",
+      "sha256": "9174300a864326f8b165745abb68fb4df197c58a5feb7b72ca2d470abe906ac1"
+    },
+    {
+      "path": "screenshots/keyboard-03-send-result.png",
+      "sha256": "c6b2f7fd48a97fddb194732ce024fcb4bfa87d45380fa2c43d424aaa3581f21d"
+    },
+    {
+      "path": "screenshots/keyboard-04-chat-after-restart.png",
+      "sha256": "7ed256452b4a93f02c09172cca820f5384edb91c9ba423227fcdd86e3e5e5ab2"
+    },
+    {
+      "path": "screenshots/keyboard-05-composer-after-keyboard-dismiss.png",
+      "sha256": "b5e4ba7bdf6befb6f83339f6131b8b470e9399fd0a43e7363b26a66059ef7a42"
+    },
+    {
+      "path": "screenshots/keyboard-06-close-returned-to-chat.png",
+      "sha256": "da24d2b5438cf71a7e06a20fd508d6b15db1ddf6fd6d2fa98ed2bb965e0dd89c"
+    }
+  ],
+  "cleanup": {
+    "evidence": "cleanup.json",
+    "replyCount": 2,
+    "newViewRowsRemoved": 20,
+    "includesAutoplayDuringIdleDiagnostic": true,
+    "likeRemovedThroughUi": true,
+    "all119TablesRestored": true,
+    "originalRowsUnchanged": true,
+    "schemaAndControlsUnchanged": true,
+    "finalState": "final-state.json",
+    "languageRestored": "en",
+    "fontScaleRestored": 1,
+    "motionNetworkTimezoneRestored": true,
+    "cameraDenied": true,
+    "existingSessionRetained": true,
+    "emulatorLeftRunning": true
+  },
+  "diagnostics": [
+    "Two exploratory member SQL reads were denied; tests then used the actual public activity RPC. No access rule was changed.",
+    "First browser fixture lacked a TTF loader; the harness was corrected before all 54 cases passed.",
+    "Initial keyboard implementation used unavailable StyleSheet.absoluteFillObject; explicit full-frame offsets fixed the TypeScript error before build118.",
+    "An extra direct audit invocation without its required mode failed usage validation; the intended build audit passed.",
+    "Changing system font scale recreated the Android activity; a profile route was retried after the screen settled.",
+    "Send-result screenshots were captured before acknowledgement. Acceptance instead uses confirmed database rows and the restarted chat, not a claimed success toast.",
+    "The first final-check attempt captured both replies after restart, then missed focus in the subsequent autoplay story. A retry refused to overwrite successful chat evidence. Only the remaining composer/close checks were resumed successfully."
+  ],
+  "notClaimed": [
+    "Real recipient / second native member client",
+    "Story report submission or native admin moderation",
+    "Lost media-upload acknowledgement",
+    "Natural 24-hour expiry",
+    "Account-switch boundaries",
+    "Full cold-start deep-link acceptance",
+    "TalkBack / VoiceOver",
+    "iOS or physical mobile acceptance",
+    "Full S05, B01, PC-testing or launch readiness"
+  ],
+  "boundaries": {
+    "productionChanged": false,
+    "backendCodeChanged": false,
+    "mfaChanged": false,
+    "administratorChanged": false,
+    "emailSent": false,
+    "purchaseMade": false,
+    "cloudBuildStarted": false,
+    "storeOrWebPublished": false,
+    "secretsInAppOrGit": false,
+    "scopeExpanded": false,
+    "scopeHashRefreshed": false
+  }
+}

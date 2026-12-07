@@ -1,0 +1,45 @@
+{
+  "taskId": "H07",
+  "apk": "tmp/h07-test-store-debug-20261019.apk",
+  "sha256": "562b58e038d40c9fc4f6075d79845e6f1c6c4bec71ca56f39edf1f8699f92598",
+  "bytes": 85469218,
+  "applicationId": "com.kurdlove.h07test",
+  "versionCode": 1,
+  "androidDebuggable": true,
+  "allowBackup": false,
+  "cleartextTraffic": false,
+  "architectures": [
+    "x86_64",
+    "arm64-v8a"
+  ],
+  "embeddedBundleBytes": 2380896,
+  "providerKeyEmbedded": false,
+  "releaseVariantDisabled": true,
+  "sdkVersion": "10.5.0",
+  "nativePurchasesBridgeLinked": true,
+  "fixtureHashes": {
+    "index.tsx": "41075eea769c074ddf67f553b1ade9b078d98adeda2348a72748544fd8079e32",
+    "probe.ts": "25d4629de74f7075933d05f1e964ef88bbff89b126fc6dd85ff24ba2b81683e9"
+  },
+  "bundledModules": 613,
+  "memberAppModulesBundled": false,
+  "protectedSourceHashesUnchanged": {
+    "rork-2026-main/expo/lib/payments/nativePurchases.ts": "16fa1116e83e39195c05c176ec5d872c8c5f4a211fe9a6944fa4f94f87d283e5",
+    "rork-2026-main/expo/eas.json": "aaacc9b496931617ee6a63b0d64543cae2a121be32be88c41eee2dabc78cb805",
+    "docs/plan-lock.json": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361"
+  },
+  "existingMemberApkUnchanged": true,
+  "staticTests": 12,
+  "typecheckPassed": true,
+  "nativeBuildPassed": true,
+  "installed": false,
+  "launched": false,
+  "sdkNetworkTested": false,
+  "purchaseTested": false,
+  "restoreTested": false,
+  "memberAppChanged": false,
+  "backendChanged": false,
+  "providerSettingsChanged": false,
+  "published": false,
+  "acceptance": "Packaging only; H07 runtime, real store, server and T17 remain open."
+}

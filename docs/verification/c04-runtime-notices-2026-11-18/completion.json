@@ -1,0 +1,231 @@
+{
+  "format": "kurdlove-native-runtime-notice-binding-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T17:43:28.914Z",
+  "result": "FOUR_RUNTIME_NOTICE_GROUPS_ADDED_LOCALLY",
+  "artifact": {
+    "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+    "sha256": "eb2a7040090b16e87dcdef5bf4c21118d3a058323384a33709ee9f8e7459d02c",
+    "bytes": 618998
+  },
+  "prior": {
+    "receipt": "docs/verification/c04-codec-notices-2026-11-18/completion.json",
+    "sha256": "b508e9f66de17b8ffa2c5c238ceca8ecbc606b9d2483a2216e63ec9e299a7c0d",
+    "preserved": true
+  },
+  "summary": {
+    "components": 404,
+    "documents": 121,
+    "newDocuments": 12,
+    "existingOwnersUpdated": 3,
+    "alreadyShippedRuntimeNewlyCatalogued": 1,
+    "groups": 4,
+    "deltaTestsPassed": 9
+  },
+  "mappings": [
+    {
+      "owner": "com.facebook.hermes:hermes-android:250829098.0.17",
+      "notices": [
+        {
+          "documentId": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "repository": "facebook/hermes",
+          "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+          "path": "external/llvh/LICENSE.txt",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee.txt"
+        },
+        {
+          "documentId": "a012d664e4e01df52a65b2eeafdfb8aeb856fec0e6c372265d01b0109c3f5e2a",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "repository": "facebook/hermes",
+          "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+          "path": "external/llvh/include/llvh/Support/LICENSE.TXT",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/a012d664e4e01df52a65b2eeafdfb8aeb856fec0e6c372265d01b0109c3f5e2a.txt"
+        },
+        {
+          "documentId": "c1938c0e9e90639d1e8f5a7f6bebaab83a3642e0ee44295a4c69934686d0bda8",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "repository": "facebook/hermes",
+          "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+          "path": "include/hermes/Regex/LICENSE.TXT",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/c1938c0e9e90639d1e8f5a7f6bebaab83a3642e0ee44295a4c69934686d0bda8.txt"
+        },
+        {
+          "documentId": "6a872e74952f8f332fc8eec087bf08ada61c4ef5cab5266de3a6dfb3e0ee309e",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "repository": "facebook/hermes",
+          "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+          "path": "external/zip/UNLICENSE",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/6a872e74952f8f332fc8eec087bf08ada61c4ef5cab5266de3a6dfb3e0ee309e.txt"
+        },
+        {
+          "documentId": "45a0b19676f406b6aaeb9ebc04961ba711d38b13003a15b38ff7174b2568b0c4",
+          "kind": "ORIGINAL_COMPLETE_LICENSE_COMMENT",
+          "repository": "facebook/hermes",
+          "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+          "path": "external/dtoa/dtoa.c",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/081a79092e4c239dd51e7c0e759df4dd46926162131dc27f54db219ca26ed821.txt",
+          "byteStart": 0,
+          "byteEnd": 861
+        },
+        {
+          "documentId": "be5981b1b47d165581f00f9915679ecd19a4fa44ba259f5b60ee1fd1be1df31f",
+          "kind": "ORIGINAL_COMPLETE_LICENSE_COMMENT",
+          "repository": "facebook/hermes",
+          "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+          "path": "external/dtoa/g_fmt.c",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/0a1f2438e3ff2c270653a3fc51b0448570fd0ea2791590678ba54500fa349f16.txt",
+          "byteStart": 0,
+          "byteEnd": 855
+        },
+        {
+          "documentId": "c270bc9bd29fe5110c2a28766ba2bcc019f3f8cfdc760bc1a9802ffb8f2a2f94",
+          "kind": "ORIGINAL_COMPLETE_LICENSE_COMMENT",
+          "repository": "facebook/hermes",
+          "commit": "3477757eb2475555cf8d8df24bfb1deb0613880d",
+          "path": "external/zip/src/miniz.h",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/ac4fe37e3821b22b1c6af99f122dfd9c6ba9a38eccb532c57bab8d61b84d9f59.txt",
+          "byteStart": 271511,
+          "byteEnd": 272767
+        }
+      ],
+      "scope": "VERSIONED_SOURCE_AND_EXISTING_NATIVE_INVENTORY_NOT_FULL_BINARY_REPRODUCTION"
+    },
+    {
+      "owner": "io.sentry:sentry-native-ndk:0.12.3",
+      "notices": [
+        {
+          "documentId": "0f464b9afeb93660d9769a7a4641597fa62511bff3c6e0ea71b518126c973cae",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "repository": "getsentry/libunwindstack-ndk",
+          "commit": "284202fb1e42dbeba6598e26ced2e1ec404eecd1",
+          "path": "LICENSE",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/0f464b9afeb93660d9769a7a4641597fa62511bff3c6e0ea71b518126c973cae.txt"
+        }
+      ],
+      "scope": "VERSIONED_SOURCE_AND_EXISTING_NATIVE_INVENTORY_NOT_FULL_BINARY_REPRODUCTION"
+    },
+    {
+      "owner": "com.squareup.zstd:zstd-kmp-android:0.4.0",
+      "notices": [
+        {
+          "documentId": "7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "url": "https://raw.githubusercontent.com/facebook/zstd/1dbc2e09084e843f6c0dcc2d0791610015c50979/LICENSE",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/7055266497633c9025b777c78eb7235af13922117480ed5c674677adc381c9d8.txt"
+        },
+        {
+          "documentId": "f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "url": "https://raw.githubusercontent.com/facebook/zstd/1dbc2e09084e843f6c0dcc2d0791610015c50979/COPYING",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/f9c375a1be4a41f7b70301dd83c91cb89e41567478859b77eef375a52d782505.txt"
+        },
+        {
+          "documentId": "c2840bd10d1cd7a5f5fcff83b1317f18ce45f6f6df243d575a27048ee3aaf190",
+          "kind": "ORIGINAL_COMPLETE_LICENSE_COMMENT",
+          "url": "https://raw.githubusercontent.com/facebook/zstd/1dbc2e09084e843f6c0dcc2d0791610015c50979/lib/common/xxhash.h",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/8cb837b21a8fe9a6b9dbcd0961ab16e733bfcbfa9e003f3a496ce07ae80aa8ee.txt",
+          "byteStart": 0,
+          "byteEnd": 412
+        }
+      ],
+      "scope": "VERSIONED_SOURCE_AND_EXISTING_NATIVE_INVENTORY_NOT_FULL_BINARY_REPRODUCTION"
+    },
+    {
+      "owner": "asset:Android NDK libc++ shared runtime:27.1.12297006",
+      "notices": [
+        {
+          "documentId": "f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1",
+          "kind": "ORIGINAL_FULL_TEXT",
+          "file": "docs/verification/c04-runtime-notices-2026-11-18/sources/f96f763beb66a7ba7a667647fc64c0226ace875e590c831fdd9579ec1c1d91e1.txt",
+          "source": "tmp/c05-android-runtime-20261010/sdk/ndk/27.1.12297006/toolchains/llvm/prebuilt/windows-x86_64/NOTICE"
+        }
+      ],
+      "scope": "EXACT_STRIPPED_NDK_RUNTIME_BYTES_MATCH_BOTH_EXISTING_APK_ABIS"
+    }
+  ],
+  "review": {
+    "llvmExceptionAndLegacyNcsaTextPreserved": true,
+    "unicodeTermsPreserved": true,
+    "lucentCopyrightVariantsPreserved": true,
+    "minizAndZipDedicationsPreserved": true,
+    "zstdDualLicenseAlternativesNotCombinedOrSelected": true,
+    "cppRuntimeMatchedBothAbisAfterIsolatedSymbolStrip": true,
+    "toolchainNoticeRetainedVerbatimIncludingOtherToolchainAttributions": true
+  },
+  "exclusions": [
+    {
+      "source": "Hermes ICU/Windows declarations, benchmark/test licenses, AsmJit and Boost conditional sources",
+      "result": "Archived relevant source evidence, not claimed as Android linked code. Root recipe explicitly skips ICU on Android; JIT/Boost are conditional. No new rights acceptance for other platforms or custom compile flags."
+    },
+    {
+      "source": "zstd-kmp/native/include/LICENSE",
+      "result": "GPL/ClassPath JNI-header text belongs to the Zig desktop/JVM include recipe; Android recipe uses the NDK and zstd submodule. Not mislabeled as the zstd Android library license."
+    },
+    {
+      "source": "Sentry breakpad/crashpad/benchmark",
+      "result": "Git links preserved; this delivery binds the explicit Android libunwindstack branch only. Does not claim full custom backend build provenance."
+    }
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "dependencyChanged": false,
+    "appBuilt": false,
+    "frozenCandidateChanged": false,
+    "android147Changed": false,
+    "published": false,
+    "legalAcceptance": false,
+    "allNativeRightsCleared": false,
+    "newMobileAcceptance": false
+  },
+  "remaining": "AVIF codec chain and previously documented PNG linkage boundary; remaining required source-level attributions/build-condition provenance under the same native inventory, standard-navigation, provider/font/other-platform rights and competent disposition. Final source/artifact binding is deferred until the single notice delta is complete. CI/iOS blockers unchanged; no repeat of delivered root, codec, runtime binding or mobile tests.",
+  "evidence": [
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/collect.cjs",
+      "sha256": "75d20f38b384587f8bdab399480e1517d5843fbc5540856271e92d6dea09a4a5"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/collection.json",
+      "sha256": "9900f4cd75ee783a4631c1aa4590d3c525ca9ef2e0150f59afc03847895fba71"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/extract.cjs",
+      "sha256": "114aec065dd33cb74e62a9029861b75bd4d1fee8f8cf8b832585295ead3ebffd"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/extraction.json",
+      "sha256": "9fe214d6bd1dda8ca3e8f4c321f8b5f5d95ef2a80b822141983ce36b266191d7"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/gitlinks.cjs",
+      "sha256": "93fa84c9fd9123bd1c43bfb453cbd2b4b99d7fa9d3b0f406f155a1c0225e16f9"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/gitlinks.json",
+      "sha256": "6dd5bc20d92a10b0212fc5c0e97d90cbc645c16905077d8a1ea07b70209c4e97"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/cpp-runtime-probe.ps1",
+      "sha256": "d9e544fd2e4a70256b99eeecd2b6e0eceda59ad5e29691742001befa19073d53"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/cpp-runtime-probe.json",
+      "sha256": "4b7bd147db2b5eab780b3999183e5afefedf0870dfbe5cb5612e49de97a6f31e"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/consolidate.cjs",
+      "sha256": "f180386d27ad82657690e1bcd606f296b47bf6343a10448d512b86608419eb39"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/consolidate.test.cjs",
+      "sha256": "d2428c8ef2eb586ebbf29bd15519d288a881ece252f2b621a7a3421c8b932ebb"
+    },
+    {
+      "file": "docs/verification/c04-runtime-notices-2026-11-18/tests.tap",
+      "sha256": "b6c0c776c8acddc8a0e5e9eb3c6305e1acba613e36822081d3eeb28699c070ce"
+    }
+  ]
+}

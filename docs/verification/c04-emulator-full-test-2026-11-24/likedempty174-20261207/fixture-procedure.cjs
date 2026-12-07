@@ -1,0 +1,45 @@
+const fs=require('fs'),assert=require('assert/strict');
+const {connection}=require('../scripts/integration-assurance-stage.cjs'),{snapshot}=require('../scripts/c05-worker-rejection-acceptance.cjs');
+const dir='docs/verification/c04-emulator-full-test-2026-11-24/likedempty174-20261207/',A='c2741ba3-9008-4a59-8e74-8c493faf8521',B='40684b8a-e94a-4bfc-94c1-9501d48b98c3';
+const fixtures=Array.from({length:1},(_,i)=>({id:'16817400-0000-4000-8000-20261207'+String(i+1).padStart(4,'0'),body:'N168 COLLAPSE '+String(i+1).padStart(2,'0')+'. Fictional private staging content. Complete detail for item '+String(i+1).padStart(2,'0')+'.'})),ids=fixtures.map(x=>x.id);
+const [mode,label=mode]=process.argv.slice(2);assert(['baseline','prepare','read','hide','restore','cleanup','final'].includes(mode));assert(/^[a-z0-9-]+$/.test(label));assert(!fs.existsSync(dir+label+'.json'));
+const read=n=>JSON.parse(fs.readFileSync(dir+n+'.json'));
+async function member(db,id=A){await db.query('set local role authenticated');await db.query("select set_config('request.jwt.claim.sub',$1,true),set_config('request.jwt.claim.role','authenticated',true),set_config('request.jwt.claims',$2,true)",[id,JSON.stringify({sub:id,role:'authenticated',aal:'aal1'})]);}
+async function rows(db,t){return(await db.query('select to_jsonb(t) row from '+t+' t order by to_jsonb(t)::text')).rows.map(x=>x.row);}
+async function authHashes(db){return(await db.query("select u.id,k.key column_name,encode(sha256(convert_to(k.value::text,'UTF8')),'hex') sha256 from auth.users u cross join lateral jsonb_each(to_jsonb(u)) k order by u.id,k.key")).rows;}
+(async()=>{const protectedState=['baseline','prepare','final'].includes(mode)?await snapshot():null,db=connection();await db.connect();try{
+await db.query(['baseline','read','final'].includes(mode)?'begin read only':'begin');assert.deepEqual((await db.query('select project_ref,environment from c01_integration_assurance.target')).rows,[{project_ref:'jajzwkfwuoxkvisvznet',environment:'staging'}]);
+for(const [id,alias]of[[A,'A'],[B,'B']])assert.deepEqual((await db.query('select role,bio from profiles where user_id=$1',[id])).rows,[{role:'member',bio:`STAGING TEST ${alias}. Fictional adult profile for app testing only.`}]);
+const targetIds=mode==='baseline'?(await db.query("select a.id from beta_synthetic_activities a join beta_synthetic_profiles p on p.id=a.actor_profile_id where a.activity_type='post' and a.status='available' and a.visible_to_users=true and p.status='available' order by a.seed_key limit 20")).rows.map(x=>x.id):read('baseline').targets.map(x=>x.id);assert.equal(targetIds.length,20);
+const allPosts=await rows(db,'posts'),posts=allPosts.filter(x=>ids.includes(x.id)),allLikes=await rows(db,'post_reactions'),likes=allLikes.filter(x=>ids.includes(x.post_id)),allActivities=await rows(db,'beta_synthetic_activities'),targets=allActivities.filter(x=>targetIds.includes(x.id)),allInteractions=await rows(db,'beta_synthetic_activity_interactions'),mine=allInteractions.filter(x=>targetIds.includes(x.activity_id)&&x.user_id===A&&x.interaction_type==='like');
+const others={posts:allPosts.filter(x=>!ids.includes(x.id)),likes:allLikes.filter(x=>!ids.includes(x.post_id)),activities:allActivities.filter(x=>!targetIds.includes(x.id)),interactions:allInteractions.filter(x=>!mine.includes(x)),saves:await rows(db,'saved_items'),notifications:await rows(db,'notifications')};
+const result={at:new Date().toISOString(),caseId:'N168',mode,targets,posts,likes,mine};
+if(mode==='baseline'){assert.equal(posts.length,0);assert.equal(likes.length,0);assert.equal(mine.length,0);assert(!allLikes.some(x=>x.user_id===A));assert(!allInteractions.some(x=>x.user_id===A&&x.interaction_type==='like'));Object.assign(result,{result:'PASS',protected:protectedState,authColumns:await authHashes(db),others});}
+else{const base=read('baseline');assert.deepEqual(others,base.others);assert.deepEqual(targets.map(x=>({...x,visible_to_users:true})),base.targets);
+if(mode==='prepare'){
+assert.deepEqual(protectedState,base.protected);assert.equal(posts.length,0);assert.equal(likes.length,0);assert.equal(mine.length,0);assert(targets.every(x=>x.visible_to_users));await member(db);
+for(const [i,f]of fixtures.entries()){await db.query("insert into posts(id,author_id,body,visibility,post_type,status,created_at) values($1,$2,$3,'private','text','approved',transaction_timestamp()-$4*interval '1 second')",[f.id,A,f.body,i]);await db.query("insert into post_reactions(user_id,post_id,reaction,created_at) values($1,$2,'like',transaction_timestamp()-$3*interval '1 second')",[A,f.id,i]);}
+for(const id of targetIds)await db.query("select set_beta_synthetic_activity_interaction($1,'like',true,'like')",[id]);await db.query('reset role');
+Object.assign(result,{posts:(await rows(db,'posts')).filter(x=>ids.includes(x.id)),likes:(await rows(db,'post_reactions')).filter(x=>ids.includes(x.post_id)),mine:(await rows(db,'beta_synthetic_activity_interactions')).filter(x=>targetIds.includes(x.activity_id)&&x.user_id===A&&x.interaction_type==='like'),result:'PRIVATE_ONE_AND_TWENTY_AI_LIKES_PREPARED'});
+assert.equal(result.posts.length,1);assert.equal(result.likes.length,1);assert.equal(result.mine.length,20);
+}else if(mode==='final'){
+assert.deepEqual(posts,[]);assert.deepEqual(likes,[]);assert.deepEqual(mine,[]);assert.deepEqual(targets,base.targets);
+const changedTables=Object.keys(protectedState.tables).filter(k=>JSON.stringify(protectedState.tables[k])!==JSON.stringify(base.protected.tables[k]));assert(changedTables.every(k=>k==='auth.users'));for(const k of ['admins','sessions','schema','schedules'])assert.deepEqual(protectedState[k],base.protected[k]);const authColumns=await authHashes(db);assert.equal(authColumns.length,base.authColumns.length);const changedAuthFields=authColumns.filter((x,i)=>{assert.equal(x.id,base.authColumns[i].id);assert.equal(x.column_name,base.authColumns[i].column_name);return x.sha256!==base.authColumns[i].sha256}).map(({id,column_name})=>({id,column_name}));assert(changedAuthFields.every(x=>x.id===A&&x.column_name==='updated_at'));Object.assign(result,{result:'PASS_SCOPED_RESTORATION',remainingFixtureRows:0,protectedTablesCompared:120,changedTables,changedAuthFields,protected:protectedState,authColumns});
+}else{
+const prepared=read('prepare');assert.deepEqual(posts,prepared.posts);assert.deepEqual(likes,prepared.likes);assert.deepEqual(mine,prepared.mine);
+if(mode==='hide'||mode==='restore'){assert(targets.every(x=>x.visible_to_users===(mode==='hide')));assert.equal((await db.query('update beta_synthetic_activities set visible_to_users=$1 where id=any($2::uuid[]) and visible_to_users=$3',[mode==='restore',targetIds,mode==='hide'])).rowCount,20);result.result=mode==='hide'?'EXACT_TWENTY_AI_POSTS_HIDDEN':'EXACT_TWENTY_AI_POSTS_RESTORED';}
+if(mode==='cleanup'){
+assert(targets.every(x=>x.visible_to_users));for(const t of ['post_comments','post_media','post_hides'])assert.equal((await db.query('select count(*)::int n from '+t+' where post_id=any($1::uuid[])',[ids])).rows[0].n,0);
+await member(db);for(const id of targetIds)await db.query("select set_beta_synthetic_activity_interaction($1,'like',false,null)",[id]);await db.query('reset role');
+assert.equal((await db.query('delete from post_reactions where user_id=$1 and post_id=any($2::uuid[])',[A,ids])).rowCount,1);
+for(const f of fixtures)assert.equal((await db.query("delete from posts where id=$1 and author_id=$2 and body=$3 and visibility='private' and status='approved'",[f.id,A,f.body])).rowCount,1);
+Object.assign(result,{result:'EXACT_FIXTURES_REMOVED',removedPosts:1,removedRegularLikes:1,removedAiLikes:20});
+}
+}
+if(['prepare','read'].includes(mode)){
+await member(db);const ordinary=(await db.query('select post_id from post_reactions where user_id=$1 and post_id=any($2::uuid[]) order by created_at desc,post_id desc',[A,ids])).rows.map(x=>x.post_id);assert.deepEqual(ordinary,ids);assert.equal((await db.query('select count(*)::int n from posts where id=any($1::uuid[])',[ids])).rows[0].n,1);
+const ai=(await db.query("select activity_id from beta_synthetic_user_activity_ids('like','post')")).rows.map(x=>x.activity_id);assert.equal(ai.length,targets.filter(x=>x.visible_to_users).length);assert(ai.every(x=>targetIds.includes(x.slice(3))));await member(db,B);assert.equal((await db.query('select count(*)::int n from posts where id=any($1::uuid[])',[ids])).rows[0].n,0);Object.assign(result,{expectedIds:[...ai,...ordinary],memberBVisibleRows:0});if(mode==='read')result.result='PASS_SERVER_COLLAPSE_ROWS';
+}
+}
+await db.query(['baseline','read','final'].includes(mode)?'rollback':'commit');result.finishedAt=new Date().toISOString();fs.writeFileSync(dir+label+'.json',JSON.stringify(result,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({mode,result:result.result,expectedCount:result.expectedIds?.length,changedTables:result.changedTables,changedAuthFields:result.changedAuthFields}));
+}catch(e){await db.query('rollback').catch(()=>{});throw e;}finally{await db.end();}})().catch(e=>{console.error(e.message);process.exitCode=1});

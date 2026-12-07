@@ -1,0 +1,150 @@
+{
+  "at": "2026-11-09T19:37:24.308Z",
+  "taskId": "B01",
+  "status": "PASS_BOUNDED_CANCELLATION_FIX_AND_PROFILE_COLD_START_RECHECK",
+  "affectedPriorEvidence": "docs/verification/b01-profile-commit137-native-2026-11-09/direct-restart-review.json",
+  "localFix": {
+    "changedProductSources": [
+      {
+        "file": "app/auth.tsx",
+        "before": "2bd068f7d75fd2f5bc492fdfb0311aac3f3d0a3ea4705587b8d0357cf88ef381",
+        "after": "462cbabfc5a84919c6a50b160380981b8ff33eb1e6e86775fd08a16ae57e04a7"
+      },
+      {
+        "file": "app/onboarding-profile.tsx",
+        "before": "ca562cfbc4eb195f3ff0bbb3274e917f4b6fe71456cb9e0c36aeae0dc8f62802",
+        "after": "850c696825da50e6ec1f9bf20c8e2c07b82fb4b9504caf075c1406fdd9a25d8c"
+      },
+      {
+        "file": "lib/api/profiles.ts",
+        "before": "05a7c5de42437835661c009efd08860e217aff59a515e741c0e66d11357ed46a",
+        "after": "b51fb0f22eacb2b895e38bee0d9d61868031abec6ef4f5aed8bcf793d09e51a6"
+      },
+      {
+        "file": "lib/profiles/currentProfileLoad.ts",
+        "before": "043942e56566beaf38fe51c90b4ef4684b230c94958f527a4beb170a1117876a",
+        "after": "7b6ef404d29341f977211b3812c876a4238f43c08bc549351aac71b134b46bbc"
+      }
+    ],
+    "passedTests": 241,
+    "typecheck": true,
+    "focusedLint": true
+  },
+  "beforeRegressionFailures": 9,
+  "newChecksIncludingTransportAndCallSites": 13,
+  "native": {
+    "versionCode": 138,
+    "otherTestClientVersion": 129,
+    "apk": "tmp/b01-profile-cancel138-20261109.apk",
+    "apkSha256": "38326a03d104fe5ba786015b493642af0247e6f3c13b1450a58bb2bcd351da9f",
+    "installClientDeadlineMs": 120000,
+    "originalInstallLaterCompletedByAndroid": true,
+    "installSessionId": 552058579,
+    "secondInstallAttempt": false,
+    "dataWiped": false,
+    "sourceControls": 517,
+    "coldStarts": [
+      {
+        "index": 1,
+        "passed": true,
+        "profileError": false,
+        "elapsedUntilObservationMs": 60025,
+        "exactStartupDuration": false,
+        "samples": 5,
+        "image": {
+          "file": "cold-start-1.png",
+          "sha256": "b3f7dd284fb0ec051021ebaec4cfdf48282ed9b8bf6001fdcdf4eeaf31a963b1"
+        },
+        "proxyUsed": false,
+        "explicitRetryUsed": false
+      },
+      {
+        "index": 2,
+        "passed": true,
+        "profileError": false,
+        "elapsedUntilObservationMs": 56765,
+        "exactStartupDuration": false,
+        "samples": 5,
+        "image": {
+          "file": "cold-start-2.png",
+          "sha256": "eb2d027cc240babb420eb2bf674bc428eb432a382e11e365d61c56b6c0268dbc"
+        },
+        "proxyUsed": false,
+        "explicitRetryUsed": false
+      },
+      {
+        "index": 3,
+        "passed": true,
+        "profileError": false,
+        "elapsedUntilObservationMs": 57822,
+        "exactStartupDuration": false,
+        "samples": 4,
+        "image": {
+          "file": "cold-start-3.png",
+          "sha256": "1e56dbdb1ed6042b5db6b0da8599ac47b67788115c606c18247224b9662d012d"
+        },
+        "proxyUsed": false,
+        "explicitRetryUsed": false
+      }
+    ],
+    "profileReadinessPassed": 3,
+    "manualRetryUsed": false,
+    "reauthenticationUsed": false,
+    "earlyScreenshotsShowFeedSkeletons": true,
+    "fullFeedAcceptedAtEachColdStart": false,
+    "finalFullFeedVisuallyConfirmed": true,
+    "finalFullFeedImage": {
+      "file": "docs/verification/b01-profile-cancel138-native-2026-11-09/final-feed-visual.png",
+      "sha256": "7ab1c978a5d6d52cd2ef1481ff0aee367d64785320a8c125c9a8645a8287d832"
+    },
+    "finalHierarchyRead": "Could not get idle state; no cached hierarchy used. Replaced by a separate fresh screenshot for visual-only final feed review.",
+    "visuallyReviewed": [
+      "cold-start-1.png",
+      "cold-start-2.png",
+      "cold-start-3.png",
+      "final-feed-visual.png"
+    ],
+    "nativeDeadlineBranchTraced": false,
+    "exactStartupDurationMeasured": false,
+    "startupPerformanceAccepted": false
+  },
+  "codeReview": {
+    "fourScopedProductFiles": true,
+    "onlyQueryCallbackWiringChangedInTwoScreens": true,
+    "hookOrderAndQueryKeysPreserved": true,
+    "noLayoutChanges": true,
+    "deadlineStill12000ms": true,
+    "automaticRetryStillOne": true,
+    "noNewCacheOrSessionStorage": true,
+    "accountBindingPreserved": true,
+    "regressionAddedToExistingQualityRunner": true
+  },
+  "postflight": {
+    "evidence": "docs/verification/b01-profile-cancel138-native-2026-11-09/postflight.json",
+    "all119TablesUnchanged": true,
+    "originalProfilePreserved": true,
+    "sessionsAndDeviceSettingsPreserved": true,
+    "proxyOrReverseRoutingUsed": false
+  },
+  "limits": [
+    "The controlled source tests prove that abandoned attempts abort pending captured-client transport and cannot start later private reads; they do not prove this was the sole cause of the prior native cold-start error.",
+    "Shared secure session storage reads cannot themselves be cancelled. Their late results are prevented from dispatching new private requests.",
+    "The legacy non-Supabase HTTP path is unchanged. Transport cancellation is not a claim that a server has stopped processing a request already received.",
+    "Three cold starts reached current-profile readiness without manual retry; their first screenshots still showed feed skeletons. The final separate screenshot shows real feed cards and stories. This is not three full-feed timing passes.",
+    "Observed profile-ready times were about 57-60 seconds including UI polling. No exact startup latency or performance improvement is established. Existing startup/performance remainder stays open.",
+    "Only one ordinary staging-member session on an Android emulator in English/light/default text size. Physical Android, iOS, other languages/themes and remaining B01/M1 acceptance are not closed."
+  ],
+  "boundaries": {
+    "backendChanged": false,
+    "providerSettingsChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "purchased": false,
+    "published": false,
+    "committed": false,
+    "pushed": false,
+    "fullB01Accepted": false,
+    "fullM1Accepted": false
+  }
+}

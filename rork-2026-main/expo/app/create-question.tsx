@@ -1,38 +1,82 @@
-import React, { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ScrollView, StyleSheet, View, type TextInput as NativeTextInput } from "react-native";
+import KeyboardAvoidingFrame from "@/components/KeyboardAvoidingFrame";
+import { useMobileLayout } from "@/contexts/MobileLayoutContext";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
+
 import { Stack, router } from "expo-router";
-import { ArrowLeft, Check, ChevronRight, HelpCircle, MapPin, Sparkles } from "lucide-react-native";
-import { useQueryClient } from "@tanstack/react-query";
+import { publicationAttemptId } from "@/lib/api/publicationAttempt";
+import { Check, ChevronRight, HelpCircle, MapPin, Sparkles } from "lucide-react-native";
+import BackIcon from "@/components/BackIcon";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
-import { createLiveQuestion, type LiveQuestion } from "@/lib/api/questions";
+import { createLiveQuestion, fetchLiveQuestionCategories, getDefaultQuestionCategoryLabels, type LiveQuestion } from "@/lib/api/questions";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { goBackOrReplace } from "@/lib/routing/navigation";
 import { showAppAlert } from "@/lib/ui/alerts";
 import { WEB_TEXT_INPUT_RESET } from "@/lib/ui/webInput";
 import { fetchLocalQuestions, prependLocalQuestion } from "@/lib/questions/localQuestions";
+import { toLiveUserId } from "@/lib/api/userIds";
+import { useSettingsAccount } from "@/lib/settings/useSettingsAccount";
+import { useUnsavedChanges } from "@/lib/ui/useUnsavedChanges";
+import { useCommentComposerScroll } from "@/lib/ui/useCommentComposerScroll";
 
-const CATEGORIES = ["Community", "Dating", "Culture", "Services", "Events", "Life"];
+const DEFAULT_CATEGORIES = getDefaultQuestionCategoryLabels();
 const MAX_SHORT_TEXT_LENGTH = 160;
 const MAX_LONG_TEXT_LENGTH = 4000;
 
 export default function CreateQuestionScreen() {
+  const { authUserId, dataSourceMode } = useAppAccess();
+  return <CreateQuestionForm key={`${dataSourceMode}:${authUserId ?? "guest"}`} />;
+}
+
+function CreateQuestionForm() {
+  const { topInset, bottomNavHeight } = useMobileLayout();
   const { colors } = useTheme();
+  const publicationAttempts = useRef(new Map<string, string>());
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
-  const { dataSourceMode } = useAppAccess();
+  const { dataSourceMode, authUserId } = useAppAccess();
+  const account = useSettingsAccount(authUserId ?? "", dataSourceMode);
+  const submitPending = useRef(false);
+  const liveCurrentUserId = dataSourceMode === "live" && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [city, setCity] = useState(currentUser.location?.split(",")[0] || "Oslo");
+  const [city, setCity] = useState("");
   const [category, setCategory] = useState("Dating");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const canPublish = title.trim().length >= 4 && body.trim().length >= 10 && Boolean(city.trim());
-  const footerContentColor = canPublish && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
+  const scrollRef = useRef<ScrollView>(null);
+  const scrollToInput = useCallback((offset: number, animated: boolean) => {
+    scrollRef.current?.scrollTo({ y: offset, animated });
+  }, []);
+  const { onComposerFocus, onScroll: onInputScroll, onContentSizeChange: onInputContentSizeChange, keyboardInset } = useCommentComposerScroll(scrollToInput);
+  const liveQuestionCategoriesQuery = useQuery({
+    queryKey: queryKeys.questions.categories,
+    queryFn: fetchLiveQuestionCategories,
+    enabled: dataSourceMode === "live",
+    staleTime: 5 * 60_000,
+    retry: 1,
+  });
+  const categories = useMemo(() => {
+    const liveCategories = liveQuestionCategoriesQuery.data ?? [];
+    return dataSourceMode === "live" && liveCategories.length > 0 ? liveCategories : DEFAULT_CATEGORIES;
+  }, [dataSourceMode, liveQuestionCategoriesQuery.data]);
+  const defaultCategory = categories.includes("Dating") ? "Dating" : (categories[0] ?? "Dating");
+  const hasDraft = Boolean(title || body || city || isAnonymous || category !== defaultCategory);
+  const draftNavigation = useUnsavedChanges(hasDraft, isSaving, account.isCurrent, { kind: "draft", isBusy: () => submitPending.current });
+  useEffect(() => {
+    if (categories.length > 0 && !categories.includes(category)) {
+      setCategory(categories[0]);
+    }
+  }, [categories, category]);
+  const canSubmit = title.trim().length >= 4 && body.trim().length >= 10 && Boolean(city.trim());
+  const footerContentColor = canSubmit && !isSaving ? colors.primaryButtonText : colors.mutedForeground;
 
   if (usingLiveData && (isCurrentUserLoading || isCurrentUserError)) {
     return (
@@ -44,27 +88,33 @@ export default function CreateQuestionScreen() {
   }
 
   const handleSave = async () => {
-    if (isSaving) {
+    if (submitPending.current || !account.isCurrent()) {
       return;
     }
 
-    if (title.trim().length < 4 || body.trim().length < 10 || !city.trim()) {
+    const locationParts = city.trim().split(",").map((part) => part.trim()).filter(Boolean);
+    const questionCity = locationParts[0] ?? "";
+    const questionCountry = locationParts[1] ?? "";
+
+    if (title.trim().length < 4 || body.trim().length < 10 || !questionCity) {
       showAppAlert("Missing details", "Add a clear title, enough detail and a city.");
       return;
     }
 
+    submitPending.current = true;
     setIsSaving(true);
     if (dataSourceMode !== "live") {
+      let savedQuestionId: string | undefined;
       try {
         const question: LiveQuestion = {
           id: `local-question-${Date.now()}`,
-          authorId: currentUser.id,
+          authorId: liveCurrentUserId,
           title: title.trim(),
           body: body.trim(),
           category,
-          city: city.trim(),
-          country: "Norway",
-          language: "english",
+          city: questionCity,
+          country: questionCountry,
+          language: "",
           answersCount: 0,
           createdAt: new Date().toISOString(),
           isAnonymous,
@@ -72,63 +122,95 @@ export default function CreateQuestionScreen() {
           author: isAnonymous ? undefined : currentUser,
         };
         await prependLocalQuestion(question);
+        savedQuestionId = question.id;
+        if (!account.isCurrent()) return;
         const visibleLocalQuestions = await fetchLocalQuestions();
+        if (!account.isCurrent()) return;
         queryClient.setQueryData<LiveQuestion[]>(queryKeys.questions.localDrafts, visibleLocalQuestions);
         queryClient.setQueryData(queryKeys.questions.localDetail(question.id), question);
         queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
+        draftNavigation.allowSavedExit();
         router.replace({ pathname: "/question-detail", params: { questionId: question.id } });
       } catch {
-        showAppAlert("Could not publish", "The question was not saved. Try again.");
+        if (!account.isCurrent()) return;
+        if (savedQuestionId) {
+          draftNavigation.allowSavedExit();
+          router.replace({ pathname: "/question-detail", params: { questionId: savedQuestionId } });
+        } else {
+          showAppAlert("Could not confirm publication", "Your question may have been saved. Check your questions before submitting again. Your draft is still here.");
+        }
       } finally {
-        setIsSaving(false);
+        submitPending.current = false;
+        if (account.isCurrent()) setIsSaving(false);
       }
       return;
     }
 
+    let savedQuestionId: string | undefined;
     try {
-      const question = await createLiveQuestion({
+      const submission = {
+        userId: liveCurrentUserId,
         title: title.trim(),
         body: body.trim(),
         category,
-        city: city.trim(),
-        country: "Norway",
-        language: "english",
+        city: questionCity,
+        country: questionCountry,
         isAnonymous,
+      };
+      const signature = JSON.stringify(submission);
+      const clientActionId = publicationAttemptId(publicationAttempts.current, signature);
+      const question = await createLiveQuestion({
+        ...submission,
+        clientActionId,
+        ...(questionCountry ? { country: questionCountry } : {}),
       });
+      savedQuestionId = question.id;
+      if (!account.isCurrent()) return;
       await queryClient.cancelQueries({ queryKey: queryKeys.questions.live });
+      if (!account.isCurrent()) return;
       void queryClient.invalidateQueries({ queryKey: queryKeys.questions.live });
       queryClient.setQueryData(queryKeys.questions.detail(question.id), question);
+      draftNavigation.allowSavedExit();
       router.replace({ pathname: "/question-detail", params: { questionId: question.id } });
     } catch {
-      showAppAlert("Could not publish", "The question was not saved. Check your connection and try again.");
+      if (!account.isCurrent()) return;
+      if (savedQuestionId) {
+        draftNavigation.allowSavedExit();
+        router.replace({ pathname: "/question-detail", params: { questionId: savedQuestionId } });
+      } else {
+        showAppAlert("Could not confirm publication", "Your question may have been saved. Check your questions before submitting again. Your draft is still here.");
+      }
     } finally {
-      setIsSaving(false);
+      submitPending.current = false;
+      if (account.isCurrent()) setIsSaving(false);
     }
   };
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={[styles.header, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to questions" style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => goBackOrReplace("/questions")}>
-          <ArrowLeft size={20} color={colors.foreground} />
+      <View style={[styles.header, { paddingTop: topInset + 16, backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <TouchableOpacity accessibilityRole="button" accessibilityLabel="Back to questions" style={[styles.headerButton, { backgroundColor: colors.secondary }]} activeOpacity={0.75} onPress={() => draftNavigation.requestLeave(() => goBackOrReplace("/questions"))}>
+          <BackIcon size={20} color={colors.foreground} />
         </TouchableOpacity>
         <View style={styles.headerTitleWrap}>
           <AppBrandBadge />
           <Text style={[styles.headerTitle, { color: colors.foreground }]}>Ask Question</Text>
-          <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Start a useful community thread</Text>
+          <Text style={[styles.headerSubtitle, { color: colors.mutedForeground }]}>Submit a useful community thread</Text>
         </View>
         <View style={styles.headerButtonPlaceholder} />
       </View>
 
-      <KeyboardAvoidingView style={styles.formFrame} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <KeyboardAvoidingFrame style={[styles.formFrame, { marginBottom: bottomNavHeight }]}>
+        <ScrollView ref={scrollRef} onScroll={onInputScroll} scrollEventThrottle={16} onContentSizeChange={onInputContentSizeChange}
+          contentContainerStyle={[styles.content, { paddingBottom: 24 + keyboardInset }]} automaticallyAdjustKeyboardInsets
+          keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={[styles.previewCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <View style={[styles.previewIcon, { backgroundColor: colors.primary + "16" }]}>
               <HelpCircle size={22} color={colors.primary} />
             </View>
             <View style={styles.previewCopy}>
-              <Text style={[styles.previewTitle, { color: colors.foreground }]} numberOfLines={2}>{title || "Question title"}</Text>
+              <Text style={[styles.previewTitle, { color: colors.foreground }]}>{title || "Question title"}</Text>
               <View style={styles.previewMeta}>
                 <MapPin size={12} color={colors.accent} />
                 <Text style={[styles.previewMetaText, { color: colors.mutedForeground }]}>{city || "City"} / {category}</Text>
@@ -138,9 +220,9 @@ export default function CreateQuestionScreen() {
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Question</Text>
-            <Field label="Title" value={title} onChangeText={isSaving ? () => {} : setTitle} placeholder="What do you need help with?" testID="create-question-title" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} />
-            <Field label="Details" value={body} onChangeText={isSaving ? () => {} : setBody} placeholder="Add context so the community can give useful answers" multiline testID="create-question-body" disabled={isSaving} maxLength={MAX_LONG_TEXT_LENGTH} />
-            <Field label="City" value={city} onChangeText={isSaving ? () => {} : setCity} placeholder="Oslo, Norway" testID="create-question-city" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} />
+            <Field label="Title" value={title} onChangeText={isSaving ? () => {} : setTitle} placeholder="What do you need help with?" testID="create-question-title" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} onInputFocus={onComposerFocus} />
+            <Field label="Details" value={body} onChangeText={isSaving ? () => {} : setBody} placeholder="Add context so the community can give useful answers" multiline testID="create-question-body" disabled={isSaving} maxLength={MAX_LONG_TEXT_LENGTH} onInputFocus={onComposerFocus} />
+            <Field label="City" value={city} onChangeText={isSaving ? () => {} : setCity} placeholder="City or City, Country" testID="create-question-city" disabled={isSaving} maxLength={MAX_SHORT_TEXT_LENGTH} onInputFocus={onComposerFocus} />
           </View>
 
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -149,7 +231,7 @@ export default function CreateQuestionScreen() {
               <Text style={[styles.sectionHint, { color: colors.mutedForeground }]}>Helps people find it</Text>
             </View>
             <View style={styles.categoryGrid}>
-              {CATEGORIES.map((item) => {
+              {categories.map((item) => {
                 const selected = item === category;
                 return (
                   <TouchableOpacity
@@ -198,29 +280,30 @@ export default function CreateQuestionScreen() {
             <TouchableOpacity
               testID="create-question-submit"
               accessibilityRole="button"
-              accessibilityLabel="Publish question"
-              accessibilityState={{ disabled: isSaving || !canPublish, busy: isSaving }}
-              aria-disabled={isSaving || !canPublish}
-              style={[styles.footerButton, { backgroundColor: canPublish && !isSaving ? colors.primary : colors.border }, (isSaving || !canPublish) && { opacity: 0.72 }]}
-              activeOpacity={isSaving || !canPublish ? 1 : 0.75}
+              accessibilityLabel="Submit question for review"
+              accessibilityState={{ disabled: isSaving || !canSubmit, busy: isSaving }}
+              aria-disabled={isSaving || !canSubmit}
+              style={[styles.footerButton, { backgroundColor: canSubmit && !isSaving ? colors.primary : colors.border }, (isSaving || !canSubmit) && { opacity: 0.72 }]}
+              activeOpacity={isSaving || !canSubmit ? 1 : 0.75}
               onPress={handleSave}
-              disabled={isSaving || !canPublish}
+              disabled={isSaving || !canSubmit}
             >
               <HelpCircle size={17} color={footerContentColor} />
-              <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Publishing..." : "Publish Question"}</Text>
+              <Text style={[styles.footerButtonText, { color: footerContentColor }]}>{isSaving ? "Submitting..." : "Submit Question"}</Text>
               <ChevronRight size={17} color={footerContentColor} />
             </TouchableOpacity>
           </View>
         </ScrollView>
-      </KeyboardAvoidingView>
+      </KeyboardAvoidingFrame>
 
       <AppBottomNav active="feed" />
     </View>
   );
 }
 
-function Field({ label, value, onChangeText, placeholder, multiline = false, testID, disabled = false, maxLength }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string; disabled?: boolean; maxLength?: number }) {
+function Field({ label, value, onChangeText, placeholder, multiline = false, testID, disabled = false, maxLength, onInputFocus }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string; disabled?: boolean; maxLength?: number; onInputFocus: (input: NativeTextInput | null) => void }) {
   const { colors } = useTheme();
+  const inputRef = useRef<NativeTextInput>(null);
   return (
     <View style={styles.field}>
       <View style={styles.fieldLabelRow}>
@@ -228,6 +311,9 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, tes
         {maxLength ? <Text style={[styles.fieldCounter, { color: colors.mutedForeground }]}>{value.length}/{maxLength}</Text> : null}
       </View>
       <TextInput
+        ref={inputRef}
+        onFocus={() => onInputFocus(inputRef.current)}
+        onContentSizeChange={() => onInputFocus(inputRef.current)}
         testID={testID}
         accessibilityLabel={label}
         accessibilityState={{ disabled, busy: disabled }}
@@ -248,21 +334,21 @@ function Field({ label, value, onChangeText, placeholder, multiline = false, tes
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  formFrame: { flex: 1, marginBottom: 76 },
-  header: { flexDirection: "row", alignItems: "center", paddingTop: Platform.OS === "web" ? 16 : 52, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
-  headerButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  headerButtonPlaceholder: { width: 38 },
+  formFrame: { flex: 1 },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
+  headerButton: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
+  headerButtonPlaceholder: { width: 48 },
   headerTitleWrap: { flex: 1, alignItems: "center" },
   headerTitle: { fontSize: 16, fontWeight: "900" as const, marginTop: 5 },
   headerSubtitle: { fontSize: 11, fontWeight: "700" as const, marginTop: 2 },
   content: { padding: 14, paddingBottom: 24 },
-  previewCard: { borderWidth: 1, borderRadius: 18, padding: 11, flexDirection: "row", gap: 10, alignItems: "center", marginBottom: 10 },
+  previewCard: { borderWidth: 1, borderRadius: 8, padding: 11, flexDirection: "row", gap: 10, alignItems: "center", marginBottom: 10 },
   previewIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   previewCopy: { flex: 1 },
-  previewTitle: { fontSize: 16, lineHeight: 21, fontWeight: "900" as const },
+  previewTitle: { fontSize: 16, lineHeight: 26, fontWeight: "900" as const },
   previewMeta: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 5 },
-  previewMetaText: { fontSize: 12, fontWeight: "800" as const },
-  section: { borderRadius: 18, borderWidth: 1, padding: 12, marginBottom: 10 },
+  previewMetaText: { flexShrink: 1, fontSize: 12, fontWeight: "800" as const },
+  section: { borderRadius: 8, borderWidth: 1, padding: 12, marginBottom: 10 },
   sectionHeader: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 8 },
   sectionTitle: { fontSize: 16, fontWeight: "900" as const },
   sectionHint: { fontSize: 11, fontWeight: "700" as const },
@@ -270,18 +356,18 @@ const styles = StyleSheet.create({
   fieldLabelRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 },
   fieldLabel: { fontSize: 11, fontWeight: "800" as const },
   fieldCounter: { fontSize: 10, fontWeight: "800" as const },
-  fieldInput: { minHeight: 40, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14, fontWeight: "600" as const },
-  fieldInputMultiline: { minHeight: 80, paddingTop: 10, lineHeight: 20 },
+  fieldInput: { minHeight: 44, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, fontSize: 14, fontWeight: "600" as const },
+  fieldInputMultiline: { minHeight: 120, paddingVertical: 10, lineHeight: 20 },
   categoryGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   disabledControl: { opacity: 0.58 },
-  categoryChip: { minHeight: 40, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
+  categoryChip: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   categoryText: { fontSize: 12, fontWeight: "800" as const },
-  anonymousRow: { borderRadius: 18, borderWidth: 1, padding: 12, flexDirection: "row", gap: 12, alignItems: "center" },
+  anonymousRow: { borderRadius: 8, borderWidth: 1, padding: 12, flexDirection: "row", gap: 12, alignItems: "center" },
   checkbox: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   anonymousCopy: { flex: 1 },
   anonymousTitle: { fontSize: 14, fontWeight: "900" as const },
   anonymousText: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   submitCard: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 12, paddingTop: 12 },
-  footerButton: { minHeight: 48, borderRadius: 24, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  footerButton: { minHeight: 48, borderRadius: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   footerButtonText: { fontSize: 14, fontWeight: "900" as const },
 });

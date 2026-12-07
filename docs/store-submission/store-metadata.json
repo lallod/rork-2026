@@ -1,0 +1,40 @@
+{
+  "status": "draft_blocked_external_values",
+  "verifiedAt": "2026-08-02",
+  "app": {
+    "name": "KurdLove",
+    "version": "1.0.0",
+    "iosBundleId": "com.kurdlove.app",
+    "androidPackage": "com.kurdlove.app",
+    "primaryLanguage": "en-US",
+    "minimumAge": 18,
+    "containsAds": false,
+    "tracking": false,
+    "paymentsEnabledInV1": false
+  },
+  "apple": {
+    "name": "KurdLove",
+    "subtitle": "Kurdish dating & community",
+    "promotionalText": "Meet Kurdish singles, share with the community, discover events and services, and stay connected through private messaging and practical safety tools.",
+    "description": "KurdLove brings Kurdish dating and community life together in one place.\n\nCreate a detailed profile, choose your dating preferences, and discover people with shared culture, languages, interests, and relationship intentions. Mutual matches can continue through private conversations, photo sharing, voice messages, and message requests.\n\nKurdLove is also a community space. Share posts and stories, join discussions, ask and answer questions, discover upcoming events, and find services offered by members of the Kurdish community.\n\nCore features:\n- Dating discovery with age, distance, gender, language, and intention filters\n- Mutual matches, message requests, private chat, photos, and voice messages\n- Community posts, stories, comments, reactions, questions, and answers\n- Events with discovery, details, organizer information, and RSVP controls\n- Community services, provider profiles, contact requests, and reviews\n- Profile verification, visibility controls, blocking, reporting, and moderation\n- Private account-data export and in-app account deletion\n\nKurdLove is for adults aged 18 and older. Members must follow the Terms of Service and Community Guidelines. Dating, events, services, and offline meetings require personal judgment and normal safety precautions. KurdLove does not guarantee another member's identity, intent, conduct, service, or event.\n\nPaid memberships are not enabled in this version.",
+    "keywords": "kurdish,dating,community,singles,chat,events,services,culture,relationships,friends",
+    "primaryCategory": "Social Networking",
+    "secondaryCategory": "Lifestyle",
+    "privacyPolicyUrl": "[PUBLIC_ORIGIN]/privacy",
+    "privacyChoicesUrl": "[PUBLIC_ORIGIN]/account-deletion",
+    "supportUrl": "[PUBLIC_ORIGIN]/support",
+    "marketingUrl": "",
+    "copyright": "2026 [LEGAL_ENTITY]",
+    "sku": "kurdlove-ios-001"
+  },
+  "google": {
+    "appName": "KurdLove",
+    "shortDescription": "Kurdish dating, community, events, services and private conversations",
+    "fullDescription": "KurdLove brings Kurdish dating and community life together in one place.\n\nCreate a detailed profile and discover people using age, distance, gender, language and relationship-intention preferences. When interest is mutual, continue through private conversations, photo sharing, voice messages and message requests.\n\nBeyond dating, KurdLove helps members take part in Kurdish community life:\n\n- Share posts and stories\n- Comment, react, ask questions and publish answers\n- Discover events and manage RSVPs\n- Find community services and provider profiles\n- Send service contact requests and write reviews\n- Save content and control profile visibility\n- Block members and report unsafe users or content\n- Download account data and delete the account in the app\n\nSafety and authenticity matter. Profile and content review, reporting, blocking, visibility settings and community rules help members control their experience. KurdLove does not guarantee another member's identity, intent, conduct, service or event, so members should use normal precautions before meeting or transacting offline.\n\nKurdLove is only for adults aged 18 and older. Paid memberships are not enabled in this version.",
+    "category": "Dating",
+    "privacyPolicyUrl": "[PUBLIC_ORIGIN]/privacy",
+    "accountDeletionUrl": "[PUBLIC_ORIGIN]/account-deletion",
+    "supportEmail": "lalo.peshawa@gmail.com",
+    "website": "[PUBLIC_ORIGIN]/support"
+  }
+}

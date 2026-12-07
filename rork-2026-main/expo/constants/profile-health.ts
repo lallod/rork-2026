@@ -1,4 +1,5 @@
-import { UserProfile } from "@/mocks/users";
+import type { UserProfile } from "@/types/domain";
+import { getProfileCompletionReport } from "@/lib/profiles/profileCompletion";
 
 export interface ProfileHealthIssue {
   key: string;
@@ -13,45 +14,22 @@ export interface ProfileHealthReport {
 }
 
 export function getProfileHealthReport(profile: UserProfile): ProfileHealthReport {
-  const issues: ProfileHealthIssue[] = [];
-
-  if (!profile.aboutMe?.trim()) {
-    issues.push({ key: "aboutMe", label: "Missing about section", severity: "warning" });
-  }
-
-  if (!profile.bio.trim()) {
-    issues.push({ key: "bio", label: "Missing short bio", severity: "warning" });
-  }
-
-  if (profile.photos.length < 2) {
-    issues.push({ key: "photos", label: "Needs more profile photos", severity: "warning" });
-  }
-
-  if (profile.interests.length < 3) {
-    issues.push({ key: "interests", label: "Too few interests listed", severity: "info" });
-  }
-
-  if (!profile.kurdishCulture.connectionToHomeland?.trim()) {
-    issues.push({ key: "culture_connection", label: "Missing homeland connection story", severity: "info" });
-  }
-
-  if (!profile.kurdishCulture.otherLanguages.length) {
-    issues.push({ key: "other_languages", label: "No additional languages listed", severity: "info" });
-  }
-
-  if (!profile.dating.idealDate?.trim()) {
-    issues.push({ key: "ideal_date", label: "Missing ideal date answer", severity: "info" });
-  }
-
-  if (!profile.dating.greenFlags?.length) {
-    issues.push({ key: "green_flags", label: "Missing green flags", severity: "info" });
-  }
-
-  const totalChecks = 8;
-  const completionScore = Math.max(0, Math.round(((totalChecks - issues.length) / totalChecks) * 100));
+  const completion = getProfileCompletionReport(profile);
+  const issues: ProfileHealthIssue[] = [
+    ...completion.missingRequiredFields.map((field) => ({
+      key: field.key,
+      label: `Missing ${field.label.toLowerCase()}`,
+      severity: "warning" as const,
+    })),
+    ...completion.missingRecommendedFields.map((field) => ({
+      key: field.key,
+      label: `Missing ${field.label.toLowerCase()}`,
+      severity: "info" as const,
+    })),
+  ];
 
   return {
-    completionScore,
+    completionScore: completion.completionScore,
     issues,
     hasIssues: issues.length > 0,
   };

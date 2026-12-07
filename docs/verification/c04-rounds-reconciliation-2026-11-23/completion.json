@@ -1,0 +1,1690 @@
+{
+  "format": "kurdlove.c04-three-rounds-reconciliation.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-23T00:45:07.925Z",
+  "result": "LOCAL_EVIDENCE_RECONCILIATION_COMPLETE_C04_ACCEPTANCE_OPEN",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "purpose": "Existing C04 step 6 evidence reconciliation. PLAN.md remains the only work queue; this report creates no tasks or test reruns.",
+  "candidateIdentity": {
+    "commit": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+    "ciRun": 44446918114,
+    "androidVersionCode": 149,
+    "apk": {
+      "file": "tmp/c04-ci149-20261119.apk",
+      "sha256": "ab781ac2095f86279eccdf717bc5cd1b4f4bdb6846e9a130d18130794a1947bf"
+    },
+    "webPackage": "tmp/c04-ci-passed-web-20261119/.tmp/kurdlove-beta-pages",
+    "frozenSourceFiles": 3192,
+    "sourceManifest": {
+      "file": "tmp/c04-ci-passed-source-20261119/manifest.json",
+      "sha256": "ee2bae932ee76ab3bf50b10d6e40835a416494b50bf518a53fe27f120531345e"
+    }
+  },
+  "sourceBridge": {
+    "previousEvidence": "docs/verification/c04-candidate-binding-2026-11-18/completion.json",
+    "namedSourceInputsChecked": 115,
+    "unchanged": 114,
+    "declaredChanged": [
+      {
+        "field": "language.runtimeInputs.23",
+        "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+        "priorSha256": "defe8568c50456900281b74d8d0e135ab56e5cdebcb1bdb46d04e455488cebc5",
+        "currentSha256": "733be852fe888781e39bd45b042532bda264a410344d405239dac7be32ce4fcf",
+        "disposition": "DECLARED_SOURCE_DELTA"
+      }
+    ],
+    "historicalArtifactExcludedFromSourceComparison": "google.apkBoundBundle",
+    "records": [
+      {
+        "field": "migrations.0",
+        "file": "supabase/migrations/202609250001_synthetic_message_history_pages.sql",
+        "priorSha256": "6ff9c152f0930136e6adbe304d2db4a66edb8623cc412d04616fad0ff8d9a9b4",
+        "currentSha256": "6ff9c152f0930136e6adbe304d2db4a66edb8623cc412d04616fad0ff8d9a9b4",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.1",
+        "file": "supabase/migrations/202609250002_synthetic_message_send_receipts.sql",
+        "priorSha256": "55b1a95d4df3035feab96bb2ffe357b7d22c98675a20a80238df53f06ba4daec",
+        "currentSha256": "55b1a95d4df3035feab96bb2ffe357b7d22c98675a20a80238df53f06ba4daec",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.2",
+        "file": "supabase/migrations/202609280001_private_profile_photo_access.sql",
+        "priorSha256": "8f86cb595fea26d352604a1fa04bb14b551012e624d1f6413c2fa55f6c4f6e4b",
+        "currentSha256": "8f86cb595fea26d352604a1fa04bb14b551012e624d1f6413c2fa55f6c4f6e4b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.3",
+        "file": "supabase/migrations/202609280002_private_attachment_reference_guards.sql",
+        "priorSha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+        "currentSha256": "d2d3091761507fcae0504f411d9bab964b6d00074eace3bb6f494901f8ea7022",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.4",
+        "file": "supabase/migrations/202609290001_synthetic_message_private_media.sql",
+        "priorSha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+        "currentSha256": "255880813c1dbdca689f77de5649cca563cfd301cafe5b5068fcc22eae42c04e",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.5",
+        "file": "supabase/migrations/202609290002_synthetic_message_shared_entities.sql",
+        "priorSha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+        "currentSha256": "69c961f262ecd60a2aba7730c09a9deb26bf098f8af106f3464c11aa821cb0b8",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.6",
+        "file": "supabase/migrations/202609290003_message_shared_content_reference_guard.sql",
+        "priorSha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+        "currentSha256": "1bc910b5dff79768234ad9a050519e3d8e6c09ed0e6d0e4de07c7bf6d6d77ebe",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.7",
+        "file": "supabase/migrations/202609290004_private_report_target_membership.sql",
+        "priorSha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+        "currentSha256": "3be5eb125b7ecaacc27ed8a37f7e0cea2fb230468a3b1324bfbc27813304138e",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.8",
+        "file": "supabase/migrations/202609290005_report_user_binding.sql",
+        "priorSha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+        "currentSha256": "c3ac7b24e783efecfc02586780eebdf6aac97299f9714a34a2a88e68f063f2f4",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.9",
+        "file": "supabase/migrations/202609290006_report_moderation_field_guards.sql",
+        "priorSha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+        "currentSha256": "074178e5501a6664e935303a94d67b27345a0dd5238d914c94ed6bac2fe22e2b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.10",
+        "file": "supabase/migrations/202609290007_report_synthetic_parent_guards.sql",
+        "priorSha256": "43f4f79b79fada26e88b3503b14aebd846086ebd108c6eb5cfe5e2bb0fb681b1",
+        "currentSha256": "43f4f79b79fada26e88b3503b14aebd846086ebd108c6eb5cfe5e2bb0fb681b1",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.11",
+        "file": "supabase/migrations/202609290008_content_audience_read_guards.sql",
+        "priorSha256": "39f95ba607eb41c4e6bdb58f787b30fab74dfee12ec1e3d7cc88990cfd731e26",
+        "currentSha256": "39f95ba607eb41c4e6bdb58f787b30fab74dfee12ec1e3d7cc88990cfd731e26",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.12",
+        "file": "supabase/migrations/202609290009_reaction_value_contracts.sql",
+        "priorSha256": "f5be054eb83a5bf4ecd636d88ccbf537989a0fa0c50057c77784a6c2b795abd3",
+        "currentSha256": "f5be054eb83a5bf4ecd636d88ccbf537989a0fa0c50057c77784a6c2b795abd3",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.13",
+        "file": "supabase/migrations/202609290010_persistent_member_identity_lock.sql",
+        "priorSha256": "3ba8c8033af76c81882fb00f775aaee37789c9d0b24931dfbcbc9a327e8a732b",
+        "currentSha256": "3ba8c8033af76c81882fb00f775aaee37789c9d0b24931dfbcbc9a327e8a732b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.14",
+        "file": "supabase/migrations/202609290011_synthetic_event_rsvp_capacity.sql",
+        "priorSha256": "8c17ee2adf4a1ab0dcba6a90edc2d2e4a3a8022ac76465290202b3c186240aaa",
+        "currentSha256": "8c17ee2adf4a1ab0dcba6a90edc2d2e4a3a8022ac76465290202b3c186240aaa",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.15",
+        "file": "supabase/migrations/202609290012_ordinary_reaction_target_guards.sql",
+        "priorSha256": "4f3d6d234f93e566f85e34a93968e25e617257913a02538b93ac07317a672239",
+        "currentSha256": "4f3d6d234f93e566f85e34a93968e25e617257913a02538b93ac07317a672239",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.16",
+        "file": "supabase/migrations/202609290013_ai_reaction_parent_guards.sql",
+        "priorSha256": "f637d47648fe258146b22d01f968654733d493160f72a05be7cce5bc98ed961b",
+        "currentSha256": "f637d47648fe258146b22d01f968654733d493160f72a05be7cce5bc98ed961b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.17",
+        "file": "supabase/migrations/202609290014_child_content_read_guards.sql",
+        "priorSha256": "ebc3147be8c1161343e764e7fd8989fdff2805578fd3a55c175b0c1ed9e1185e",
+        "currentSha256": "ebc3147be8c1161343e764e7fd8989fdff2805578fd3a55c175b0c1ed9e1185e",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.18",
+        "file": "supabase/migrations/202609290015_ai_child_read_parent_guards.sql",
+        "priorSha256": "e63d7f56a5189f7b1f6606b1d0088af70ba85fe31692a02191e45a4790876399",
+        "currentSha256": "e63d7f56a5189f7b1f6606b1d0088af70ba85fe31692a02191e45a4790876399",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.19",
+        "file": "supabase/migrations/202609290016_ai_personal_safety_restoration.sql",
+        "priorSha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+        "currentSha256": "d732ab255342cea96419a4109c664eda74127c7d16c9a9d7e4a81e04edeec839",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.20",
+        "file": "supabase/migrations/202609300001_ai_blocked_contact_guards.sql",
+        "priorSha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+        "currentSha256": "ccc9b224a4fc60f1ee40d8adb4a08e8be558c47a15e6babd2a06ce4d05c905d3",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.21",
+        "file": "supabase/migrations/202609300002_ai_blocked_content_write_guards.sql",
+        "priorSha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+        "currentSha256": "1935dad08507c867f2c9d24185dfc0809ec0fb5bf8f3aa968c783247b65badcf",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.22",
+        "file": "supabase/migrations/202609300003_content_media_reference_guards.sql",
+        "priorSha256": "3b19c164f325cf05715884c4d3f10119b368735848992b6f637b2ceac84008de",
+        "currentSha256": "3b19c164f325cf05715884c4d3f10119b368735848992b6f637b2ceac84008de",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.23",
+        "file": "supabase/migrations/202609300004_private_verification_media_metadata.sql",
+        "priorSha256": "12b092353efa999e65b82857e3f027d39db9459e252ef31212d33adbf4e1b196",
+        "currentSha256": "12b092353efa999e65b82857e3f027d39db9459e252ef31212d33adbf4e1b196",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.24",
+        "file": "supabase/migrations/202610050001_c02_language_drafts_disabled.sql",
+        "priorSha256": "a387e84ac649877dbb1be11ccbc3bbd9529d60338464be1d5067e609d04fcfd5",
+        "currentSha256": "a387e84ac649877dbb1be11ccbc3bbd9529d60338464be1d5067e609d04fcfd5",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.25",
+        "file": "supabase/migrations/202610070001_c02_language_review_release_disabled.sql",
+        "priorSha256": "bf6fe76cfb98e0d1f0c82142fd9a12c87a039069f69cdfd3033e3e0eda1f9fc7",
+        "currentSha256": "bf6fe76cfb98e0d1f0c82142fd9a12c87a039069f69cdfd3033e3e0eda1f9fc7",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.26",
+        "file": "supabase/migrations/202610160001_unmatched_conversation_access.sql",
+        "priorSha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+        "currentSha256": "e1663f6c7520b54b961040b38e2900baf8c25bff363503d02b1410b5dd9ce05b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.27",
+        "file": "supabase/migrations/202610270001_synthetic_question_answer_idempotency.sql",
+        "priorSha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+        "currentSha256": "881121aaa96192566a27a0a804e258ab79599848f8c5a77d532dbe01a24b1605",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.28",
+        "file": "supabase/migrations/202610310001_report_media_owner_recovery_listing.sql",
+        "priorSha256": "839e51a701414ce4e01975252e2e330ca2716b87f0b987b9da40086f03501978",
+        "currentSha256": "839e51a701414ce4e01975252e2e330ca2716b87f0b987b9da40086f03501978",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.29",
+        "file": "supabase/migrations/202611030001_service_creation_idempotency.sql",
+        "priorSha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+        "currentSha256": "a03f6a3c7e811e42b732e9bea712b2c24ec9555199881fe753dd091eaf11e182",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.30",
+        "file": "supabase/migrations/202611040001_service_listing_visibility_window.sql",
+        "priorSha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+        "currentSha256": "45580179d7ae10b29f2ada5451162fb769c3dec05249af73c9d03a8731399f7e",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.31",
+        "file": "supabase/migrations/202611040002_service_listing_member_authority.sql",
+        "priorSha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a",
+        "currentSha256": "db45229604e291e0136fbdaa0ca26cfb4c217ac53881fb21b320ad6e070b823a",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.32",
+        "file": "supabase/migrations/202611040003_pending_service_basics_edit.sql",
+        "priorSha256": "6a51fb2280e0d0e84ecc1ca181f68deade2c0b6836d5b89177d40c0479560d5c",
+        "currentSha256": "6a51fb2280e0d0e84ecc1ca181f68deade2c0b6836d5b89177d40c0479560d5c",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.33",
+        "file": "supabase/migrations/202611040004_pending_service_catalogue_edit.sql",
+        "priorSha256": "76c42906b03511da70bbe9112fbdc7fa42fe80cb541c9e4505394aca0d052491",
+        "currentSha256": "76c42906b03511da70bbe9112fbdc7fa42fe80cb541c9e4505394aca0d052491",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.34",
+        "file": "supabase/migrations/202611040005_pending_service_media_edit.sql",
+        "priorSha256": "362fb1c3a072a1b806b1b6bf050f22b90ff31b13dfbe07b9474a49d0f9933f7b",
+        "currentSha256": "362fb1c3a072a1b806b1b6bf050f22b90ff31b13dfbe07b9474a49d0f9933f7b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.35",
+        "file": "supabase/migrations/202611040006_service_revision_authority.sql",
+        "priorSha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff",
+        "currentSha256": "f788d5b2cb743890364c90e3fdf19d0fce3f25d5a6aa92678b56c344236e42ff",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.36",
+        "file": "supabase/migrations/202611040007_service_edit_conflict_http_status.sql",
+        "priorSha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8",
+        "currentSha256": "8619f9e90a4ba11c9806316da1dad02020f1d924b6c62945dd254ad270d8bfa8",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.37",
+        "file": "supabase/migrations/202611040008_service_revision_status_guard_context.sql",
+        "priorSha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd",
+        "currentSha256": "13a23782243f32e6c66863675e3bff1181b4b0768a93800038cbad5bd55008cd",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.38",
+        "file": "supabase/migrations/202611040009_event_host_checkin.sql",
+        "priorSha256": "27448efeb931bb8cd8a01ceca137e65ad8a93b2b100b2868c476e918e60525b8",
+        "currentSha256": "27448efeb931bb8cd8a01ceca137e65ad8a93b2b100b2868c476e918e60525b8",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.39",
+        "file": "supabase/migrations/202611040010_event_waitlist.sql",
+        "priorSha256": "851526fef39197490e2136e9eee2062539c6a0ac454627a3c78bc66e67c85f36",
+        "currentSha256": "851526fef39197490e2136e9eee2062539c6a0ac454627a3c78bc66e67c85f36",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.40",
+        "file": "supabase/migrations/202611040011_event_updates.sql",
+        "priorSha256": "ccdf2fe9958bbd306c594ddf884694034e68c74e2708a10c68863fc9dd73e500",
+        "currentSha256": "ccdf2fe9958bbd306c594ddf884694034e68c74e2708a10c68863fc9dd73e500",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.41",
+        "file": "supabase/migrations/202611040012_anonymous_question_answer_reads.sql",
+        "priorSha256": "60a87cb84b77ef8572e41c021afea0d622946a8f9349311e7ce55e119c97dccd",
+        "currentSha256": "60a87cb84b77ef8572e41c021afea0d622946a8f9349311e7ce55e119c97dccd",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "migrations.42",
+        "file": "supabase/migrations/202611040013_post_hashtag_search.sql",
+        "priorSha256": "a5fc6eba361affaa1fadf49c4920a15d74b64cc1bf923e76597a191c0c1f26e1",
+        "currentSha256": "a5fc6eba361affaa1fadf49c4920a15d74b64cc1bf923e76597a191c0c1f26e1",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.0",
+        "file": "supabase/config.toml",
+        "priorSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+        "currentSha256": "4c415b57de1c1c3c588ada1d353aab8db67a5cce95cbcecc68846eb12acea112",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.1",
+        "file": "supabase/functions/_shared/supabase.ts",
+        "priorSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "currentSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.2",
+        "file": "supabase/functions/admin-moderate-content/index.ts",
+        "priorSha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+        "currentSha256": "2d949a9ed81779e634a8a0b5a034ac1388aebf6c2707ab77879ad84ee04e9cb7",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.3",
+        "file": "supabase/functions/admin-update-content-data/index.ts",
+        "priorSha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+        "currentSha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.4",
+        "file": "supabase/functions/admin-update-profile-data/index.ts",
+        "priorSha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+        "currentSha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.5",
+        "file": "supabase/functions/admin-update-safety-data/index.ts",
+        "priorSha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+        "currentSha256": "65995012a4cffbc4e9055f9e314880ee9b32c7d13eb50ba6d77d467ba418b662",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.6",
+        "file": "supabase/functions/admin-upsert-master-data/index.ts",
+        "priorSha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+        "currentSha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.7",
+        "file": "supabase/functions/moderate-report/index.ts",
+        "priorSha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+        "currentSha256": "7a474a8ca46e849ba610d495c68fdf67ebd9db2da9263ffa94db97a2e37921d8",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.8",
+        "file": "supabase/functions/payment-webhook/index.ts",
+        "priorSha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+        "currentSha256": "9f1380acfeb0ffe5b3f8ea026af0a1e357790c0cfaac8ab197d4dd479e7f4706",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.9",
+        "file": "supabase/functions/process-account-deletions/index.ts",
+        "priorSha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+        "currentSha256": "895097d10abc4e4bcb887ea592f5ce1cf8c575482633f81f11cf0a0c24d1239b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.10",
+        "file": "supabase/functions/process-media-deletions/index.ts",
+        "priorSha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+        "currentSha256": "a2441e26cee3beebdb8f74196b436ef4a9b04a4d0effed560b61f8f43921dfda",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.11",
+        "file": "supabase/functions/_shared/admin-data-edit.ts",
+        "priorSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "currentSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.12",
+        "file": "supabase/functions/_shared/moderation.ts",
+        "priorSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+        "currentSha256": "003c169b5ee9ff38dd0502bbf1e622394fe5958f1140a1cee86c55686c35be28",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.13",
+        "file": "supabase/functions/_shared/providerEmailBinding.ts",
+        "priorSha256": "c311e042f9acc7e647d05b5616c170daac0bac45d2ae85bc2f9df2a4ae719291",
+        "currentSha256": "c311e042f9acc7e647d05b5616c170daac0bac45d2ae85bc2f9df2a4ae719291",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.14",
+        "file": "supabase/functions/_shared/providerEmailEvent.ts",
+        "priorSha256": "f063f5b6f879a9dd8310b4bcdac7d4f5256524b6314007618e5a81a21c043f3f",
+        "currentSha256": "f063f5b6f879a9dd8310b4bcdac7d4f5256524b6314007618e5a81a21c043f3f",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.15",
+        "file": "supabase/functions/_shared/providerEmailLocale.ts",
+        "priorSha256": "48ee1db58c0da1c3f561b6cc3779f528d860e40e002e7353e8812d61178bca89",
+        "currentSha256": "48ee1db58c0da1c3f561b6cc3779f528d860e40e002e7353e8812d61178bca89",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "backend.16",
+        "file": "supabase/functions/_shared/workerScope.ts",
+        "priorSha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+        "currentSha256": "3328df7a0b0e796430b839298d74c467e1745bd2ad0886e09d4ef0d83e09f893",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.0.files.0",
+        "file": "supabase/functions/_shared/admin-data-edit.ts",
+        "priorSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "currentSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.0.files.1",
+        "file": "supabase/functions/_shared/cors.ts",
+        "priorSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "currentSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.0.files.2",
+        "file": "supabase/functions/_shared/supabase.ts",
+        "priorSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "currentSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.0.files.3",
+        "file": "supabase/functions/admin-upsert-master-data/index.ts",
+        "priorSha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+        "currentSha256": "cacece759232e568529ca369d5866fdc449600f57de4f9b3c6633aa6218d124e",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.1.files.0",
+        "file": "supabase/functions/_shared/admin-data-edit.ts",
+        "priorSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "currentSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.1.files.1",
+        "file": "supabase/functions/_shared/cors.ts",
+        "priorSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "currentSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.1.files.2",
+        "file": "supabase/functions/_shared/supabase.ts",
+        "priorSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "currentSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.1.files.3",
+        "file": "supabase/functions/admin-update-profile-data/index.ts",
+        "priorSha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+        "currentSha256": "2be9f828e60d9e90e602d4c29d67ede83a2babbc34d534c95e2c2e8f2b14da4b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.2.files.0",
+        "file": "supabase/functions/_shared/admin-data-edit.ts",
+        "priorSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "currentSha256": "e8f05cfb5e8b452cf844f4b9d6f1a8efbb6ee1a6e63d17be17fe7e570a33947d",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.2.files.1",
+        "file": "supabase/functions/_shared/cors.ts",
+        "priorSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "currentSha256": "f8f8f55c1d1a8da6acd83764278e56ef182801f4d6ae81f9b359d81ab9d2d286",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.2.files.2",
+        "file": "supabase/functions/_shared/supabase.ts",
+        "priorSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "currentSha256": "68cf4a1304d6348cc7b8c462539ca80fa3f2480e47461d65719bc7103a572ae9",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "c03.2.files.3",
+        "file": "supabase/functions/admin-update-content-data/index.ts",
+        "priorSha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+        "currentSha256": "c22df44259b7c1c34e6b09517b55bff82a18043da56ba15b528853bfaa4dede5",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "transactions.0",
+        "file": "supabase/candidates/c03-data-edit-transactions/catalog.sql",
+        "priorSha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13",
+        "currentSha256": "5e23181ce3cbb48ff0cef47a011a3f18318de0b8bbdf4a0f7348051edae7ca13",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "transactions.1",
+        "file": "supabase/candidates/c03-data-edit-transactions/operations.sql",
+        "priorSha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802",
+        "currentSha256": "8b1547b9f3004a85b3b948616177de5d307e2e6281d906b8d04021c001113802",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "transactions.2",
+        "file": "supabase/candidates/c03-data-edit-transactions/storage.sql",
+        "priorSha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc",
+        "currentSha256": "b93af11a0fe74519633b3798dad1e84fdfa712b195ef28f1110681ed66a45dbc",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "city",
+        "file": "services/city-lookup/worker.mjs",
+        "priorSha256": "2e2f113137bb895ccbbf9dab1b241ac449b588c3bcdfdb24d3e99279e1bcfe62",
+        "currentSha256": "2e2f113137bb895ccbbf9dab1b241ac449b588c3bcdfdb24d3e99279e1bcfe62",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.outputs.0",
+        "file": "apps/web/app/admin/language-catalog.generated.json",
+        "priorSha256": "e64639d87220eac4b059bdcc91f59cb30bdbf9ed275f6ca95465132a1e69699f",
+        "currentSha256": "e64639d87220eac4b059bdcc91f59cb30bdbf9ed275f6ca95465132a1e69699f",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.outputs.1",
+        "file": "apps/web/app/admin/language-export.generated.json",
+        "priorSha256": "309e8d6e5d5dd5e41486c2829b486327c42b84f3ba40a92d14f37827bb9d7f61",
+        "currentSha256": "309e8d6e5d5dd5e41486c2829b486327c42b84f3ba40a92d14f37827bb9d7f61",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.outputs.2",
+        "file": "apps/web/app/admin/language-source.generated.json",
+        "priorSha256": "3f2a49c792daaff40f67997bf35dc6f40c2829f78ac0fb58ae512e9af835fdaf",
+        "currentSha256": "3f2a49c792daaff40f67997bf35dc6f40c2829f78ac0fb58ae512e9af835fdaf",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.0",
+        "file": "rork-2026-main/expo/lib/i18n/appLanguagePacks.ts",
+        "priorSha256": "c5cdd9f75fae28f3c86ed05b12cab391f72ec63bc8a8c331e4c7a5349e8f50d2",
+        "currentSha256": "c5cdd9f75fae28f3c86ed05b12cab391f72ec63bc8a8c331e4c7a5349e8f50d2",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.1",
+        "file": "rork-2026-main/expo/lib/i18n/format-data/README.md",
+        "priorSha256": "07ea75477f919212b174a054347e26dd421ec39083f5a3161799badf31098a7c",
+        "currentSha256": "07ea75477f919212b174a054347e26dd421ec39083f5a3161799badf31098a7c",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.2",
+        "file": "rork-2026-main/expo/lib/i18n/format-data/ckb-date.json",
+        "priorSha256": "32d266af09267e0dcb4cc0db1c153316749a592948395f157c86a2422a5a5fa5",
+        "currentSha256": "32d266af09267e0dcb4cc0db1c153316749a592948395f157c86a2422a5a5fa5",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.3",
+        "file": "rork-2026-main/expo/lib/i18n/format-data/ckb-number.json",
+        "priorSha256": "9b7d0b9edc66c6142afecf8aebe18e35b8ffef838976837ed538551229f5abc6",
+        "currentSha256": "9b7d0b9edc66c6142afecf8aebe18e35b8ffef838976837ed538551229f5abc6",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.4",
+        "file": "rork-2026-main/expo/lib/i18n/format-data/intl-datetimeformat-LICENSE.txt",
+        "priorSha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+        "currentSha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.5",
+        "file": "rork-2026-main/expo/lib/i18n/format-data/intl-numberformat-LICENSE.txt",
+        "priorSha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+        "currentSha256": "b1cc980e28e9e48f377db191578a9361494ca7117185b69dd66cabaf5b460fb7",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.6",
+        "file": "rork-2026-main/expo/lib/i18n/format-data/manifest.json",
+        "priorSha256": "5bde3f42dc313c091aa08b39f11ece40f0c4f5d6b0bba09d32c40085156d5174",
+        "currentSha256": "5bde3f42dc313c091aa08b39f11ece40f0c4f5d6b0bba09d32c40085156d5174",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.7",
+        "file": "rork-2026-main/expo/lib/i18n/format-data/time-zones.json",
+        "priorSha256": "2975179b3b8d744374906c7ab29dbb2053aa3ebeb3235a2574eb34102369041a",
+        "currentSha256": "2975179b3b8d744374906c7ab29dbb2053aa3ebeb3235a2574eb34102369041a",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.8",
+        "file": "rork-2026-main/expo/lib/i18n/formatters.ts",
+        "priorSha256": "61322aecbe790310b39355107b3ce43301e221a9c456c83c896d1a5b18d78e39",
+        "currentSha256": "61322aecbe790310b39355107b3ce43301e221a9c456c83c896d1a5b18d78e39",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.9",
+        "file": "rork-2026-main/expo/lib/i18n/index.ts",
+        "priorSha256": "3187e80584af06134b13cd64892659e7eb078d7440565b777405f17affe2b6bc",
+        "currentSha256": "3187e80584af06134b13cd64892659e7eb078d7440565b777405f17affe2b6bc",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.10",
+        "file": "rork-2026-main/expo/lib/i18n/language-pack-build.generated.json",
+        "priorSha256": "2ea1ac2a0dce6bd43d369e363e3fcd8012f1c411da0291d7c064792a8734c4cb",
+        "currentSha256": "2ea1ac2a0dce6bd43d369e363e3fcd8012f1c411da0291d7c064792a8734c4cb",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.11",
+        "file": "rork-2026-main/expo/lib/i18n/languageAuthorityClient.ts",
+        "priorSha256": "22349aa4de52fcd36c74192cd303c6b61df9c7a1b0674a566bd7ea2b7b5e5aa5",
+        "currentSha256": "22349aa4de52fcd36c74192cd303c6b61df9c7a1b0674a566bd7ea2b7b5e5aa5",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.12",
+        "file": "rork-2026-main/expo/lib/i18n/languagePackCache.ts",
+        "priorSha256": "8d2ab6b5a0f92c4f15c1aa25ee51def18758c1abcbc1ea5c098a402df7f8c59a",
+        "currentSha256": "8d2ab6b5a0f92c4f15c1aa25ee51def18758c1abcbc1ea5c098a402df7f8c59a",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.13",
+        "file": "rork-2026-main/expo/lib/i18n/languagePackDevice.ts",
+        "priorSha256": "a74e93caa575d25ccb5494042efcbc6e6a6a687da3eaee2805edd8c909209f1b",
+        "currentSha256": "a74e93caa575d25ccb5494042efcbc6e6a6a687da3eaee2805edd8c909209f1b",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.14",
+        "file": "rork-2026-main/expo/lib/i18n/languagePackLoader.ts",
+        "priorSha256": "bf95409cbe91fcb74e5246633758579b0e06c3552a0228fadbb7726b20d8d257",
+        "currentSha256": "bf95409cbe91fcb74e5246633758579b0e06c3552a0228fadbb7726b20d8d257",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.15",
+        "file": "rork-2026-main/expo/lib/i18n/languagePackRelease.ts",
+        "priorSha256": "77030d5f55576da15a527e72afca12a079b582cabcfe7b19ddb53d801ce6c8c3",
+        "currentSha256": "77030d5f55576da15a527e72afca12a079b582cabcfe7b19ddb53d801ce6c8c3",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.16",
+        "file": "rork-2026-main/expo/lib/i18n/languagePackRuntime.ts",
+        "priorSha256": "19a2678d38321b5ee5aecac1d5ae757f57c29e9509d4ca7013d04a2e95301a4d",
+        "currentSha256": "19a2678d38321b5ee5aecac1d5ae757f57c29e9509d4ca7013d04a2e95301a4d",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.17",
+        "file": "rork-2026-main/expo/lib/i18n/languagePackTransport.ts",
+        "priorSha256": "d8bfd70da7af044e63086cee8f609f1b4df0f7b742352a0000eb99da98eddbf1",
+        "currentSha256": "d8bfd70da7af044e63086cee8f609f1b4df0f7b742352a0000eb99da98eddbf1",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.18",
+        "file": "rork-2026-main/expo/lib/i18n/pack-contract.generated/languageAuthorityContract.ts",
+        "priorSha256": "ac84d1c66ad4b05bb62f68fe7accb57d0056a15866700635827354319e3ea505",
+        "currentSha256": "ac84d1c66ad4b05bb62f68fe7accb57d0056a15866700635827354319e3ea505",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.19",
+        "file": "rork-2026-main/expo/lib/i18n/pack-contract.generated/languagePackContract.ts",
+        "priorSha256": "013d786ea453648536598007244c7c1173722647f053396c14a607a80132252c",
+        "currentSha256": "013d786ea453648536598007244c7c1173722647f053396c14a607a80132252c",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.20",
+        "file": "rork-2026-main/expo/lib/i18n/pack-contract.generated/languageTemplateRules.ts",
+        "priorSha256": "0de5cd755358e4fbd884db6e3c94abcd459038f95fedc09ce4b462b8084dc800",
+        "currentSha256": "0de5cd755358e4fbd884db6e3c94abcd459038f95fedc09ce4b462b8084dc800",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.21",
+        "file": "rork-2026-main/expo/lib/i18n/soraniDynamic.ts",
+        "priorSha256": "ccf06c9c4e5c977746695b6689f09042112d59bb9521a352a64ec94bddf8f833",
+        "currentSha256": "ccf06c9c4e5c977746695b6689f09042112d59bb9521a352a64ec94bddf8f833",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.22",
+        "file": "rork-2026-main/expo/lib/i18n/soraniLegacy.generated.ts",
+        "priorSha256": "95f83565025b5a7f52538cc0af89b106117fef35a27a8597ae190b7fe4a67a8f",
+        "currentSha256": "95f83565025b5a7f52538cc0af89b106117fef35a27a8597ae190b7fe4a67a8f",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.23",
+        "file": "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+        "priorSha256": "defe8568c50456900281b74d8d0e135ab56e5cdebcb1bdb46d04e455488cebc5",
+        "currentSha256": "733be852fe888781e39bd45b042532bda264a410344d405239dac7be32ce4fcf",
+        "disposition": "DECLARED_SOURCE_DELTA"
+      },
+      {
+        "field": "language.runtimeInputs.24",
+        "file": "rork-2026-main/expo/lib/i18n/typography.ts",
+        "priorSha256": "239fcf82e50371404ca649958ad346311d5804acd932f8d4abd1376e4b86b84d",
+        "currentSha256": "239fcf82e50371404ca649958ad346311d5804acd932f8d4abd1376e4b86b84d",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.runtimeInputs.25",
+        "file": "rork-2026-main/expo/lib/i18n/useSoraniFonts.ts",
+        "priorSha256": "6354b755eeba4cfd867ecde040990218d2efa6751f8ecd314e9fe1d27445920d",
+        "currentSha256": "6354b755eeba4cfd867ecde040990218d2efa6751f8ecd314e9fe1d27445920d",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "language.hostGuard",
+        "file": "apps/web/app/admin/languageAdminDeployment.ts",
+        "priorSha256": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52",
+        "currentSha256": "afb7777d4e7a97b67f479a939d39d4baff252f64e8609c794a09a1aecc546f52",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.0",
+        "file": "apps/web/app/admin/IntegrationAccounts.tsx",
+        "priorSha256": "7a6495620c9e9ddbf1d261ad3790ac9c2ab6fc7391e32bd20a6234d6af59b4da",
+        "currentSha256": "7a6495620c9e9ddbf1d261ad3790ac9c2ab6fc7391e32bd20a6234d6af59b4da",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.1",
+        "file": "apps/web/app/admin/IntegrationAccounts.module.css",
+        "priorSha256": "b5ca1d82870bafb49cae3bf6a2bbf9a288ec8b504123e08efaf8f2b372c65539",
+        "currentSha256": "b5ca1d82870bafb49cae3bf6a2bbf9a288ec8b504123e08efaf8f2b372c65539",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.2",
+        "file": "apps/web/app/admin/integrationAccountsEditor.ts",
+        "priorSha256": "2e756f396cbe89360c439f7adbe39f4e47783cb66a9c9f70d36fa0c0dafecc95",
+        "currentSha256": "2e756f396cbe89360c439f7adbe39f4e47783cb66a9c9f70d36fa0c0dafecc95",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.3",
+        "file": "apps/web/app/admin/ProviderIntegrations.tsx",
+        "priorSha256": "35872930f680137d2d27744f469d78f3243d28a918b3ac81a12ecbfa291cc4d6",
+        "currentSha256": "35872930f680137d2d27744f469d78f3243d28a918b3ac81a12ecbfa291cc4d6",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.4",
+        "file": "packages/shared/src/integrationAccounts.ts",
+        "priorSha256": "c2677fad31c5bf45d1859b822e1ad84eea49983d0300d0ec2d62e931f31c5f04",
+        "currentSha256": "c2677fad31c5bf45d1859b822e1ad84eea49983d0300d0ec2d62e931f31c5f04",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.5",
+        "file": "apps/web/next.config.mjs",
+        "priorSha256": "4ec6d073de214bda07644bdafb0e4a4fd4aa1c7a8e09b3e8ebb60d670c7131b2",
+        "currentSha256": "4ec6d073de214bda07644bdafb0e4a4fd4aa1c7a8e09b3e8ebb60d670c7131b2",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.6",
+        "file": "scripts/admin-pages-export.cjs",
+        "priorSha256": "64605bd9f020bb8be89d5a16af26b005b01ddb956f3199b3a2ba3f29ce290ff3",
+        "currentSha256": "64605bd9f020bb8be89d5a16af26b005b01ddb956f3199b3a2ba3f29ce290ff3",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.7",
+        "file": "scripts/lib/admin-pages-headers.cjs",
+        "priorSha256": "6ab6acdbf20a5848dbf1b571cf64d2949a2eb35b3a6c8092b6ad92e77b77adca",
+        "currentSha256": "6ab6acdbf20a5848dbf1b571cf64d2949a2eb35b3a6c8092b6ad92e77b77adca",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "admin.namedTestedInputs.8",
+        "file": "apps/web/next-env.d.ts",
+        "priorSha256": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0",
+        "currentSha256": "f4e8976c19fc926644d72610bf1058bd6bf52add97e46a02bc0b912a751625c0",
+        "disposition": "UNCHANGED_NAMED_SOURCE"
+      },
+      {
+        "field": "google.apkBoundBundle",
+        "file": "tmp/c04-notices148/android/app/build/generated/assets/react/release/index.android.bundle",
+        "priorSha256": "7f39b92d68ddcb829717df378abeeafe5712d2dc064c15d298be6c5494c213c3",
+        "currentSha256": null,
+        "disposition": "HISTORICAL_ARTIFACT_NOT_SOURCE"
+      }
+    ],
+    "limit": "Named local source equality only. Old APK bytes remain historical; new Android149 identity comes from its own signed-artifact evidence."
+  },
+  "dependencyControls": {
+    "count": 6,
+    "records": [
+      {
+        "package": "node-forge",
+        "file": "rork-2026-main/expo/build-support/verify-forge-patch.cjs",
+        "sha256": "7c6a88e4461dba1e45ed14165981399aedcd41d3397d413c0fa9ed321f174bf7",
+        "result": "PASS"
+      },
+      {
+        "package": "node-forge",
+        "file": "rork-2026-main/expo/patches/node-forge+1.4.0.patch",
+        "sha256": "48c0200e978c28fce9160f19ef34dc4b4fb2e9f072a5f679450a71b57f6d1320",
+        "result": "PASS"
+      },
+      {
+        "package": "braces",
+        "file": "rork-2026-main/expo/build-support/verify-braces-patch.cjs",
+        "sha256": "0b003b2a3e90bcaef228e30946c6d464cf096d28f8f0a6701cde44575fe915a9",
+        "result": "PASS"
+      },
+      {
+        "package": "braces",
+        "file": "rork-2026-main/expo/patches/braces+3.0.3.patch",
+        "sha256": "165c5e5921739fec69ff3c537432df33797ee9aa00def20d1e990b6d40d5b16e",
+        "result": "PASS"
+      },
+      {
+        "package": "http-cache-semantics",
+        "file": "rork-2026-main/expo/build-support/verify-cache-patch.cjs",
+        "sha256": "4cca679d9dcbedc954e4df9161dde0499cb10a34d4f04d100d2ba04b22c0437d",
+        "result": "PASS"
+      },
+      {
+        "package": "http-cache-semantics",
+        "file": "rork-2026-main/expo/patches/http-cache-semantics+4.2.0.patch",
+        "sha256": "470fd0527358005a929f77fd712eb7bd498efb07a5548bbc1e1f98fa02de67b7",
+        "result": "PASS"
+      }
+    ],
+    "advisoryRefresh": false
+  },
+  "ci": {
+    "runId": 44446918114,
+    "conclusion": "success",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Checkout exact source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Setup pnpm",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Setup Node",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Bind reviewed preview environment",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require unchanged plan and evidence gates",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install workspace dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Rork dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Test staging candidate guard",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install Playwright Chromium",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Check active app contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Check admin release",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Test public legal pages",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Test signed-out app routes",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Test signed-out app interactions",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Test authenticated app release fixtures",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Package Cloudflare web beta assets without publishing",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Check release housekeeping",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Setup Node",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Setup pnpm",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Checkout exact source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "checks": {
+      "planGovernance": "PASS",
+      "environmentGuard": "PASS",
+      "appContracts": "PASS",
+      "adminRelease": "PASS",
+      "publicLegalPages": "PASS",
+      "signedOutRoutes": "PASS",
+      "signedOutInteractions": "PASS",
+      "memberFixtureRoutes": "PASS: all registered routes completed",
+      "memberFixtureInteractions": {
+        "passed": 154,
+        "failed": 0,
+        "skipped": 0
+      },
+      "webPackaging": {
+        "status": "PASS",
+        "files": 51,
+        "relocatedVendorAssets": 19,
+        "rewrittenBundles": 1,
+        "totalMiB": 19.76
+      },
+      "releaseHousekeeping": "PASS: generated/private beta outputs protected from release commits"
+    },
+    "notRunRegisteredSteps": [],
+    "rerun": false
+  },
+  "rounds": [
+    {
+      "round": "A",
+      "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+      "result": "BLOCKED",
+      "deliveredPart": "Automated source/CI controls passed; existing human/language/rights gates remain.",
+      "checks": [
+        {
+          "criterion": "Exact source and inventory",
+          "result": "PASS",
+          "basis": "Frozen manifest identifies 3192 files at the CI commit. Only the 115 named binding inputs and six named dependency controls were byte-checked again for this bridge.",
+          "evidence": [
+            "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json"
+          ]
+        },
+        {
+          "criterion": "Selected private CI steps",
+          "result": "PASS",
+          "basis": "All 22 registered job steps completed successfully; no step skipped in this recorded job.",
+          "evidence": [
+            "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+          ]
+        },
+        {
+          "criterion": "Types, lint and active application contracts",
+          "result": "PASS",
+          "basis": "The successful app:check includes rork:check, TypeScript and Expo lint, plus the named app contracts.",
+          "evidence": [
+            "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+          ],
+          "limit": "Recorded CI result, not a new run or blanket product acceptance."
+        },
+        {
+          "criterion": "Automated language, secrets, network and route controls",
+          "result": "PASS",
+          "basis": "Retain successful CI language/secret/network/route guards and fixture coverage.",
+          "evidence": [
+            "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+          ],
+          "limit": "No competent Sorani proofreading or fresh full security audit is implied."
+        },
+        {
+          "criterion": "Three named dependency controls",
+          "result": "PASS",
+          "basis": "Six recorded guard/patch files match the frozen candidate; rork:check passed in CI.",
+          "evidence": [
+            "docs/verification/c04-candidate146-github-2026-11-17/known-dependencies-review.json",
+            "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+          ],
+          "limit": "The dated dependency review is retained. No advisory refresh, upgrade, full scan or risk waiver."
+        },
+        {
+          "criterion": "Plan scope and stable task identities",
+          "result": "PASS",
+          "basis": "32 stable task rows and the same locked scope; final plan:check is required after this evidence update.",
+          "evidence": [
+            "PLAN.md"
+          ]
+        },
+        {
+          "criterion": "Remaining language, font and distribution-right requirements",
+          "result": "BLOCKED",
+          "basis": "Competent language/rights acceptance and the named B06/H05/provider obligations remain in the active plan.",
+          "evidence": [
+            "PLAN.md"
+          ],
+          "limit": "Technical notice packaging does not settle rights."
+        }
+      ],
+      "counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 1,
+        "NOT_APPLICABLE": 0
+      }
+    },
+    {
+      "round": "B",
+      "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+      "result": "BLOCKED",
+      "deliveredPart": "Retain bounded historical member/native/admin evidence; only the unresolved real-user limits remain.",
+      "checks": [
+        {
+          "criterion": "Previously delivered bounded flows",
+          "result": "PASS",
+          "basis": "The eleven retained scope entries below preserve their original dates, candidates and limits. Code-only adapter evidence remains code-only.",
+          "evidence": [
+            "docs/verification/b01-native-image-cache-2026-10-26/completion.json",
+            "docs/verification/b01-native-closeout-2026-11-04/completion.json",
+            "docs/verification/b01-runtime139-recovery-2026-11-09/completion.json",
+            "docs/verification/b01-camera-interruption-2026-11-04/completion.json",
+            "docs/verification/b01-story-natural-day-2026-11-06/completion.json",
+            "docs/verification/b01-event-checkin-2026-11-04/completion.json",
+            "docs/verification/b01-event-waitlist-2026-11-04/completion.json",
+            "docs/verification/b01-event-updates-2026-11-04/completion.json",
+            "docs/verification/b01-event-paging-2026-11-04/completion.json",
+            "docs/verification/b01-real-event-recipient124-2026-11-07/completion.json",
+            "docs/verification/b01-member-comment-replies-2026-11-04/completion.json",
+            "docs/verification/b01-native-closeout-2026-11-04/completion.json",
+            "docs/verification/b01-service-media-edit-2026-11-04/completion.json",
+            "docs/verification/b01-service-listing-renewal-2026-11-04/completion.json",
+            "docs/verification/b01-native-export-transfer-2026-11-01/completion.json",
+            "docs/verification/b01-native-export-uri124-2026-11-07/completion.json",
+            "docs/verification/b01-export-delayed-receiver124-2026-11-09/held-receiver/completion.json",
+            "docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json",
+            "docs/verification/b01-export-error-boundaries-2026-11-01/completion.json",
+            "docs/verification/b01-two-account-session-2026-10-16/completion.json",
+            "docs/verification/b01-recovery-completion-2026-10-22/completion.json"
+          ],
+          "limit": "This does not claim new execution on Android149 or full S01-S22 coverage."
+        },
+        {
+          "criterion": "Remaining S01-S22 and admin staging chains",
+          "result": "BLOCKED",
+          "basis": "Required uncovered positive/negative API, data and visible-user chains remain. Existing C01/C03 delivery is retained; the report does not reopen every screen group.",
+          "evidence": [
+            "PLAN.md",
+            "docs/verification/c04-candidate-binding-2026-11-18/completion.json"
+          ]
+        },
+        {
+          "criterion": "Required two-client, session and provider-return limits",
+          "result": "BLOCKED",
+          "basis": "The remaining chains need ordinary approved member sessions, actual client/provider return and supported observation.",
+          "evidence": [
+            "PLAN.md",
+            "docs/verification/c04-final-entrances-2026-11-19/control-diagnosis-2026-11-20.json"
+          ]
+        },
+        {
+          "criterion": "Remaining live runtime/backend/language identity",
+          "result": "BLOCKED",
+          "basis": "The 114 unchanged source bindings and declared translation delta close the named local source bridge, not unobserved current server/runtime parity.",
+          "evidence": [
+            "docs/verification/c04-candidate-binding-2026-11-18/completion.json",
+            "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json"
+          ]
+        }
+      ],
+      "excludedSubstitutes": [
+        "154 CI fixture actions do not replace actual member/API/data/visual acceptance.",
+        "Source equality does not make historical tests fresh or prove current provider state."
+      ],
+      "counts": {
+        "PASS": 1,
+        "FAIL": 0,
+        "BLOCKED": 3,
+        "NOT_APPLICABLE": 0
+      }
+    },
+    {
+      "round": "C",
+      "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+      "result": "BLOCKED",
+      "deliveredPart": "Signed Android149 and the retained web package are bound to the successful CI candidate; actual final entrances remain.",
+      "checks": [
+        {
+          "criterion": "Signed Android artifact",
+          "result": "PASS",
+          "basis": "Android149 package, signing certificate, 38 permissions, backup guards and 58 native libraries retain their delivered evidence.",
+          "evidence": [
+            "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+            "docs/verification/c04-final-entrances-2026-11-19/android/artifact-check.json"
+          ],
+          "limit": "The APK is not installed or accepted through a new user journey."
+        },
+        {
+          "criterion": "Web artifact, resources and notices",
+          "result": "PASS",
+          "basis": "The preserved 51-file package, 40 asset references and notice bytes are bound to the same candidate.",
+          "evidence": [
+            "docs/verification/c04-final-entrances-2026-11-19/completion.json",
+            "docs/verification/c04-hosted-preparation-2026-11-23/completion.json"
+          ]
+        },
+        {
+          "criterion": "Recorded build environment and auth bypass",
+          "result": "PASS",
+          "basis": "Web preflight binds the staging environment with REQUIRE_AUTH=true and ENABLE_E2E_AUTH=false. The CI environment guard passed.",
+          "evidence": [
+            "docs/verification/c04-final-entrances-2026-11-19/web/preflight.json",
+            "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+          ],
+          "limit": "No fresh provider/account state observation; real OAuth return remains open."
+        },
+        {
+          "criterion": "Declared Sorani source change",
+          "result": "PASS",
+          "basis": "Only soraniManual.ts differs among the 115 named source inputs; the new translation is already covered by current CI and compiled Android/web evidence.",
+          "evidence": [
+            "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json",
+            "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+            "docs/verification/c04-final-entrances-2026-11-19/completion.json"
+          ],
+          "limit": "No new human proofreading or visual-language acceptance."
+        },
+        {
+          "criterion": "Existing local signed-out entrances",
+          "result": "PASS",
+          "basis": "Retain the three observed local entrances on baseline 66a8fe6 and the source-delta boundary; no duplicate test.",
+          "evidence": [
+            "docs/verification/c04-web-entry-2026-11-18/completion.json",
+            "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json"
+          ],
+          "limit": "This is historical local evidence, not a new hosted or Android149 entrance."
+        },
+        {
+          "criterion": "Local preparation for exact hosted binding",
+          "result": "PASS",
+          "basis": "The new verifier passed eleven loopback cases and the unchanged package is ready for a separately authorized preview.",
+          "evidence": [
+            "docs/verification/c04-hosted-preparation-2026-11-23/completion.json",
+            "docs/verification/c04-hosted-preparation-2026-11-23/verification.json"
+          ],
+          "limit": "No deployment, external request or application execution occurred."
+        },
+        {
+          "criterion": "Actual hosted and signed-in final entrances",
+          "result": "BLOCKED",
+          "basis": "No separately authorized candidate-bound preview has been deployed and accepted through the required real user flow.",
+          "evidence": [
+            "PLAN.md",
+            "docs/verification/c04-hosted-preparation-2026-11-23/completion.json"
+          ]
+        },
+        {
+          "criterion": "Native final entrance",
+          "result": "BLOCKED",
+          "basis": "Supported visual control remains unavailable. The owner set the screen/Paint track aside on 23 November; it is not the current work queue.",
+          "evidence": [
+            "PLAN.md",
+            "docs/verification/c04-final-entrances-2026-11-19/control-diagnosis-2026-11-20.json"
+          ]
+        },
+        {
+          "criterion": "Required iOS and physical platform gates",
+          "result": "BLOCKED",
+          "basis": "Mac/Xcode or another documented supported build path, allowed signing and required actual device evidence remain.",
+          "evidence": [
+            "PLAN.md"
+          ]
+        }
+      ],
+      "counts": {
+        "PASS": 6,
+        "FAIL": 0,
+        "BLOCKED": 3,
+        "NOT_APPLICABLE": 0
+      }
+    }
+  ],
+  "preservedEvidence": [
+    {
+      "scope": "Privat chat etter tømt cache og tilbakekalt match",
+      "retainedBoundary": "[Android 48/API 36](docs/verification/b01-native-image-cache-2026-10-26/completion.json): bilde lastet etter Clear cache med bevart økt; bakgrunns-unmatch skjulte privat bilde/skrivefelt og ga nøytral oppgaveforhåndsvisning. Kald avsluttet-lenke avvist etter profilgjenforsøk. Ikke alle overgangsbilder, OS eller profilbildenes lagringslivsløp.",
+      "evidence": [
+        {
+          "label": "Android 48/API 36",
+          "file": "docs/verification/b01-native-image-cache-2026-10-26/completion.json",
+          "sha256": "a82591d258ad3d7df24f121fa3621ff201db3e5a76a589ef18b970d46eb72728",
+          "recordedResult": "PASS_BOUNDED_ANDROID_CACHE_AND_BACKGROUND_REVOCATION_STARTUP_OPEN"
+        }
+      ]
+    },
+    {
+      "scope": "Faktisk Android-oppstartsbilde til feed",
+      "retainedBoundary": "[Android 109](docs/verification/b01-native-closeout-2026-11-04/completion.json): launcherstart, merkeovergang og innlastet feed observert. [Android 139](docs/verification/b01-runtime139-recovery-2026-11-09/completion.json): tre rene kaldstarter. Ikke fysisk ytelse, iOS eller alle kandidatkontrollene i C04.",
+      "evidence": [
+        {
+          "label": "Android 109",
+          "file": "docs/verification/b01-native-closeout-2026-11-04/completion.json",
+          "sha256": "581d8cfc5da4e6c8f3e92e10ec89bf47d5fbf09f34bfd1eec245515cecff762f",
+          "recordedResult": "SCOPED_CHECKS_COMPLETE_WITH_OPEN_CAMERA_RECOVERY"
+        },
+        {
+          "label": "Android 139",
+          "file": "docs/verification/b01-runtime139-recovery-2026-11-09/completion.json",
+          "sha256": "460d540b39786f238081a4c122e963104cd0f154c4ca9aff4d1997e5bbdf333e",
+          "recordedResult": "PASS_BOUNDED_ANDROID139_PROFILE_COLD_START_AFTERTEST"
+        }
+      ]
+    },
+    {
+      "scope": "Kameraavbrudd etter tilbakekalt engangstillatelse",
+      "retainedBoundary": "[Android 110](docs/verification/b01-camera-interruption-2026-11-04/completion.json): naturlig tillatelsesutløp/prosessdød gir kontobundet forklaring; lukking varer over omstart; EN/ckb og normal kameraflyt ettertestet. Den eldre åpne 109-observasjonen er overstyrt. Ikke fysisk kamera eller alle kontooverganger.",
+      "evidence": [
+        {
+          "label": "Android 110",
+          "file": "docs/verification/b01-camera-interruption-2026-11-04/completion.json",
+          "sha256": "e038dfc45485735ae065eabe0a31771c6f283a84852f03c4709658dabcaac152",
+          "recordedResult": "PASS_SCOPED_CAMERA_INTERRUPTION_NOTICE"
+        }
+      ]
+    },
+    {
+      "scope": "Naturlig 24-timers story-utløp",
+      "retainedBoundary": "[Den opprinnelige døgnprøven](docs/verification/b01-story-natural-day-2026-11-06/completion.json): vanlig native publisering, 86 400 sekunders naturlig levetid og avvist varm/kald åpning etter utløp; testdata ryddet. Ikke alle CDN-/lagringsfrister eller mottakerens egen native visning. Ingen ny døgnprøve av samme grense.",
+      "evidence": [
+        {
+          "label": "Den opprinnelige døgnprøven",
+          "file": "docs/verification/b01-story-natural-day-2026-11-06/completion.json",
+          "sha256": "f12cfb2b0ef25269e607bf2fa8fb9bff7302c7be9a4219a03753ba5c8ab62769",
+          "recordedResult": "PASS_SCOPED"
+        }
+      ]
+    },
+    {
+      "scope": "Arrangørfunksjon og paginering",
+      "retainedBoundary": "[Innsjekking/angre](docs/verification/b01-event-checkin-2026-11-04/completion.json), [venteliste/opptak](docs/verification/b01-event-waitlist-2026-11-04/completion.json), [deltakeroppdatering](docs/verification/b01-event-updates-2026-11-04/completion.json) og [45 faktiske paginerte treff](docs/verification/b01-event-paging-2026-11-04/completion.json) er avgrenset levert. Konto B ble dels brukt gjennom autoriserte medlemskall, ikke samtidig i en annen native klient. Bare udekket toklient-/plattformgrense beholdes.",
+      "evidence": [
+        {
+          "label": "Innsjekking/angre",
+          "file": "docs/verification/b01-event-checkin-2026-11-04/completion.json",
+          "sha256": "2fc628133c1069186f8043879fc858885780ed171130b152b2ae607e4494140f",
+          "recordedResult": "PASS_SCOPED_EVENT_HOST_CHECKIN"
+        },
+        {
+          "label": "venteliste/opptak",
+          "file": "docs/verification/b01-event-waitlist-2026-11-04/completion.json",
+          "sha256": "097e932389290011a11e657d326f6f3a2778627d10aee819798daeaff76032dd",
+          "recordedResult": "PASS_SCOPED_EVENT_WAITLIST"
+        },
+        {
+          "label": "deltakeroppdatering",
+          "file": "docs/verification/b01-event-updates-2026-11-04/completion.json",
+          "sha256": "6b2c1b9382abf51d9e892ae33ed5ac40eeeb12fcb1718854be19c9c71d55430f",
+          "recordedResult": "PASS_SCOPED_EVENT_UPDATES"
+        },
+        {
+          "label": "45 faktiske paginerte treff",
+          "file": "docs/verification/b01-event-paging-2026-11-04/completion.json",
+          "sha256": "914f7081429cfbccbc751a431640c1913f5320ec739ecd22096cd95fc92cfee8",
+          "recordedResult": "PASS_SCOPED_EVENT_PAGING"
+        }
+      ]
+    },
+    {
+      "scope": "Én ordinær native arrangementsmottaker",
+      "retainedBoundary": "[Android 124](docs/verification/b01-real-event-recipient124-2026-11-07/completion.json): riktig melding/mål/lestkvittering, fjernet delingshandling og avvist bufret direktelenke etter tilbaketrekking. Ikke to samtidige native klienter, kontobytte eller flere mottakere.",
+      "evidence": [
+        {
+          "label": "Android 124",
+          "file": "docs/verification/b01-real-event-recipient124-2026-11-07/completion.json",
+          "sha256": "b955ffd2ddc3850c342d5b85e93846ec59f9408991c9a15ecdc54f57f36ee031",
+          "recordedResult": "SCOPED_NATIVE_RECIPIENT_AND_EVENT_REVOCATION_PASS"
+        }
+      ]
+    },
+    {
+      "scope": "Kommentarsvar og rapportering",
+      "retainedBoundary": "[Medlemssvar](docs/verification/b01-member-comment-replies-2026-11-04/completion.json): utkast ved nettbrudd, eksplisitt retry uten dublett, omstart, like/angre og egen sletting. [Faktisk kommentarrapport](docs/verification/b01-native-closeout-2026-11-04/completion.json): riktig mål/årsak, én lagring og avvist fremmed lesing. Faktisk adminmoderering er ikke godkjent av disse prøvene.",
+      "evidence": [
+        {
+          "label": "Medlemssvar",
+          "file": "docs/verification/b01-member-comment-replies-2026-11-04/completion.json",
+          "sha256": "9295c9464d057a499827283078f654ce9d2065e80b829d420f58c484f8328c62",
+          "recordedResult": "PASS_SCOPED_MEMBER_COMMENT_REPLIES"
+        },
+        {
+          "label": "Faktisk kommentarrapport",
+          "file": "docs/verification/b01-native-closeout-2026-11-04/completion.json",
+          "sha256": "581d8cfc5da4e6c8f3e92e10ec89bf47d5fbf09f34bfd1eec245515cecff762f",
+          "recordedResult": "SCOPED_CHECKS_COMPLETE_WITH_OPEN_CAMERA_RECOVERY"
+        }
+      ]
+    },
+    {
+      "scope": "Tjenesters medier på egne ventende utkast",
+      "retainedBoundary": "[Avgrenset medieredigering](docs/verification/b01-service-media-edit-2026-11-04/completion.json): legge til/erstatte/fjerne logo og omslag, samt legge til/flytte/fjerne opptil åtte galleribilder. Dette er ikke faktisk betalt aktivering/fornyelse. [Betalingsavhengigheten](docs/verification/b01-service-listing-renewal-2026-11-04/completion.json) dokumenterer separat manglende tjenestekvitteringskobling.",
+      "evidence": [
+        {
+          "label": "Avgrenset medieredigering",
+          "file": "docs/verification/b01-service-media-edit-2026-11-04/completion.json",
+          "sha256": "daa397a666c08e3b6c43eb41ec7cbdc47ab620fdeb6fb7a50eeba9722f974f4c",
+          "recordedResult": "PASS_SCOPED_PENDING_SERVICE_MEDIA_EDIT"
+        },
+        {
+          "label": "Betalingsavhengigheten",
+          "file": "docs/verification/b01-service-listing-renewal-2026-11-04/completion.json",
+          "sha256": "645879e242b1f9e6dd325442b15af42dd8955da647e6c836ca94e8743461700a",
+          "recordedResult": "PASS_SCOPED_SERVICE_LISTING_LIFECYCLE"
+        }
+      ]
+    },
+    {
+      "scope": "Eksport til kontrollert lokal Android-mottaker",
+      "retainedBoundary": "[Faktisk eksport/deling](docs/verification/b01-native-export-transfer-2026-11-01/completion.json), [valgt/ikke-valgt mottaker og tilbakekalling](docs/verification/b01-native-export-uri124-2026-11-07/completion.json), [forsinket lesing](docs/verification/b01-export-delayed-receiver124-2026-11-09/held-receiver/completion.json) og [aktiv mottaker gjennom naturlig døgnfrist](docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json) er levert. Siste prøve inkluderer tilbakekalling og filfravær etter normal omstart, ikke et ytterligere fullt varmt etter-delingsdøgn, eksakt slettetid, andre mottakere eller fysisk/iOS.",
+      "evidence": [
+        {
+          "label": "Faktisk eksport/deling",
+          "file": "docs/verification/b01-native-export-transfer-2026-11-01/completion.json",
+          "sha256": "339d4678fcd8b77311b3f24e2d204816cb3091915834498618c1c902e13eb94d",
+          "recordedResult": "PASS_NATIVE_ACCOUNT_EXPORT_RECIPIENT_TRANSFER"
+        },
+        {
+          "label": "valgt/ikke-valgt mottaker og tilbakekalling",
+          "file": "docs/verification/b01-native-export-uri124-2026-11-07/completion.json",
+          "sha256": "90605b55036820c01da791d692620063377116f74405a34bcca4b8a9a5859f6b",
+          "recordedResult": "PASS_SCOPED_NATIVE_EXPORT_URI_BOUNDARIES"
+        },
+        {
+          "label": "forsinket lesing",
+          "file": "docs/verification/b01-export-delayed-receiver124-2026-11-09/held-receiver/completion.json",
+          "sha256": "752ae1b8bd44aa6d9c46f295e8e48a07fcfbd6b0cbf6d1507aa9f9a76bafb8a2",
+          "recordedResult": "PASS_DELAYED_NATIVE_EXPORT_READ_AND_TASK_REVOCATION"
+        },
+        {
+          "label": "aktiv mottaker gjennom naturlig døgnfrist",
+          "file": "docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json",
+          "sha256": "cbf1b3b0e8bac44b6192cf1ab3e663913b6f64e4a369c379c2a3eba2e93f664b",
+          "recordedResult": "PASS_NATURAL_24H_SELECTED_EXPORT_LIFETIME"
+        }
+      ]
+    },
+    {
+      "scope": "Eksportens lokale feil-/kontomatrise",
+      "retainedBoundary": "[Isolerte Android/iOS-adaptere](docs/verification/b01-export-error-boundaries-2026-11-01/completion.json) dekker blant annet økt-/kontobytte, manglende deling, filfeil og sen respons. Dette lokale kodebeviset skal ikke bygges på nytt uten endring; faktisk native/system-/kontoadferd som ikke er observert er fortsatt B, ikke ny kodefeil.",
+      "evidence": [
+        {
+          "label": "Isolerte Android/iOS-adaptere",
+          "file": "docs/verification/b01-export-error-boundaries-2026-11-01/completion.json",
+          "sha256": "fe8c0adbd582ed7762568a43648e148a02e50f35ba32cd3ade74eb8023da76ba",
+          "recordedResult": "PASS_ISOLATED_EXPORT_ERROR_BOUNDARIES"
+        }
+      ]
+    },
+    {
+      "scope": "Google-webkontobytte og utkastskille",
+      "retainedBoundary": "[To vanlige Google-webkontoer](docs/verification/b01-two-account-session-2026-10-16/completion.json) har levert sesjons-/onboardingutkastskille. Dette er ikke full native Google eller to innloggede Android-klienter. [Recovery-visning](docs/verification/b01-recovery-completion-2026-10-22/completion.json) er isolert visningsaksept, ikke faktisk passordfullføring.",
+      "evidence": [
+        {
+          "label": "To vanlige Google-webkontoer",
+          "file": "docs/verification/b01-two-account-session-2026-10-16/completion.json",
+          "sha256": "7449ccbab326a3f42e081a934a5ee9237d32492cd96f435fbb0d64a7737fb239",
+          "recordedResult": "PASS_GOOGLE_WEB_ACCOUNT_SESSION_AND_ONBOARDING_DRAFT_SEPARATION"
+        },
+        {
+          "label": "Recovery-visning",
+          "file": "docs/verification/b01-recovery-completion-2026-10-22/completion.json",
+          "sha256": "241942ba54bdcd11f0f6f6773b45f82a3afa1f87c7fbcffb18c3b7fb7196dcff",
+          "recordedResult": "LOCAL_FIX_AND_BOUNDED_BROWSER_PRESENTATION_VERIFIED"
+        }
+      ]
+    }
+  ],
+  "supersededNotes": [
+    {
+      "olderEvidence": "docs/verification/c04-final-entrances-2026-11-19/completion.json",
+      "only": "The remaining note that the current candidate still lacks an Android artifact.",
+      "newerEvidence": "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+      "disposition": "Android149 is built from 8072c9e; installation and final entrances are still open."
+    },
+    {
+      "olderEvidence": "docs/verification/c04-interaction-remainder-2026-11-19/completion.json",
+      "only": "fullCiAfterFix=PENDING and the eleven earlier CI scenario failures.",
+      "newerEvidence": "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json",
+      "disposition": "The later exact-candidate job completed all required steps and 154/154 fixture actions."
+    },
+    {
+      "olderEvidence": "docs/verification/c04-candidate-binding-2026-11-18/completion.json",
+      "only": "The stale key acceptance blocker and pending private CI in the old limits.",
+      "newerEvidence": [
+        "docs/verification/c04-staging-key-proof-2026-11-18/resolution.json",
+        "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json"
+      ],
+      "disposition": "The corrected key/signature boundary and later private CI are delivered. Do not repeat them without relevant changed evidence."
+    },
+    {
+      "olderEvidence": "docs/verification/c04-final-entrances-2026-11-19/control-diagnosis-2026-11-20.json",
+      "only": "The pending Paint/user-opening request.",
+      "newerEvidence": "PLAN.md",
+      "disposition": "Set aside at the owner request of 23 November; no further Paint prompts or unchanged screen attempts."
+    }
+  ],
+  "governance": {
+    "planVersion": "1.2",
+    "taskCount": 32,
+    "lockedScopeSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "statusesChanged": false,
+    "completedEvidenceReopened": false,
+    "otherTaskRemaindersChanged": false,
+    "requiredPostUpdateCheck": "pnpm plan:check"
+  },
+  "acceptance": {
+    "C04": "DELLEVERT",
+    "M1Achieved": false,
+    "roundsFullyAccepted": [],
+    "newUserJourneysApproved": []
+  },
+  "boundaries": {
+    "networkRequests": 0,
+    "screenshots": 0,
+    "paintRequests": 0,
+    "appTestsRepeated": 0,
+    "sourceChanges": 0,
+    "builds": 0,
+    "installs": 0,
+    "ciRunsStarted": 0,
+    "credentialsRead": 0,
+    "providerChanges": 0,
+    "accountChanges": 0,
+    "email": false,
+    "payment": false,
+    "publication": false,
+    "dataDeletion": false
+  },
+  "references": [
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json",
+      "sha256": "50b926ca377033f50ee0f4a72c7c7a0008d7ff453b8499b169ed0e779e9f5c45"
+    },
+    {
+      "file": "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json",
+      "sha256": "fc2b43b8b748525196e28afba49e7819b20118b478ddc98cc96a683731db7bb0"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android-completion.json",
+      "sha256": "57d4bb8d864f2c270a6f342019a0d15d4613fa0b28dffed26f4bb260059ea416"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/android/artifact-check.json",
+      "sha256": "27a3cda2d5f794d5088019bed43f68684bcb2ca7be3e9419db0f55ddaf52bd5e"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/completion.json",
+      "sha256": "59807a67b92bbb144de2cf261907ef99df114a94a3c506d00e0d628f093d829a"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/web/preflight.json",
+      "sha256": "85545b6e82dd47409a64456b5ce231253ddbf24645f87234b24928226a1a684e"
+    },
+    {
+      "file": "docs/verification/c04-candidate-binding-2026-11-18/completion.json",
+      "sha256": "1215781b5311c014da4e026b66a320cfae1ac3a1b1fed1ff4b82c37e6c7777df"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/known-dependencies-review.json",
+      "sha256": "21d86b0af1c0aa6c8a5b47a55e647d3b974c8b4768444662d4fee97f2e9594a0"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/known-dependencies-artifact.json",
+      "sha256": "2303c9bd13ba1bf211e1cb2962fa1b59bdde4dd918c6fe17937a64f83a202087"
+    },
+    {
+      "file": "docs/verification/c04-staging-key-proof-2026-11-18/resolution.json",
+      "sha256": "d15c9cd42ea034126bffdac31394b923116ffa0c2abf223c38abbdb308af45d9"
+    },
+    {
+      "file": "docs/verification/c04-web-entry-2026-11-18/completion.json",
+      "sha256": "2232290d33fd2419d64ff5e56c8cc48134591e6d2752fd0bda686e7d68ff5c31"
+    },
+    {
+      "file": "docs/verification/c04-hosted-preparation-2026-11-23/completion.json",
+      "sha256": "b075c8927578150d3162c6205df04f132db25b87d89e0ab00218ac67683d80cf"
+    },
+    {
+      "file": "docs/verification/c04-hosted-preparation-2026-11-23/verification.json",
+      "sha256": "b07da40b040414c859fd6622377352149040b2f95c42be5130aa685b918fcd3a"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/control-diagnosis-2026-11-20.json",
+      "sha256": "d3eabaedb5f0372299c0d6021055d55fdbddd4fc45a46c773be9a0ef1a31a29f"
+    },
+    {
+      "file": "tmp/c04-ci-passed-source-20261119/manifest.json",
+      "sha256": "ee2bae932ee76ab3bf50b10d6e40835a416494b50bf518a53fe27f120531345e"
+    },
+    {
+      "file": "docs/verification/b01-native-image-cache-2026-10-26/completion.json",
+      "sha256": "a82591d258ad3d7df24f121fa3621ff201db3e5a76a589ef18b970d46eb72728"
+    },
+    {
+      "file": "docs/verification/b01-native-closeout-2026-11-04/completion.json",
+      "sha256": "581d8cfc5da4e6c8f3e92e10ec89bf47d5fbf09f34bfd1eec245515cecff762f"
+    },
+    {
+      "file": "docs/verification/b01-runtime139-recovery-2026-11-09/completion.json",
+      "sha256": "460d540b39786f238081a4c122e963104cd0f154c4ca9aff4d1997e5bbdf333e"
+    },
+    {
+      "file": "docs/verification/b01-camera-interruption-2026-11-04/completion.json",
+      "sha256": "e038dfc45485735ae065eabe0a31771c6f283a84852f03c4709658dabcaac152"
+    },
+    {
+      "file": "docs/verification/b01-story-natural-day-2026-11-06/completion.json",
+      "sha256": "f12cfb2b0ef25269e607bf2fa8fb9bff7302c7be9a4219a03753ba5c8ab62769"
+    },
+    {
+      "file": "docs/verification/b01-event-checkin-2026-11-04/completion.json",
+      "sha256": "2fc628133c1069186f8043879fc858885780ed171130b152b2ae607e4494140f"
+    },
+    {
+      "file": "docs/verification/b01-event-waitlist-2026-11-04/completion.json",
+      "sha256": "097e932389290011a11e657d326f6f3a2778627d10aee819798daeaff76032dd"
+    },
+    {
+      "file": "docs/verification/b01-event-updates-2026-11-04/completion.json",
+      "sha256": "6b2c1b9382abf51d9e892ae33ed5ac40eeeb12fcb1718854be19c9c71d55430f"
+    },
+    {
+      "file": "docs/verification/b01-event-paging-2026-11-04/completion.json",
+      "sha256": "914f7081429cfbccbc751a431640c1913f5320ec739ecd22096cd95fc92cfee8"
+    },
+    {
+      "file": "docs/verification/b01-real-event-recipient124-2026-11-07/completion.json",
+      "sha256": "b955ffd2ddc3850c342d5b85e93846ec59f9408991c9a15ecdc54f57f36ee031"
+    },
+    {
+      "file": "docs/verification/b01-member-comment-replies-2026-11-04/completion.json",
+      "sha256": "9295c9464d057a499827283078f654ce9d2065e80b829d420f58c484f8328c62"
+    },
+    {
+      "file": "docs/verification/b01-service-media-edit-2026-11-04/completion.json",
+      "sha256": "daa397a666c08e3b6c43eb41ec7cbdc47ab620fdeb6fb7a50eeba9722f974f4c"
+    },
+    {
+      "file": "docs/verification/b01-service-listing-renewal-2026-11-04/completion.json",
+      "sha256": "645879e242b1f9e6dd325442b15af42dd8955da647e6c836ca94e8743461700a"
+    },
+    {
+      "file": "docs/verification/b01-native-export-transfer-2026-11-01/completion.json",
+      "sha256": "339d4678fcd8b77311b3f24e2d204816cb3091915834498618c1c902e13eb94d"
+    },
+    {
+      "file": "docs/verification/b01-native-export-uri124-2026-11-07/completion.json",
+      "sha256": "90605b55036820c01da791d692620063377116f74405a34bcca4b8a9a5859f6b"
+    },
+    {
+      "file": "docs/verification/b01-export-delayed-receiver124-2026-11-09/held-receiver/completion.json",
+      "sha256": "752ae1b8bd44aa6d9c46f295e8e48a07fcfbd6b0cbf6d1507aa9f9a76bafb8a2"
+    },
+    {
+      "file": "docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json",
+      "sha256": "cbf1b3b0e8bac44b6192cf1ab3e663913b6f64e4a369c379c2a3eba2e93f664b"
+    },
+    {
+      "file": "docs/verification/b01-export-error-boundaries-2026-11-01/completion.json",
+      "sha256": "fe8c0adbd582ed7762568a43648e148a02e50f35ba32cd3ade74eb8023da76ba"
+    },
+    {
+      "file": "docs/verification/b01-two-account-session-2026-10-16/completion.json",
+      "sha256": "7449ccbab326a3f42e081a934a5ee9237d32492cd96f435fbb0d64a7737fb239"
+    },
+    {
+      "file": "docs/verification/b01-recovery-completion-2026-10-22/completion.json",
+      "sha256": "241942ba54bdcd11f0f6f6773b45f82a3afa1f87c7fbcffb18c3b7fb7196dcff"
+    },
+    {
+      "file": "docs/verification/c04-interaction-remainder-2026-11-19/completion.json",
+      "sha256": "f77a3bb4f54f8b76d93550acc422ea446345d34d97586df8dde356fff2d60334"
+    }
+  ]
+}

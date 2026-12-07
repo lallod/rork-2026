@@ -1,0 +1,67 @@
+{
+  "format": "kurdlove.c04-final-candidate-web-package.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "at": "2026-11-19T03:42:30.184Z",
+  "result": "LOCAL_CI_PASSED_CANDIDATE_WEB_PACKAGE_BOUND",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "ciRun": 44446918114,
+  "sourceFilesBound": 3192,
+  "package": "tmp/c04-ci-passed-web-20261119/.tmp/kurdlove-beta-pages",
+  "packagedFiles": 51,
+  "localAssetReferences": 40,
+  "sourceMapsPackaged": false,
+  "soraniRetryTranslationIncluded": true,
+  "verificationCorrection": "Initial raw-byte text assertion rejected valid Unicode escapes; structured JavaScript property parsing confirms the exact decoded translation. No product or bundle changed.",
+  "notices": {
+    "bytes": 636902,
+    "sha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d"
+  },
+  "preserved": {
+    "oldAndroid148": true,
+    "oldWebPackage": true,
+    "priorFunctionalAcceptance": true
+  },
+  "boundaries": {
+    "newProductCode": false,
+    "appUserJourneysRepeated": 0,
+    "newUserJourneysApproved": [],
+    "dependencyInstall": false,
+    "mobileBuild": false,
+    "mobileInstall": false,
+    "ciStarted": false,
+    "push": false,
+    "providerMutation": false,
+    "email": false,
+    "purchase": false,
+    "publication": false
+  },
+  "remaining": [
+    "Hosted/routing and signed-in acceptance require an authorized test deployment bound to this package and working browser control.",
+    "Android148 remains on 66a8fe6 and lacks the one Sorani entry; binding an Android artifact to the current CI candidate is not complete.",
+    "Native screen access, iOS/signing, rights gates and existing required acceptance remain open."
+  ],
+  "references": [
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/source-candidate.json",
+      "sha256": "50b926ca377033f50ee0f4a72c7c7a0008d7ff453b8499b169ed0e779e9f5c45"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/prerequisites.json",
+      "sha256": "9b56e55f0d58fd07486cf75a6dceed5be88ee9202a3b3fc3f2fa456eac321426"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/web/completion.json",
+      "sha256": "c32e2278a84e60743865c9f32e63dcf16408eb8a026d9122978af7e856fc9558"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/web/artifact-manifest.json",
+      "sha256": "311920943bee7d48a3e406e267233aaafd657fa8adbb0945db79f4af9fd3c916"
+    },
+    {
+      "file": "docs/verification/c04-final-entrances-2026-11-19/web/references.json",
+      "sha256": "1856bb4beb00359c8bc3894a967eeb777548027ff13aac01ff185c3b950082f9"
+    }
+  ]
+}

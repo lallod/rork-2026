@@ -1,0 +1,110 @@
+{
+  "recordedAt": "2026-10-18T00:50:41.850Z",
+  "taskId": "B01",
+  "status": "LOCAL_PROFILE_BINDINGS_PASS",
+  "passedGroups": 20,
+  "results": [
+    {
+      "name": "Exact current grid and liked source records are accepted",
+      "status": "PASS"
+    },
+    {
+      "name": "Owner access requires matching live account, current scope, focus and successful safety read",
+      "status": "PASS"
+    },
+    {
+      "name": "Grid/liked guards reject changed text, wrong IDs, synthetic and local previews",
+      "status": "PASS"
+    },
+    {
+      "name": "Grid/liked guards reject stale page records, scope changes, fetching and obsolete operations",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved sources require exact visible record, reader identity, active tab and current data",
+      "status": "PASS"
+    },
+    {
+      "name": "My Events accepts only actual published events owned by the current member",
+      "status": "PASS"
+    },
+    {
+      "name": "My Events stops on removal, pending deletion, focus/account changes and unconfirmed source",
+      "status": "PASS"
+    },
+    {
+      "name": "Translation-off performs no additional safety preference query",
+      "status": "PASS"
+    },
+    {
+      "name": "grid paging deduplicates synchronous scroll calls and merges only current rows",
+      "status": "PASS"
+    },
+    {
+      "name": "grid delayed paging cannot write after account, tab, focus or first-page scope is invalidated",
+      "status": "PASS"
+    },
+    {
+      "name": "grid paging cannot begin for blurred/stale/refetching contexts",
+      "status": "PASS"
+    },
+    {
+      "name": "liked paging deduplicates synchronous scroll calls and merges only current rows",
+      "status": "PASS"
+    },
+    {
+      "name": "liked delayed paging cannot write after account, tab, focus or first-page scope is invalidated",
+      "status": "PASS"
+    },
+    {
+      "name": "liked paging cannot begin for blurred/stale/refetching contexts",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved post mapper preserves exact full original separately from the 80-character display",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved event, profile bio and service title retain distinct IDs, fields, parents and slots",
+      "status": "PASS"
+    },
+    {
+      "name": "Business names, Q&A and synthetic saved rows gain no ordinary member field",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved service requires its actual approved undeleted provider owner",
+      "status": "PASS"
+    },
+    {
+      "name": "Saved raw words that collide with UI labels remain originals; system fallbacks are marked separately",
+      "status": "PASS"
+    },
+    {
+      "name": "Real component bindings preserve stored text and fixed grid dimensions",
+      "status": "PASS"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "rork-2026-main/expo/app/(tabs)/profile/index.tsx",
+      "sha256": "21cf89c8bbd1f8c94320baaa232c4de602022c643b934a07657cb63150f93236"
+    },
+    {
+      "path": "rork-2026-main/expo/app/my-events.tsx",
+      "sha256": "1e86ba7e5ebb3853d14ca8dcc72cb2570ce728dde1ff2554254467371844b205"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/api/social.ts",
+      "sha256": "2d58130da5ca878ea251ee74d7da20bda6e05020b7417c1c51c3e4c524de0128"
+    }
+  ],
+  "testSha256": "eb330030d476d8ac0a61204029ff36fe920634cf0c36e49b0aba6946c0eb0ef9",
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "limits": [
+    "Actual source mappers, route guards and pagination callbacks executed with synthetic data, not a full authenticated route or live PostgREST acceptance.",
+    "Saved service relation is schema-backed but still requires hosted acceptance. Synthetic/Q&A remain separate B01 surfaces."
+  ]
+}

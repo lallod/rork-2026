@@ -1,10 +1,14 @@
 const fs = require("fs");
 const path = require("path");
 
+const activeAppOnly = process.argv.includes("--active-app");
 const APP_ROOTS = [
   { key: "mobile", root: "apps/mobile/app", sources: ["apps/mobile/app", "apps/mobile/components"] },
   { key: "rork", root: "rork-2026-main/expo/app", sources: ["rork-2026-main/expo/app", "rork-2026-main/expo/components"] },
 ];
+const appRootsToCheck = activeAppOnly
+  ? APP_ROOTS.filter((app) => app.key === "rork")
+  : APP_ROOTS;
 
 const ROUTE_PATTERNS = [
   /router\.(?:push|replace|navigate)\(\s*["'`]([^"'`?]+)(?:\?[^"'`]*)?["'`]/g,
@@ -86,6 +90,21 @@ function routeExists(manifest, route) {
   return Array.from(manifest).some((routePattern) => routePatternToRegex(routePattern).test(route));
 }
 
+function extractSmokeRoutes(filePath) {
+  if (!fs.existsSync(filePath)) {
+    return { routes: [], error: `${filePath}: route smoke script is missing` };
+  }
+
+  const source = fs.readFileSync(filePath, "utf8");
+  const routesBlock = source.match(/const routes = \[([\s\S]*?)\n\];/);
+  if (!routesBlock) {
+    return { routes: [], error: `${filePath}: could not read the route smoke inventory` };
+  }
+
+  const routes = Array.from(routesBlock[1].matchAll(/["'](\/[^"']*)["']/g), (match) => match[1].split("?")[0]);
+  return { routes: Array.from(new Set(routes)), error: null };
+}
+
 function extractStaticRouteRefs(sourceFiles) {
   const routeRefs = [];
   const emptyRouteRefs = [];
@@ -147,8 +166,9 @@ function extractStaticRouteRefs(sourceFiles) {
 
 const failures = [];
 let checkedCount = 0;
+let smokeCoverageCount = 0;
 
-for (const app of APP_ROOTS) {
+for (const app of appRootsToCheck) {
   const manifest = buildRouteManifest(app.root);
   const sourceFiles = app.sources.flatMap((sourceRoot) => walkFiles(sourceRoot, (filePath) => /\.(tsx|ts|jsx|js)$/.test(filePath)));
   const { routeRefs, emptyRouteRefs, placeholderRouteRefs, directRouterBackRefs } = extractStaticRouteRefs(sourceFiles);
@@ -171,6 +191,30 @@ for (const app of APP_ROOTS) {
       failures.push(`${routeRef.filePath}:${routeRef.line}: missing route ${routeRef.route}`);
     }
   }
+
+  if (app.key === "rork") {
+    const smokeFile = "rork-2026-main/expo/scripts/web-route-smoke.cjs";
+    const smokeInventory = extractSmokeRoutes(smokeFile);
+    if (smokeInventory.error) {
+      failures.push(smokeInventory.error);
+      continue;
+    }
+
+    for (const routePattern of manifest) {
+      const covered = smokeInventory.routes.some((route) => routePatternToRegex(routePattern).test(route));
+      if (!covered) {
+        failures.push(`${smokeFile}: active route ${routePattern} is missing from the browser smoke inventory`);
+      } else {
+        smokeCoverageCount += 1;
+      }
+    }
+
+    for (const smokeRoute of smokeInventory.routes) {
+      if (!routeExists(manifest, smokeRoute)) {
+        failures.push(`${smokeFile}: stale browser smoke route ${smokeRoute} has no active route file`);
+      }
+    }
+  }
 }
 
 if (failures.length > 0) {
@@ -178,4 +222,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Route integrity check passed: ${checkedCount} static route refs checked.`);
+console.log(`Route integrity check passed: ${checkedCount} static route refs and ${smokeCoverageCount} active browser-route coverage entries checked.`);

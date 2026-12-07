@@ -1,0 +1,262 @@
+{
+  "recordType": "private-repository-transfer",
+  "taskIds": [
+    "C01",
+    "C04",
+    "C06"
+  ],
+  "recordedAt": "2026-12-07T20:07:29.247Z",
+  "authorization": "Owner requested a new GitHub repository containing the whole project for Codex and Rork.",
+  "repository": "https://github.com/lallod/kurdlove-shared",
+  "visibility": "private",
+  "status": "PRIVATE_REPOSITORY_SOURCE_TRANSFER_VERIFIED_RORK_PENDING",
+  "originalHead": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+  "originalRepositoriesPreserved": true,
+  "originalWorkspacePreserved": true,
+  "backup": {
+    "target": "C:\\Users\\Lallo\\.codex\\backups\\kurdlove-before-shared-20261207",
+    "files": 35779,
+    "bytes": 11537688222,
+    "manifestSha256": "8ec2f1a13f81329abdb5a2d3f6eda6bb15b8ef86a47526c0062a1bdf91a3ac9a"
+  },
+  "sourceExport": {
+    "target": "C:\\Users\\Lallo\\.codex\\worktrees\\kurdlove-shared\\kurdlove",
+    "files": 5205,
+    "bytes": 333308036,
+    "manifestSha256": "dff201b11dd41da212daaa8ef8685be5737e8ba4f4f72f35e108e2814cd62c07"
+  },
+  "sourceFileSelection": "All current source from the active and retained project roots, including uncommitted changes, plus required shared workspace source and reviewed documentation. Complete verification archive is retained in protected local backup.",
+  "patternScan": {
+    "textFiles": 3924,
+    "findingsReviewed": 8,
+    "disposition": "Local development connection examples, explicit placeholders and synthetic secret-detection fixtures; no real credential finding. No raw values recorded."
+  },
+  "knownSecretScan": {
+    "valuesChecked": 3,
+    "matchingFiles": 0
+  },
+  "privateEvidence": [
+    {
+      "path": "docs/verification/c01-account-register-2026-11-17/hosted-account-register.jpg",
+      "sha256": "7603cc2674cb564eff7417de6ab8560a76a2db8aa86451c937e78573f976e99d",
+      "localBackupPath": "C:\\Users\\Lallo\\.codex\\backups\\kurdlove-before-shared-20261207\\docs\\verification\\c01-account-register-2026-11-17\\hosted-account-register.jpg"
+    },
+    {
+      "path": "docs/verification/c04-emulator-full-test-2026-11-24/report-media156-20261207/admin-image-visible.jpg",
+      "sha256": "1a26e1d6093f2b63e8af4fd08851e6ee8e14ca1a05017eb367cb190dd86f690b",
+      "localBackupPath": "C:\\Users\\Lallo\\.codex\\backups\\kurdlove-before-shared-20261207\\docs\\verification\\c04-emulator-full-test-2026-11-24\\report-media156-20261207\\admin-image-visible.jpg"
+    },
+    {
+      "path": "docs/verification/rest-consolidation-2026-10-24/before-state.json.gz",
+      "sha256": "beb3107f7afa3739c4afdb5c392f9c5e0622ead8e72e1317315f5371e6bffe01",
+      "localBackupPath": "C:\\Users\\Lallo\\.codex\\backups\\kurdlove-before-shared-20261207\\docs\\verification\\rest-consolidation-2026-10-24\\before-state.json.gz"
+    }
+  ],
+  "privateEvidenceRequiredForFreshClonePlanCheck": true,
+  "actionsEnabled": false,
+  "rorkConnected": false,
+  "rorkRoundTripVerified": false,
+  "productRuntimeChanged": false,
+  "planScopeChanged": false,
+  "initialSourceCommit": "cb50fa852a93ae381cdda7ac3c94cbcd59034378",
+  "remoteVerification": {
+    "files": 5206,
+    "matchingGitBlobHashes": 5206,
+    "mismatches": 0,
+    "extraFiles": 0,
+    "defaultBranch": "main",
+    "private": true,
+    "codexReadWriteAccessConfirmed": true,
+    "actionsEnabled": false
+  },
+  "localParity": {
+    "checkedFiles": 5203,
+    "matchingFiles": 5203,
+    "sourceAndToolFiles": 3376,
+    "intentionalDifferences": [
+      "README.md",
+      ".gitignore",
+      "PLAN.md status and generated admin status",
+      "transfer evidence"
+    ]
+  },
+  "planCheck": {
+    "originalWorkspace": "passed",
+    "sharedWorkspaceWithPrivateEvidence": "passed",
+    "freshCloneWithoutPrivateEvidence": "requires the three withheld original artifacts; not claimed passed"
+  },
+  "backupSupplement": {
+    "designFiles": 35,
+    "path": "C:\\Users\\Lallo\\.codex\\backups\\kurdlove-before-shared-20261207\\supplement-output"
+  },
+  "rork": {
+    "connected": false,
+    "roundTripVerified": false,
+    "nextRequiredInput": "For the old connection: renewed Free quota and controlled CI handling before one actual Rork file-change return test. The new shared repo is still not connected; no complete source migration to the old project has been authorized by this probe or performed.",
+    "loginRequired": false,
+    "loginPageObserved": "https://rork.com/auth?from=header",
+    "observationAt": "2026-12-07T20:19:47.284Z",
+    "projectListInspected": true,
+    "originalProject": {
+      "url": "https://rork.com/p/gq728uet0bocgatitsuk5",
+      "title": "Kurdish Dating & Social App",
+      "platform": "Expo",
+      "linkedRepositoryObserved": "https://github.com/lallod/rork-2026",
+      "connectionPreserved": true,
+      "previewBundleIdObserved": "com.kurdlove.rorkpreview",
+      "sourceParityWithSharedRepositoryVerified": false
+    },
+    "clonedProject": {
+      "url": "https://rork.com/p/azff14fjrd3jwtpm5cowm",
+      "title": "KurdLove Shared",
+      "platform": "Expo",
+      "creationMethod": "Built-in Clone project from the existing Expo project",
+      "creationConfirmedByUi": "Project cloned, redirecting to a new chat",
+      "newNativePlatformAdded": false,
+      "githubConnected": false,
+      "sourceParityWithSharedRepositoryVerified": false,
+      "serviceIsolationNotice": "Rork states cloned websites and Cloudflare backend have separate new addresses and empty data; an original Supabase database may still be shared.",
+      "backendBindingChangedByCodex": false
+    },
+    "githubAttempt": {
+      "control": "Options > GitHub > Create repo",
+      "observedResult": "Pricing Plans dialog; current plan Free",
+      "repositoryPickerReached": false,
+      "existingRepositorySelectionSupported": "unknown",
+      "syncBranch": "unknown",
+      "subscriptionPurchased": false,
+      "subscriptionMinimumDisplayed": {
+        "currency": "USD",
+        "amount": 20,
+        "interval": "month"
+      },
+      "dialogClosed": true
+    },
+    "status": "EXPO_CLONE_CREATED_GITHUB_FLOW_BLOCKED_BY_SUBSCRIPTION_GATE",
+    "appAgentPromptSent": true,
+    "secretsEntered": false,
+    "accessExpanded": false,
+    "legacyFreeProbe": {
+      "recordedAt": "2026-12-07T21:10:18.020Z",
+      "ownerRequest": "Se om vi kan bruke den gamle, eller om vi klarer å koble til gratis",
+      "projectUrl": "https://rork.com/p/gq728uet0bocgatitsuk5",
+      "repository": "https://github.com/lallod/rork-2026",
+      "branch": "main",
+      "accountPlanObserved": "Free",
+      "originalHead": "491aab570097a429777923baa004a6a41f7a8b8a",
+      "originalReadmeBlob": "87c8f2c0cfcd0ac625f013acb5ab1ba15c121932",
+      "inbound": {
+        "status": "PASSED_FOR_ONE_README_MARKER_AND_CLEANUP",
+        "commit": "5b37fc072cc92fbdf75adfc56c7357760d19f596",
+        "contentBlob": "2e7a86022dbd8d0cec584a9900d2161823644c23",
+        "marker": "<!-- c01-free-sync-probe-20261207 -->",
+        "observedInRorkCode": true,
+        "observedUiMessage": "Applied changes from GitHub made by lallod",
+        "githubActionsRuns": 0
+      },
+      "rorkChat": {
+        "promptsSent": 2,
+        "responsesCompleted": 2,
+        "firstPrompt": "Read-only branch/head/connection metadata, no file changes or manual push.",
+        "secondPrompt": "Remove only the temporary README marker if an automatic [skip ci] commit could be ensured; otherwise stop unchanged.",
+        "observedInternalHeadReportedByAgent": "8e9a8f94c13d3104fee85a0889f2f36458a1f0cd",
+        "incorrectAgentInference": "Agent inferred no GitHub connection from an internal git.rork.com origin; actual UI connection and inbound sync contradict that inference.",
+        "readOnlyEditorObserved": true,
+        "directCodeEditingRequiresUpgrade": true,
+        "fileChangePerformed": false,
+        "reasonNoReturnFileChange": "Agent could not ensure the automatic GitHub commit message included [skip ci] and stopped as instructed.",
+        "quotaMessage": "You have used today's free credits. Upgrade to keep building now.",
+        "creditAmountUsed": "not measured",
+        "subscriptionPurchased": false
+      },
+      "outbound": {
+        "status": "AUTOMATIC_EMPTY_COMMITS_CONFIRMED_FILE_CHANGE_ROUND_TRIP_NOT_VERIFIED",
+        "commits": [
+          {
+            "sha": "0ae1937a7b485db2a761593bf992251070dcd9ad",
+            "filesChanged": 0
+          },
+          {
+            "sha": "31212582c20e233e36f8ecc221cd737a050513fa",
+            "filesChanged": 0
+          }
+        ]
+      },
+      "automaticCi": {
+        "triggeredByRorkEvenForReadOnlyTurns": true,
+        "repositoryActionsSettingsChanged": false,
+        "runs": [
+          {
+            "id": 47918797039,
+            "sha": "0ae1937a7b485db2a761593bf992251070dcd9ad",
+            "conclusion": "failure",
+            "startedAt": "2026-12-07T21:05:10Z",
+            "updatedAt": "2026-12-07T21:06:15Z"
+          },
+          {
+            "id": 47919312630,
+            "sha": "31212582c20e233e36f8ecc221cd737a050513fa",
+            "conclusion": "cancelled",
+            "cancellationConfirmed": true
+          }
+        ],
+        "chargesChecked": false,
+        "note": "GitHub runner usage occurred; no claim that all services consumed zero billable resources. No paid Rork subscription purchased."
+      },
+      "cleanup": {
+        "commit": "2864b379490c590202015450dfe60fa128753f25",
+        "restoredReadmeBlob": "87c8f2c0cfcd0ac625f013acb5ab1ba15c121932",
+        "allRepositoryFilesMatchBeforeProbe": true,
+        "compareChangedFiles": 0,
+        "newCommitsPreserved": 4,
+        "githubActionsRuns": 0,
+        "cleanupObservedInRork": true,
+        "originalConnectionRetained": true,
+        "oldRepositoryRenamed": false,
+        "oldRepositoryDisconnected": false
+      },
+      "nextStep": "Wait for changed prerequisites: renewed free quota and control of automatically triggered CI; then one bounded Rork file-change return test if still needed. Do not repeat the already-proven inbound test.",
+      "limitations": [
+        "No new-repo connection established",
+        "No complete current code migration to old repo",
+        "No full two-way file-change acceptance",
+        "No app readiness or native acceptance"
+      ],
+      "officialPolicySource": "https://docs.rork.com/faq/code-export"
+    }
+  },
+  "existingRepositoryUpdate": {
+    "status": "PREPARED_NOT_YET_PUSHED",
+    "ownerRequest": "Kan ikke vi oppdatere filene i den allerede koblet githuben?",
+    "startedAt": "2026-12-07T21:40:10Z",
+    "recordedAt": "2026-12-07T21:44:03.513Z",
+    "targetRepository": "https://github.com/lallod/rork-2026",
+    "targetBranch": "main",
+    "rorkProjectUrl": "https://rork.com/p/gq728uet0bocgatitsuk5",
+    "originalHead": "2864b379490c590202015450dfe60fa128753f25",
+    "verifiedSourceHead": "3e0d4b20959b8ddb04d25fbc0d2ecef36a77bc05",
+    "sourceFiles": 5206,
+    "codeFileDeltaFromVerifiedSource": 0,
+    "initialComparison": {
+      "added": 4804,
+      "modified": 208,
+      "removedFromCurrentTree": 589
+    },
+    "historicalFilesPreserved": "All old files remain in the parent commit and planned c01-before-current-source-20261207 recovery tag; retired files are not reintroduced into the active source.",
+    "recoveryTag": "c01-before-current-source-20261207",
+    "worktree": "C:\\Users\\Lallo\\.codex\\worktrees\\kurdlove-rork-sync\\kurdlove",
+    "localBranch": "codex/rork-existing-sync",
+    "appRoot": "rork-2026-main/expo",
+    "framework": "react-native / Expo",
+    "applicationId": "com.kurdlove.app",
+    "connectionRecreated": false,
+    "repositoryRenamed": false,
+    "forcePush": false,
+    "paidSubscription": false,
+    "intendedCiHandling": "Existing CI configuration retained; transfer/status commits use [skip ci]. No workflow dispatch.",
+    "newRepositoryRole": "Separate complete source snapshot; not connected to Rork",
+    "privateEvidenceStillExcluded": true,
+    "productScopeChanged": false,
+    "runtimeReadinessClaimed": false
+  }
+}

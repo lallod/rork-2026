@@ -1,0 +1,84 @@
+{
+  "format": "kurdlove.c04-ci-input-reconciliation.v1",
+  "recordedOn": "2026-11-17",
+  "taskIds": ["C04"],
+  "result": "NAMED_CI_SCRIPT_INPUTS_RECONCILED_NOT_CANDIDATE_ACCEPTANCE",
+  "report": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/ci-inputs-reviewed.json",
+    "sha256": "2c5dd75cb6b9c30759a41a2277262304269cd3b12675f0b88c30fd6bc06614e8"
+  },
+  "procedure": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/inspect-ci-inputs.cjs",
+    "sha256": "b99d2f95b037916c97b172411e770445178bb259759b2bcf4257947c90343b5e"
+  },
+  "closed": {
+    "packageManifests": 7,
+    "declaredPackageScripts": 372,
+    "ciReachablePackageCommands": 58,
+    "ciDirectNodeEntryPoints": 150,
+    "allManifestReferencedScriptFiles": 389,
+    "literalScriptImportAndConfigurationFiles": 453,
+    "additionalToPreviousAppAdminSelection": 435,
+    "combinedNamedInputs": 1120,
+    "changedOverlappingFiles": 0,
+    "classifiedDynamicImports": 23,
+    "unclassifiedDynamicImports": 0,
+    "missingNamedRepositoryInputs": 0,
+    "unknownShellSegments": 0
+  },
+  "verification": {
+    "selectorAssertions": 8,
+    "selectorResult": "PASS",
+    "projectCommandsExecuted": 0,
+    "previousAppTestsRepeated": 0,
+    "newUserJourneysApproved": [],
+    "fullCiResult": "NOT_RUN"
+  },
+  "evidenceDeliveryBoundary": {
+    "analyzedPlanSha256": "9b99c26c01bf9468ce17d060fae548c57a04f30275c2c87931104e62475e336c",
+    "uniquePlanLinkedLocalPaths": 688,
+    "locallyMissing": 0,
+    "presentInHeadTree": 3,
+    "notPresentInHeadTree": 685,
+    "gitHead": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+    "method": "Read-only git ls-tree names for docs and PLAN.md, compared with existing PLAN link targets. No linked evidence content or personal screenshots were read or uploaded.",
+    "consequence": "A source-only submission cannot satisfy the unchanged single-plan CI link-existence gate. Review the required evidence/test-data packaging and privacy before a separately scoped submission. Do not delete links, fabricate evidence or weaken the gate.",
+    "historicalSnapshot": "Counts precede this receipt's own PLAN link. Later PLAN status edits do not reopen prior app tests."
+  },
+  "environmentBoundary": {
+    "workflow": ".github/workflows/ci.yml",
+    "job": "active-release",
+    "workflowBackend": "https://eauapgyhgzzasibwfxpp.supabase.co",
+    "android146Backend": "https://jajzwkfwuoxkvisvznet.supabase.co",
+    "workflowQaMode": false,
+    "android146QaMode": true,
+    "sameEnvironment": false,
+    "secretValuesRead": false,
+    "meaning": "The existing workflow is production-oriented. Its literal configuration cannot attest the tested staging candidate, and it was not executed or changed."
+  },
+  "notClosed": [
+    "Complete filesystem/test-data closure for generated paths and subprocesses is not proven by a literal command/import graph.",
+    "Privacy-safe delivery of mandatory plan evidence and remaining fixtures has not been selected or uploaded.",
+    "Current server/provider flags, final release policy and complete candidate identity remain existing C04 prerequisites.",
+    "No candidate submission, fresh CI run, native build, mobile acceptance or package acceptance is claimed."
+  ],
+  "executionNotes": [
+    "The selector initially stopped at a relative installed-package reference. It now excludes installed dependencies without reading their contents.",
+    "The preliminary ci-inputs.json listed nine installed package directories as missing repository files because it did not apply Node directory resolution. The reviewed report supersedes that tool limitation; these were not reproduced product defects.",
+    "A Node child-process Git read was unavailable in the sandbox. The same read-only Git metadata query succeeded directly in PowerShell; no permissions or security settings were changed."
+  ],
+  "boundaries": {
+    "applicationOrAdminCodeChanged": false,
+    "backendChanged": false,
+    "workflowChanged": false,
+    "gitIndexOrBranchesChanged": false,
+    "networkRequests": 0,
+    "credentialReads": 0,
+    "ciStarted": false,
+    "commitOrPush": false,
+    "emailOrPurchases": false,
+    "productionOrPublication": false,
+    "scopeExpanded": false,
+    "finalCandidateAccepted": false
+  }
+}

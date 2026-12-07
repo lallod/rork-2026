@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "observedDate": "2026-10-20",
+  "recordedDate": "2026-10-21",
+  "status": "EXCEL_WEB_EDIT_SAVE_REOPEN_VERIFIED_DOWNLOAD_BLOCKED",
+  "preparationEvidence": "docs/verification/c02-current-export-2026-10-20/excel-web-prepared.json",
+  "sourceExport": "docs/verification/c02-current-export-2026-10-20/export/kurdlove-language-ckb-v3-75d1e4007592.xlsx",
+  "sourceExportSha256": "bce4d23ffcc4933c679fa16d712120b9717fc6b6bfa180a56a47114b5c15de04",
+  "sourceEntryCount": 4478,
+  "privateTestFileName": "kurdlove-c02-excel-web-test.xlsx",
+  "client": "Microsoft Excel for the web, signed-in existing Microsoft account, Codex in-app browser",
+  "authorization": {
+    "scopedPrivateCopyUploadAndTwoCellTestApproved": true,
+    "existingAccountSignInCompleted": true,
+    "oneTimeCodeSuppliedByOwner": true,
+    "oneTimeCodeRetained": false,
+    "gmailRead": false,
+    "staySignedInPrompt": "No",
+    "newTermsAccepted": false,
+    "purchaseOrCard": false
+  },
+  "observations": [
+    "The approved byte-identical local copy was uploaded through Excel's file chooser.",
+    "Nine worksheet tabs were visible. Translations was selected and remained protected; protection was not removed.",
+    "Initial formula-bar fill/paste attempts did not persist. Readback showed the original values, so those attempts were not accepted.",
+    "Ordinary sequential keyboard input updated both the formula bar and Excel grid editor. The explicit commit-edit button was used.",
+    "The save-status control reported saved before leaving the workbook through the Excel home link.",
+    "The same named workbook was reopened from Excel's recent-file list, not from the original local export.",
+    "Translations!B2 and C2 both showed the exact expected test values after reopening.",
+    "OneDrive listed only the selected test workbook as Private, with its updated modification time and approximately 1.50 MB size. No sharing action was performed."
+  ],
+  "cellReadbackAfterReopen": [
+    {
+      "cell": "Translations!B2",
+      "textId": "runtime.0019dfc4b32d63c1392aa264aed2253c1e0c2fb09216f8e2cc269bbfb8bb49b5",
+      "before": "نەدۆزرایەوە",
+      "expected": "نەدۆزرایەوە (C02 WEB TEST)",
+      "observed": "نەدۆزرایەوە (C02 WEB TEST)",
+      "matched": true
+    },
+    {
+      "cell": "Translations!C2",
+      "before": "",
+      "expected": "C02_EXCEL_WEB_20261020 - test only; do not publish",
+      "observed": "C02_EXCEL_WEB_20261020 - test only; do not publish",
+      "matched": true
+    }
+  ],
+  "download": {
+    "excelDownloadCopyCommandInvoked": true,
+    "excelDownloadEvent": "Timed out after 20000 ms",
+    "oneDriveSelectedFileDownloadCommandInvoked": true,
+    "oneDriveToolResult": "Invalid InterceptionId",
+    "matchingFileInUserDownloads": false,
+    "downloadedBytesAvailableToVerifier": false,
+    "fullWorkbookCellDiffVerified": false,
+    "productImporterAfterClientSaveVerified": false,
+    "boundary": "The browser download failed at the tool boundary. This is not evidence of an Excel or KurdLove product defect. No cookies, hidden session state, signed download URL or alternative network client was used to bypass it."
+  },
+  "preservation": {
+    "originalLocalExportUnedited": true,
+    "privateCloudTestCopyRetained": true,
+    "publicSharing": false,
+    "applicationImportOrActivation": false,
+    "productCodeChange": false,
+    "backendChange": false,
+    "productionOrStorePublication": false,
+    "nativeMobileAcceptance": false
+  },
+  "supportedDownloadFollowUp": {
+    "date": "2026-10-21",
+    "sameExistingPrivateCopy": true,
+    "newMethod": "Invoked the observed OneDrive Download menu item directly, without the previous download-event interception. The UI command returned, but no matching file was present in the standard Downloads directory.",
+    "pageAssetResult": "The supported pageAssets inventory exposed only the xlsx.svg file-type icon, not the saved workbook. No icon or other asset was downloaded as a substitute.",
+    "fileDownloaded": false,
+    "clientEditRepeated": false,
+    "newUpload": false,
+    "cookiesOrTokensRead": false,
+    "hiddenDownloadUrlOrNetworkBypassUsed": false,
+    "acceptanceChanged": false,
+    "resumeCondition": "A supported download must return the actual existing Excel-saved XLSX, or the owner must provide that downloaded private test copy. Do not repeat the same unchanged download methods, edit again or infer import acceptance from the UI readback.",
+    "otherRemainderReview": "The existing Drive-backup evidence also documents a non-functioning connector authentication path. No unchanged Drive authentication or backup-download attempt was repeated."
+  },
+  "remainingWithinC02": [
+    "Acquire the existing Excel-saved private test copy through a supported download path; do not repeat upload or cell editing.",
+    "Compare all workbook cell values against the preserved source, allowing only the two exact test edits.",
+    "Run the actual product importer against the downloaded bytes and require exactly the intended translation/comment proposals, with no app activation.",
+    "The separately named hosted release/rollback, human language and physical-device acceptance requirements remain open."
+  ],
+  "supportedContentExportFollowUp": {
+    "date": "2026-10-21",
+    "existingPrivateWorkbookOpenedReadOnly": true,
+    "method": "Documented browser tab.content.export() on the existing Excel workbook tab.",
+    "result": "Codex in-app browser does not support command tab_content_export.",
+    "downloadedBytesAvailableToVerifier": false,
+    "fullWorkbookCellDiffVerified": false,
+    "productImporterAfterClientSaveVerified": false,
+    "existingVerifierReviewed": "scripts/admin-language-excel-client-check.cjs",
+    "verifierReview": "The existing helper already compares every cell outside the two edits and invokes the product importer. Its historical input paths must be bound to the current prepared evidence and actual downloaded file before use. No new helper, workbook substitute or synthetic acceptance result was created.",
+    "newUploadOrCellEdit": false,
+    "privateMailboxRead": false,
+    "cookiesTokensOrHiddenDownloadUrlsRead": false,
+    "backendOrProductChange": false,
+    "temporaryWorkbookTab20Closed": true,
+    "preExistingOneDriveTabPreserved": true,
+    "acceptanceChanged": false,
+    "resumeCondition": "Actual bytes from the already saved private Excel test copy are required. Do not repeat unsupported content export or the previously failed unchanged download methods. The existing UI readback remains valid but does not prove full-file or importer acceptance."
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "format": "kurdlove.c01-staging-expiry.v1",
+  "taskIds": [
+    "C01",
+    "H02"
+  ],
+  "startedAt": "2026-11-23T09:50:06.236Z",
+  "completedAt": "2026-11-23T09:50:06.630Z",
+  "result": "PASS_CONFIGURED_EXPIRY_STATUS_AND_POST_DEADLINE_DENIAL",
+  "request": {
+    "method": "GET",
+    "endpoint": "https://api.supabase.com/v1/projects/jajzwkfwuoxkvisvznet/functions",
+    "status": 401,
+    "expiryExplicitlyReported": false,
+    "unauthorizedReported": true,
+    "bodyPublished": false,
+    "requestCount": 1
+  },
+  "credentialSource": {
+    "service": "kurdlove-c01-staging-read-test",
+    "account": "jajzwkfwuoxkvisvznet",
+    "namedWindowsEntryOnly": true,
+    "noDefaultOrLegacyFallback": true,
+    "storeModified": false,
+    "valuePublishedOrWritten": false
+  },
+  "priorEvidence": "docs/verification/c01-staging-readonly-probe-2026-11-17/completion.json",
+  "priorAcceptedRead": "docs/verification/c01-staging-cli-consumer-2026-11-17/completion.json",
+  "previousProviderExpirySelection": "24 hours",
+  "previousProviderExpiryDate": "18 Nov 2026",
+  "exactExpiryTimestampClaimed": false,
+  "boundaries": {
+    "providerWrites": 0,
+    "productionRequests": 0,
+    "functionBodiesRead": 0,
+    "cliInventoryRepeated": false,
+    "otherPermissionChecksRepeated": false,
+    "legacyCredentialsChanged": false,
+    "credentialDeleted": false,
+    "appSourceChanged": false,
+    "providerMfaChanged": false,
+    "emailSent": false,
+    "purchase": false
+  },
+  "codingBudget": {
+    "correctionsUsed": 1,
+    "activeMinutesUsed": 13,
+    "additionalCodingMinutes": 0,
+    "workClass": "One named outstanding read-only acceptance check after the configured expiry date."
+  },
+  "providerUi": {
+    "recordedAt": "2026-11-23T09:53:26.989Z",
+    "url": "https://supabase.com/dashboard/account/tokens",
+    "tokenName": "C01 staging functions read 2026-11-17",
+    "createdRelativeAge": "6 days ago",
+    "expiryLabel": "Expired",
+    "onlyNamedRowInspected": true,
+    "fullCredentialValueReadOrCopied": false,
+    "credentialOrPermissionModified": false,
+    "source": "Ordinary existing authenticated browser session; named token row read through the visible UI."
+  },
+  "providerUiReportsExpired": true,
+  "expiryObserved": true,
+  "acceptedBoundary": "The named 24-hour test credential, previously configured to expire on 18 Nov 2026, is now marked Expired by the provider and a single staging read using its protected local entry returns 401. Exact expiry instant and legacy credential retirement are not claimed.",
+  "changedPrerequisite": "The configured expiry date has passed since the successful 17 Nov read. This is the outstanding expiry boundary, not a repeat of completed allow/deny or CLI-inventory acceptance.",
+  "notClaimed": [
+    "Exact expiry timestamp or 24-hour cutoff latency",
+    "Legacy credential revocation, replacement, or deletion",
+    "Remaining write/build consumer permissions or full C01/H02 acceptance",
+    "M1 completion"
+  ],
+  "planPreservation": {
+    "beforeSha256": "41dd070ea629fcdab02aebef4b71f0bcd7eb43f3a8ea97d2a2860166615cbeac",
+    "afterSha256": "c49173c28ef23ded161237428cc2a2c42bc46c055ec53f40a598da428ef47628",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "rawLockedBlockSha256": "5f3a33302ba0c221fc57df77f3b68cb2a1ed38a8521eecd9a20ddc58ac00749a",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "C01",
+      "H02"
+    ],
+    "otherRemaindersUnchanged": true,
+    "plan": "PLAN.md",
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "plan-check.txt"
+  }
+}

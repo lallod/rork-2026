@@ -1,0 +1,84 @@
+{
+  "capturedAtUtc": "2026-10-24T23:08:45.476Z",
+  "purpose": "Owner-requested visual reference for one-page-at-a-time design discussion. Not release acceptance.",
+  "screenGroup": "S01",
+  "route": "/welcome",
+  "language": "en",
+  "platform": "Current local Expo web preview in browser",
+  "url": "http://localhost:8091/welcome",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "composition": {
+    "method": "Exact pixel crops from two fresh browser screenshots joined at measured scroll offset, with the seam in blank spacing. No scaling or generative image changes.",
+    "scrollOffset": 542.6666870117188,
+    "roundedPixelOffset": 543,
+    "seamAtY": 550,
+    "outputWidth": 390,
+    "outputHeight": 1387
+  },
+  "source": {
+    "path": "rork-2026-main/expo/app/welcome.tsx",
+    "sha256": "201a22f60063a626479a178d6503bfbdf4e56284209bb4a6374f4b5d1c52bc5d"
+  },
+  "files": [
+    {
+      "file": "01-welcome-full.png",
+      "width": 390,
+      "height": 1387,
+      "bytes": 755453,
+      "sha256": "195ef5b6b81eb50da37fd0b014ea37bc10fac2b2dfb3a05bcde009cbd35b1b77"
+    },
+    {
+      "file": "02-dating.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 47762,
+      "sha256": "fd6866cd9e87196ceb5c6d118903cb748464adab14e8a1484f98d06bcd1372f2"
+    },
+    {
+      "file": "03-services.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 56984,
+      "sha256": "95f44746be50cfadd435d182b2e52265bea0b4acd628245f9b81d2856d17345d"
+    },
+    {
+      "file": "04-events.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 54004,
+      "sha256": "be7df193762f1898fd51716ee33109cef38fc69c021a39ca530db973b3c0e434"
+    },
+    {
+      "file": "05-safety.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 53845,
+      "sha256": "c951087720c346139408ffc95c417911180dc51160a20f52f2c66bea741dc269"
+    },
+    {
+      "file": "welcome-top.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 62989,
+      "sha256": "ab101f78e1d6f702a912b90174db409941de139d40ae7b7a138010a22632c44a"
+    },
+    {
+      "file": "welcome-bottom.jpg",
+      "width": 390,
+      "height": 844,
+      "bytes": 60845,
+      "sha256": "6d2c44f85ac2098070be330467547c3441a44e59ad3f03c7636a2742f69ad04f"
+    }
+  ],
+  "limits": [
+    "Browser rendering, not native Android/iOS capture",
+    "Only public welcome page and its four information dialogs",
+    "No authenticated feature pages or animation sequence captured"
+  ],
+  "productCodeChanged": false,
+  "authenticationPerformed": false,
+  "published": false
+}

@@ -1,0 +1,47 @@
+{
+  "at": "2026-11-15T20:47:19.617Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "C_EXPORT_PREREQUISITES_UNCHANGED_NO_UNSAFE_RETRY",
+  "accepted": false,
+  "reviewOnly": true,
+  "newExports": 0,
+  "completedTestsRepeated": 0,
+  "preservedEvidence": [
+    "docs/verification/b01-export-remainder144-2026-11-12/disposition.json",
+    "docs/verification/b01-storage-export-gates144-2026-11-15/completion.json",
+    "docs/verification/b01-export-sourceprocess144-2026-11-12/completion.json",
+    "docs/verification/b01-package1-export-lifetime139-2026-11-10/completion.json"
+  ],
+  "currentPrerequisiteEvidence": "docs/verification/b01-runtime-gate144-2026-11-15/completion.json",
+  "remaining": [
+    {
+      "case": "Native partial-write and low-storage failure",
+      "classification": "B with C test-environment gate",
+      "missing": "A per-export bounded native fault or isolated native installation/storage with ordinary recoverable member login.",
+      "owner": "Codex isolated test setup",
+      "notUsed": "No filling the shared volume, process-wide limits, live descriptor closing, token/session copying or security bypass."
+    },
+    {
+      "case": "Already scoped remaining receivers",
+      "classification": "B with C destination gate",
+      "missing": "Appropriate scoped local receiving app/device or a permitted remaining destination.",
+      "notUsed": "No email or new cloud upload; approved local receiver cases already delivered."
+    },
+    {
+      "case": "Native session expiry/account switch",
+      "classification": "B with C ordinary-login gate",
+      "missing": "Recoverable ordinary member login/switch. Current emulator has no approved Google account; existing Supabase member session is retained, not cloned."
+    },
+    {
+      "case": "Unavailable chooser and full warm post-share day",
+      "classification": "B with existing C gates",
+      "missing": "Resolution of the protected-component gate and uninterrupted original runtime through natural expiry respectively.",
+      "notUsed": "No identical repeated blocked attempt or restart evidence relabeled as warm acceptance."
+    }
+  ],
+  "productExportCodeChanged": false,
+  "app145Impact": "The two product changes are confined to editable profile image renewal; no delivered export case is reopened.",
+  "fullPackage1Accepted": false,
+  "package2Started": false
+}

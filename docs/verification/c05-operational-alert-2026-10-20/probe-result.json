@@ -1,0 +1,14 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T09:52:16.411Z",
+  "eventId": "731cb009c5cc473a9c45a8b0e9160a32",
+  "result": {
+    "status": "provider_accepted",
+    "httpStatus": 200,
+    "matchingEventId": true
+  },
+  "networkAttempts": 1,
+  "automaticRetries": 0,
+  "emailReceiptConfirmed": false,
+  "limits": "One local synthetic ingestion probe only; no installed worker transport or schedule."
+}

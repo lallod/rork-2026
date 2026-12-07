@@ -1,0 +1,310 @@
+{
+  "task": "C01",
+  "relatedTask": "H02",
+  "date": "2026-11-17",
+  "result": "DATED_ACCOUNT_CANDIDATES_PREPARED_NOT_IMPORTED",
+  "candidateCount": 19,
+  "providersCovered": 18,
+  "recordsWithDatedEmail": 8,
+  "sourceFiles": [
+    {
+      "path": "docs/verification/c01-account-handover-2026-10-12/supabase-expo-account-facts.json",
+      "sha256": "1d4897064f15abad37d02a5cab79bd5568edd3308d40dd56fa3997f83b1cd673"
+    },
+    {
+      "path": "docs/verification/c01-account-handover-2026-10-12/provider-account-facts.json",
+      "sha256": "10241148a85645a4898935188d291646bafd3e54689c15e23d0f7a29353bfa73"
+    },
+    {
+      "path": "docs/verification/c01-account-handover-2026-10-12/firebase-signing-facts.json",
+      "sha256": "9208f436103a7e66e53280f09f7a6a2af454a97e301ec03ba895674c3d1050e6"
+    },
+    {
+      "path": "docs/verification/c05-google-revenuecat-quotas-2026-10-24/completion.json",
+      "sha256": "f1e5cb42317d4f84ccfb4713f2dc1df2262c1eb7270643da1902880a2e577a60"
+    },
+    {
+      "path": "docs/verification/c01-cloudflare-session-2026-11-17/completion.json",
+      "sha256": "3fd9b0543b2a0d8edae0362052f815bbeb605f3f82ff08ccf241534d3fb7f6be"
+    },
+    {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/completion.json",
+      "sha256": "2d23195e7f6afeda8520893033bd5b5dd08d18607ad5120f88c1e148cebc696c"
+    },
+    {
+      "path": "docs/verification/c01-supabase-auth-config-2026-11-17/completion.json",
+      "sha256": "7716f085d128afb6c6745b2d554890f716d5c54fca22cec0878a13cd57a25d94"
+    },
+    {
+      "path": "docs/verification/c02-render-controls-2026-10-23/completion.json",
+      "sha256": "afe3ac0d41c4a0255b5fa0f436993b9e22e0ae270b9661334d197072c8116506"
+    }
+  ],
+  "rows": [
+    {
+      "key": "supabase-staging",
+      "provider": "supabase",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-10-12",
+      "linkCount": 3,
+      "sourceReferences": [
+        "docs/verification/c01-account-handover-2026-10-12/supabase-expo-account-facts.json"
+      ],
+      "limitations": [
+        "Provider owner is not automatically the operational maintainer. Account identity date is not refreshed by project access."
+      ]
+    },
+    {
+      "key": "cloudflare",
+      "provider": "cloudflare",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-11-17",
+      "linkCount": 2,
+      "sourceReferences": [
+        "docs/verification/c01-cloudflare-session-2026-11-17/completion.json"
+      ],
+      "limitations": [
+        "Role was observed separately on 2026-10-12; current operational responsibility and authorization lifetime remain unconfirmed."
+      ]
+    },
+    {
+      "key": "expo",
+      "provider": "expo",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-10-12",
+      "linkCount": 2,
+      "sourceReferences": [
+        "docs/verification/c01-account-handover-2026-10-12/supabase-expo-account-facts.json"
+      ],
+      "limitations": [
+        "Project ID: d0416f74-338a-46dc-a15d-b5488aee30a3",
+        "CLI identity proof does not establish current browser login or session expiry."
+      ]
+    },
+    {
+      "key": "github",
+      "provider": "github",
+      "status": "configured",
+      "hasDatedEmail": false,
+      "identityDate": "2026-11-17",
+      "linkCount": 1,
+      "sourceReferences": [
+        "docs/verification/c04-candidate146-github-2026-11-17/completion.json"
+      ],
+      "limitations": [
+        "Repository owner name is not proof of the current login email or login username. No push or CI is authorized by this metadata."
+      ]
+    },
+    {
+      "key": "google",
+      "provider": "google",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-10-12",
+      "linkCount": 1,
+      "sourceReferences": [
+        "docs/verification/c01-account-handover-2026-10-12/firebase-signing-facts.json"
+      ],
+      "limitations": [
+        "The project owner identity is known; OAuth/FCM candidate acceptance is separate."
+      ]
+    },
+    {
+      "key": "firebase",
+      "provider": "firebase",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-10-12",
+      "linkCount": 1,
+      "sourceReferences": [
+        "docs/verification/c01-account-handover-2026-10-12/firebase-signing-facts.json"
+      ],
+      "limitations": [
+        "The project owner identity is known; OAuth/FCM candidate acceptance is separate."
+      ]
+    },
+    {
+      "key": "firebase-service-account",
+      "provider": "firebase",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-10-12",
+      "linkCount": 1,
+      "sourceReferences": [
+        "docs/verification/c01-account-handover-2026-10-12/firebase-signing-facts.json"
+      ],
+      "limitations": [
+        "Service identity, not a human login. No private key copied; operational use and lifetime not established."
+      ]
+    },
+    {
+      "key": "sentry",
+      "provider": "sentry",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-10-12",
+      "linkCount": 1,
+      "sourceReferences": [
+        "docs/verification/c01-account-handover-2026-10-12/provider-account-facts.json"
+      ],
+      "limitations": [
+        "Build key is not included; key expiry and operational responsibility are separate."
+      ]
+    },
+    {
+      "key": "revenuecat",
+      "provider": "revenuecat",
+      "status": "configured",
+      "hasDatedEmail": true,
+      "identityDate": "2026-10-24",
+      "linkCount": 2,
+      "sourceReferences": [
+        "docs/verification/c05-google-revenuecat-quotas-2026-10-24/completion.json"
+      ],
+      "limitations": [
+        "Billing period is not a credential expiry date. No payment method or purchase is added."
+      ]
+    },
+    {
+      "key": "mail",
+      "provider": "email",
+      "status": "configured",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [
+        "docs/verification/c01-supabase-auth-config-2026-11-17/completion.json"
+      ],
+      "limitations": [
+        "Do not substitute support, test-user or admin email for an unconfirmed sender account. No email may be sent."
+      ]
+    },
+    {
+      "key": "render",
+      "provider": "render",
+      "status": "suspended",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [
+        "docs/verification/c02-render-controls-2026-10-23/completion.json"
+      ],
+      "limitations": [
+        "Suspension observed 2026-10-23; provider login identity is not established by that observation."
+      ]
+    },
+    {
+      "key": "apple",
+      "provider": "apple",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    },
+    {
+      "key": "appstore",
+      "provider": "appstore",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    },
+    {
+      "key": "play",
+      "provider": "play",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    },
+    {
+      "key": "translation",
+      "provider": "translation",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 0,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    },
+    {
+      "key": "maps",
+      "provider": "maps",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    },
+    {
+      "key": "drive",
+      "provider": "drive",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    },
+    {
+      "key": "microsoft",
+      "provider": "microsoft",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    },
+    {
+      "key": "font",
+      "provider": "font",
+      "status": "unknown",
+      "hasDatedEmail": false,
+      "identityDate": null,
+      "linkCount": 1,
+      "sourceReferences": [],
+      "limitations": [
+        "Catalog/reference only. Account identity, current binding and applicable status require existing evidence or narrowly scoped verification."
+      ]
+    }
+  ],
+  "checks": {
+    "allRecordsPassExistingContract": true,
+    "allProviderCategoriesCovered": true,
+    "duplicateKeys": false,
+    "guessedEmails": false,
+    "guessedExpiryDates": false,
+    "operationalOwnersInvented": false,
+    "secretValuesIncluded": false,
+    "productionRowsMixedIntoStaging": false,
+    "providerRequestsMade": false,
+    "appTestsRepeated": false
+  },
+  "privateOutput": "tmp/c01-account-register-20261117/inventory.private.json",
+  "boundary": "Private file is ignored and not referenced by app code. This report contains no account email values. Dates remain dates of the original evidence, not today. Missing fields are not declared verified."
+}

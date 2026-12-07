@@ -1,0 +1,185 @@
+{
+  "format": "kurdlove.c04-report-target-remote-ci.v1",
+  "date": "2026-11-19",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "PRIVATE_CANDIDATE_CI_ALL_REQUIRED_STEPS_PASS",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "repository": "lallod/rork-2026",
+  "branch": "staging-c04-20261117",
+  "runId": 44446918114,
+  "jobId": 135301185554,
+  "runUrl": "https://github.com/lallod/rork-2026/actions/runs/44446918114",
+  "startedAt": "2026-11-19T02:48:05Z",
+  "completedAt": "2026-11-19T03:16:23Z",
+  "conclusion": "success",
+  "checks": {
+    "planGovernance": "PASS",
+    "environmentGuard": "PASS",
+    "appContracts": "PASS",
+    "adminRelease": "PASS",
+    "publicLegalPages": "PASS",
+    "signedOutRoutes": "PASS",
+    "signedOutInteractions": "PASS",
+    "memberFixtureRoutes": "PASS: all registered routes completed",
+    "memberFixtureInteractions": {
+      "passed": 154,
+      "failed": 0,
+      "skipped": 0
+    },
+    "webPackaging": {
+      "status": "PASS",
+      "files": 51,
+      "relocatedVendorAssets": 19,
+      "rewrittenBundles": 1,
+      "totalMiB": 19.76
+    },
+    "releaseHousekeeping": "PASS: generated/private beta outputs protected from release commits"
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Checkout exact source",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Setup pnpm",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Setup Node",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Bind reviewed preview environment",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Require unchanged plan and evidence gates",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install workspace dependencies",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install Rork dependencies",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Test staging candidate guard",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Install Playwright Chromium",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check active app contracts",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check admin release",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Test public legal pages",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Test signed-out app routes",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Test signed-out app interactions",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Test authenticated app release fixtures",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Package Cloudflare web beta assets without publishing",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check release housekeeping",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Setup Node",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Setup pnpm",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Checkout exact source",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "supersedes": [
+    "The unverified terminal status in report-target-ci-observation.json.",
+    "The active CI, web packaging and housekeeping remainder for this exact reviewed candidate.",
+    "The previously failing report-conversation fixture; 154/154 now passed in one complete CI sequence."
+  ],
+  "preserves": [
+    "Earlier native and staging acceptance evidence; none was rerun in this turn.",
+    "Existing candidate/backend/language/signer bindings and all open acceptance limits.",
+    "Historical failed-run evidence and local targeted correction evidence."
+  ],
+  "remainingWithinC04": [
+    "Required hosted and actually signed-in final entry flows not covered by existing evidence.",
+    "Normal native candidate entrance once permitted screen capture works.",
+    "Relevant final candidate/artefact identity binding and native OAuth acceptance.",
+    "Ordinary iOS build/link/signing prerequisites under H09 and the existing B06/H gates."
+  ],
+  "limits": {
+    "newCiStartedThisTurn": false,
+    "appCodeChangedThisTurn": false,
+    "backendChanged": false,
+    "realMemberAcceptance": false,
+    "nativeAcceptance": false,
+    "physicalDeviceAcceptance": false,
+    "packageBuildVerifiedOnly": true,
+    "downloadableCiArtifactNotClaimed": true,
+    "hostedDeployment": false,
+    "mainChanged": false,
+    "publication": false,
+    "production": false,
+    "email": false,
+    "purchases": false,
+    "milestoneAchieved": false
+  }
+}

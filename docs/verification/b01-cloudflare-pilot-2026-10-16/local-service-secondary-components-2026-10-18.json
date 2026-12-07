@@ -1,0 +1,484 @@
+{
+  "recordedAt": "2026-10-18T01:48:51.697Z",
+  "taskId": "B01",
+  "status": "LOCAL_SERVICE_SECONDARY_COMPONENTS_PASS",
+  "passedChecks": 65,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Shipping-off preserves review/duration, known tags localize and search sends raw keys without translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Only approved exact fields are translated on demand; identity/pricing/search tags stay raw",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "EN/Sorani controls fit narrow mobile layouts with independent 44/48px targets",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Pending/local/missing-provenance reviews remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "review response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "wrong-original response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "source cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "account cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "provider cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "unmount cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Ineligible/demonstration content makes no translation control available",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Shipping-off preserves review/duration, known tags localize and search sends raw keys without translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Only approved exact fields are translated on demand; identity/pricing/search tags stay raw",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "EN/Sorani controls fit narrow mobile layouts with independent 44/48px targets",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Pending/local/missing-provenance reviews remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "review response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "wrong-original response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "source cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "account cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "provider cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "unmount cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Ineligible/demonstration content makes no translation control available",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Shipping-off preserves review/duration, known tags localize and search sends raw keys without translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Only approved exact fields are translated on demand; identity/pricing/search tags stay raw",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "EN/Sorani controls fit narrow mobile layouts with independent 44/48px targets",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Pending/local/missing-provenance reviews remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "review response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "wrong-original response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "source cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "account cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "provider cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "unmount cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Ineligible/demonstration content makes no translation control available",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Shipping-off preserves review/duration, known tags localize and search sends raw keys without translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Only approved exact fields are translated on demand; identity/pricing/search tags stay raw",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "EN/Sorani controls fit narrow mobile layouts with independent 44/48px targets",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Pending/local/missing-provenance reviews remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "review response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "wrong-original response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "source cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "account cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "provider cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "unmount cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Ineligible/demonstration content makes no translation control available",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Shipping-off preserves review/duration, known tags localize and search sends raw keys without translation calls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Only approved exact fields are translated on demand; identity/pricing/search tags stay raw",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "EN/Sorani controls fit narrow mobile layouts with independent 44/48px targets",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Pending/local/missing-provenance reviews remain original",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "review response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "wrong-original response cannot replace original review",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "source cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "account cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "provider cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "unmount cancels the request and rejects late output",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Ineligible/demonstration content makes no translation control available",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-service-secondary.tsx",
+      "sha256": "b0b825062e644a3af61ba93ca515609e4880e35406a45134f8a0a8b38093b1ce"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-service-secondary-ports.tsx",
+      "sha256": "3bb6d90398bc5e9815daa7630cea76734470c518ccb4b82b11f562f4335420b5"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-context-ports.tsx",
+      "sha256": "e8097dc2fa92dce78ba5c37d5d39a2873eb5226c60e206e993d7877fc5a309d4"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-chat-extras-ports.tsx",
+      "sha256": "2d9f1501155759a1144b2d0212d90dfc9075f96bad0042519efc634fed3eb1b5"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/service-profile.tsx",
+      "sha256": "8bd2913ae20851f04f126e86402c33460f41fb54edaab51bfbed38bde20d7232"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/services/serviceTagLabel.ts",
+      "sha256": "3e9afb87c0e5d83ea5ae621f5cdffec98945c8df94352c7a79d3194a066a1585"
+    },
+    {
+      "path": "rork-2026-main/expo/constants/serviceCategories.ts",
+      "sha256": "69beeecff506da9b8558721cce098ce2407ff967a6048c415101f6e4ae5bfd5e"
+    },
+    {
+      "path": "rork-2026-main/expo/constants/colors.ts",
+      "sha256": "dbebefbc4bac1e6609313ac7c2cfecf707c1cd8d51b336f1c8c6484c8b97b9b7"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/ServiceDurationText.tsx",
+      "sha256": "8aaf7215aea97cdb75a0ab942dd5203ddcb925580ab828f990363cdc7e0e2fd6"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "9ed54e14631d4017b797c422290d959a7e4897f49187032d3c646ca8c8b3bac9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "8f1a388af66dfc1c09cab024bb6e0749564189975938e31eef5cb7656063c6a3"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "3e7cc088fc6e7761449b92bd29e07f7b129a03c9545814533759cf424ad36536"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "66c7798b2c0550a52009ea64b17fad8e798952a7037caef65071511c83ea6dcf"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "6de8762228513fd8f708fce75851039d07d2733c9343ebcb2c7d4e3d882b1551",
+  "screenshots": [
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "ad80c0c7dc039b0652e97703fe44f59e8dbde848cba1d5c911411b3a5277b4db"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-320-ckb-dark-ineligible.png",
+      "sha256": "76d841ab4985e67e67de9ce801ae29d03e0dac5e6af293090fa67e2ee2c4b6ff"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "85d69dac2f9ebb5cca2697962af0ff40d1aadb104d9e352f9e6b285f6ee3c8e0"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "e6c34138d5d46ba2d864295c6919ae95423f848a7241435e8d4ee4ae06e16ed7"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-320-en-light-ineligible.png",
+      "sha256": "9d27bf1d21bc8964b76d6e784d230e75b7a9023b2e16d49ee06b490484dc7f9b"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "75650e37b749a07e30ea3747880b0ad9fc97791be5b4febd3bd679244ee3010f"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "30827ea150c62b10606afcf83544e35d5f675d30d34c53ee1acff0740ab49215"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-412-ckb-dark-ineligible.png",
+      "sha256": "d68c521a41396a1b03051d51a0c8c8b67f778cdd411aa06267365eaa91da8536"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "8e442594e2c790e3ac6863908ee107137d2198ddb385093d7f5c6bd14252c625"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "63d3b1551fa2327dd5018c02925335fd2813584a2185b64a53c17aa2b2721b1d"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/webkit-390-ckb-dark-ineligible.png",
+      "sha256": "9746187dad8ac9e279741e00d2bd5a98e64b113dd59c0bbaccfbf3700ee6857d"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "3cf4798a605b64a58025311ea80610d1c03d885b34675ba31d8de7468a298ee9"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "daf700e05b283d85220237d2d2ba47c362da72ab5ff62994f75e639935d12e8f"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/webkit-390-en-light-ineligible.png",
+      "sha256": "5dac663161cd8c9194d89066295bcfcbfb132daf5dca08caaab0dd3a7cd24d57"
+    },
+    {
+      "path": "tmp/b01-service-secondary-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "b1309473862e455382f141f12776f266dba3ed6fe1cc319fd02eb21bd9feffde"
+    }
+  ],
+  "limits": [
+    "Actual components/styles/i18n/runtime with synthetic identity, policy and gateway ports. Not full logged-in route, hosted or native acceptance.",
+    "Shipping flags remain off; unknown tags stay original identifiers. Sample translated text is not a language-quality or provider-approval claim."
+  ]
+}

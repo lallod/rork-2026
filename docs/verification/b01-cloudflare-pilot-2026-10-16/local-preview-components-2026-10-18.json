@@ -1,0 +1,515 @@
+{
+  "recordedAt": "2026-10-17T23:51:42.038Z",
+  "taskId": "B01",
+  "status": "LOCAL_PREVIEW_COMPONENTS_PASS",
+  "passedChecks": 75,
+  "variants": 5,
+  "results": [
+    {
+      "name": "chromium-320-en-light",
+      "check": "Shipping-disabled actual previews retain original markup/navigation and start no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Consent is fixture-only; no automatic requests before or after grant",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Three exact manual references replace only member text; metadata and navigation remain separate",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Swipe compact action is 48px, inside the card and outside photo zones; bitmap, photo navigation and full profile work",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Original text restores without changing record identity or metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "search-scope cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "owner cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "next-profile cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "access cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "focus cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "background cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Review-only reply stays original, including compact swipe controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "440px card remains usable; existing short-card layout omits bio and translation together",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Synthetic and behind-deck cards cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-en-light",
+      "check": "Mismatched current member removes preview translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Shipping-disabled actual previews retain original markup/navigation and start no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Consent is fixture-only; no automatic requests before or after grant",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Three exact manual references replace only member text; metadata and navigation remain separate",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Swipe compact action is 48px, inside the card and outside photo zones; bitmap, photo navigation and full profile work",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Original text restores without changing record identity or metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "search-scope cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "owner cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "next-profile cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "access cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "focus cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "background cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Review-only reply stays original, including compact swipe controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "440px card remains usable; existing short-card layout omits bio and translation together",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Synthetic and behind-deck cards cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-320-ckb-dark",
+      "check": "Mismatched current member removes preview translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Shipping-disabled actual previews retain original markup/navigation and start no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Consent is fixture-only; no automatic requests before or after grant",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Three exact manual references replace only member text; metadata and navigation remain separate",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Swipe compact action is 48px, inside the card and outside photo zones; bitmap, photo navigation and full profile work",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Original text restores without changing record identity or metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "search-scope cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "owner cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "next-profile cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "access cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "focus cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "background cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Review-only reply stays original, including compact swipe controls",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "440px card remains usable; existing short-card layout omits bio and translation together",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Synthetic and behind-deck cards cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "chromium-412-ckb-dark",
+      "check": "Mismatched current member removes preview translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Shipping-disabled actual previews retain original markup/navigation and start no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Consent is fixture-only; no automatic requests before or after grant",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Three exact manual references replace only member text; metadata and navigation remain separate",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Swipe compact action is 48px, inside the card and outside photo zones; bitmap, photo navigation and full profile work",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Original text restores without changing record identity or metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "search-scope cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "owner cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "next-profile cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "access cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "focus cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "background cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Review-only reply stays original, including compact swipe controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "440px card remains usable; existing short-card layout omits bio and translation together",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Synthetic and behind-deck cards cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-en-light",
+      "check": "Mismatched current member removes preview translation controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Shipping-disabled actual previews retain original markup/navigation and start no Auth/translation effects",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Consent is fixture-only; no automatic requests before or after grant",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Three exact manual references replace only member text; metadata and navigation remain separate",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Swipe compact action is 48px, inside the card and outside photo zones; bitmap, photo navigation and full profile work",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Original text restores without changing record identity or metadata",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "search-scope cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "owner cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "next-profile cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "access cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "focus cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "background cancels pending text and refuses late replies",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Review-only reply stays original, including compact swipe controls",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "440px card remains usable; existing short-card layout omits bio and translation together",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Synthetic and behind-deck cards cannot initiate ordinary member translation",
+      "status": "PASS"
+    },
+    {
+      "name": "webkit-390-ckb-dark",
+      "check": "Mismatched current member removes preview translation controls",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "activation": false,
+  "deployment": false,
+  "realMemberData": false,
+  "screenshots": [
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-320-ckb-dark-disabled.png",
+      "sha256": "1f3e41e5fc05f98d882c6256bda1fc0f6525e50f746a345dddca1a9685d35626"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-320-ckb-dark-minimum-bio-height.png",
+      "sha256": "7c94b327185626c3778b3309777ef3fcabe6ee6743e3fe2fc7704307b6a0583f"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-320-ckb-dark-translated.png",
+      "sha256": "b5b4818845963b7a10a36971b2be1591d302792c1dc4f9f2ceceda6acdbf8b64"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-320-en-light-disabled.png",
+      "sha256": "a6d65fcc5a7dc47b766ff46fecd90d9562c509d34b530f9ff8f36d5d9c68bb8f"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-320-en-light-minimum-bio-height.png",
+      "sha256": "466299ce33f51777b07c651f3a4a5fc867cb51c046c813dc32b1873a588772c1"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-320-en-light-translated.png",
+      "sha256": "dcd1959cd7c396dd727cfba909427cdd666b20c785ef2f657848679c1490bd51"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-412-ckb-dark-disabled.png",
+      "sha256": "96c5ee32be569733390df949b067799551711a6e16614de9cde5bba25afcdb7a"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-412-ckb-dark-minimum-bio-height.png",
+      "sha256": "bb814e102443f481700a1bd7850281c088aea3d2616aa227970612e90cb64938"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/chromium-412-ckb-dark-translated.png",
+      "sha256": "0e1f59e356bc20e5dffec64a458f3966358e931d84cc58ef43c926bd2ed182a7"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/webkit-390-ckb-dark-disabled.png",
+      "sha256": "c3dd20f1fc1cc634f63bd8a1ea9023fe91d6143fc034dbdd72763508751599b2"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/webkit-390-ckb-dark-minimum-bio-height.png",
+      "sha256": "cc246a6ff3ec8d84f0ae5db5de558371941dd3368df8feafba5c12ea68a9d36d"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/webkit-390-ckb-dark-translated.png",
+      "sha256": "a5bc25c266bb0245101d54bdd6566a3adc91199b0e0feabaa9a94ae2a480f301"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/webkit-390-en-light-disabled.png",
+      "sha256": "ec80596ec4bc5b6b5c376ce68b6f5b09f598cfbf597ac1399d63da4c60395ac1"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/webkit-390-en-light-minimum-bio-height.png",
+      "sha256": "de4acc744768f544e6b53c630afddbb4ac7f10bc06737df26658ce0c3858cc39"
+    },
+    {
+      "path": "tmp/b01-previews-2026-10-18/webkit-390-en-light-translated.png",
+      "sha256": "4b6cefafc75fb66ade7e9e27cf05d6656e44fa6b01666383676ea8ae8d0b288f"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "path": "scripts/fixtures/member-translation-previews.tsx",
+      "sha256": "ca3f537ca8edc4b55b840728ed6a8905c3a6b79456d27a543a24d2e2385c8243"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-previews-ports.tsx",
+      "sha256": "f96ce8d61c5014e797ba035da7766f97e23cbc7a67828d7e35fd7cc2c7682eb7"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-fields-ports.tsx",
+      "sha256": "2b343c7fcb839297a4ecd784729dc88be1c85d990bac138b67c59a753775a2e1"
+    },
+    {
+      "path": "scripts/fixtures/member-translation-runtime-ports.tsx",
+      "sha256": "fdee46f5f6dee8ada43ea7d1e38c8502031adc13ed96a53d51fffe7f9bf2652c"
+    },
+    {
+      "path": "rork-2026-main/expo/app/search.tsx",
+      "sha256": "784e771c95472a74aba1d240cb7ab8f758020a0b00194aacf2f3e7568c3f1fe2"
+    },
+    {
+      "path": "rork-2026-main/expo/components/SwipeCard.tsx",
+      "sha256": "04f69106f731d09c319cef5321102185b0cc3f5879cd5425428eafe6b65468e4"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationField.tsx",
+      "sha256": "9ed54e14631d4017b797c422290d959a7e4897f49187032d3c646ca8c8b3bac9"
+    },
+    {
+      "path": "rork-2026-main/expo/components/translation/MemberTranslationControls.tsx",
+      "sha256": "8f1a388af66dfc1c09cab024bb6e0749564189975938e31eef5cb7656063c6a3"
+    },
+    {
+      "path": "rork-2026-main/expo/contexts/MemberTranslationContext.tsx",
+      "sha256": "09aecef37da044f4af8fca8bbc3540dd84f01a0abae60cabc902fa8eee410d85"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationField.ts",
+      "sha256": "579ec97d7c35babb722b1d8a945c4e738dac5c9210fd99f57b24f1c51989f460"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationRuntime.ts",
+      "sha256": "76245f300545b980417cded4933350049ea3128ab5f63eb46ca0f8c260d12cd6"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationSession.ts",
+      "sha256": "7c721ca113bcbe97d88b48bcc733734cbba55fea8164c0e7e8b9e5f0ff4db52a"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationText.ts",
+      "sha256": "82edac612e44a6d03fdbb390d951a2c72b8ca3bad6ad669c2763d8684dcdc1ef"
+    },
+    {
+      "path": "rork-2026-main/expo/lib/translation/memberTranslationTransport.ts",
+      "sha256": "8aa65a2ea0a652858199802678e2b747a3728584b4c8f12539235f422e0fefa2"
+    }
+  ],
+  "testSha256": "50f3bd57e25e17d29ab2aa1fc8d8b62351cce82010c0a2984fcc993c751ea293",
+  "limits": [
+    "Actual SearchResultRow/helpers/styles extracted by TypeScript AST and actual SwipeCard with real translation components/runtime.",
+    "Synthetic auth/network, consent and media ports; not full logged-in routes or native PanResponder/physical acceptance.",
+    "Flags overridden only in test bundles; no approved disclosure or member-visible provider response is implemented by this test."
+  ]
+}

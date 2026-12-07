@@ -1,0 +1,131 @@
+{
+  "at": "2026-10-31T04:12:18.177Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_SHARE_SENDER",
+  "androidBuild": 79,
+  "apiLevel": 36,
+  "environment": "Existing ordinary member A in Android emulator; approved existing ordinary B is recipient but not logged into a second client.",
+  "changedAppFiles": [],
+  "addedAppFiles": [],
+  "sourceFilesVerified": 486,
+  "nativeChecks": [
+    {
+      "name": "Existing-match eligibility, correct ordinary recipient, shared draft and cancellation without sending",
+      "status": "PASS",
+      "evidence": [
+        "ui/79-before.json",
+        "ui/share-after-match.json",
+        "ui/share-draft.json",
+        "ui/share-cancelled.json",
+        "readback/cancel-and-new-draft.json"
+      ]
+    },
+    {
+      "name": "Offline send reaches fail-closed access state; no message persisted before explicit connection retry",
+      "status": "PASS",
+      "evidence": [
+        "ui/offline-share-retained.json",
+        "readback/offline-share.json",
+        "network-restored.json"
+      ],
+      "note": "Composer is hidden during access revalidation. Retention is proven by the same marker and event being sent after Retry, not by claiming the composer remained visible."
+    },
+    {
+      "name": "Explicit access Retry resumes the existing outbox attempt once with the original event and recipient",
+      "status": "PASS",
+      "evidence": [
+        "ui/access-retry-restored-draft.json",
+        "readback/retry-one-message.json",
+        "staging/observation-2.json"
+      ],
+      "retryActionObservedAt": "2026-10-31T04:01:39.7473772Z",
+      "sameAttemptId": "e07e2c84-b76c-4a01-a283-7738c32041a8",
+      "noSecondSendButtonPress": true,
+      "note": "Existing outbox recovery sends the pending attempt after access succeeds. A test assertion expecting a second manual Send was incorrect; no product change was needed."
+    },
+    {
+      "name": "Stored event card opens the correct event; reopening message history preserves one card and one message",
+      "status": "PASS",
+      "evidence": [
+        "ui/event-opened-from-message.json",
+        "ui/persisted-event-share-history.json",
+        "readback/reopened-history-still-one.json"
+      ]
+    },
+    {
+      "name": "No remaining draft; exact staging restoration and closed-match sharing disabled again",
+      "status": "PASS",
+      "evidence": [
+        "ui/saved-drafts-after-share.json",
+        "ui/share-disabled-after-cleanup.json",
+        "staging/restored.json",
+        "staging/final.json"
+      ]
+    }
+  ],
+  "localChecks": 180,
+  "localSuites": 3,
+  "codeChecksEvidence": "checks/summary.json",
+  "apkSha256": "966d21af3219f7014a48cfdaa149fdc7e18d46e66158f01a4ae0feb4f6f2b741",
+  "relevantPriorEvidence": [
+    "../b01-event-report-media-2026-10-31/postflight.json",
+    "../b01-event-display-2026-10-31/completion.json"
+  ],
+  "earlierDeliveryPreserved": true,
+  "preservation": {
+    "allPublicAndStorageTables": 117,
+    "changedTables": [],
+    "profilesAndSecurityPreserved": true,
+    "existingAdminAndMemberSessionsPreserved": true,
+    "sameInstalledApkUidFirstInstallAndProcess": true,
+    "state": {
+      "at": "2026-10-31T04:12:17.305Z",
+      "pid": "32312",
+      "focus": [
+        "  mCurrentFocus=Window{ca80fd0 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    }
+  },
+  "cleanup": {
+    "markedMessageRemoved": 1,
+    "exactTestNotificationsRemoved": 3,
+    "oldMessagesAndReceiptsPreserved": true,
+    "originalEndedMatchRestored": true,
+    "noSavedDraftsVisible": true,
+    "externalPushQueuedOrAttempted": false
+  },
+  "harnessNotes": [
+    "Two initial ADB text-fill attempts dropped the first B immediately after clear; waiting for a fresh empty focused field before typing fixed harness input. Neither wrong marker was sent.",
+    "Initial offline assertions expected a visible composer and a second Send; actual app correctly gates on access and resumes its existing queue after explicit Retry. The failed assertions and their original screenshots are retained. Completion asserts the observed behavior rather than relabeling those assertions as passed."
+  ],
+  "limits": [
+    "Sender-side native emulator acceptance only. Recipient screen, delivery/read receipts, simultaneous native clients, physical Android and iOS are not proven.",
+    "One disclosed AI event and one existing ordinary match. Multi-match recipient selection and a real approved organizer/event are not tested.",
+    "Network failed before send commit. This is not a lost server-acknowledgement or process-death event-share test.",
+    "English, light theme, normal text size only in this slice; prior Sorani/large-text evidence is preserved, not broadened.",
+    "Real organizer contact, report moderation, lost report acknowledgement and other active B01 remainder are still open."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newLocalBuild": false,
+  "backendCodeChanged": false,
+  "stagingFixtureRestored": true,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": false,
+  "purchases": false,
+  "published": false,
+  "emulatorLeftOpen": true
+}

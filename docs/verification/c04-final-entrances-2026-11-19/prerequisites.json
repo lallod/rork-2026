@@ -1,0 +1,79 @@
+{
+  "format": "kurdlove.c04-final-entry-prerequisites.v1",
+  "taskIds": [
+    "C04"
+  ],
+  "date": "2026-11-19",
+  "result": "HOSTED_CANDIDATE_NOT_MATCHED_AND_UI_RUNTIME_UNAVAILABLE",
+  "hostedObservation": {
+    "checkedAt": "2026-11-19T03:35:37.716Z",
+    "origin": "https://kurdlove-beta.pages.dev",
+    "candidate": "66a8fe67e5dec480d6da10bdccef09c9888d6e6f",
+    "checks": [
+      {
+        "file": "index.html",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 2216,
+        "sha256": "1cd63056605853773d0b05d389ee585c0e3cab76c719f2679934eda7d838dfdb",
+        "expectedSha256": "435df080b65219798f095e93d6b563101db029b774f911e1ab4745f6c74f929a",
+        "exactMatch": false
+      },
+      {
+        "file": "_expo/static/js/web/entry-e092dfc649f93eb51ef96a1fa9d9f697.js",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 2216,
+        "sha256": "1cd63056605853773d0b05d389ee585c0e3cab76c719f2679934eda7d838dfdb",
+        "expectedSha256": "511149661752d4dc7b5e1b72c8e08ac205865a73b40e69a15ccdabb90cd76e35",
+        "exactMatch": false
+      },
+      {
+        "file": "legal/third-party-notices.json",
+        "status": 200,
+        "contentType": "text/html; charset=utf-8",
+        "bytes": 2216,
+        "sha256": "1cd63056605853773d0b05d389ee585c0e3cab76c719f2679934eda7d838dfdb",
+        "expectedSha256": "2bd03332a8150d6f585dd57b1b41de38c9c72c85f30ed959865344d54ec0080d",
+        "exactMatch": false
+      }
+    ]
+  },
+  "interpretation": {
+    "checkedArtifact": "Local packaged 66a8fe6 web artifact; not a claim about the complete hosted source commit.",
+    "expectedBundleAndNotice": "Both returned the same HTML document as the root, not the expected JavaScript or JSON bytes.",
+    "acceptedHostedUserJourneys": [],
+    "exactHostedSourceCandidate": null,
+    "publishPerformed": false
+  },
+  "browserControl": {
+    "tool": "mcp__node_repl__js",
+    "initialResult": "failed to write kernel assets: Systemet finner ikke angitt bane. (os error 3)",
+    "recovery": "One JavaScript kernel reset succeeded; one fresh initialization failed with the same error before Windows enumeration.",
+    "stopRuleReached": true,
+    "windowsObserved": 0,
+    "uiInputs": 0,
+    "logins": 0,
+    "resumePrerequisite": "The supported JavaScript/Windows control runtime must initialize successfully. No identical retries or indirect capture/input workaround."
+  },
+  "nativeControl": {
+    "priorStopEvidence": "docs/verification/c04-consolidated-package-2026-11-18/native-entrance-prerequisite.json",
+    "retried": false,
+    "acceptance": "NOT_RUN",
+    "resumePrerequisite": "Working authorized native screen observation; earlier timeout/rejected repeated capture remains unresolved."
+  },
+  "boundaries": {
+    "email": false,
+    "purchase": false,
+    "providerMutation": false,
+    "production": false,
+    "publication": false,
+    "accountDataRead": false,
+    "newAppTests": 0
+  },
+  "preservedEvidence": [
+    "docs/verification/c04-interaction-remainder-2026-11-19/report-target-remote-ci-execution.json",
+    "docs/verification/c04-web-entry-2026-11-18/completion.json",
+    "docs/verification/c04-consolidated-package-2026-11-18/completion.json"
+  ]
+}

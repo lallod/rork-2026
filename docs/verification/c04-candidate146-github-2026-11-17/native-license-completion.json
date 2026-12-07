@@ -1,0 +1,222 @@
+{
+  "format": "kurdlove.c04-native-license-completion.v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "checkedAt": "2026-11-17T23:11:08.628Z",
+  "result": "NATIVE_LICENSE_EVIDENCE_COLLECTED_NOT_DISTRIBUTION_APPROVAL",
+  "candidateCommit": "26ae97ca3f47752759bc33b620943f3f5f607575",
+  "evidence": [
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/native-license-inventory.json",
+      "sha256": "ac84c9f483487d566fd85c8bc7c4560223e4ff44facaa5915bd17088b38473df"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/native-license-metadata.json",
+      "sha256": "2eab10ff1fda142e5a46cda731d31a59d81eaeb92470b036f4ea1870a5fc2dfa"
+    },
+    {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/android-license-resolution.json",
+      "sha256": "9e0d3a2607741ded12a364aa789997a97de914a4a90db33d67e5c8acab075767"
+    }
+  ],
+  "summary": {
+    "runtimeEntries": 296,
+    "mavenLibraries": 276,
+    "mavenLicenseDeclarations": 276,
+    "unresolvedMavenDeclarations": 0,
+    "npmNativeProjects": 18,
+    "mappedNpmNativeProjects": 18,
+    "firstPartyProjects": 2,
+    "localExpoPrebuiltPoms": 26,
+    "archiveNoticeDocuments": 36,
+    "signedApkNoticeDocuments": 6,
+    "signedApkNativeLibraries": 58,
+    "reusedUpstreamNpmLicenseTexts": 3,
+    "additionalPublicRequests": 6,
+    "newAppJourneysAccepted": 0
+  },
+  "followups": [
+    {
+      "coordinate": "com.google.android.libraries.identity.googleid:googleid:1.2.0",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/libraries/identity/googleid/googleid/1.2.0/googleid-1.2.0.pom",
+      "status": 200,
+      "licenses": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ],
+      "sha256": "afd107c02c767bff5fd3527dbc3f64b9d3ac287c983f19f0b0983b2d88fc4ed7",
+      "cachedFile": "tmp/c04-native-license-poms-20261118/d176a5aa11be445085240098363557f88fa71edf8b7da8c923da8fc2f310b5d2.pom",
+      "result": "VERSIONED_POM_LICENSE_DECLARATION"
+    },
+    {
+      "coordinate": "com.google.android.datatransport:transport-backend-cct:3.1.9",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-backend-cct/3.1.9/transport-backend-cct-3.1.9.pom",
+      "status": 200,
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "sha256": "3ce9eb56f52c15e96683030fffc8db553bc41d1e999e207cb904cbec45d4fd49",
+      "cachedFile": "tmp/c04-native-license-poms-20261118/d77a270f8a6faa13f9b76dc738b9bf3483f5d19b89a79339fd0d18a760c45834.pom",
+      "result": "VERSIONED_POM_LICENSE_DECLARATION"
+    },
+    {
+      "coordinate": "com.google.android.datatransport:transport-runtime:3.1.9",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-runtime/3.1.9/transport-runtime-3.1.9.pom",
+      "status": 200,
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "sha256": "86f452b74551062623fad0b0bb6bc4dc2a6ba9f44a99834d0e50fb047051357b",
+      "cachedFile": "tmp/c04-native-license-poms-20261118/f8a7ea166db48d9f74ed88925e01d455d92652ae1e65a61cd7d5b17cbb2442c5.pom",
+      "result": "VERSIONED_POM_LICENSE_DECLARATION"
+    },
+    {
+      "coordinate": "com.google.android.datatransport:transport-api:3.1.0",
+      "url": "https://dl.google.com/dl/android/maven2/com/google/android/datatransport/transport-api/3.1.0/transport-api-3.1.0.pom",
+      "status": 200,
+      "licenses": [
+        {
+          "name": "The Apache Software License, Version 2.0",
+          "url": "http://www.apache.org/licenses/LICENSE-2.0.txt"
+        }
+      ],
+      "sha256": "2560c245693d1f2d619903b6dd1b7cf9df11f774180bc3f09c21598e186f8648",
+      "cachedFile": "tmp/c04-native-license-poms-20261118/f63ef07feae6dc36f4f53df5e4471ad1935668adc8e289af5c98471e8a826262.pom",
+      "result": "VERSIONED_POM_LICENSE_DECLARATION"
+    },
+    {
+      "coordinate": "com.android.installreferrer:installreferrer:2.2",
+      "url": "https://dl.google.com/dl/android/maven2/com/android/installreferrer/installreferrer/2.2/installreferrer-2.2.pom",
+      "status": 200,
+      "licenses": [
+        {
+          "name": "Android Software Development Kit License",
+          "url": "https://developer.android.com/studio/terms.html"
+        }
+      ],
+      "sha256": "901ee79908dbf6ca5518120039e8394c64866b55c2aeffa965f0376a39a73813",
+      "cachedFile": "tmp/c04-native-license-poms-20261118/0bce50313e9124f220877716edc45afe2729327ce838d6b7da8071acc9d381a5.pom",
+      "result": "VERSIONED_POM_LICENSE_DECLARATION"
+    },
+    {
+      "coordinate": "com.github.Dimezis:BlurView:version-3.1.0",
+      "url": "https://www.jitpack.io/com/github/Dimezis/BlurView/version-3.1.0/BlurView-version-3.1.0.pom",
+      "status": 200,
+      "licenses": [
+        {
+          "name": "Apache License, Version 2.0",
+          "url": "https://opensource.org/license/apache-2-0"
+        }
+      ],
+      "sha256": "6bb3713766d72e91c70546aaaac48a60864befdc78c68c12457fcda5f2fc6b0a",
+      "cachedFile": "tmp/c04-native-license-poms-20261118/165c86e4060230096d0244fbf1af42c6cbd161b813c8ed5d5b5290b044c9afed.pom",
+      "result": "VERSIONED_POM_LICENSE_DECLARATION"
+    }
+  ],
+  "gradleNpmAlias": {
+    "project": ":expo-log-box",
+    "name": "@expo/log-box",
+    "version": "57.0.4",
+    "declaredLicense": "MIT",
+    "packagePath": "node_modules/@expo/log-box",
+    "metadataMatchesLock": true,
+    "licenseFiles": [
+      {
+        "file": "rork-2026-main/expo/node_modules/@expo/log-box/LICENSE",
+        "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+      }
+    ],
+    "manifest": {
+      "file": "rork-2026-main/expo/node_modules/@expo/log-box/package.json",
+      "sha256": "689b2cb168a101752514eef15dde350523f93bae7c028ff04cdd2a8fc21a52ca"
+    }
+  },
+  "reusedNpmLicenses": [
+    {
+      "library": ":@@:react-native-nitro-modules::release",
+      "package": "react-native-nitro-modules",
+      "version": "0.37.1",
+      "priorEvidence": "android-license-resolution.json",
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/mrousavy/nitro/605017127c16f9d502f527097ffed77439d8ce6c/LICENSE",
+          "file": "LICENSE",
+          "sha256": "833ee7046f3908173364391ad4a2028560029503faf3a29e8acb77506dfe52ea",
+          "gitBlobSha1": "f8af7f546c69b0bbc8d6c02a7b52ee6a1600ecb9",
+          "bytes": 1068
+        }
+      ]
+    },
+    {
+      "library": "expo.modules.ui:expo.modules.ui:57.0.17@aar",
+      "package": "@expo/ui",
+      "version": "57.0.17",
+      "priorEvidence": "android-license-resolution.json",
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/expo/expo/ee89f7c31877f111cb1705c8e5c2c8078fa80a03/LICENSE",
+          "file": "LICENSE",
+          "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+          "gitBlobSha1": "30b20e3b5f0f470947ba9480d90587ba07c137b4",
+          "bytes": 1106
+        }
+      ]
+    },
+    {
+      "library": "expo.modules.router:expo.modules.router:57.0.20@aar",
+      "package": "expo-router",
+      "version": "57.0.20",
+      "priorEvidence": "android-license-resolution.json",
+      "licenses": [
+        {
+          "url": "https://raw.githubusercontent.com/expo/expo/ee89f7c31877f111cb1705c8e5c2c8078fa80a03/LICENSE",
+          "file": "LICENSE",
+          "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+          "gitBlobSha1": "30b20e3b5f0f470947ba9480d90587ba07c137b4",
+          "bytes": 1106
+        }
+      ]
+    }
+  ],
+  "unresolvedMavenDeclarations": [],
+  "procedureCorrections": [
+    "The initial collector omitted scoped Expo Maven owners; corrected before report creation.",
+    "The child PowerShell process lacked Get-FileHash; the collector uses the standard .NET SHA-256 API.",
+    "Six POMs were not on Maven Central. This receipt records one lookup each at a repository already named by the retained build.",
+    "The initial native project inventory left expo-log-box unowned. The exact scoped package above supplies the mapping."
+  ],
+  "remainingWithinExistingCriteria": [
+    "License declarations are not a full set of applicable license/NOTICE texts or legal rights.",
+    "Reconcile required notices with actual in-app/artifact distribution before distribution acceptance.",
+    "Vendored native components, assets/font rights, other platforms and competent final acceptance remain.",
+    "standard-navigation@0.0.5 remains the separately documented JavaScript text gap; do not repeat the stopped search.",
+    "Build metadata is preserved evidence, not an independently reproducible build or blanket security clearance."
+  ],
+  "boundaries": {
+    "sourceChanged": false,
+    "dependenciesChanged": false,
+    "candidateChanged": false,
+    "install": false,
+    "rebuild": false,
+    "appOrEmulatorTest": false,
+    "accountOrPermissionChange": false,
+    "production": false,
+    "email": false,
+    "purchase": false,
+    "publish": false
+  },
+  "procedure": {
+    "file": "docs/verification/c04-candidate146-github-2026-11-17/finalize-native-license-evidence.cjs",
+    "sha256": "48afebf814daa0e358d0c56f6efd008a9c2b4b7ffbf4461d0504d029eec73dd3"
+  }
+}

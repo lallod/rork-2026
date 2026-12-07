@@ -1,0 +1,54 @@
+{
+  "taskId": "B01",
+  "checkedAt": "2026-10-18T13:37:15.484Z",
+  "status": "COMMUNITY_EMAIL_FOUND_ACTIVATION_AWAITS_SCOPED_TERMS_CONSENT",
+  "scope": {
+    "newInferenceCalls": 0,
+    "newApiCredentials": 0,
+    "appOrCandidateChanges": 0,
+    "deployments": 0,
+    "purchases": 0,
+    "cardAdded": false,
+    "memberDataShared": false,
+    "technicalQuestionsPublished": 0
+  },
+  "route": {
+    "provider": "Cloudflare Community",
+    "category": "Workers AI",
+    "url": "https://community.cloudflare.com/c/developers/workers-ai/97",
+    "login": "Existing Cloudflare session used via the forum's Cloudflare Login link.",
+    "result": "Forum reported an activation email for its pending community account. The matching confirmation email was found in the already signed-in mailbox.",
+    "emailSubject": "[Cloudflare Community] Confirm your new account",
+    "emailSender": "notifications@cloudflare.discoursemail.com",
+    "emailLinkVisited": false,
+    "communityActivationCompleted": false,
+    "limit": "No account email, activation token, private inbox contents or Cloudflare account identifier are stored in this evidence."
+  },
+  "consent": {
+    "requiredAtAction": true,
+    "status": "pending",
+    "emailNotice": "Activating the account also confirms acceptance of Community Terms of Use and Privacy Policy.",
+    "termsLink": "https://community.cloudflare.com/tos",
+    "observedTermsDestination": "https://www.cloudflare.com/service-specific-terms-other-terms/",
+    "observedTermsRevision": "2026-09-28",
+    "privacyLink": "https://community.cloudflare.com/privacy",
+    "scopeRequested": "Activate the community account with the existing Cloudflare email and publish only the previously prepared sanitized technical question; no payment, credentials or member data.",
+    "restrictions": "Do not activate or publish before the pending scoped answer. A received email alone is not consent."
+  },
+  "question": {
+    "prepared": true,
+    "sent": false,
+    "source": "docs/verification/b01-cloudflare-pilot-2026-10-16/qwen-provider-diagnostic-2026-10-18.json#providerQuestionDraft",
+    "subject": "Qwen3.8-27B: non-thinking mode with strict JSON schema and a 15-second client deadline",
+    "containsAccountIdentifiers": false,
+    "containsCredentials": false,
+    "containsMemberData": false,
+    "coverage": [
+      "Whether disabled thinking is honored with strict JSON schema",
+      "Precedence of omitted reasoning_effort default",
+      "Whether the different case in workers-sdk issue 16165 is relevant",
+      "Supported fix/configuration without weakening schema or arbitrary deadline extension"
+    ]
+  },
+  "next": "After the scoped terms answer, finish forum activation, submit exactly one sanitized Workers AI question and verify its public URL or moderation receipt. Do not create duplicate posts or repeat the closed inference trial."
+}

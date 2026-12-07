@@ -1,0 +1,19 @@
+{
+  "name": "kurdlove-city-staging",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "ENABLED": "false",
+    "SUPABASE_URL": "https://jajzwkfwuoxkvisvznet.supabase.co",
+    "ALLOWED_ORIGINS": "https://kurdlove-beta.pages.dev",
+    "PROVIDER_BASE_URL": "https://nominatim.openstreetmap.org/",
+    "PROVIDER_USER_AGENT": "KurdLove/1.0 (https://kurdlove-beta.pages.dev)"
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CITY_QUEUE", "class_name": "CityQueue" }]
+  },
+  "migrations": [{ "tag": "city-v1", "new_sqlite_classes": ["CityQueue"] }]
+}

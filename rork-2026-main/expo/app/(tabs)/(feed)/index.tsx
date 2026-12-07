@@ -1,43 +1,40 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  TouchableOpacity,
-  ScrollView,
-  RefreshControl,
-  Platform,
-} from "react-native";
+import { View, StyleSheet, FlatList, ScrollView, Platform, useWindowDimensions } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity, LocalizedText as Text } from "@/components/LocalizedText";
 import { router } from "expo-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Search, PenSquare, Compass, WifiOff, HelpCircle, Hash, Calendar } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import { useTheme } from "@/contexts/ThemeContext";
-import { mockStories, type Story } from "@/mocks/stories";
-import { mockPosts } from "@/mocks/posts";
+import { useLanguage } from "@/contexts/LanguageContext";
+import type { Post as FeedPost, Story } from "@/types/domain";
 import StoryCircle from "@/components/StoryCircle";
 import PostCard from "@/components/PostCard";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
-import { Image } from "expo-image";
+import AccessibleRefreshControl from "@/components/AccessibleRefreshControl";
+import Avatar from "@/components/Avatar";
 import { useAppData } from "@/contexts/AppDataContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { ThemeColors } from "@/constants/colors";
 import AppBrandBadge from "@/components/AppBrandBadge";
-import ArtGlowCanvas from "@/components/ArtGlowCanvas";
-import GlowingOrb from "@/components/GlowingOrb";
-import { fetchLiveFeedPosts, LiveFeedPost } from "@/lib/api/social";
+import { fetchLiveFeedPosts, fetchLiveHiddenPostIds, fetchLiveStories, hideLiveFeedPost, LiveFeedPost, unhideLiveFeedPost } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { LONG_LIST_PERFORMANCE_PROPS } from "@/lib/ui/listPerformance";
-import { platformShadow } from "@/lib/ui/shadows";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { fetchLocalFeedPosts, fetchLocalStories } from "@/lib/feed/localFeed";
 import { clearLocalHiddenPostsForUser, fetchAllLocalHiddenPostIds, fetchLocalHiddenPostIds, hideLocalFeedPost } from "@/lib/feed/localHiddenPosts";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { useDirectStory } from "@/lib/stories/useDirectStory";
+import { isStoryExpired } from "@/lib/stories/storyExpiry";
+import { useStoryExpiryClock } from "@/lib/stories/useStoryExpiryClock";
+import StoryRecoveryNotice from "@/components/StoryRecoveryNotice";
+import { prioritizeDiscoveryCity } from "@/lib/settings/discoveryCity";
+import { useDiscoveryCity } from "@/lib/settings/useDiscoveryCity";
+import { useCommentComposerScroll } from "@/lib/ui/useCommentComposerScroll";
 
-type FeedPost = typeof mockPosts[number];
 const FEED_PAGE_SIZE = 12;
+const CREATE_STORY_ID = "create-story";
 
 function extractHashtags(text: string) {
   const seen = new Set<string>();
@@ -70,38 +67,35 @@ function formatLivePostTime(value: string) {
 
 function liveFeedPostToPost(post: LiveFeedPost): FeedPost {
   const author = post.author;
-  const hashtags = extractHashtags(post.caption);
+  const hashtags = [...(post.hashtags ?? []), ...extractHashtags(post.caption)];
   return {
     id: post.id,
+    city: post.city,
+    country: post.country,
     source: "live",
     userId: author?.id ?? post.authorId,
     userName: author?.name ?? "Community member",
-    userAvatar: author?.avatar ?? "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&h=200&fit=crop&crop=face",
+    userAvatar: author?.avatar ?? "",
     userVerified: Boolean(author?.verified),
     userPremium: Boolean(author?.premium),
     content: stripHashtags(post.caption),
+    mood: post.mood,
+    locationLabel: post.locationLabel,
+    translationBody: post.caption,
+    isSynthetic: post.isSynthetic === true,
     media: post.mediaUrl,
+    mediaUrls: post.mediaUrls,
+    visibility: post.visibility,
     hashtags,
     likes: post.likes,
     comments: post.comments,
     shares: 0,
-    reactions: post.likes > 0 ? [{ type: "love", count: post.likes }] : [],
+    reactions: post.reactions?.length ? post.reactions : (post.likes > 0 ? [{ type: "love", count: post.likes }] : []),
     timeAgo: formatLivePostTime(post.createdAt),
     saved: Boolean(post.saved),
     liked: Boolean(post.liked),
+    reactionType: post.reactionType ?? null,
   };
-}
-
-function buildFeedPage(page: number): FeedPost[] {
-  if (page === 0) return mockPosts.map((post) => ({ ...post, source: "mock" }));
-  return mockPosts.map((post, index) => ({
-    ...post,
-    source: "mock",
-    id: `${post.id}-page-${page}`,
-    timeAgo: `${page + index + 1}d ago`,
-    liked: false,
-    saved: false,
-  }));
 }
 
 function getFeedDisplayDedupeKey(post: FeedPost) {
@@ -128,21 +122,38 @@ function stableFeedPostId(postId: string) {
   return postId.replace(/-page-\d+$/, "");
 }
 
-function StoriesRow({ localStories, showDemoStories }: { localStories: Story[]; showDemoStories: boolean }) {
+function StoriesRow({ localStories }: { localStories: Story[] }) {
   const { currentUser, profiles } = useAppData();
+  const { dataSourceMode } = useAppAccess();
+  const queryClient = useQueryClient();
+  const liveCurrentUserId = toLiveUserId(currentUser.id);
+  const { openDirectStoryPicker, isCreatingStory, recovery } = useDirectStory(currentUser, liveCurrentUserId, queryClient);
+  const storyNow = useStoryExpiryClock(localStories, dataSourceMode === "live");
+
   const canShowStory = useCallback((story: Story) => {
-    if (story.isOwn || isSameLiveUserId(story.userId, currentUser.id)) {
+    if (dataSourceMode === "live" && story.id !== CREATE_STORY_ID && isStoryExpired(story, storyNow)) return false;
+    if (story.isOwn || isSameLiveUserId(story.userId, currentUser.id) || isSameLiveUserId(story.userId, liveCurrentUserId)) {
+      return true;
+    }
+
+    if (dataSourceMode === "live") {
       return true;
     }
 
     const profile = profiles.find((item) => isSameLiveUserId(item.id, story.userId));
-    return !profile || isPublicProfile(profile);
-  }, [currentUser.id, profiles]);
-  const ownStory = mockStories.find((story) => story.isOwn);
+    return Boolean(profile && isPublicProfile(profile));
+  }, [currentUser.id, dataSourceMode, liveCurrentUserId, profiles, storyNow]);
+  const ownStory: Story = {
+    id: CREATE_STORY_ID,
+    userId: currentUser.id,
+    userName: "Your Story",
+    userAvatar: currentUser.avatar,
+    seen: false,
+    hasNew: false,
+    isOwn: true,
+  };
   const localStorySource = localStories.length > 0 ? localStories : [];
-  const storySource = showDemoStories
-    ? (localStorySource.length > 0 ? [...localStorySource, ...mockStories.filter((story) => !story.isOwn)] : mockStories)
-    : ownStory ? [ownStory, ...localStorySource.filter((story) => story.id !== ownStory.id)] : localStorySource;
+  const storySource = [ownStory, ...localStorySource.filter((story) => story.id !== ownStory.id)];
   const stories = storySource
     .filter(canShowStory);
   return (
@@ -150,11 +161,12 @@ function StoriesRow({ localStories, showDemoStories }: { localStories: Story[]; 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.storiesScroll}>
         {stories.map((story) => (
           <StoryCircle
+            busy={story.id === CREATE_STORY_ID && isCreatingStory}
             key={story.id}
             story={story}
             onPress={() => {
-              if (story.isOwn && story.id === "s0") {
-                router.push({ pathname: "/create-post", params: { mode: "story" } });
+              if (story.id === CREATE_STORY_ID) {
+                openDirectStoryPicker();
               } else {
                 router.push({ pathname: "/story-viewer", params: { storyId: story.id } });
               }
@@ -162,6 +174,7 @@ function StoriesRow({ localStories, showDemoStories }: { localStories: Story[]; 
           />
         ))}
       </ScrollView>
+      <StoryRecoveryNotice {...recovery} />
     </View>
   );
 }
@@ -170,7 +183,7 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
   const { currentUser } = useAppData();
   return (
     <View
-      style={[s.composer, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 10, opacity: 0.06, elevation: 2 })]}
+      style={[s.composer, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: StyleSheet.hairlineWidth }]}
     >
       <TouchableOpacity
         testID="feed-create-post-composer"
@@ -180,9 +193,9 @@ function ComposerShortcut({ colors }: { colors: ThemeColors }) {
         activeOpacity={0.7}
         onPress={() => router.push("/create-post")}
       >
-        <Image source={{ uri: currentUser.avatar }} style={[s.composerAvatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+        <Avatar uri={currentUser.avatar} name={currentUser.name} style={[s.composerAvatar, { backgroundColor: colors.secondary }]} />
         <Text style={[s.composerPlaceholder, { color: colors.mutedForeground }]}>
-          What{"'s"} on your mind?
+          {"What's on your mind?"}
         </Text>
         <View style={[s.composerButton, { backgroundColor: colors.primary }]}>
           <PenSquare size={16} color={colors.primaryButtonText} />
@@ -212,50 +225,51 @@ function FeedQuickActions({ colors }: { colors: ThemeColors }) {
         testID="feed-trending-button"
         accessibilityRole="button"
         accessibilityLabel="Open trending hashtags"
-        style={[s.quickAction, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.05, elevation: 2 })]}
+        style={[s.quickAction, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: StyleSheet.hairlineWidth }]}
         activeOpacity={0.75}
         onPress={() => router.push({ pathname: "/search", params: { filter: "hashtags" } } as never)}
       >
         <View style={[s.quickActionIcon, { backgroundColor: colors.primary + "14" }]}>
           <Hash size={14} color={colors.primary} />
         </View>
-        <Text style={[s.quickActionText, { color: colors.foreground }]} numberOfLines={1}>Trending</Text>
+        <Text style={[s.quickActionText, { color: colors.foreground }]}>Trending</Text>
       </TouchableOpacity>
       <TouchableOpacity
         testID="feed-events-button"
         accessibilityRole="button"
         accessibilityLabel="Open events"
-        style={[s.quickAction, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.05, elevation: 2 })]}
+        style={[s.quickAction, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: StyleSheet.hairlineWidth }]}
         activeOpacity={0.75}
         onPress={() => router.push("/events")}
       >
         <View style={[s.quickActionIcon, { backgroundColor: colors.warning + "18" }]}>
           <Calendar size={14} color={colors.warning} />
         </View>
-        <Text style={[s.quickActionText, { color: colors.foreground }]} numberOfLines={1}>Events</Text>
+        <Text style={[s.quickActionText, { color: colors.foreground }]}>Events</Text>
       </TouchableOpacity>
       <TouchableOpacity
         testID="feed-questions-quick-button"
         accessibilityRole="button"
         accessibilityLabel="Open questions hub"
-        style={[s.quickAction, { backgroundColor: colors.card }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.05, elevation: 2 })]}
+        style={[s.quickAction, { backgroundColor: colors.card, borderColor: colors.cardBorder, borderWidth: StyleSheet.hairlineWidth }]}
         activeOpacity={0.75}
         onPress={() => router.push("/questions")}
       >
         <View style={[s.quickActionIcon, { backgroundColor: colors.accent + "14" }]}>
           <HelpCircle size={14} color={colors.accent} />
         </View>
-        <Text style={[s.quickActionText, { color: colors.foreground }]} numberOfLines={1}>Q&A</Text>
+        <Text style={[s.quickActionText, { color: colors.foreground }]}>Q&A</Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: ThemeColors }) {
+  const { width, fontScale } = useWindowDimensions();
   const content = (
     <>
       <View style={s.headerLeft}>
-        <AppBrandBadge />
+        <AppBrandBadge compact={width < 480} markOnly={width < 400 || fontScale > 1.2} />
       </View>
       <View style={s.headerCenter}>
         <View style={[s.feedTabsWrap, { backgroundColor: colors.secondary }]}>
@@ -270,7 +284,7 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
             accessibilityLabel="Open services"
             onPress={() => router.push("/services")}
           >
-            <Compass size={13} color={colors.mutedForeground} />
+            {width >= 480 && <Compass size={13} color={colors.mutedForeground} />}
             <Text style={[s.feedTabText, { color: colors.mutedForeground }]}>Services</Text>
           </TouchableOpacity>
         </View>
@@ -307,24 +321,29 @@ function GlassHeader({ paddingTop, colors }: { paddingTop: number; colors: Theme
 }
 
 export default function FeedScreen() {
+  const feedListRef = useRef<FlatList<FeedPost>>(null);
+  const scrollToComposer = useCallback((offset: number, animated: boolean) => {
+    feedListRef.current?.scrollToOffset({ offset, animated });
+  }, []);
+  const { onComposerFocus, onScroll: onComposerScroll, onContentSizeChange: onComposerContentSizeChange, keyboardInset } = useCommentComposerScroll(scrollToComposer);
   const [refreshing, setRefreshing] = useState(false);
-  const [feedPosts, setFeedPosts] = useState<FeedPost[]>(() => buildFeedPage(0));
   const [liveFeedItems, setLiveFeedItems] = useState<FeedPost[]>([]);
+  const [feedPaginationError, setFeedPaginationError] = useState(false);
   const [isRestoringHiddenPosts, setIsRestoringHiddenPosts] = useState(false);
-  const pageRef = useRef(0);
   const liveFeedOffsetRef = useRef(0);
   const liveFeedHasMoreRef = useRef(true);
   const loadingMoreRef = useRef(false);
-  const loadingMoreTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const feedRequestGenerationRef = useRef(0);
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { dataSourceMode } = useAppAccess();
   const { currentUser, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const usingLiveFeed = dataSourceMode === "live";
   const liveCurrentUserId = usingLiveFeed && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
   const liveFeedQuery = useQuery({
-    queryKey: queryKeys.feed.live,
+    queryKey: queryKeys.feed.account(liveCurrentUserId),
     queryFn: () => fetchLiveFeedPosts({ limit: FEED_PAGE_SIZE, offset: 0 }),
     enabled: usingLiveFeed && !isCurrentUserLoading && Boolean(liveCurrentUserId),
     staleTime: 30_000,
@@ -341,13 +360,21 @@ export default function FeedScreen() {
   const localDraftStoriesQuery = useQuery<Story[]>({
     queryKey: queryKeys.stories.localDrafts,
     queryFn: fetchLocalStories,
+    enabled: !usingLiveFeed,
     initialData: [],
     refetchOnMount: "always",
     staleTime: 0,
   });
+  const liveStoriesQuery = useQuery<Story[]>({
+    queryKey: queryKeys.stories.live,
+    queryFn: fetchLiveStories,
+    enabled: usingLiveFeed && !isCurrentUserLoading && Boolean(liveCurrentUserId),
+    refetchOnMount: "always",
+    staleTime: 30_000,
+  });
   const hiddenPostIdsQuery = useQuery<string[]>({
-    queryKey: queryKeys.feed.localHidden(liveCurrentUserId),
-    queryFn: () => fetchLocalHiddenPostIds(liveCurrentUserId),
+    queryKey: queryKeys.feed.hidden(liveCurrentUserId, dataSourceMode),
+    queryFn: () => usingLiveFeed ? fetchLiveHiddenPostIds(liveCurrentUserId) : fetchLocalHiddenPostIds(liveCurrentUserId),
     enabled: Boolean(liveCurrentUserId),
     initialData: [],
     refetchOnMount: "always",
@@ -356,12 +383,16 @@ export default function FeedScreen() {
   const liveFeedPosts = useMemo(() => liveFeedQuery.data?.map(liveFeedPostToPost) ?? [], [liveFeedQuery.data]);
   const localDraftPosts = useMemo(() => localDraftPostsQuery.data ?? [], [localDraftPostsQuery.data]);
   const hiddenPostIds = useMemo(() => new Set((hiddenPostIdsQuery.data ?? []).map(stableFeedPostId)), [hiddenPostIdsQuery.data]);
+  const discoveryCity = useDiscoveryCity();
   const visibleFeedPosts = useMemo(
-    () => dedupeFeedPostsForDisplay(usingLiveFeed ? liveFeedItems : [...localDraftPosts, ...feedPosts])
-      .filter((post) => !hiddenPostIds.has(stableFeedPostId(post.id))),
-    [feedPosts, hiddenPostIds, liveFeedItems, localDraftPosts, usingLiveFeed]
+    () => prioritizeDiscoveryCity(
+      dedupeFeedPostsForDisplay(usingLiveFeed ? liveFeedItems : localDraftPosts)
+        .filter((post) => !hiddenPostIds.has(stableFeedPostId(post.id))),
+      discoveryCity, (post) => post,
+    ),
+    [discoveryCity, hiddenPostIds, liveFeedItems, localDraftPosts, usingLiveFeed]
   );
-  const totalFeedPostsBeforeHidden = usingLiveFeed ? liveFeedItems.length : localDraftPosts.length + feedPosts.length;
+  const totalFeedPostsBeforeHidden = usingLiveFeed ? liveFeedItems.length : localDraftPosts.length;
   const isEmptyBecausePostsAreHidden = totalFeedPostsBeforeHidden > 0 && visibleFeedPosts.length === 0 && hiddenPostIds.size > 0;
 
   useEffect(() => {
@@ -375,20 +406,30 @@ export default function FeedScreen() {
   }, [liveFeedPosts, usingLiveFeed]);
 
   const onRefresh = useCallback(() => {
+    const generation = ++feedRequestGenerationRef.current;
+    loadingMoreRef.current = false;
+    setFeedPaginationError(false);
     setRefreshing(true);
     if (usingLiveFeed) {
-      void liveFeedQuery.refetch().finally(() => setRefreshing(false));
-      return;
+      return Promise.allSettled([
+        liveFeedQuery.refetch(),
+        liveStoriesQuery.refetch(),
+        hiddenPostIdsQuery.refetch(),
+      ]).finally(() => {
+        if (generation === feedRequestGenerationRef.current) setRefreshing(false);
+      });
     }
-    setTimeout(() => {
-      pageRef.current = 0;
-      setFeedPosts(buildFeedPage(0));
-      setRefreshing(false);
-    }, 700);
-  }, [liveFeedQuery, usingLiveFeed]);
+    return Promise.allSettled([
+      localDraftPostsQuery.refetch(),
+      localDraftStoriesQuery.refetch(),
+      hiddenPostIdsQuery.refetch(),
+    ]).finally(() => {
+      if (generation === feedRequestGenerationRef.current) setRefreshing(false);
+    });
+  }, [hiddenPostIdsQuery, liveFeedQuery, liveStoriesQuery, localDraftPostsQuery, localDraftStoriesQuery, usingLiveFeed]);
 
   const loadMorePosts = useCallback(() => {
-    if (loadingMoreRef.current) {
+    if (!usingLiveFeed || loadingMoreRef.current || refreshing) {
       return;
     }
 
@@ -398,10 +439,13 @@ export default function FeedScreen() {
       }
 
       loadingMoreRef.current = true;
-      void fetchLiveFeedPosts({
+      setFeedPaginationError(false);
+      const generation = feedRequestGenerationRef.current;
+      return fetchLiveFeedPosts({
         limit: FEED_PAGE_SIZE,
         offset: liveFeedOffsetRef.current,
       }).then((posts) => {
+        if (generation !== feedRequestGenerationRef.current) return;
         const nextPosts = posts.map(liveFeedPostToPost);
         liveFeedHasMoreRef.current = nextPosts.length >= FEED_PAGE_SIZE;
         liveFeedOffsetRef.current += nextPosts.length;
@@ -410,52 +454,57 @@ export default function FeedScreen() {
           const uniqueNextPosts = nextPosts.filter((item) => !seenIds.has(item.id));
           return uniqueNextPosts.length > 0 ? [...items, ...uniqueNextPosts] : items;
         });
+      }).catch(() => {
+        if (generation === feedRequestGenerationRef.current) setFeedPaginationError(true);
       }).finally(() => {
-        loadingMoreRef.current = false;
+        if (generation === feedRequestGenerationRef.current) loadingMoreRef.current = false;
       });
-      return;
     }
 
-    loadingMoreRef.current = true;
-    pageRef.current += 1;
-    setFeedPosts((items) => [...items, ...buildFeedPage(pageRef.current)]);
-    loadingMoreTimeoutRef.current = setTimeout(() => {
-      loadingMoreRef.current = false;
-      loadingMoreTimeoutRef.current = null;
-    }, 450);
+  }, [liveCurrentUserId, refreshing, usingLiveFeed]);
+
+  useEffect(() => {
+    feedRequestGenerationRef.current += 1;
+    loadingMoreRef.current = false;
+    setRefreshing(false);
+    setFeedPaginationError(false);
+    return () => { feedRequestGenerationRef.current += 1; };
   }, [liveCurrentUserId, usingLiveFeed]);
-
-  useEffect(() => () => {
-    if (loadingMoreTimeoutRef.current) {
-      clearTimeout(loadingMoreTimeoutRef.current);
-    }
-  }, []);
 
   const handleHidePost = useCallback((postId: string) => {
     if (!liveCurrentUserId) {
       return;
     }
 
-    const hiddenKey = queryKeys.feed.localHidden(liveCurrentUserId);
+    const hiddenKey = queryKeys.feed.hidden(liveCurrentUserId, dataSourceMode);
     const allHiddenKey = queryKeys.feed.localHidden("all");
     queryClient.setQueryData<string[]>(hiddenKey, (previous = []) => (
       previous.includes(postId) ? previous : [postId, ...previous]
     ));
-    queryClient.setQueryData<string[]>(allHiddenKey, (previous = []) => (
-      previous.some((id) => id.replace(/-page-\d+$/, "") === postId.replace(/-page-\d+$/, ""))
-        ? previous
-        : [postId, ...previous]
-    ));
-    void hideLocalFeedPost(liveCurrentUserId, postId)
+    if (!usingLiveFeed) {
+      queryClient.setQueryData<string[]>(allHiddenKey, (previous = []) => (
+        previous.some((id) => id.replace(/-page-\d+$/, "") === postId.replace(/-page-\d+$/, ""))
+          ? previous
+          : [postId, ...previous]
+      ));
+    }
+    const hidePostPromise = usingLiveFeed
+      ? hideLiveFeedPost(postId, liveCurrentUserId)
+      : hideLocalFeedPost(liveCurrentUserId, postId);
+    void hidePostPromise
       .then(async (nextHiddenPostIds) => {
         queryClient.setQueryData(hiddenKey, nextHiddenPostIds);
-        queryClient.setQueryData(allHiddenKey, await fetchAllLocalHiddenPostIds());
+        if (!usingLiveFeed) {
+          queryClient.setQueryData(allHiddenKey, await fetchAllLocalHiddenPostIds());
+        }
       })
       .catch(() => {
         void queryClient.invalidateQueries({ queryKey: hiddenKey });
-        void queryClient.invalidateQueries({ queryKey: allHiddenKey });
+        if (!usingLiveFeed) {
+          void queryClient.invalidateQueries({ queryKey: allHiddenKey });
+        }
       });
-  }, [liveCurrentUserId, queryClient]);
+  }, [dataSourceMode, liveCurrentUserId, queryClient, usingLiveFeed]);
 
   const handleShowHiddenPosts = useCallback(() => {
     if (!liveCurrentUserId || isRestoringHiddenPosts) {
@@ -463,57 +512,77 @@ export default function FeedScreen() {
     }
 
     setIsRestoringHiddenPosts(true);
-    const hiddenKey = queryKeys.feed.localHidden(liveCurrentUserId);
+    const hiddenKey = queryKeys.feed.hidden(liveCurrentUserId, dataSourceMode);
     const allHiddenKey = queryKeys.feed.localHidden("all");
+    const previousHiddenPostIds = hiddenPostIdsQuery.data ?? [];
     queryClient.setQueryData<string[]>(hiddenKey, []);
-    void clearLocalHiddenPostsForUser(liveCurrentUserId)
+    const restoreHiddenPosts = usingLiveFeed
+      ? Promise.all(previousHiddenPostIds.map((postId) => unhideLiveFeedPost(postId, liveCurrentUserId))).then(() => [])
+      : clearLocalHiddenPostsForUser(liveCurrentUserId);
+    void restoreHiddenPosts
       .then((remainingHiddenPostIds) => {
-        queryClient.setQueryData(allHiddenKey, remainingHiddenPostIds);
+        if (!usingLiveFeed) {
+          queryClient.setQueryData(allHiddenKey, remainingHiddenPostIds);
+        }
       })
       .catch(() => {
         void queryClient.invalidateQueries({ queryKey: hiddenKey });
-        void queryClient.invalidateQueries({ queryKey: allHiddenKey });
+        if (!usingLiveFeed) {
+          void queryClient.invalidateQueries({ queryKey: allHiddenKey });
+        }
       })
       .finally(() => {
         setIsRestoringHiddenPosts(false);
       });
-  }, [isRestoringHiddenPosts, liveCurrentUserId, queryClient]);
+  }, [dataSourceMode, hiddenPostIdsQuery.data, isRestoringHiddenPosts, liveCurrentUserId, queryClient, usingLiveFeed]);
 
   const renderItem = useCallback(({ item, index }: { item: FeedPost; index: number }) => {
-    return <PostCard post={item} index={index} onHidden={() => handleHidePost(item.id)} />;
-  }, [handleHidePost]);
+    return <PostCard post={item} index={index} onHidden={() => handleHidePost(item.id)} onComposerFocus={onComposerFocus} />;
+  }, [handleHidePost, onComposerFocus]);
 
   const keyExtractor = useCallback((item: FeedPost) => item.id, []);
+  const retryLiveStories = liveStoriesQuery.refetch;
 
   const ListHeader = useCallback(() => (
     <View>
-      <StoriesRow localStories={localDraftStoriesQuery.data ?? []} showDemoStories={!usingLiveFeed} />
+      <StoriesRow localStories={usingLiveFeed ? liveStoriesQuery.data ?? [] : localDraftStoriesQuery.data ?? []} />
+      {usingLiveFeed && liveStoriesQuery.isError ? (
+        <TouchableOpacity testID="feed-stories-retry" accessibilityRole="button" accessibilityLabel="Retry loading stories" onPress={() => { void retryLiveStories(); }} style={s.retryRow}>
+          <Text style={[s.emptyText, { color: colors.mutedForeground }]}>Could not load stories</Text>
+          <Text style={[s.emptyText, { color: colors.primary }]}>Retry</Text>
+        </TouchableOpacity>
+      ) : null}
       <ComposerShortcut colors={colors} />
       <FeedQuickActions colors={colors} />
     </View>
-  ), [colors, localDraftStoriesQuery.data, usingLiveFeed]);
+  ), [colors, liveStoriesQuery.data, liveStoriesQuery.isError, retryLiveStories, localDraftStoriesQuery.data, usingLiveFeed]);
 
   if (usingLiveFeed && (isCurrentUserLoading || isCurrentUserError)) {
-    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} />;
+    return <LiveCurrentUserState activeTab="feed" isError={isCurrentUserError} errorMessage={errorMessage} showBottomNav={false} />;
   }
 
   return (
     <View style={[s.screen, { backgroundColor: colors.background }]}>
-      <ArtGlowCanvas variant="flowing" intensity="subtle" opacity={0.7} />
-      <GlowingOrb size={160} position={{ top: 60, right: -30 }} intensity={0.2} color={colors.accent} pulseSpeed={6000} />
-      <GlowingOrb size={100} position={{ top: 240, left: -20 }} intensity={0.15} color={colors.primary} pulseSpeed={8000} />
-      <GlowingOrb size={130} position={{ top: 500, right: -40 }} intensity={0.18} color={colors.gold} pulseSpeed={7500} />
       <GlassHeader paddingTop={insets.top} colors={colors} />
       <FlatList
         {...LONG_LIST_PERFORMANCE_PROPS}
+        ref={feedListRef}
+        onScroll={onComposerScroll}
+        scrollEventThrottle={16}
         style={s.feedScroller}
         data={visibleFeedPosts}
         renderItem={renderItem}
         keyExtractor={keyExtractor}
         ListHeaderComponent={ListHeader}
+        ListFooterComponent={feedPaginationError ? (
+          <TouchableOpacity testID="feed-more-retry" accessibilityRole="button" accessibilityLabel="Retry loading posts" onPress={loadMorePosts} style={s.retryRow}>
+            <Text style={[s.emptyText, { color: colors.mutedForeground }]}>Could not load more posts</Text>
+            <Text style={[s.emptyText, { color: colors.primary }]}>Retry</Text>
+          </TouchableOpacity>
+        ) : null}
         ListEmptyComponent={
           liveFeedQuery.isLoading ? (
-            <View style={s.loadingPosts} accessibilityLabel="Loading feed posts">
+            <View style={s.loadingPosts} accessibilityLabel={t("Loading feed posts")}>
               {[0, 1].map((item) => (
                 <View key={item} style={[s.loadingPostCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
                   <View style={s.loadingPostHeader}>
@@ -561,11 +630,15 @@ export default function FeedScreen() {
           )
         }
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={s.feedList}
+        contentContainerStyle={[s.feedList, { paddingBottom: 18 + keyboardInset }]}
+        onContentSizeChange={onComposerContentSizeChange}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         onEndReached={loadMorePosts}
         onEndReachedThreshold={0.7}
         refreshControl={
-          <RefreshControl
+          <AccessibleRefreshControl
+            accessibilityLabel="Refresh community feed"
             refreshing={refreshing}
             onRefresh={onRefresh}
             tintColor={colors.accent}
@@ -589,36 +662,45 @@ const s = StyleSheet.create({
     paddingBottom: 8,
     zIndex: 10,
   },
-  headerLeft: { flexDirection: "row", alignItems: "center" },
-  headerCenter: { flex: 1, alignItems: "center", marginHorizontal: 12 },
+  headerLeft: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
+  headerCenter: { flex: 1, minWidth: 0, alignItems: "center", marginHorizontal: 8 },
   feedTabsWrap: {
+    width: "100%",
+    maxWidth: 300,
     flexDirection: "row",
-    borderRadius: 24,
+    borderRadius: 8,
     padding: 3,
   },
   feedTab: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    minHeight: 40,
-    paddingHorizontal: 16,
+    minHeight: 48,
+    paddingHorizontal: 8,
     paddingVertical: 8,
-    borderRadius: 22,
+    borderRadius: 6,
   },
   feedTabActive: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: "center",
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    minHeight: 40,
-    paddingHorizontal: 16,
+    minHeight: 48,
+    paddingHorizontal: 8,
     paddingVertical: 8,
-    borderRadius: 22,
+    borderRadius: 6,
   },
-  feedTabText: { fontSize: 12, fontWeight: "600" as const },
-  feedTabTextActive: { fontSize: 12, fontWeight: "700" as const },
+  feedTabText: { flexShrink: 1, minWidth: 0, textAlign: "center", fontSize: 12, fontWeight: "600" as const },
+  feedTabTextActive: { flexShrink: 1, minWidth: 0, textAlign: "center", fontSize: 12, fontWeight: "700" as const },
   searchButton: {
-    width: 44,
-    height: 44,
+    width: 48,
+    height: 48,
+    flexShrink: 0,
     borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
@@ -630,16 +712,17 @@ const s = StyleSheet.create({
     alignItems: "center",
     marginHorizontal: 16,
     marginBottom: 10,
-    borderRadius: 24,
+    borderRadius: 8,
     paddingHorizontal: 14,
     paddingVertical: 10,
   },
   composerMain: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center" },
-  composerAvatar: { width: 34, height: 34, borderRadius: 17 },
-  composerPlaceholder: { flex: 1, fontSize: 14, marginLeft: 10 },
+  composerAvatar: { width: 34, height: 34, borderRadius: 17, flexShrink: 0 },
+  composerPlaceholder: { flex: 1, minWidth: 0, fontSize: 14, marginHorizontal: 10 },
   composerButton: {
     width: 44,
     height: 44,
+    flexShrink: 0,
     borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
@@ -655,32 +738,34 @@ const s = StyleSheet.create({
   quickActionRow: {
     flexDirection: "row",
     gap: 6,
-    marginHorizontal: 14,
+    marginHorizontal: 16,
     marginBottom: 10,
   },
   quickAction: {
     flex: 1,
     minWidth: 0,
-    minHeight: 42,
-    borderRadius: 16,
+    minHeight: 48,
+    borderRadius: 8,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 5,
     paddingHorizontal: 6,
+    paddingVertical: 6,
   },
   quickActionIcon: {
     width: 24,
     height: 24,
+    flexShrink: 0,
     borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },
-  quickActionText: { flexShrink: 1, fontSize: 11, fontWeight: "800" as const },
+  quickActionText: { flexShrink: 1, minWidth: 0, textAlign: "center", fontSize: 12, lineHeight: 16, fontWeight: "800" as const },
   feedScroller: { flex: 1 },
   feedList: { paddingBottom: 18 },
   loadingPosts: { paddingHorizontal: 16, paddingTop: 2, gap: 12 },
-  loadingPostCard: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10 },
+  loadingPostCard: { borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, padding: 14, gap: 10 },
   loadingPostHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   loadingAvatar: { width: 42, height: 42, borderRadius: 21, opacity: 0.78 },
   loadingTextBlock: { flex: 1, gap: 7 },
@@ -688,13 +773,14 @@ const s = StyleSheet.create({
   loadingLineSoft: { width: "30%", height: 10, borderRadius: 5, opacity: 0.62 },
   loadingLineFull: { width: "92%", height: 10, borderRadius: 5, opacity: 0.7 },
   loadingLineMid: { width: "64%", height: 10, borderRadius: 5, opacity: 0.58 },
-  loadingMedia: { height: 142, borderRadius: 14, opacity: 0.72 },
+  loadingMedia: { height: 142, borderRadius: 8, opacity: 0.72 },
   emptyState: { alignItems: "center", paddingHorizontal: 32, paddingTop: 42, gap: 8 },
+  retryRow: { alignItems: "center", justifyContent: "center", minHeight: 48, paddingHorizontal: 20, paddingVertical: 12, gap: 4 },
   emptyTitle: { fontSize: 16, fontWeight: "900" as const },
   emptyText: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
   emptyAction: {
-    minHeight: 42,
-    borderRadius: 21,
+    minHeight: 44,
+    borderRadius: 8,
     paddingHorizontal: 16,
     alignItems: "center",
     justifyContent: "center",

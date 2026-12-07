@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { useTheme } from "@/contexts/ThemeContext";
+import { LocalizedHeaderTitle } from "@/components/LocalizedText";
 
 export default function ProfileLayout() {
   const { colors } = useTheme();
@@ -7,6 +8,7 @@ export default function ProfileLayout() {
     <Stack
       screenOptions={{
         headerShown: false,
+        headerTitle: LocalizedHeaderTitle,
         contentStyle: { backgroundColor: colors.background },
       }}
     >

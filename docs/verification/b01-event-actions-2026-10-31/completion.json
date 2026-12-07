@@ -1,0 +1,161 @@
+{
+  "at": "2026-10-31T01:43:34.567Z",
+  "localDate": "2026-10-31",
+  "taskId": "B01",
+  "screenId": "S14",
+  "result": "PASS_NATIVE_EVENT_REPORT_AND_ORGANIZER_CONTACT",
+  "androidBuild": 76,
+  "apiLevel": 36,
+  "environment": "Existing Android emulator and ordinary staging member; disclosed AI event and one-way AI organizer only.",
+  "changedAppFiles": [],
+  "addedAppFiles": [],
+  "appSourceFilesUnchanged": 484,
+  "nativeChecks": [
+    {
+      "id": "reason-and-draft",
+      "result": "PASS",
+      "evidence": [
+        "ui/report-resume.json",
+        "ui/report-draft-retained.json",
+        "ui/report-fresh-after-discard.json"
+      ],
+      "detail": "Reason required, cancel keeps draft, explicit discard starts a fresh empty form."
+    },
+    {
+      "id": "offline-report",
+      "result": "PASS",
+      "evidence": [
+        "offline-report-check.json",
+        "database-offline-report.json",
+        "database-restored-report.json"
+      ],
+      "detail": "Visible uncertain result and locked send; zero reports before and after network restoration. Manual new form used only after independent zero-write confirmation."
+    },
+    {
+      "id": "confirmed-report",
+      "result": "PASS",
+      "evidence": [
+        "ui/report-online-result.json",
+        "database-report-submitted.json"
+      ],
+      "detail": "One native submitted report, correct raw event ID, reason other, pending status, no media and no real target user."
+    },
+    {
+      "id": "organizer-draft",
+      "result": "PASS",
+      "evidence": [
+        "ui/organizer-chat-initial.json",
+        "database-organizer-draft.json"
+      ],
+      "detail": "Correct AI organizer, clear one-way disclosure, event reference and unsent prefilled text; no automatic message."
+    },
+    {
+      "id": "organizer-send",
+      "result": "PASS",
+      "evidence": [
+        "ui/organizer-message-sent.json",
+        "database-both-submitted.json"
+      ],
+      "detail": "One explicit send, one persisted message to the AI organizer with correct event reference and unique client message ID."
+    },
+    {
+      "id": "shared-event-roundtrip",
+      "result": "PASS",
+      "evidence": [
+        "ui/message-event-reference-opened.json",
+        "ui/chat-return-after-event.json"
+      ],
+      "detail": "Saved message link opens the same Erbil event; Android Back returns to one message and an empty composer, without restoring the consumed draft."
+    },
+    {
+      "id": "reopen-history",
+      "result": "PASS",
+      "evidence": [
+        "ui/chat-list-after-send.json",
+        "ui/organizer-chat-reopened.json"
+      ],
+      "detail": "Messages list and reopened conversation show one saved message and event card, with empty composer and no retry/pending control."
+    },
+    {
+      "id": "cleanup-and-session",
+      "result": "PASS",
+      "evidence": [
+        "cleanup.json",
+        "database-after-cleanup.json",
+        "ui/chat-list-cleaned.json"
+      ],
+      "detail": "Only the marked report/message removed. After ordinary process restart, no test conversation remains; member session and app data installation retained."
+    }
+  ],
+  "localChecks": 252,
+  "focusedCheckEvidence": "focused-checks.json",
+  "sourceDefectsFound": 0,
+  "cleanup": {
+    "at": "2026-10-31T01:37:35.975Z",
+    "taskId": "B01",
+    "screenId": "S14",
+    "status": "PASS",
+    "project": "jajzwkfwuoxkvisvznet",
+    "removedReport": "af7a6762-8d80-4691-814a-cc25dbd25847",
+    "removedAiMessage": "c6fd33a4-d059-4090-9d8c-dd21a2595ca7",
+    "deletedRows": 2,
+    "dependentCounts": [],
+    "procedure": "Exact marked staging fixtures only, each matched to the observed native submission receipt. This is controlled database test cleanup, not native delete or admin moderation acceptance.",
+    "mediaCreated": 0,
+    "realRecipientMessages": 0,
+    "unrelatedRowsDeleted": 0,
+    "securityChanged": false,
+    "adminChanged": false,
+    "productionChanged": false,
+    "emailsSent": 0
+  },
+  "preservation": {
+    "sourceFiles": 484,
+    "databaseFingerprints": 16,
+    "ordinaryMembersUnchanged": true,
+    "settings": {
+      "font_scale": "1.0",
+      "accelerometer_rotation": "1",
+      "user_rotation": "0"
+    },
+    "state": {
+      "at": "2026-10-31T01:43:33.490Z",
+      "pid": "27404",
+      "focus": [
+        "  mCurrentFocus=Window{c99f640 u0 com.kurdlove.app/com.kurdlove.app.MainActivity}"
+      ],
+      "airplane": "0",
+      "wifi": "1",
+      "network": "Current network status:\r\r\n  download speed:          0 bits/s (0.0 KB/s)\r\r\n  upload speed:            0 bits/s (0.0 KB/s)\r\r\n  minimum latency:  0 ms\r\r\n  maximum latency:  0 ms\r\r\nOK"
+    },
+    "timezone": {
+      "zone": "GMT",
+      "automatic": "1"
+    },
+    "proxy": "null",
+    "reversePorts": []
+  },
+  "harnessNotes": [
+    "Plain QA input guard initially rejected underscores. It now accepts them and uses keyboard Select All for multiline text. The first partial replacement was never sent; corrected input was verified before sending.",
+    "Cleanup first rolled back on an exact timestamp comparison: database microseconds exceed JavaScript millisecond precision. The same strict ID/body/target/client-ID checks then used millisecond timestamp comparison.",
+    "Test result parser was adapted to each existing script JSON format. No failing app check was ignored or changed."
+  ],
+  "limits": [
+    "English/light/default text on one Android emulator only; not iOS, physical-device, screen-reader or Sorani acceptance for these actions.",
+    "The report had no image. A lost acknowledgement after actual report commit and admin moderation are not accepted by this test.",
+    "Organizer is a disclosed one-way AI profile. Real host contact, matched-peer sharing and simultaneous native clients remain unproven; Share was correctly disabled with zero matches.",
+    "No check-in, waitlist, broadcast, real approved-host flow or native multi-page event loading was implemented or accepted here.",
+    "Exact database fixture cleanup is not native deletion or admin moderation acceptance; no claim is made about deletion of historical local outbox audit metadata."
+  ],
+  "scopeFileSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+  "wholeTaskComplete": false,
+  "milestoneAchieved": false,
+  "newBuild": false,
+  "securityChanged": false,
+  "adminChanged": false,
+  "productionChanged": false,
+  "emailsSent": 0,
+  "purchases": 0,
+  "published": false,
+  "emulatorLeftOpen": true
+}

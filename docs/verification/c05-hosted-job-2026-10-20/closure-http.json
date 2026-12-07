@@ -1,0 +1,101 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T08:36:42.683Z",
+  "status": "PASS",
+  "results": [
+    {
+      "file": "admin/c05-single-job-20261020/index.html",
+      "fresh": false,
+      "status": 200,
+      "sha256": "7620d11d57f03ebbc7eccb0ea7e6ed71ad7d9f62ec958e7a775319a3b3b42c16",
+      "expectedBytes": true,
+      "csp": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "file": "admin/c05-single-job-20261020/index.html",
+      "fresh": true,
+      "status": 200,
+      "sha256": "7620d11d57f03ebbc7eccb0ea7e6ed71ad7d9f62ec958e7a775319a3b3b42c16",
+      "expectedBytes": true,
+      "csp": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "file": "admin/c05-single-job-20261020/probe.js",
+      "fresh": false,
+      "status": 200,
+      "sha256": "070ee17285e58ab879c879801d01827987e584c2c7cad7b571c27b980f6a82ff",
+      "expectedBytes": true,
+      "csp": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    },
+    {
+      "file": "admin/c05-single-job-20261020/probe.js",
+      "fresh": true,
+      "status": 200,
+      "sha256": "070ee17285e58ab879c879801d01827987e584c2c7cad7b571c27b980f6a82ff",
+      "expectedBytes": true,
+      "csp": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'none'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+    }
+  ],
+  "preservedAdmin": {
+    "htmlSha256": "04f66043686cd46845aa356014e502cf608319741452112bb6695f11bef61bcb",
+    "csp": "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests, default-src 'none'; script-src 'self' 'sha256-7Ne3mvvwxp9HWnb+s3j7tFoakHpseU16jQDJLko6DcE=' 'sha256-H/SnbH1V4J9GfgmYg7Dp9xB5ebPS3YTNms4oRbMZZEc=' 'sha256-KhPFbeaWl+j9Y3VzA9tdSoMDXoImOsk5YpaEK2FMXls=' 'sha256-LDuAVFykaBZwUCi6rDVz2ctcn3horS/A8mLoNB0GkmY=' 'sha256-OBTN3RiyCV4Bq7dFqZ5a2pAXjnCcCYeTJMO2I/LYKeo=' 'sha256-oY/645YNniIz2j02YqDv54lUER2HbHWJaYCXOjS1SOk=' 'sha256-wL8LNjLhKYlqDP0erDAbMbYHOaekzC854rIbbYhofFk='; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; media-src 'self' https: blob:; font-src 'self'; connect-src 'self' https://jajzwkfwuoxkvisvznet.supabase.co wss://jajzwkfwuoxkvisvznet.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src-attr 'none'; upgrade-insecure-requests",
+    "assets": [
+      {
+        "url": "/_next/static/chunks/cbfddaed-4a35b6123ac99e3d.js",
+        "sha256": "8ad510f2c21d87598e8970d8b3f1ff26bb3ce38b2b2cc5fbbd58555c71dc5ddf"
+      },
+      {
+        "url": "/_next/static/chunks/f4af8756-d5ed66d1a85a07ac.js",
+        "sha256": "04de7c84eb8ec08a38cbfd93aec1de2b73deb0a8e84506ee96af986da635bc4b"
+      },
+      {
+        "url": "/_next/static/chunks/387-fbfb17c4dfd38771.js",
+        "sha256": "5915eaa3ddd543624aba0006eda63a51d7c623e33a664b4a3220d7effb963aca"
+      },
+      {
+        "url": "/_next/static/chunks/main-app-12508b794e64ac6c.js",
+        "sha256": "a666a7577200eea15898a5c6f23c8f9a5273aec80e1d9b40190472fa674353d1"
+      },
+      {
+        "url": "/_next/static/chunks/app/admin/error-8f2dc17cd557e9ae.js",
+        "sha256": "29d16d19b5c429e19864256fc024953cbb6ec7c6f13d5ef08e156f3329dd6518"
+      },
+      {
+        "url": "/_next/static/chunks/1a79d5c7-60caa522fc6b15ea.js",
+        "sha256": "0637e6ac455a25b41b7e57ad49eb523d48e86be000076dd8fbff97293d7a5b2c"
+      },
+      {
+        "url": "/_next/static/chunks/430-5f2eb2310ce3a60a.js",
+        "sha256": "353fd5cd586beb8e06ba9381f25f71236a4bc5f4c811875cdd46dc7abc001ba4"
+      },
+      {
+        "url": "/_next/static/chunks/app/admin/page-fba36d7da492a877.js",
+        "sha256": "805b92931f939d12ca1b99657961fb59e928d36e271af5693374ab37246dcee7"
+      },
+      {
+        "url": "/_next/static/chunks/app/global-error-4af4f2eba3be2032.js",
+        "sha256": "51381bfd537049f3c813237c668769d43275705a2af892325fc995233557643a"
+      },
+      {
+        "url": "/_next/static/chunks/polyfills-42372ed130431b0a.js",
+        "sha256": "0973c1d64c88adc8e3c950410cb58b288f72118d5965b78049438deb8f2f9683"
+      },
+      {
+        "url": "/_next/static/chunks/webpack-77df52221e9f6415.js",
+        "sha256": "fde11cf9605c8487eae67be63f15049fe60b44ea79103e74bd28e2c7e58641c5"
+      },
+      {
+        "url": "/_next/static/css/56ac0df3449f825d.css",
+        "sha256": "467e20b5c1597bf7a85f73f0b668be88f71cefb6380b3c5c60d789b6e8fd3346"
+      },
+      {
+        "url": "/_next/static/css/60591b925fa86341.css",
+        "sha256": "5efbc59316d720e8d48e74bec111ea51224670be1caffe061267c7d7a57f3084"
+      },
+      {
+        "url": "/_next/static/css/cb9104b86dfbd632.css",
+        "sha256": "6a2b0fa342ace55e5b83d80d13b2794a01b2efd0c8b9f901b16c589589f2b40c"
+      }
+    ]
+  }
+}

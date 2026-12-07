@@ -1,0 +1,20 @@
+{
+  "taskId": "C05",
+  "at": "2026-10-20T10:49:54.032Z",
+  "status": "PASS_DEPLOYED_SOURCE_MATCH",
+  "checked": [
+    {
+      "file": "supabase/functions/c05-operation-alert/host.mjs",
+      "bytes": 24713,
+      "sha256": "7a8e31e878a8fb62b24f51c530045632f7396851578bf27fb63fa04de50e72a5"
+    },
+    {
+      "file": "supabase/functions/c05-operation-alert/index.ts",
+      "bytes": 217,
+      "sha256": "c519fc911a428eb3139e548a7f2fd594ca82102de489916456ad34e863b56cbb"
+    }
+  ],
+  "providerCalls": 0,
+  "rawKeyPresent": false,
+  "note": "The CLI added .temp metadata after deployment. The initial local package-tree check stopped on those extra bookkeeping files. No second download was performed; the downloaded source and both original artifact digests match the pre-deploy reviewed manifest."
+}

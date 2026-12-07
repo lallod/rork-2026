@@ -1,0 +1,107 @@
+{
+  "format": "kurdlove-versioned-source-license-completion-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T16:32:18.441Z",
+  "result": "BOUNDED_ARCHIVE_EVIDENCE_COMPLETE_NOT_COMPONENT_LICENSE_ACCEPTANCE",
+  "summary": {
+    "previouslyUnresolvedComponents": 48,
+    "sourceResponsesHttp200": 48,
+    "distinctArchiveDigests": 47,
+    "sourceArchivesInspected": 48,
+    "versionBoundEmbeddedNoticeOccurrences": 8,
+    "uniqueEmbeddedTexts": 7,
+    "componentsWithEmbeddedNotices": 3,
+    "rootLicenseBindingsClosed": 0,
+    "rootLicenseBindingsStillOpen": 48,
+    "previous208BindingsRetained": true,
+    "nonOssTermsStillOpen": 20
+  },
+  "collectionCorrection": {
+    "coordinate": "io.sentry:sentry-android:8.31.0",
+    "originalReceiptPreserved": true,
+    "explanation": "HTTP 200 returned the same 261-byte manifest-only archive as AndroidX. The exclusive cache write reported EEXIST, not a network failure. The existing file was hash-verified and inspected; no second download was performed.",
+    "collectorDeduplicationFixed": true
+  },
+  "findings": [
+    "Version-bound source archives are available from Maven Central/Google Maven; unavailable GitHub API access did not prove missing versions or licensing.",
+    "Most source files refer to a repository-root LICENSE not included in these source JARs. Those references alone do not supply the missing full text.",
+    "Hermes release Java sources are exact-version-bound, but do not include the native engine root license; the original native binding gap remains.",
+    "AndroidX shaded protobuf and Sentry Android umbrella artifacts contain only a manifest; the AVIF source archive contains only a 12-byte README.",
+    "Seven MIT-based comment occurrences cover adapted files in Sentry core/replay and Android core; three replay occurrences also contain an additional consent/debug-use condition. The eighth notice is vendored Gson Apache 2.0. They are not licenses for all of Sentry."
+  ],
+  "additionalClause": {
+    "component": "io.sentry:sentry-android-replay:8.31.0",
+    "entries": [
+      {
+        "entry": "io/sentry/android/replay/video/SimpleFrameMuxer.kt",
+        "textSha256": "6bf8305a67d4b022269170bbff8c3515c566ff33465d84cd0758ec6d9caa277d"
+      },
+      {
+        "entry": "io/sentry/android/replay/video/SimpleMp4FrameMuxer.kt",
+        "textSha256": "63cd29ae332521d8506ae61dbc5f130d9a5e8bf9a2e1bfaaf6bdb7f555067a01"
+      },
+      {
+        "entry": "io/sentry/android/replay/video/SimpleVideoEncoder.kt",
+        "textSha256": "6bf8305a67d4b022269170bbff8c3515c566ff33465d84cd0758ec6d9caa277d"
+      }
+    ],
+    "disposition": "Retain the full original condition in existing B06/C04 rights review; do not label these excerpts as unmodified MIT or accept conditions automatically.",
+    "scopedAppCodeObservation": {
+      "file": "rork-2026-main/expo/lib/monitoring/sentry.ts",
+      "sha256": "a0e33f0944af2111cfa4c042684133ee618564a8af6b311cb261e8f92d41421c",
+      "observed": "attachScreenshot and attachViewHierarchy are false. This initializer does not explicitly configure replay.",
+      "limitation": "A code observation is not evidence of runtime consent, SDK defaults, absence of capture, or absence of transmission; no new user flow is approved."
+    }
+  },
+  "reviewedAdditionalReferences": [
+    {
+      "url": "https://developers.google.com/open-source/licenses/bsd",
+      "source": "protobuf-javalite 3.25.8 source header",
+      "observedCopyright": "2025 Google LLC",
+      "sourceHeaderCopyright": "2008 Google Inc.",
+      "disposition": "Current referenced page examined, not silently substituted for a version-bound root notice"
+    },
+    {
+      "url": "https://opensource.org/license/MIT",
+      "source": "Brotli 0.1.2 source header links opensource.org/licenses/MIT",
+      "disposition": "Generic MIT body examined; not treated as complete component copyright/notice inventory"
+    }
+  ],
+  "verified": [
+    "All 48 unresolved coordinates covered exactly once; no resolved component rescanned",
+    "48 archive bindings and versioned POM files match recorded SHA-256 values",
+    "8 extracted notice occurrences match 7 preserved text hashes and byte counts",
+    "Product notice payload and signed Android 147 hashes unchanged"
+  ],
+  "nextWithinExistingTask": "Keep these source bindings and embedded notices for the existing B06/C04 notice consolidation. Obtain the missing version-bound root LICENSE/NOTICE/PATENTS evidence only when a genuinely new source/access basis is available; do not repeat this archive collection.",
+  "boundaries": {
+    "appCodeChanged": false,
+    "productPayloadChanged": false,
+    "candidateChanged": false,
+    "acceptedAppTestsRepeated": false,
+    "downloadedCodeExecuted": false,
+    "githubRetried": false,
+    "secretsUsed": false,
+    "emailsSent": false,
+    "providerSettingsChanged": false,
+    "payment": false,
+    "published": false,
+    "legalAcceptance": false,
+    "appReadinessClaimed": false
+  },
+  "inspectionLimits": [
+    "Notice-name files and leading comments in Java/Kotlin/C/C++ header/source files only",
+    "Files above 2 MiB are skipped; at most 128 MiB expanded text per archive",
+    "Not a complete source licensing audit or proof that no other notices exist"
+  ],
+  "references": [
+    "collection.json",
+    "inspection.json",
+    "collect.cjs",
+    "inspect.ps1",
+    "verify.cjs"
+  ]
+}

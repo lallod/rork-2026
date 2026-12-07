@@ -1,0 +1,193 @@
+{
+  "format": "kurdlove-fresco-codec-notice-binding-v1",
+  "taskIds": [
+    "B06",
+    "C04"
+  ],
+  "recordedAt": "2026-11-18T17:27:58.697Z",
+  "result": "THREE_FRESCO_CODEC_NOTICE_GROUPS_ADDED_LOCALLY",
+  "artifact": {
+    "file": "rork-2026-main/expo/assets/legal/third_party_notices.json",
+    "sha256": "b508e9f66de17b8ffa2c5c238ceca8ecbc606b9d2483a2216e63ec9e299a7c0d",
+    "bytes": 425855
+  },
+  "prior": {
+    "receipt": "docs/verification/c04-rn-native-notices-2026-11-18/completion.json",
+    "sha256": "5d9b97d0310e63a2442373b1afe072ce56de5afb97420544e4ae579bd67310ae",
+    "preserved": true
+  },
+  "summary": {
+    "components": 403,
+    "documents": 109,
+    "newDocuments": 9,
+    "codecGroups": 3,
+    "changedComponents": 3,
+    "deltaTestsPassed": 8
+  },
+  "mappings": [
+    {
+      "dependency": "jpeg",
+      "version": "2.1.5.1",
+      "owner": "com.facebook.fresco:nativeimagetranscoder:3.6.0",
+      "documents": [
+        "60c756742db3ad1913304e8b13f0e86e22e51adb50cc0b3333c163f7e45ceec1",
+        "4b7b9f8c03bb8d60270dfd12684e70ab21e4abfd27e73905cd1a7c4cae6f5cdb",
+        "21541e28182e87570fd31c4a4ab181b7e8d286b730303e13df755893cc887396",
+        "d903a69ab39425283b44e2ea355cbfaf79bcd738b69c2b1c3c700ce80f2d89f9"
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/8ecba3647edb6dd940463fedf38ca33a8e2a73d1/LICENSE.md",
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/60c756742db3ad1913304e8b13f0e86e22e51adb50cc0b3333c163f7e45ceec1.txt",
+          "documentId": "60c756742db3ad1913304e8b13f0e86e22e51adb50cc0b3333c163f7e45ceec1",
+          "kind": "ORIGINAL_FULL_TEXT"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/8ecba3647edb6dd940463fedf38ca33a8e2a73d1/README.ijg",
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/4b7b9f8c03bb8d60270dfd12684e70ab21e4abfd27e73905cd1a7c4cae6f5cdb.txt",
+          "documentId": "4b7b9f8c03bb8d60270dfd12684e70ab21e4abfd27e73905cd1a7c4cae6f5cdb",
+          "kind": "ORIGINAL_FULL_TEXT"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/8ecba3647edb6dd940463fedf38ca33a8e2a73d1/simd/nasm/jsimdext.inc",
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/e8b0cb6d40e2cabb031cf602c2fb704271ac118af561a4beceb8f17fc735440a.txt",
+          "byteStart": 0,
+          "byteEnd": 1210,
+          "documentId": "21541e28182e87570fd31c4a4ab181b7e8d286b730303e13df755893cc887396",
+          "kind": "ORIGINAL_COMPLETE_LICENSE_HEADER"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/8ecba3647edb6dd940463fedf38ca33a8e2a73d1/LICENSE.md",
+          "reason": "Explicit binary-distribution acknowledgement stated in the collected license.",
+          "documentId": "d903a69ab39425283b44e2ea355cbfaf79bcd738b69c2b1c3c700ce80f2d89f9",
+          "kind": "REQUIRED_ACKNOWLEDGEMENT"
+        }
+      ],
+      "scope": "VERSIONED_SOURCE_RECIPE_AND_EXISTING_APK_INVENTORY_NOT_BINARY_REPRODUCTION"
+    },
+    {
+      "dependency": "webp",
+      "version": "1.3.2",
+      "owner": "com.facebook.fresco:webpsupport:3.6.0",
+      "documents": [
+        "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+        "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+        "9f43aafb76998315d1eac1e441fbd8e1edc28107a7d28ae26223d258f577e84a"
+      ],
+      "sources": [
+        {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/ca332209cb5567c9b249c86788cb2dbf8847e760/COPYING",
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf.txt",
+          "documentId": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf",
+          "kind": "ORIGINAL_FULL_TEXT"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/ca332209cb5567c9b249c86788cb2dbf8847e760/PATENTS",
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c.txt",
+          "documentId": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c",
+          "kind": "ORIGINAL_FULL_TEXT"
+        },
+        {
+          "url": "https://raw.githubusercontent.com/webmproject/libwebp/ca332209cb5567c9b249c86788cb2dbf8847e760/AUTHORS",
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/9f43aafb76998315d1eac1e441fbd8e1edc28107a7d28ae26223d258f577e84a.txt",
+          "documentId": "9f43aafb76998315d1eac1e441fbd8e1edc28107a7d28ae26223d258f577e84a",
+          "kind": "ORIGINAL_FULL_TEXT"
+        }
+      ],
+      "scope": "VERSIONED_SOURCE_RECIPE_AND_EXISTING_APK_INVENTORY_NOT_BINARY_REPRODUCTION"
+    },
+    {
+      "dependency": "gif",
+      "version": "5.2.1",
+      "owner": "com.facebook.fresco:animated-gif:3.6.0",
+      "documents": [
+        "0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e",
+        "65304b4875d193a51923748e4a7bf9211b3f2d0fe85b620814eb5337bb76cc14"
+      ],
+      "sources": [
+        {
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e.txt",
+          "archive": "docs/verification/c04-codec-notices-2026-11-18/sources/31da5562f44c5f15d63340a09a4fd62b48c45620cd302f77a6d9acf0077879bd.txt",
+          "member": "giflib-5.2.1/COPYING",
+          "documentId": "0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e",
+          "kind": "ORIGINAL_FULL_TEXT"
+        },
+        {
+          "file": "docs/verification/c04-codec-notices-2026-11-18/sources/3fbbe494d25aeac1e3464a7f8a6d57c159fe6b889ac587fb72d34510eb4f7f91.txt",
+          "archive": "docs/verification/c04-codec-notices-2026-11-18/sources/31da5562f44c5f15d63340a09a4fd62b48c45620cd302f77a6d9acf0077879bd.txt",
+          "member": "giflib-5.2.1/openbsd-reallocarray.c",
+          "byteStart": 0,
+          "byteEnd": 91,
+          "documentId": "65304b4875d193a51923748e4a7bf9211b3f2d0fe85b620814eb5337bb76cc14",
+          "kind": "ORIGINAL_COPYRIGHT_AND_LICENSE_REFERENCE"
+        }
+      ],
+      "scope": "VERSIONED_SOURCE_RECIPE_AND_EXISTING_APK_INVENTORY_NOT_BINARY_REPRODUCTION"
+    }
+  ],
+  "review": {
+    "jpegIjgAndBsdAndSimdTermsPreserved": true,
+    "explicitIjgAcknowledgementIncluded": true,
+    "webpPatentsAndAuthorsPreserved": true,
+    "gifOpenBsdContributorPreserved": true,
+    "gifArchiveMatchesPublishedSha256": true
+  },
+  "unboundSources": [
+    {
+      "dependency": "libpng",
+      "version": "1.6.37",
+      "commit": "a40189cf881e9f0db80511c382292a5604c3c3d1",
+      "licenseSha256": "bf5e22b9dce8464064ae17a48ea1133c3369ac9e1d80ef9e320e5219aa14ea9b",
+      "reason": "Collected root text; copyLibpng occurs in the module build, but inspected static-webp Android.mk does not link PNG. No PNG inclusion or exclusion in the prebuilt binary is claimed; not added to the app notice bindings."
+    }
+  ],
+  "transport": {
+    "unavailableApiNotRetried": true,
+    "libavifGuessedPath404NotRetried": true,
+    "gifLegacyPath404": true,
+    "gifCurrentOfficial5xPathSucceeded": true,
+    "tarReadNeededApprovedHelperProcess": true
+  },
+  "boundaries": {
+    "runtimeCodeChanged": false,
+    "appBuilt": false,
+    "frozenCandidateChanged": false,
+    "android147Changed": false,
+    "published": false,
+    "legalAcceptance": false,
+    "nativeBinaryReproduced": false,
+    "fullNativeInventoryCleared": false,
+    "newMobileAcceptance": false
+  },
+  "remaining": "Other retained native owners and nested notices (including Hermes, AVIF codecs, Sentry native, zstd and C++ runtime), the PNG linkage boundary, standard-navigation, provider/font/other-platform rights, competent final disposition and final shared source/artifact binding. No per-notice app rebuild or repeated delivered mobile tests.",
+  "evidence": [
+    {
+      "file": "docs/verification/c04-codec-notices-2026-11-18/collect.cjs",
+      "sha256": "7123a363ac591f35cc32f2502e4765c58acee1f63752a214ce1f5e5d841ca26a"
+    },
+    {
+      "file": "docs/verification/c04-codec-notices-2026-11-18/collection.json",
+      "sha256": "ecdfb1044cd87a54f128d42e6c2d5d00b5b81fca029279d340a5608b610ff9f6"
+    },
+    {
+      "file": "docs/verification/c04-codec-notices-2026-11-18/prepare.cjs",
+      "sha256": "21f7259ad365858561108fe1a1c2b198e10ae60a4a92b3963639e5621b18ecfb"
+    },
+    {
+      "file": "docs/verification/c04-codec-notices-2026-11-18/extraction.json",
+      "sha256": "fee0acfc774433b7eb1e2104aced500f70fac6c3008156fc27dde55e8a8975d0"
+    },
+    {
+      "file": "docs/verification/c04-codec-notices-2026-11-18/consolidate.cjs",
+      "sha256": "af86d27f217e84ad527443b2f08756c5c52a9dacdc524bc196f21525291e1b67"
+    },
+    {
+      "file": "docs/verification/c04-codec-notices-2026-11-18/consolidate.test.cjs",
+      "sha256": "3724099fb2c498a079c6a7b718e7b0a448afcbb085f22b522feb0f5298feebf2"
+    },
+    {
+      "file": "docs/verification/c04-codec-notices-2026-11-18/tests.tap",
+      "sha256": "ac7c7e14eeb8bc39b9ce6f036e1b127cc926d8bd72caa087bd5754cbdf6b91c5"
+    }
+  ]
+}

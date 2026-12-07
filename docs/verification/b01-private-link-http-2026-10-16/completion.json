@@ -1,0 +1,78 @@
+{
+  "at": "2026-10-16T15:01:24.469Z",
+  "taskIds": [
+    "B01",
+    "H04"
+  ],
+  "result": "PASS_REAL_MEMBER_HTTP_PRIVATE_IMAGE_SIGNING_DENIAL_AND_NATURAL_EXPIRY_RENEWAL",
+  "stagingProject": "jajzwkfwuoxkvisvznet",
+  "authentication": "Two existing adult staging members; normal Google OAuth PKCE; existing grants; no service-role bearer or authentication bypass.",
+  "harnessSha256": "b21c630d391a7953ed82614019fa953c68a0039508d049b71a9734f6da58cfcf",
+  "firstAttempt": "Local form did not progress. Only the temporary harness was corrected and restarted; the second baseline exactly matches the first, with zero test sessions.",
+  "accounts": [
+    {
+      "alias": "A",
+      "evidence": "docs/verification/b01-private-link-http-2026-10-16/attempt-2/account-a.json",
+      "sha256": "47373580c003b7b57e4e185ab47f3fe41b16890987eae63c87524951ca363cff",
+      "peerSigningDeniedBeforeAndAfter": true,
+      "peerHttpStatus": 400,
+      "ownHttpSequence": [
+        200,
+        400,
+        200
+      ],
+      "requestedLifetimeSeconds": 30,
+      "observedExpiry": "2026-10-16T14:58:11.000Z",
+      "testedAfterExpiryMilliseconds": 4165,
+      "renewedBytesIdentical": true,
+      "signedOut": true
+    },
+    {
+      "alias": "B",
+      "evidence": "docs/verification/b01-private-link-http-2026-10-16/attempt-2/account-b.json",
+      "sha256": "acfa7d54575547e72e1b5ec12515479422057cf7ee3a9736dec126a4ab08791f",
+      "peerSigningDeniedBeforeAndAfter": true,
+      "peerHttpStatus": 400,
+      "ownHttpSequence": [
+        200,
+        400,
+        200
+      ],
+      "requestedLifetimeSeconds": 30,
+      "observedExpiry": "2026-10-16T14:59:35.000Z",
+      "testedAfterExpiryMilliseconds": 4219,
+      "renewedBytesIdentical": true,
+      "signedOut": true
+    }
+  ],
+  "boundary": "New peer signing is denied after the existing ended match. Own neutral chat-image links are issued after unmatch, read, allowed to expire naturally, denied, and explicitly renewed over HTTP.",
+  "applicationAutomaticRefreshVerified": false,
+  "preUnmatchRecipientUrlRevocationVerified": false,
+  "cachedImageErasureVerified": false,
+  "nativeAcceptance": false,
+  "physicalDeviceAcceptance": false,
+  "uiConfirmation": "Both test accounts displayed Passed in the temporary browser test page; not a product UI acceptance test.",
+  "finalReadback": "docs/verification/b01-private-link-http-2026-10-16/attempt-2/final.json",
+  "allThreeProfileDigestsPreserved": true,
+  "soleAdminPreserved": true,
+  "sixMessagesAndTwoImagesPreserved": true,
+  "matchStillEnded": true,
+  "policiesFunctionsAndMigrationHistoryPreserved": true,
+  "testSessions": 0,
+  "temporaryTabClosed": true,
+  "temporaryServerStopped": true,
+  "tokensCredentialsAndSignedUrlsWrittenToEvidence": false,
+  "sourceCount": 440,
+  "activeProductSourcesUnchanged": true,
+  "android27Sha256": "b98911705c114910ab62c726ca2e870dee5ab231d178e146a3b86861e73e5fd5",
+  "localWebSha256": "2b21d0950c4070af27ca72cc54b81c11f75d6a9307f0ced9e031584b045b35b8",
+  "sourceTestsRerun": false,
+  "sourceTestsPreserved": "160 source/SQL checks from the identical product-source baseline; no reason to repeat in an HTTP-only acceptance step.",
+  "backendChanged": false,
+  "providerSettingsChanged": false,
+  "productionChanged": false,
+  "published": false,
+  "b01Complete": false,
+  "m1Complete": false,
+  "next": "Only uncovered B01/H04 member acceptance. Product continuous-screen renewal, interruption/retry and native/published acceptance remain distinct; do not repeat delivered HTTP/RLS/UI checks unchanged."
+}

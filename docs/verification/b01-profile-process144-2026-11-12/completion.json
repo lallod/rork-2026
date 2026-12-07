@@ -1,0 +1,33 @@
+{
+  "at": "2026-11-12T04:51:51.273Z",
+  "taskId": "B01",
+  "package": 1,
+  "status": "PASS_NATIVE_PROFILE_PARTIAL_WRITE_PROCESS_RESTART",
+  "accepted": true,
+  "androidBuild": 144,
+  "closesOnly": "Process interruption after the first profile field committed and before its acknowledgement, with later tables unchanged. Normal restart shows the committed field and original unsaved field; re-enter only the missing field, save/reopen and exactly restore without duplicate rows/media.",
+  "evidence": [
+    "ack-cut.json",
+    "process-stopped.json",
+    "partial-server-state.json",
+    "restart-readback.json",
+    "complete-readback.json",
+    "reopened.json",
+    "restore-readback.json",
+    "postflight.json"
+  ],
+  "limitations": [
+    "Does not claim unsaved draft text survives process death.",
+    "Only this already-open process boundary; no account switch, further arbitrary combinations, iOS or physical acceptance."
+  ],
+  "boundaries": {
+    "appCodeChanged": false,
+    "backendCodeChanged": false,
+    "newBuild": false,
+    "productionChanged": false,
+    "emailSent": false,
+    "payment": false,
+    "published": false,
+    "fullPackage1Accepted": false
+  }
+}

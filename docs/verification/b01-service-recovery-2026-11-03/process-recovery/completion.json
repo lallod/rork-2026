@@ -1,0 +1,50 @@
+{
+  "at": "2026-11-03T22:29:13.622Z",
+  "taskId": "B01",
+  "status": "PASS_SCOPED_DURABLE_SERVICE_RECOVERY",
+  "project": "jajzwkfwuoxkvisvznet",
+  "versionCode": 93,
+  "apkSha256": "da67737b407bb4b73c7cffab4965ac2d8eb064e4ec6bf845cf6968bad47044f5",
+  "sourceFiles": 489,
+  "localRecoveryCases": 49,
+  "affectedRegressionSuites": 14,
+  "visualMobileCases": 8,
+  "native": {
+    "actualMemberSubmission": true,
+    "acknowledgementBytesWithheld": 622,
+    "fullProcessStopped": true,
+    "previousPid": 13972,
+    "newPid": 15077,
+    "recoveryChoiceShown": true,
+    "explicitResumeAndRetry": true,
+    "sameProviderId": "e4b3ddc6-f21d-4d8c-bf9b-5efd9444e23c",
+    "noDuplicateOrChangedContent": true,
+    "oneProviderOneServiceOneOfferingOneListing": true,
+    "reopenedThroughOwnerList": true,
+    "localJournalClearedAfterConfirmation": true,
+    "ownerSoftDeleted": true,
+    "cleanupVerified": true
+  },
+  "security": {
+    "nativeEncryptedJournal": true,
+    "ownerAndProjectIsolated": true,
+    "exactFirstPayloadRetained": true,
+    "unreadableJournalBlocksDispatch": true,
+    "acceptedAccountDeletionCleanupIncluded": true,
+    "noAutomaticResubmission": true,
+    "noNewDatabaseMigration": true,
+    "providerMfaUnchanged": true
+  },
+  "limitations": [
+    "The durable journal starts after image uploads succeed and before service creation dispatch. Unsaved form edits and process death during earlier uploads are not covered by this delivery.",
+    "Native cold-recovery proof uses one neutral service without images. Existing-media reuse including logo, cover and eight gallery IDs is covered by local cases, not claimed as a new full native image run.",
+    "iOS behavior is fixture-tested only; no physical iPhone/Android, full service/payment acceptance, or B01/M1 completion is claimed.",
+    "The historical November 1 focus-timeout ANR is not closed; no new ANR appeared in this run.",
+    "The neutral service is soft-deleted through the owner app. Its historical test rows are retained."
+  ],
+  "scopeLockUnchanged": true,
+  "productionChanged": false,
+  "emailSent": false,
+  "purchase": false,
+  "storeOrOtaPublished": false
+}

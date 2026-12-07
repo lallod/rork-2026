@@ -1,0 +1,165 @@
+{
+  "format": "kurdlove.c04-installed-city-binding.v1",
+  "taskId": "C04",
+  "completedAt": "2026-11-23T08:29:09.666Z",
+  "result": "INSTALLED_BINDING_MATCHED_PREVIEW_CORS_FAILURE_REPRODUCED_FIX_READY",
+  "worker": "kurdlove-city-staging",
+  "candidate": "8072c9e2bebadc14652feae7eac475df9fbb8830",
+  "installedBinding": {
+    "status": "MATCHED_RECORDED_VERSION_AND_DECLARED_STAGING_CONFIGURATION",
+    "activeVersionId": "7af49427-9207-42df-bd8e-e91c61a0b868",
+    "trafficPercent": 100,
+    "trafficObservation": "The Active deployment AX state shows 100%; the deployment row is Ready. The percentage is exposed by an accessible indicator, not row innerText.",
+    "sourceIdentityBasis": "The current full version ID matches the preserved installation receipt, whose worker SHA-256 matches the frozen candidate. No fresh source download or runtime-engine byte comparison is claimed.",
+    "candidateSourceFiles": [
+      {
+        "file": "services/city-lookup/worker.mjs",
+        "bytes": 10360,
+        "sha256": "2e2f113137bb895ccbbf9dab1b241ac449b588c3bcdfdb24d3e99279e1bcfe62"
+      },
+      {
+        "file": "services/city-lookup/wrangler.jsonc",
+        "bytes": 668,
+        "sha256": "b93374c0436d88a56d8900d2d1998af7318c5e4fa97864ca7679361aa581f260"
+      }
+    ],
+    "plainVariablesMatched": 5,
+    "durableObjectNamespaceMatched": true,
+    "compatibilityDateMatched": true,
+    "secretNameAndTypePresent": true,
+    "secretValueRead": false,
+    "declaredDefaultDifference": "The source config is disabled by default (ENABLED=false). The previously installed staging version has ENABLED=true; no change is being made now."
+  },
+  "newDefect": {
+    "criterion": "C04 remaining real candidate-to-backend/runtime integration",
+    "trigger": "The authorized final preview has a new browser origin absent from the city allowlist.",
+    "result": "REPRODUCED",
+    "oldOrigin": "https://kurdlove-beta.pages.dev",
+    "oldOriginStatus": 204,
+    "newOrigin": "https://8710d567.kurdlove-beta.pages.dev",
+    "newOriginStatus": 403,
+    "rootCause": "worker.mjs rejects any Origin not exactly included in ALLOWED_ORIGINS before its OPTIONS handler.",
+    "namedCandidateSources": [
+      "services/city-lookup/worker.mjs",
+      "rork-2026-main/expo/lib/onboarding/cityLookupConfig.ts",
+      "rork-2026-main/expo/lib/onboarding/cityLookup.ts"
+    ],
+    "affectedEvidence": "The new preview delivery establishes the origin. The 52 static delivery checks and A/B login checks did not cover city preflight. No completed functional acceptance is reopened."
+  },
+  "proposedCorrection": {
+    "preparedAt": "2026-11-23T08:20:25.933Z",
+    "taskId": "C04",
+    "worker": "kurdlove-city-staging",
+    "accountId": "2366ab70fd9511d448eebb775fd7997d",
+    "environmentLabel": "Production is the default environment label within this named staging worker.",
+    "setting": "ALLOWED_ORIGINS",
+    "before": "https://kurdlove-beta.pages.dev",
+    "after": "https://kurdlove-beta.pages.dev,https://8710d567.kurdlove-beta.pages.dev",
+    "addedOrigin": "https://8710d567.kurdlove-beta.pages.dev",
+    "wildcardsAdded": false,
+    "otherSettingsChanged": false,
+    "applicationSourceFilesChanged": 0,
+    "expectedActiveWorkMinutesAfterApproval": 15,
+    "requiredAction": "Deploy the one prepared variable update in this staging worker.",
+    "saveVersionPressed": false,
+    "deployPressed": false,
+    "applied": false,
+    "approval": "PENDING_EXACT_OWNER_APPROVAL",
+    "rollbackValue": "https://kurdlove-beta.pages.dev",
+    "plannedAfterCheck": "Read back the exact two-origin value and new active version; repeat only the two affected OPTIONS checks, then one ordinary member manual city lookup on the same candidate without saving profile changes or requesting GPS."
+  },
+  "diagnosticBudget": {
+    "startedAt": "2026-11-23T08:16:25.270Z",
+    "endedAt": "2026-11-23T08:20:25.933Z",
+    "elapsedMilliseconds": 240663,
+    "chargedActiveMinutes": 5,
+    "rounding": "Rounded up from diagnosis start to concrete UI proposal ready; subsequent approval waiting excluded."
+  },
+  "codingBudget": {
+    "correctionsUsed": 0,
+    "correctionLimit": 3,
+    "activeMinutesAdded": 5,
+    "activeMinutesUsed": 7,
+    "activeMinuteLimit": 360,
+    "remainingActiveMinutes": 353,
+    "plannedCorrectionCountAfterApproval": 1,
+    "plannedActiveMinutesAfterApproval": 15,
+    "appCodeChanges": 0
+  },
+  "boundaries": {
+    "ordinaryExistingCloudflareSession": true,
+    "citySearches": 0,
+    "unauthenticatedOptionsRequests": 2,
+    "memberDataSent": false,
+    "privateCoordinatesSent": false,
+    "keysReadOrCopied": false,
+    "settingsSaved": false,
+    "versionsSaved": false,
+    "deployments": 0,
+    "productionChanged": false,
+    "email": false,
+    "purchase": false
+  },
+  "notClaimed": [
+    "The new preview can currently perform city lookup",
+    "Secret value identity or validity",
+    "Full runtime-engine/provider/language acceptance",
+    "New native/physical city acceptance",
+    "C04 or M1 completion"
+  ],
+  "evidence": [
+    {
+      "file": "approval-ready.jpg",
+      "sha256": "aab5b74a9d65eaa26255808f074229656e2714451d98167af8227365230c3562"
+    },
+    {
+      "file": "cors-preflight.json",
+      "sha256": "bd0445c773f9fc55416fe9e5caa71d5e73647b7e835c9e1dd6688a363e5aad61"
+    },
+    {
+      "file": "deployment-ui.json",
+      "sha256": "5e3305d44e32c94ef4d256c0ed7d6f16b86d6b49e85efd72f6ef643e75e2676b"
+    },
+    {
+      "file": "expected.json",
+      "sha256": "21aef0ad32d1b4c88cce139a2722b56cecd82077ac9d6ba3fd794f2360909228"
+    },
+    {
+      "file": "proposed-change.json",
+      "sha256": "bf4fda48d6d1374573f5c58b173bde96246c9cab846be512c6bc709b3f4b9c0f"
+    },
+    {
+      "file": "settings-ui.json",
+      "sha256": "acac8da0d7399b17998b9449403eab6079c26c891f499659cdc74719ca52b5ac"
+    },
+    {
+      "file": "settings.jpg",
+      "sha256": "bf758286eb30d8d808f92273ed915afeaf4d4bf7fded0b8d6ce2587aa7c7bc96"
+    }
+  ],
+  "references": [
+    "docs/verification/b01-city-lookup-cause-2026-11-07/deployment.json",
+    "docs/verification/b01-city-lookup-cause-2026-11-07/readback.json",
+    "docs/verification/c04-preview-delivery-2026-11-23/completion.json"
+  ],
+  "planPreservation": {
+    "plan": "PLAN.md",
+    "beforeSha256": "444ebf1430b6c48338837ecb31f02e97a4c39fdf35c73abe9f9c749d8b218492",
+    "afterSha256": "eba5d82658c55ad332d298215466f12adeac6e3cd731667ce189e5629e6ad65d",
+    "lockedScopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+    "rawLockedScopeSha256": "28aa1a6fe03ea17d9acaa6fb1268921d43b3edb5febe906db725cee31a7e71dd",
+    "lockedScopeRawBytesUnchanged": true,
+    "taskCount": 32,
+    "taskOrderUnchanged": true,
+    "allStatusesUnchanged": true,
+    "allDeliveredColumnsUnchanged": true,
+    "changedRemainderIds": [
+      "C04"
+    ],
+    "otherRemaindersUnchanged": true,
+    "milestone": "M1",
+    "milestoneAchieved": false,
+    "generatedSnapshot": "apps/web/app/admin/launch-status.generated.json",
+    "validationOutput": "plan-check.txt"
+  }
+}

@@ -1,0 +1,817 @@
+{
+  "format": "kurdlove.c04-candidate-ci-reconciliation.v1",
+  "recordedOn": "2026-11-17",
+  "remoteReadAt": "2026-11-17T01:49:43Z",
+  "taskIds": [
+    "C04"
+  ],
+  "result": "HISTORY_SOURCES_HISTORICAL_DELIVERIES_AND_LOCAL_ENVIRONMENT_RECONCILED_FINAL_CANDIDATE_OPEN",
+  "reason": "Bounded independent preparation while package 2 awaits external facts. The already tested Android 146 feed change is newer than the last C04 GitHub identity record. No general rescan or repeat mobile acceptance.",
+  "local": {
+    "branch": "main",
+    "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+    "committedAt": "2026-09-11T21:23:12+02:00",
+    "subject": "fix(ci): align admin guard with English and Sorani launch scope",
+    "trackedChangesBeforeReceipt": 303,
+    "untrackedNormalEntriesBeforeReceipt": 1415,
+    "stagedEntries": 0,
+    "countCaveat": "Normal untracked entries can represent whole directories. Counts are neither recursive file counts nor defects.",
+    "comparedSource": {
+      "path": "rork-2026-main/expo/lib/api/social.ts",
+      "gitStatus": " M",
+      "sha256": "11bca4971b293b4d338cb73ef4588463f81a0e4cb7061b61f4273f9206c30de0",
+      "matchesAndroid146Inventory": true,
+      "committedInCurrentLocalHead": false
+    },
+    "entireCurrentWorktreeComparedToCandidate": false
+  },
+  "remote": {
+    "method": "Three fixed gh api GET metadata requests via existing authorized GitHub CLI session.",
+    "repository": "lallod/rork-2026",
+    "private": true,
+    "defaultBranch": "main",
+    "archived": false,
+    "pushedAt": "2026-06-10T16:11:50Z",
+    "head": "491aab570097a429777923baa004a6a41f7a8b8a",
+    "committedAt": "2026-06-10T16:11:49Z",
+    "url": "https://github.com/lallod/rork-2026/commit/491aab570097a429777923baa004a6a41f7a8b8a",
+    "latestMainWorkflow": {
+      "id": 27289428056,
+      "name": "CI",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure",
+      "headSha": "491aab570097a429777923baa004a6a41f7a8b8a",
+      "createdAt": "2026-06-10T16:11:56Z",
+      "updatedAt": "2026-06-10T16:13:03Z",
+      "url": "https://github.com/lallod/rork-2026/actions/runs/27289428056",
+      "matchesCurrentLocalHead": false,
+      "demonstratesAndroid146Failure": false,
+      "demonstratesAndroid146Pass": false
+    },
+    "rawLogsOrSecretsFetched": false,
+    "otherBranchRunsQueried": false
+  },
+  "gitHistory": {
+    "commonAncestor": "16b3ac9647921782bfdb331aa9ef17e228f2dd25",
+    "remoteOnlyCommits": 2,
+    "localOnlyCommits": 352,
+    "remoteOnly": [
+      {
+        "sha": "491aab570097a429777923baa004a6a41f7a8b8a",
+        "committedAt": "2026-06-10T16:11:49Z"
+      },
+      {
+        "sha": "7070bb20eff3a1311e80c2bb884952d5b354e713",
+        "committedAt": "2026-06-10T16:00:14Z"
+      }
+    ],
+    "remoteObjectAvailableLocally": true,
+    "fetchOrRefUpdatePerformed": false,
+    "conclusion": "Current remote main is not an ancestor of local HEAD. A future normal fast-forward push of this branch would not reconcile the two remote-only commits. Preserve both histories and unrelated working-tree changes; no automatic merge, reset or force-push."
+  },
+  "remoteChangeReview": {
+    "recordedOn": "2026-11-17",
+    "result": "REMOTE_ONLY_CONTENT_RESOLUTION_READY_NO_MERGE_PERFORMED",
+    "scope": "Only the two remote-only commits and the three relevant current dependency/bundler files. Existing mobile tests remain accepted within their recorded limits.",
+    "commits": [
+      {
+        "sha": "7070bb20eff3a1311e80c2bb884952d5b354e713",
+        "paths": [
+          "rork-2026-main/expo/bun.lock",
+          "rork-2026-main/expo/metro.config.js"
+        ]
+      },
+      {
+        "sha": "491aab570097a429777923baa004a6a41f7a8b8a",
+        "paths": [
+          "rork-2026-main/expo/metro.config.js"
+        ]
+      }
+    ],
+    "netDiffFromCommonAncestor": {
+      "files": 1,
+      "path": "rork-2026-main/expo/bun.lock",
+      "status": "added",
+      "lines": 2198,
+      "bytes": 272074
+    },
+    "metro": {
+      "commonAncestorAndRemoteBlob": "d7a475a3ae3680877623390f8f97e7bcdb1236ef",
+      "remoteChangesCancelExactly": true,
+      "currentCandidateSha256": "27826150f9f0bfbcdab57d8db811eaa2ef6ef7a8e2bc193f2b4fb92333da2b4b",
+      "resolution": "Do not restore the older remote config. Preserve local image-size guard, Sentry wrapper and Rork wrapper; no product edit is needed."
+    },
+    "bunLock": {
+      "remoteBlob": "29580d5d471eeed4ab529d5aa3149387031870f8",
+      "alreadyRemovedBlob": "29580d5d471eeed4ab529d5aa3149387031870f8",
+      "removalCommit": "b8801f04415a885371ccf7e46d09bfea1647074d",
+      "removalCommitSubject": "Remove Bun lockfile from Rork Expo app",
+      "removalCommitAncestorOfCurrentHead": true,
+      "removedFileAndRemoteBlobIdentical": true,
+      "presentInWorkingTree": false,
+      "jsoncParser": "Existing local TypeScript parseConfigFileTextToJson; no package installation.",
+      "remoteExpoConstraint": "~54.0.35",
+      "currentPackageExpo": "57.0.21",
+      "currentNpmLockRootExpo": "57.0.21",
+      "currentCiInstallStep": "npm ci in rork-2026-main/expo",
+      "resolution": "Preserve the deliberate local deletion. The remote-only file is not a missing feature or an appropriate lockfile for the current candidate."
+    },
+    "candidateMatches": [
+      {
+        "file": "metro.config.js",
+        "sha256": "27826150f9f0bfbcdab57d8db811eaa2ef6ef7a8e2bc193f2b4fb92333da2b4b"
+      },
+      {
+        "file": "package.json",
+        "sha256": "eee8525218f91178631bcff4c1a7500a8d03048d9509b6a152030a1cf87fc021"
+      },
+      {
+        "file": "package-lock.json",
+        "sha256": "9fdbb55a5533097bcfae76322e538a058cc1a83e72366ccb7e7baf33c6720c22"
+      }
+    ],
+    "checks": {
+      "passed": 11,
+      "names": [
+        "Recorded local HEAD unchanged",
+        "Remote net change is only the Bun lockfile",
+        "Remote Metro changes cancel exactly",
+        "Remote Bun blob is the exact previously removed blob",
+        "Removal commit is in current local history",
+        "Bun lockfile remains absent from the working tree",
+        "Remote lock parses as JSONC",
+        "Remote lock describes Expo 54, current npm root describes Expo 57",
+        "metro.config.js matches the already tested Android 146 inventory",
+        "package.json matches the already tested Android 146 inventory",
+        "package-lock.json matches the already tested Android 146 inventory"
+      ],
+      "initialAttempt": "Node could not spawn git under the process sandbox (EPERM) before the first assertion. The same fixed read-only verifier passed under reviewed execution. No app failure was claimed.",
+      "productTests": 0,
+      "networkRequests": 0,
+      "gitObjectOrReferenceWrites": 0,
+      "productFileWrites": 0
+    },
+    "approvalBoundary": {
+      "requested": "One isolated local integration branch and merge commit preserving both histories, without restoring the obsolete Bun lockfile. Existing main and all uncommitted work remain untouched; no push, CI run or publication.",
+      "responseAtRecordTime": null,
+      "mergePerformed": false,
+      "localHistoryOnly": "This proposed merge reconciles committed ancestry only. The later uncommitted Android 146/admin/backend work is not silently included or declared release-ready.",
+      "noAutomaticMerge": true
+    },
+    "noRepeat": "The content review is complete for these exact two commits and current recorded files. Do not reopen it as an app defect or repeat broad scanning. Revalidate only a changed target/ref or file before any authorized Git operation."
+  },
+  "localHistoryIntegration": {
+    "recordedOn": "2026-11-17",
+    "result": "PASS_LOCAL_COMMITTED_HISTORY_INTEGRATION",
+    "authorization": "The owner's continuation approved the immediately preceding scoped question for one local integration branch and merge commit. No push, CI, checkout, main update or inclusion of uncommitted work.",
+    "subsequentExplicitConfirmation": {
+      "receivedOn": "2026-11-17",
+      "questionId": "call_eabbc17761aa458598574e6260b1c39b",
+      "ownerAnswer": "Ja, bare denne lokale Git-samordningen",
+      "sequence": "Received after the local integration had been completed and reported. This confirmation does not change the recorded execution sequence.",
+      "scope": "Only the already completed local history integration. No further commit, ref update, checkout, staging, push, CI or publication.",
+      "integrationRepeated": false
+    },
+    "branch": "refs/heads/codex/c04-history-20261117",
+    "mergeCommit": "da9042b2e66a3cf7e61c88083043419306ebf541",
+    "parents": [
+      "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "491aab570097a429777923baa004a6a41f7a8b8a"
+    ],
+    "tree": "edabca36074e059ac46169b12b88b5b779ca7115",
+    "committedContentDiffFiles": 0,
+    "bothParentHistoriesPreserved": true,
+    "newMergeCommitsBeyondLocal": [
+      "da9042b2e66a3cf7e61c88083043419306ebf541"
+    ],
+    "commitsAddedBeyondLocal": [
+      "da9042b2e66a3cf7e61c88083043419306ebf541",
+      "491aab570097a429777923baa004a6a41f7a8b8a",
+      "7070bb20eff3a1311e80c2bb884952d5b354e713"
+    ],
+    "remoteOnlyAfter": 0,
+    "integrationOnlyAfter": 353,
+    "before": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "activeBranch": "refs/heads/main",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "statusSha256": "fd30a9d9a56e52a596179c914957f5194bbde01dcae7eeb6e85a70962c467e01",
+      "otherRefsSha256": "61901b75ec632d6aba145ee67a7dca2740bd5be51097aaef4b8bcaee802994c0",
+      "planSha256": "17b86de8f5edff76df443d3293effe8b8d93f689d981563b88df70ec2f1b2204",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "selectedProductFiles": {
+        "lib/api/social.ts": "11bca4971b293b4d338cb73ef4588463f81a0e4cb7061b61f4273f9206c30de0",
+        "metro.config.js": "27826150f9f0bfbcdab57d8db811eaa2ef6ef7a8e2bc193f2b4fb92333da2b4b",
+        "package.json": "eee8525218f91178631bcff4c1a7500a8d03048d9509b6a152030a1cf87fc021",
+        "package-lock.json": "9fdbb55a5533097bcfae76322e538a058cc1a83e72366ccb7e7baf33c6720c22"
+      }
+    },
+    "after": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "activeBranch": "refs/heads/main",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "statusSha256": "fd30a9d9a56e52a596179c914957f5194bbde01dcae7eeb6e85a70962c467e01",
+      "otherRefsSha256": "61901b75ec632d6aba145ee67a7dca2740bd5be51097aaef4b8bcaee802994c0",
+      "planSha256": "17b86de8f5edff76df443d3293effe8b8d93f689d981563b88df70ec2f1b2204",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "selectedProductFiles": {
+        "lib/api/social.ts": "11bca4971b293b4d338cb73ef4588463f81a0e4cb7061b61f4273f9206c30de0",
+        "metro.config.js": "27826150f9f0bfbcdab57d8db811eaa2ef6ef7a8e2bc193f2b4fb92333da2b4b",
+        "package.json": "eee8525218f91178631bcff4c1a7500a8d03048d9509b6a152030a1cf87fc021",
+        "package-lock.json": "9fdbb55a5533097bcfae76322e538a058cc1a83e72366ccb7e7baf33c6720c22"
+      }
+    },
+    "preservationChecksPassed": true,
+    "preservationLimits": "Before/after hashes cover the index, porcelain status, other local/remote refs, PLAN, scope lock and four named product files. All untracked file bytes were not independently hashed. The operation used commit-tree and a create-only ref transaction; no checkout, reset, staging or worktree mutation.",
+    "bunLockRemainsAbsent": true,
+    "transactionDiagnostic": {
+      "initialExitCode": 1,
+      "initialMessage": "fatal: whitespace before command: ?",
+      "initialWrapperReportedBranchCreated": false,
+      "actualBranchCreated": true,
+      "cause": "The commit command completed within update-ref's transaction before an extra trailing CRLF from PowerShell was parsed as another command. Read-only show-ref, parent/tree/ancestry and preservation checks confirmed the resulting branch.",
+      "transactionTailHex": "6562663534310a707265706172650a636f6d6d69740a0d0a",
+      "mergeCreationAttempts": 1,
+      "refMutationAttempts": 1,
+      "noMutationRetry": true,
+      "procedureCorrection": "Removed the explicit final LF before the PowerShell pipeline and read the actual branch pointer before reporting an error. Corrected Apply path was not rerun against the already-created branch."
+    },
+    "uncommittedWorkIncluded": false,
+    "mainChanged": false,
+    "activeBranchChanged": false,
+    "indexChanged": false,
+    "otherRefsChanged": false,
+    "productFileWrites": 0,
+    "networkRequests": 0,
+    "push": false,
+    "ciStarted": false,
+    "newAppTests": 0,
+    "newUserJourneysApproved": [],
+    "fullC04Accepted": false,
+    "milestoneAchieved": false,
+    "next": "Select the remaining uncommitted candidate sources against existing evidence before any separately scoped commit/submission. This history-only branch does not contain the newer Android 146, admin or backend work.",
+    "procedure": "docs/verification/c04-candidate146-github-2026-11-17/merge-local-history.ps1"
+  },
+  "sourceSelection": {
+    "recordedOn": "2026-11-17",
+    "result": "PASS_SCOPED_SOURCE_BOUNDARY_RECONCILIATION_NOT_RELEASE_ACCEPTANCE",
+    "inventory": {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/source-selection.json",
+      "sha256": "b9069835133f633a676665c5a2e0607dd30c38f4df70f044af732140d48092c3",
+      "capturedAt": "2026-11-17T12:49:25.185Z",
+      "changedOrUntrackedEntries": 2782,
+      "hashedPresentEntries": 1673,
+      "counts": {
+        "build-test-tooling-review": 999,
+        "other-workspace-source-review": 8,
+        "admin-source-review": 79,
+        "generated-types-review": 1,
+        "android146-source": 417,
+        "app-extra-review": 6,
+        "backend-source-not-live-attestation": 17,
+        "held-unclassified": 1,
+        "excluded-generated-runtime": 1103,
+        "shared-source-review": 11,
+        "service-source-not-live-attestation": 2,
+        "held-backend-candidate-not-deployment": 95,
+        "migration-source-not-live-attestation": 43
+      }
+    },
+    "procedure": {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/inspect-source-selection.cjs",
+      "sha256": "b413d1144a220f5df855aa2a6916fa79f8d05ca3ba76445942582e05f7c61033",
+      "selfTestAssertions": 12,
+      "appTests": 0
+    },
+    "gitPathspec": [
+      ".github",
+      "apps",
+      "packages",
+      "supabase",
+      "services",
+      "sites",
+      "patches",
+      "scripts",
+      "rork-2026-main/expo",
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "tsconfig.base.json",
+      ".gitignore",
+      ".gitattributes",
+      ".easignore",
+      ".env.example",
+      "app.json"
+    ],
+    "androidSource": {
+      "evidence": "docs/verification/b01-feed-startup146-build-2026-11-17/source-lock.json",
+      "recordedSources": 517,
+      "matchingCurrentSources": 517,
+      "changed": 0,
+      "missing": 0,
+      "changedOrUntrackedAmongSources": 417,
+      "scope": "This closes the previous one-file-only source comparison for the existing Android 146 source list. It is not a new runtime, platform or end-to-end test.",
+      "buildOnlyTransform": "Existing candidate.json records only app.json: android.versionCode=146; source and built app.json hashes must not be mistaken for an unexplained drift."
+    },
+    "appExtraDispositions": [
+      {
+        "paths": [
+          "rork-2026-main/expo/constants/designSystem.ts",
+          "rork-2026-main/expo/assets/images/welcome-chat-function.png",
+          "rork-2026-main/expo/assets/images/welcome-kurdish-concert-function.png",
+          "rork-2026-main/expo/assets/images/welcome-kurdish-party-function.png"
+        ],
+        "decision": "Preserve the four already delivered removals; do not restore, delete again or reopen their tests.",
+        "evidence": "docs/verification/rea-cleanup-2026-10-22/completion.json",
+        "evidenceSha256": "87c23e5643302e10d2418ad7cc80e9bff13b7ccdca16bbbf3138d38bf67d57c3",
+        "preflight": "docs/verification/rea-cleanup-2026-10-22/removal-preflight.json"
+      },
+      {
+        "paths": [
+          "rork-2026-main/expo/scripts/web-interaction-smoke.cjs",
+          "rork-2026-main/expo/scripts/web-route-smoke.cjs"
+        ],
+        "decision": "Web test tooling outside the native runtime source list, not missing Android product code. Included as review hashes, not executed."
+      }
+    ],
+    "excluded": {
+      "nextBuildFiles": 1082,
+      "wranglerRuntimeFiles": 21,
+      "generatedRuntimeContentsRead": false,
+      "deleted": false,
+      "gitignoreChanged": false,
+      "rootAppJson": {
+        "path": "app.json",
+        "sha256": "b7c55adf9886178318b9a475422a1a361cb6a3211b82f774104c77e460a1ec88",
+        "observedShape": {
+          "expo": {}
+        },
+        "decision": "Empty root Expo placeholder held out of the active nested Expo source set. Not deleted or promoted."
+      }
+    },
+    "adminAndBackend": {
+      "adminSourceReviewEntries": 79,
+      "sharedSourceReviewEntries": 11,
+      "backendSourceEntries": 17,
+      "migrationSourceEntries": 43,
+      "heldCandidateEntries": 95,
+      "decision": "Hashes establish local source identity only. Candidate directories remain distinct from applied migrations and deployed functions. No activation or live-state attestation.",
+      "generatedTypeFile": "apps/web/next-env.d.ts remains generated build metadata, not a hand-edited fix.",
+      "generatedStatusFile": {
+        "path": "apps/web/app/admin/launch-status.generated.json",
+        "atInventorySha256": "87080cf0f24656cf6569a1c3be4beb618b558092b8c96fdbf7d3c0d308920847",
+        "expectedChange": "Regenerated from PLAN.md after recording this step; the inventory is a timestamped review snapshot, not the frozen final release manifest."
+      }
+    },
+    "preservation": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "integrationBranch": "da9042b2e66a3cf7e61c88083043419306ebf541",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "gitWrites": 0,
+      "productBehaviorChanges": 0,
+      "backendCalls": 0,
+      "networkRequests": 0,
+      "accountChanges": 0,
+      "push": false,
+      "ciStarted": false,
+      "newAppTests": 0,
+      "newUserJourneysApproved": []
+    },
+    "executionNotes": [
+      "Two attempts to return large Git metadata text were truncated before any source inventory was accepted. Output was then summarized locally and the bounded manifest generated directly without returning file contents.",
+      "No general code-quality, dependency, secret-content or security scan was run; a hash manifest is not certification that every source is safe to submit."
+    ],
+    "next": "Bind the remaining admin/backend/language/environment/flag sources to their existing deployment and acceptance evidence. Select explicit submission content only after that reconciliation; do not use git add --all. Package 2's factual blockers and all M1 requirements remain."
+  },
+  "deliveryBinding": {
+    "recordedOn": "2026-11-17",
+    "recordedAt": "2026-11-17T13:08:09.797Z",
+    "result": "PASS_BOUNDED_HISTORICAL_SOURCE_ASSOCIATION_NOT_RELEASE_ACCEPTANCE",
+    "report": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/delivery-binding.json",
+      "sha256": "2e459cf7f9d4406641b64b78519c9e1271549253b81b485701bd86ff4393a126"
+    },
+    "procedure": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/reconcile-existing-deliveries.cjs",
+      "sha256": "101ec7d83edc776f0db6e76c1b48aa3dbdfe6152e28c141de7d6443bedfb93af",
+      "selfTestAssertions": 14,
+      "appTests": 0
+    },
+    "inputs": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/binding-evidence-inputs.json",
+      "sha256": "9c156eee9ff0ae10c092fb98351f389df20ded458c5d69b79f06c8322c8288ce",
+      "referencedEvidenceFiles": 158
+    },
+    "supersedes": "Closes the historical-source association remainder for 43 migrations and 17 backend paths in source-selection.json, not original acceptance limits or current live-state verification.",
+    "migrations": {
+      "selected": 43,
+      "exactHistoricalHashMatches": 43,
+      "changedSinceInventory": 0,
+      "activationInferredFromSourcePresence": false
+    },
+    "backendSources": {
+      "selected": 17,
+      "exactHistoricalHashMatches": 17,
+      "changedSinceInventory": 0,
+      "activationInferredFromSourcePresence": false
+    },
+    "admin": {
+      "recordedDeploymentId": "062c3f18-b864-46ce-befb-2ea0d3cbc65b",
+      "sourceFiles": 114,
+      "matchingCurrent": 108,
+      "differences": 6,
+      "dispositions": [
+        "Four generated language/plan snapshots require explicit final-candidate freeze; the plan snapshot was regenerated after the plan update.",
+        "languageImport.ts matches the accepted 2026-10-24 Excel-web evidence, not the older hosted package. No repeat Excel test.",
+        "next.config.mjs matches the original root hash; the documented package-build transformation explains its difference."
+      ],
+      "generatedPlanSnapshotSha256": "a70f3cc7f005b33765da53446672298f14701c10dacaef33695b695bed7f872a"
+    },
+    "reusedDeploymentBindings": {
+      "c03Functions": 3,
+      "matchingFilesPerFunction": 4,
+      "c03TransactionSql": 3,
+      "c03CandidateDirectoryIsNotAnUnappliedQueue": true,
+      "cityWorkerVersion": "7af49427-9207-42df-bd8e-e91c61a0b868",
+      "citySourceMatches": true,
+      "newDeployment": false
+    },
+    "languageRuntime": {
+      "hostAccepted": false,
+      "keepSuspended": true,
+      "adminEndpointBinding": null,
+      "evidence": "docs/verification/c02-render-controls-2026-10-23/completion.json"
+    },
+    "environment": {
+      "versionCode": 146,
+      "stagingPinned": true,
+      "googleEnabled": true,
+      "sentrySourceUploadDisabled": true,
+      "completeFinalFlagMatrixBound": false,
+      "noCredentialsOrEnvFilesRead": true
+    },
+    "preserved": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "integrationBranch": "da9042b2e66a3cf7e61c88083043419306ebf541",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "appCodeChanges": 0,
+      "backendCalls": 0,
+      "networkRequests": 0,
+      "gitWrites": 0,
+      "push": false,
+      "ciStarted": false,
+      "newAppTests": 0,
+      "newUserJourneysApproved": [],
+      "productionChanged": false
+    },
+    "verificationScope": "Fourteen evidence-parser assertions and source/evidence checks, not fourteen user-flow tests. No mobile acceptance or completed test was reopened.",
+    "next": "Explicit final candidate inputs and complete environment/flag/deployment identity remain. Preserve language-host and package-2 blockers; any submission/CI is separately scoped. Not a git-add list or deployment authorization."
+  },
+  "environmentBinding": {
+    "recordedOn": "2026-11-17",
+    "recordedAt": "2026-11-17T13:20:27.388Z",
+    "result": "RECORDED_ANDROID146_ENVIRONMENT_RECONCILED_NOT_FINAL_RELEASE",
+    "report": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/environment-binding.json",
+      "sha256": "6adf6340fb56236b6e377ebbf76c8311e1126c785a496cd38549b32586528ff6"
+    },
+    "closed": "23 named literal/unset build settings and five source gates are associated with the Android146 build procedures and existing source locks. Four dated city-worker bindings and the older hosted admin staging identity are included. No provider state is inferred from source presence.",
+    "proceduresExecuted": false,
+    "credentialStoreRead": false,
+    "environmentFilesRead": false,
+    "metadataParserChecks": 8,
+    "newAppTests": 0,
+    "newUserJourneysApproved": [],
+    "buildDistinction": {
+      "localBuild": true,
+      "cloudEnvironmentUsed": false,
+      "qaMode": true,
+      "paymentsEnabled": false,
+      "appleEnabled": false,
+      "e2eAuthEnabled": false,
+      "googleEnabled": true,
+      "sentryDsnConfigured": false,
+      "appEnvironmentNameConfigured": false,
+      "releaseName": "kurdlove-feed-startup146@2026-11-17",
+      "productionConfigurationAccepted": false
+    },
+    "sourceGates": {
+      "appLanguageRelease": null,
+      "adminLanguageDeployment": null,
+      "nativeReleasePolicy": null,
+      "memberTranslationEnabled": false,
+      "cityProjectMatchesStaging": true
+    },
+    "knownLimits": [
+      "APP_ENV is unset in the recorded local recipe; staging backend identity does not imply a configured logical environment name.",
+      "No current Supabase feature-flag table, auth provider settings or EAS cloud values were fetched.",
+      "Package 2 and the existing C02 host/activation dependencies remain. These disabled sources do not cancel acceptance requirements.",
+      "Historical deployment/source evidence remains timestamped. The admin plan snapshot changes with PLAN.md and is not a frozen final-release source."
+    ],
+    "preservation": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "integrationBranch": "da9042b2e66a3cf7e61c88083043419306ebf541",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "adminSnapshotSha256": "5625846b9752efea023aaf507e30e0e8872758f7e42a44934d31019e8b91869a",
+      "gitWrites": 0,
+      "productBehaviorChanges": 0,
+      "networkRequests": 0,
+      "backendCalls": 0,
+      "builds": 0,
+      "push": false,
+      "ciStarted": false,
+      "activation": false,
+      "email": false,
+      "purchases": false,
+      "productionChanged": false
+    },
+    "next": "Explicit final-candidate file/snapshot selection and outstanding server/cloud/provider configuration identity, then separately scoped submission/CI. Do not repeat the delivered Android source or local-environment reconciliation."
+  },
+  "generatedLanguageAndSelectedInputs": {
+    "recordedOn": "2026-11-17",
+    "result": "PASS_LOCAL_GENERATED_METADATA_RECONCILIATION_INPUT_SUBSET_RECORDED",
+    "report": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/snapshot-refresh/completion.json",
+      "sha256": "212ff15522367d3dd5e44a447c778dfef40672880ca4b76e644a45461385f8a4"
+    },
+    "selectedInputs": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/selected-build-inputs.json",
+      "sha256": "a6aa4a6ec013c13eed11b093066eb18133d06958529d5db8521a4f2286896f40",
+      "count": 685,
+      "includesPreviouslyReconciledAppSources": 517,
+      "separateNamedLanguageProvenanceInputs": 435,
+      "completeRepositoryOrCiSubmissionList": false,
+      "backendActivationList": false
+    },
+    "captureProcedure": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/capture-snapshot-inputs.cjs",
+      "sha256": "efdf1f41cc034481445fe1f5476140bf7cd9f8a0de94b7ea456fb8570279ef70"
+    },
+    "reproducedIssue": "Catalog/export --check rejected stale generated metadata; source --check rejected unequal catalog/mapping identities. Three existing generators reconciled these outputs with delivered current sources.",
+    "changes": {
+      "generatedLanguageSnapshots": 3,
+      "oldSnapshotBytesPreservedCompressed": true,
+      "catalogRowsBefore": 4595,
+      "catalogRowsAfter": 4605,
+      "addedFromExistingTranslations": 10,
+      "removedRows": 0,
+      "changedExistingRows": 0,
+      "appTranslationSourceEdits": 0,
+      "appBehaviorChanges": 0,
+      "backendChanges": 0
+    },
+    "verification": {
+      "localExportChecks": 16,
+      "boundedSourceChecks": 50,
+      "allPassed": true,
+      "realEnAndCkbXlsxByteRoundTrips": true,
+      "newExcelBrowserAcceptance": false,
+      "newNativeUserFlowAcceptance": false,
+      "planCheck": "PASS: 32 locked task IDs, 1090 links, synchronized admin snapshot",
+      "scopedDiffCheck": "PASS; only Git LF/CRLF advisory"
+    },
+    "preservation": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "integrationBranch": "da9042b2e66a3cf7e61c88083043419306ebf541",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "planSha256": "9b99c26c01bf9468ce17d060fae548c57a04f30275c2c87931104e62475e336c",
+      "adminStatusSha256": "ad617512e3d046991bd70403961c8a46530a4882c1aa14d05bd400febe7f0619",
+      "gitWrites": 0,
+      "networkRequests": 0,
+      "builds": 0,
+      "ciStarted": false,
+      "activation": false,
+      "email": false,
+      "purchases": false,
+      "productionChanged": false
+    },
+    "next": "Only remaining workspace/CI input closure and current server/provider settings before a separately scoped submission. Existing package-2, C02 and mobile prerequisites stay open. Do not repeat these metadata tests without a relevant change."
+  },
+  "ciInputs": {
+    "recordedOn": "2026-11-17",
+    "result": "NAMED_CI_SCRIPT_INPUTS_RECONCILED_NOT_SUBMISSION_READY",
+    "report": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/ci-input-completion.json",
+      "sha256": "a43b4ea91709bfebb02336bf3a4f4c8f0a6a1dc2e611e9cafd73b77e4ba4a4cb"
+    },
+    "closed": "Seven package manifests and 372 declared scripts; 58 CI-reachable package commands, 150 direct Node entries, 453 named script/import/configuration files. The union with the prior 685 app/admin inputs is 1120 unique files with no conflicting overlapping hash. All 23 recorded dynamic imports have a bounded disposition. No named local source is missing.",
+    "verification": {
+      "selectorAssertions": 8,
+      "selectorResult": "PASS",
+      "planCheck": "PASS: one plan, 32 locked IDs, 1091 links and matching admin status",
+      "scopedDiffCheck": "PASS; only Git LF/CRLF advisory",
+      "appTestsRun": 0,
+      "userJourneysNewlyApproved": []
+    },
+    "openSubmissionBoundary": "All 688 unique local PLAN references existed at capture, but 685 were absent from HEAD. They must not be blindly uploaded or removed. Document/fixture/generated subprocess inputs and privacy-safe evidence delivery remain. Existing production-oriented CI is not the Android146 staging environment.",
+    "preservation": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "integrationBranch": "da9042b2e66a3cf7e61c88083043419306ebf541",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "planSha256": "ea66a083712c0d1536f8913f2a9e3145ba35a91ee58b2d0753e33a062d1c5388",
+      "adminStatusSha256": "48c063fe5a617fdfe258576ba6f2a3ac9753a61b3790e2ac394029dd9f7264b0",
+      "productCodeChanges": 0,
+      "gitWrites": 0,
+      "networkRequests": 0,
+      "credentialReads": 0,
+      "ciStarted": false,
+      "activation": false,
+      "productionOrPublication": false
+    },
+    "next": "Only remaining candidate document/test-data/process input packaging, privacy-safe PLAN evidence delivery, and current server/provider/CI environment binding. Do not rewalk the delivered package-script graph without relevant changes. No full C04 or package acceptance.",
+    "documentationNote": "The first admin-status summary exceeded the existing 240-character limit. It was shortened; the unchanged snapshot validator then passed. No application defect or validator relaxation."
+  },
+  "localPackageAndAuthBinding": {
+    "recordedOn": "2026-11-17",
+    "result": "LOCAL_PACKAGE_REFERENCE_CHECKS_PASS_EXISTING_AUTH_FACTS_BOUND",
+    "packageReport": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/local-package.json",
+      "sha256": "2e8ef56ba0bda7445e60388252a7537d17c06121197bac9d917b01944ff0d868"
+    },
+    "authBindingReport": {
+      "file": "docs/verification/c04-candidate146-github-2026-11-17/environment-auth-binding.json",
+      "sha256": "34b8a77b71da50f1143bcb19192ea590768a171c13490a37b294e9314ad3eb6f"
+    },
+    "closed": "A separate local input package contains 3123 verified copies, 155761039 bytes, the unchanged 517 Android146 source identities, support sources/documents and 689 exact PLAN evidence targets. The unchanged plan-link, admin-snapshot and 372 package-script reference checks pass inside the copy. Four existing C01 Auth/project facts match the recorded Android146 environment without a new provider call.",
+    "correctionToPriorInputUnion": "The prior 1120-name graph included apps/api/dist/index.js, a generated API start output not reached by CI. The required named source subset is 1119. Exclude that output, not a source requirement. Two unnecessary copied private trackers were removed from only the new local package; originals and all required evidence remain.",
+    "packageLocation": "tmp/c04-local-candidate-20261117/source",
+    "packageManifestSha256": "d48a93ab064cb566ec034f0c0deae6230b0a55b2eaaaf63de6023d3cf14612ee",
+    "packageContainsPrivateEvidence": true,
+    "packageUploadCleared": false,
+    "newUserJourneysApproved": [],
+    "verification": {
+      "copiedSourceIntegrity": "PASS",
+      "finalPackageMembership": "PASS: 3123 files",
+      "isolatedPlanLinks": "PASS: 1047 links, 32 locked tasks",
+      "isolatedAdminSnapshot": "PASS",
+      "isolatedPackageReferences": "PASS: 372 scripts, 8 packages",
+      "recordedAuthComparisons": "PASS: exact staging target, Google, Apple and signup flags",
+      "workspacePlanCheck": "PASS: 1093 links and synchronized admin status",
+      "appTestsRepeated": 0,
+      "providerCalls": 0,
+      "buildOrCiRun": false
+    },
+    "preservation": {
+      "head": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "main": "69f658380854e2dad909d1345e044c22c5ed9fb8",
+      "integrationBranch": "da9042b2e66a3cf7e61c88083043419306ebf541",
+      "indexSha256": "216c1154519656adc31f0652e58c214ef6b89ef98994e539bc9304dbb33d17a7",
+      "scopeLockSha256": "ce216fa5f80aad48e5d08922a00fcd130d0fe958eafb5821fb397bd8d572f7c8",
+      "currentPlanSha256": "b6dceb71db5b7e12e51d097eef499f9040d77a480ab4dc1701bc60d4c379fdc7",
+      "currentAdminStatusSha256": "c0dd8137035b1cdafcff7a5979dc40785cf3d3d3af23a5a313ecfd508adcecbc",
+      "productCodeChanges": 0,
+      "backendWrites": 0,
+      "gitWrites": 0,
+      "networkRequests": 0,
+      "credentialReads": 0,
+      "securitySettingsChanged": false,
+      "emailOrPurchases": false,
+      "productionOrPublication": false
+    },
+    "next": "Remaining application database/cloud/provider/CI environment identity and the separately scoped privacy-safe submission route. Local input packaging and named reference controls are delivered; do not rebuild that inventory without relevant source change. C01 operator/consumer prerequisites remain, and the local package is not a Git checkout or full CI acceptance."
+  },
+  "liveFeatureFlagBinding": {
+    "recordedOn": "2026-11-17",
+    "result": "STAGING_FEATURE_FLAG_TABLE_OBSERVED_NO_CONFIGURATION_CHANGE",
+    "evidence": {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/environment-feature-flags.json",
+      "sha256": "4895c071f21f86037890cf3c0ea1e07ba555ecce865173f2b387ed97debe7f75"
+    },
+    "closed": "The existing Supabase browser session returned all eight public.feature_flags rows for the exact staging ref jajzwkfwuoxkvisvznet: one enabled admin-role flag, seven disabled flags. Disabled payments match Android146's recorded build setting. No metadata or member rows were selected.",
+    "notClaimed": "No effective per-user execution, push/payment delivery acceptance, other configuration-table coverage or complete cloud/final-release binding.",
+    "dashboardSideEffect": "The SQL editor created a private SELECT-only draft automatically; no explicit save, sharing or deletion. No database write or configuration change.",
+    "newUserJourneysApproved": [],
+    "appTestsRepeated": 0,
+    "credentialReads": 0,
+    "databaseWrites": 0,
+    "next": "Other cloud/provider/CI identities and privacy-safe submission remain. Reuse this table observation unless relevant configuration changes. Existing C01, C02 and platform blockers are unchanged."
+  },
+  "expoCloudEnvironmentBinding": {
+    "recordedOn": "2026-11-17",
+    "result": "EXPO_METADATA_AND_PUBLIC_VALUES_BOUND_FINAL_BUILD_IDENTITY_OPEN",
+    "evidence": {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/environment-expo-binding.json",
+      "sha256": "be1e3f0add6a67532bbecf1e6995b1eff8ebdab249f4ff7430f92e347b8eea2c"
+    },
+    "closed": "The exact Expo project returned seven project variables in preview and seven in production, with no account-level variables. Ten named non-credential public-value/profile comparisons match. The staging/production backend separation is retained. No key values or file contents were requested.",
+    "concreteCandidateGap": "The preview profile and observed cloud names do not declare the native Google flag, three platform client IDs or app release label supplied by the accepted local Android146 recipe. C04 must bind those existing inputs to the eventual ordinary build; no cloud build or new mobile failure was produced.",
+    "notClaimed": "No dotenv/hook/injected environment, key equality, EAS_PROJECT_ID variable value, full build, CI, operational owner, credential lifetime or final-release acceptance.",
+    "newUserJourneysApproved": [],
+    "appTestsRepeated": 0,
+    "environmentWrites": 0,
+    "buildOrCiStarted": false,
+    "next": "Reuse this metadata/public-value read. Bind ordinary candidate/CI inputs and other provider identities, then separately authorize privacy-safe submission. Existing C01/C02/platform prerequisites remain."
+  },
+  "localPreviewProfilePreparation": {
+    "recordedOn": "2026-11-17",
+    "result": "LOCAL_PREVIEW_INPUTS_READY_NO_CLOUD_BUILD",
+    "evidence": {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/preview-profile-preparation.json",
+      "sha256": "d7f1134ac06bcea4279cb12a77af80d78d90e615e67943470e3a54abc7afd26a"
+    },
+    "closed": "Six local preview.env inputs now declare the three existing public Google client IDs, native activation, an explicitly distinct preview release label and payments disabled. Existing literals, production/development/CLI/submit declarations remain unchanged. The isolated source/profile suite passes 69 checks, including eight new preview cases; official EAS schema and three profile resolutions pass locally.",
+    "supersedes": "Only the earlier absence of these declarations in the local preview profile. The recorded cloud observation is historical and no cloud variable has been edited.",
+    "frozenPackage": "Preserved unchanged. The later candidate must include the explicit eas.json and config-test delta; no full repack or assertion that the old source inventory already includes the edit.",
+    "newUserJourneysApproved": [],
+    "buildsOrCiRuns": 0,
+    "providerWrites": 0,
+    "next": "Ordinary candidate/CI identity, public-key/project-variable comparison and actual signing/OAuth binding. Other provider, C01, C02 and platform prerequisites remain; no new full mobile scan."
+  },
+  "expoProjectAndSignerMetadata": {
+    "recordedOn": "2026-11-17",
+    "result": "PROJECT_VARIABLES_PUBLIC_KEY_CLAIMS_AND_STORED_SIGNER_MATCH",
+    "evidence": {
+      "path": "docs/verification/c04-candidate146-github-2026-11-17/environment-expo-identity.json",
+      "sha256": "9836241939596bbcd6cb378763f187bacdc2931281293c842e5884229e34037c"
+    },
+    "reader": {
+      "path": "tmp/c04-eas-identity-read-20261117.cjs",
+      "sha256": "deaa6622ffa68d5da92175916f864c988d96137f83d8bc4db554ec48e2113458",
+      "offlineParserAndQueryAssertions": 10,
+      "boundedProviderQueryAttempts": 1
+    },
+    "closed": "Both EAS_PROJECT_ID values match the fixed KurdLove project. The two distinct public anon-key JWT payloads claim the expected isolated preview/production project and anon role. The unique nonlegacy default Android signer matches Android146 SHA256 and the previously recorded Google registration SHA1.",
+    "notClaimed": "JWT signature verification, a new backend call, exact byte equality to the old APK public key, current Google-console registration, or the actual certificate on a future ordinary artifact. These are metadata associations, not a mobile acceptance run.",
+    "preservation": "No raw public keys persisted/printed, private keystore/password fields requested, provider changes, builds, CI, email, purchases or publication. Git index is unchanged.",
+    "newUserJourneysApproved": [],
+    "next": "Ordinary candidate/CI identity and actual signed-artifact verification, other provider bindings and separately scoped privacy-safe submission. Do not repeat this metadata read as unfinished."
+  },
+  "preservedCandidate": {
+    "versionCode": 146,
+    "package": "com.kurdlove.app",
+    "apkSha256FromExistingEvidence": "e96117120626265d50ad69bcc938b1dc9a976299323dd98577520b485429fc09",
+    "sourceInventoryEntries": 517,
+    "newlyRehashedProductFiles": 1,
+    "apkRehashed": false,
+    "buildRepeated": false,
+    "emulatorUsed": false,
+    "mobileTestsRepeated": false,
+    "evidence": [
+      {
+        "path": "docs/verification/b01-feed-startup146-build-2026-11-17/candidate.json",
+        "sha256": "db3020c7d9085bfc94925efe63dfbdb4209b710e28c1f661e26112b551d6c8e7"
+      },
+      {
+        "path": "docs/verification/b01-feed-startup146-build-2026-11-17/source-lock.json",
+        "sha256": "ab1875863600ac67e6d3ce6367de97f71215e93b1af64b58345af64b84b8ad6d"
+      },
+      {
+        "path": "docs/verification/b01-feed-startup146-build-2026-11-17/bundle-audit.json",
+        "sha256": "6515c992195d0deaf10cb153b6230b822e127360add34b67097148a402a59c74"
+      },
+      {
+        "path": "docs/verification/b01-feed-startup146-build-2026-11-17/signing.json",
+        "sha256": "f5eaeded5bc8a0a7c3a39171cc76efcaa9df2ac59f51f8ea766bfdbcd6e46695"
+      },
+      {
+        "path": "docs/verification/b01-feed-startup146-2026-11-17/completion.json",
+        "sha256": "07cccca6a6fc364c08c3e81fe5f0bb7371698cc890c0dbe1bfd46c9dd89e951b"
+      },
+      {
+        "path": "docs/verification/b01-feed-resources146-2026-11-17/completion.json",
+        "sha256": "c044531ea16003ff96353990a8a66b388111e956d038ba20f6128d8638b88780"
+      }
+    ],
+    "limitation": "The initial identity phase reused receipts and compared only the changed feed source. The later sourceSelection phase above now confirms all 517 listed app sources. Neither phase binds all backend, language, flags and environments to a final release or broadens existing runtime acceptance."
+  },
+  "executionNotes": [
+    "One local PowerShell evidence-reader syntax error was corrected; no product test ran.",
+    "The first GitHub read was blocked by the sandbox network proxy before reaching GitHub. A reviewed require_escalated execution of the same read succeeded. No browser, credential extraction or security-setting workaround was used."
+  ],
+  "disposition": {
+    "closed": "Local history, Android146 sources, historical source/deployment associations, 23 build settings, five source gates, generated language metadata and named CI graph. A separate 3123-file local package passes reference/plan checks and preserves all 517 Android sources; the corrected named source subset is 1119. Four recorded C01 staging/Auth bindings match. All eight staging feature-flag rows are now observed, with payments disabled consistently with Android146. No earlier user-flow acceptance is broadened.",
+    "appDefectReported": false,
+    "newUserJourneysApproved": [],
+    "scopeExpanded": false,
+    "package2StillBlocked": true,
+    "package3Or4Accepted": false,
+    "fullC04Accepted": false,
+    "milestoneAchieved": false,
+    "next": "Outstanding actual ordinary candidate/CI identity and signed-artifact verification, other provider identities and separately scoped privacy-safe submission. Public-key project claims, EAS project variables and stored default-signer metadata now match; do not repeat those reads. The local preview declarations are fixed and tested; no cloud build or environment edit. Preserve the frozen package and its named source/test delta. No runtime CI or upload clearance; C01, C02 and platform prerequisites remain open.",
+    "noRepeat": "No June CI rerun or repeated remote-content review. The one scoped local history merge is complete; no blanket staging, further commit, push, CI run, history rewrite or publication is authorized by this receipt."
+  },
+  "unchangedBoundaries": {
+    "productBehaviorAndTranslationSources": true,
+    "generatedAdminMetadataOnlyUpdated": true,
+    "backend": true,
+    "credentialsAndMfa": true,
+    "remoteRepository": true,
+    "appData": true,
+    "emailAndPurchases": true,
+    "productionAndPublication": true,
+    "planScopeHash": true
+  }
+}

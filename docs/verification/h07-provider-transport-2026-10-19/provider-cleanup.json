@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "taskId": "H07",
+  "date": "2026-10-19",
+  "status": "temporary-provider-webhook-deleted-test-transport-closed",
+  "supersedes": {
+    "evidence": "docs/verification/h07-provider-transport-2026-10-19/delivery-and-server-cleanup.json",
+    "portion": "Only the pending provider deletion. The earlier evidence remains an accurate historical receipt; its deliveries, server cleanup and acceptance limits are preserved."
+  },
+  "authorization": {
+    "ownerReply": "neste",
+    "meaning": "The owner defined neste as approval and replied after the exact scoped irreversible-deletion question.",
+    "scope": "Delete only webhook whintgr4d2c412232 and its provider test history. Preserve the project receipt; do not change apps, products, customers or accounts."
+  },
+  "provider": {
+    "projectId": "3906f7c9",
+    "webhookId": "whintgr4d2c412232",
+    "webhookName": "H07 temporary signed TEST - staging 2026-10-19",
+    "receiver": "https://jajzwkfwuoxkvisvznet.supabase.co/functions/v1/payment-webhook",
+    "beforeDeletionObserved": "Exact name, receiver, Sandbox only, Test Store app and HMAC enabled.",
+    "action": "Delete webhook, then confirm Delete webhook in the provider confirmation dialog.",
+    "afterDeletionUrl": "https://app.revenuecat.com/projects/3906f7c9/integrations/webhooks",
+    "afterDeletionObserved": "Webhooks list loaded with Create new webhook and no webhook rows or loading indicator.",
+    "deleted": true,
+    "verificationMethod": "Authenticated provider browser UI before and after the confirmed action; no independent provider API assertion."
+  },
+  "serverCleanup": {
+    "evidence": "docs/verification/h07-provider-transport-2026-10-19/delivery-and-server-cleanup.json",
+    "alreadyCompleted": true,
+    "temporarySettingsRemoved": 4,
+    "previouslyObservedClosedStatus": 503,
+    "repeatedThisTurn": false,
+    "serverConfigurationChangedThisTurn": false
+  },
+  "preservedAcceptance": [
+    "Two distinct authenticated and HMAC-signed TEST deliveries returned 200 with ignored=true.",
+    "An unauthenticated request returned 401 while temporary configuration was present.",
+    "Earlier local handler, SQL, concurrency, client and metadata acceptance remains delivered."
+  ],
+  "notEstablished": [
+    "Same-event provider retry, delayed redelivery or actual provider replay rejection.",
+    "Native SDK catalog, cancellation, failure, test purchase or restore acceptance.",
+    "Member-app and server purchase lifecycle acceptance.",
+    "Real Apple or Google store acceptance, final prices and benefit contract, or physical T17."
+  ],
+  "nativeCaptureFailureRetried": false,
+  "secretReadOrCreatedThisTurn": false,
+  "gmailOpened": false,
+  "applicationCodeChanged": false,
+  "purchaseOrPayment": false,
+  "memberDataChanged": false,
+  "otherProviderConfigurationChanged": false,
+  "productionChanged": false,
+  "storePublished": false,
+  "taskH07Complete": false,
+  "documentationVerification": {
+    "planCheck": "Passed: one locked plan, 32 tasks and 724 evidence links; generated admin status matches.",
+    "inventoryCheck": "Passed: 950 files, 206619 occurrences, 71620 translation decisions and 44686 exclusions. Ten historical CSV inputs remain unchanged.",
+    "inventoryDeltaEvidence": "docs/verification/h07-provider-transport-2026-10-19/cleanup-plan-inventory-review.json",
+    "scopedDiffCheck": "Passed without whitespace errors.",
+    "lockFileSha256": "e0e968fee29bae3ff1764271922ae835767125db7541b06869ca7cee946e5361",
+    "lockedScopeSha256": "1e89cd450b8be07053a7763fbaee524cc9c78a50cf55fe698319649dec9965e8",
+    "adHocCheckCorrection": "Two initial extra assertions looked for the lock-file digest in the wrong place (PLAN.md text, then scopeSha256). Correct file-byte and locked-scope checks passed; no lock or scope change was made.",
+    "launchReadinessClaim": false
+  }
+}

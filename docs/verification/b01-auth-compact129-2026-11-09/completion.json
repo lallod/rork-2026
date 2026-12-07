@@ -1,0 +1,231 @@
+{
+  "date": "2026-11-09",
+  "at": "2026-11-09T02:35:32.164Z",
+  "taskId": "B01",
+  "criterion": "T06",
+  "status": "BOUNDED_COMPACT_AUTH_SAFE_AREA_FIX_DELIVERED",
+  "milestoneAchieved": false,
+  "scope": "Public auth on Android API 36 client 2, 360x640 logical display points, font scale 2.0, English and Sorani. Local empty forms only.",
+  "reproducedDefect": {
+    "build": 128,
+    "description": "Scrollable top padding let authentication/recovery/registration text pass behind Android status icons.",
+    "evidence": [
+      {
+        "file": "../b01-auth-compact128-2026-11-09/en-login-actions-keyboard.png",
+        "nativeTextInStatusBand": [
+          {
+            "text": "Email",
+            "bounds": "[93,0][987,34]"
+          }
+        ]
+      },
+      {
+        "file": "../b01-auth-compact128-2026-11-09/en-recovery-actions-keyboard.png",
+        "nativeTextInStatusBand": [
+          {
+            "text": "Enter your account email to receive a secure password reset link.",
+            "bounds": "[72,0][1008,196]"
+          }
+        ]
+      },
+      {
+        "file": "../b01-auth-compact128-2026-11-09/en-registration-bottom.png",
+        "nativeTextInStatusBand": [
+          {
+            "text": "I confirm that I am 18 or older and accept the Terms, Privacy Policy, Community Guidelines, and Safety Policy.",
+            "bounds": "[195,40][987,550]"
+          }
+        ]
+      }
+    ]
+  },
+  "relevantPriorEvidence": {
+    "file": "docs/verification/b01-auth-large128-2026-11-09/completion.json",
+    "relation": "Prior password/keyboard reachability stays delivered. This newly reproduced top status-bar overlap was not accepted by that evidence. Only this boundary and affected keyboard layout were retested."
+  },
+  "productChange": {
+    "files": [
+      "rork-2026-main/expo/app/auth.tsx"
+    ],
+    "description": "Move existing insets.top padding from ScrollView content to the fixed screen root. Keep initial total spacing, bottom inset, text scaling and keyboard behaviors unchanged.",
+    "localChecks": 46,
+    "typecheck": true,
+    "focusedLint": true,
+    "beforeRegression": {
+      "passed": 5,
+      "failed": 2,
+      "failure": "Safe top inset was inside scrollable content, not the fixed root."
+    },
+    "evidence": "../b01-auth-compact128-2026-11-09/local-fix.json"
+  },
+  "nativeCases": [
+    {
+      "language": "en",
+      "file": "en-password-keyboard.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-password"
+      ],
+      "submitDisabled": true
+    },
+    {
+      "language": "en",
+      "file": "en-login-actions-keyboard.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-password",
+        "auth-submit",
+        "auth-forgot-password"
+      ],
+      "submitDisabled": true
+    },
+    {
+      "language": "en",
+      "file": "en-recovery-actions-keyboard.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-recovery-email",
+        "auth-recovery-send",
+        "auth-recovery-back"
+      ],
+      "submitDisabled": true
+    },
+    {
+      "language": "en",
+      "file": "en-registration-bottom.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-review-policies",
+        "auth-register-email-start"
+      ],
+      "submitDisabled": true
+    },
+    {
+      "language": "ckb",
+      "file": "ckb-password-keyboard.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-password"
+      ],
+      "submitDisabled": true
+    },
+    {
+      "language": "ckb",
+      "file": "ckb-login-actions-keyboard.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-password",
+        "auth-submit",
+        "auth-forgot-password"
+      ],
+      "submitDisabled": true
+    },
+    {
+      "language": "ckb",
+      "file": "ckb-recovery-actions-keyboard.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-recovery-email",
+        "auth-recovery-send",
+        "auth-recovery-back"
+      ],
+      "submitDisabled": true
+    },
+    {
+      "language": "ckb",
+      "file": "ckb-registration-bottom.json",
+      "noTextInStatusBarBand": true,
+      "visibleControls": [
+        "auth-review-policies",
+        "auth-register-email-start"
+      ],
+      "submitDisabled": true
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "en-password-keyboard.png",
+      "sha256": "006027ac95e59c0f3020945c57c4d0f38b16dea5eda674ab0a3afbca82f119ae",
+      "visuallyInspected": true
+    },
+    {
+      "file": "en-login-actions-keyboard.png",
+      "sha256": "5b27c38794fee90dcfc9f68b9ba0f19d4c8836286784b54291d05d332fe1d1ff",
+      "visuallyInspected": true
+    },
+    {
+      "file": "en-recovery-actions-keyboard.png",
+      "sha256": "a3bad6be461307ff0721c9ecaf6dc7fad9c6737d8950828e9c4e206147463c93",
+      "visuallyInspected": true
+    },
+    {
+      "file": "en-registration-bottom.png",
+      "sha256": "222230bcdb0c0b96e9bad9412b80c9a14668a7fc950b1a47205cc0d61adb58c2",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-password-keyboard.png",
+      "sha256": "e114e08090f6859707268f989107d29f3d591f907439f9615298d13916b34d63",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-login-actions-keyboard.png",
+      "sha256": "7bc97f0a361795082cb6a9340e9b0bad692c8cf314e5e8813be9ba21af3955af",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-recovery-actions-keyboard.png",
+      "sha256": "0afdb6e00d18228df8db4bb94099ded2ba46c1e5a117760d88b2d4cdcb733e2e",
+      "visuallyInspected": true
+    },
+    {
+      "file": "ckb-registration-bottom.png",
+      "sha256": "a6833122699cb2a829c340c82b453336a795d1f65cf5d63294afd32bae9028c1",
+      "visuallyInspected": true
+    }
+  ],
+  "observationLimits": [
+    "The 72-pixel top band and 1095-pixel keyboard edge were checked using native nodes and actual compact-display screenshots. Not a physical-phone measurement.",
+    "A hierarchy capture failed during the initial Sorani baseline; that incomplete baseline was not accepted. One read-only retry is allowed only for this transient tool error during aftertesting.",
+    "No password, email, identity, consent or form submission was entered. Subsequent registration steps and actual reset completion are not covered.",
+    "No dark-theme, iOS, TalkBack/VoiceOver, physical-device or whole-app acceptance is claimed."
+  ],
+  "localBuild": {
+    "versionCode": 129,
+    "sha256": "84b7528982e012946a55f97ae669760c24ef222a4be00652cd3d414c5b17bf55",
+    "sourceControls": 517,
+    "bundleMatches": 412,
+    "signingIdentityPreserved": true,
+    "permissionsUnchanged": true,
+    "backupGuardsPreserved": true,
+    "installation": "../b01-auth-safearea129-2026-11-09/installation.json",
+    "signing": "../b01-auth-safearea129-2026-11-09/signing.json"
+  },
+  "restoration": {
+    "at": "2026-11-09T02:35:13.172Z",
+    "fontRestored": true,
+    "displayUnchanged": true,
+    "firstClientPreserved": true,
+    "sourcesMatched": 517,
+    "sessionMetadataUnchanged": true,
+    "emptyEnglishLogin": true,
+    "submissions": 0,
+    "policyConsentChanged": false,
+    "evidence": "restored.json",
+    "originalDisplay": "1080x2400, 420 dpi, font scale 1.0",
+    "client1Version": 124,
+    "client2Version": 129,
+    "emulatorsLeftOpen": true
+  },
+  "unchangedBoundaries": {
+    "backend": true,
+    "administrator": true,
+    "accountSessions": true,
+    "authenticationLogic": true,
+    "production": true,
+    "noEmails": true,
+    "noPurchases": true,
+    "noPublication": true
+  },
+  "remaining": "Existing B01 current-remainder column remains active, including actual account/recovery and two-native-member flows, other device/language surfaces, physical/iOS and named integration prerequisites. No new task or locked-scope change."
+}

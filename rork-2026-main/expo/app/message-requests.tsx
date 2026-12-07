@@ -1,41 +1,47 @@
 import React, { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
 import { Stack } from "expo-router";
-import { Image } from "expo-image";
-import { Check, MessageCircle, Shield, X } from "lucide-react-native";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, MessageCircle, RefreshCw, Shield, X } from "lucide-react-native";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import LiveCurrentUserState from "@/components/LiveCurrentUserState";
 import AppBottomNav from "@/components/AppBottomNav";
+import HeaderBackButton from "@/components/HeaderBackButton";
+import Avatar from "@/components/Avatar";
 import { fetchLiveMessageRequests, updateLiveMessageRequest, type LiveMessageRequest } from "@/lib/api/social";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { isSameLiveUserId, toLiveUserId } from "@/lib/api/userIds";
 import { openChat } from "@/lib/routing/chat";
-import { type MockMessageRequest } from "@/mocks/messageRequests";
-import { fetchLocalMessageRequests, saveLocalMessageRequests } from "@/lib/messages/localRequests";
-import { appendLocalChatMessage } from "@/lib/messages/localThreads";
-import type { ChatMessage } from "@/mocks/chatMessages";
+import { fetchLocalMessageRequests, LocalMessageRequestError, resolveLocalMessageRequest, type LocalMessageRequest } from "@/lib/messages/localRequests";
 import { isPublicProfile } from "@/lib/profiles/publicProfileVisibility";
+import { fetchLiveUserPreferences, type LiveUserPreference } from "@/lib/api/settings";
+import { fetchLocalUserPreferences } from "@/lib/settings/localPreferences";
+import { isProfileHiddenOrBlocked } from "@/lib/safety/profileVisibility";
+import { useMessageAction } from "@/lib/messages/useMessageAction";
 
-type VisibleMessageRequest = MockMessageRequest & { requesterId: string };
+type VisibleMessageRequest = LocalMessageRequest;
 
 export default function MessageRequestsScreen() {
   const { colors } = useTheme();
-  const { dataSourceMode } = useAppAccess();
+  const { dataSourceMode, authUserId } = useAppAccess();
   const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const queryClient = useQueryClient();
   const [actionNotice, setActionNotice] = useState<string | null>(null);
   const [pendingRequestId, setPendingRequestId] = useState<string | null>(null);
-  const isRequestActionPending = pendingRequestId !== null;
   const isLiveMode = dataSourceMode === "live";
   const liveCurrentUserId = isLiveMode && isCurrentUserLoading ? "" : toLiveUserId(currentUser.id);
+  const { begin: beginMessageAction, busy: isRequestActionPending } = useMessageAction(
+    isLiveMode ? authUserId ?? "" : liveCurrentUserId, JSON.stringify([dataSourceMode, liveCurrentUserId]),
+  );
   const localMessageRequestsKey = queryKeys.messages.localRequests(liveCurrentUserId);
   const localRequestsQuery = useQuery({
     queryKey: localMessageRequestsKey,
     queryFn: () => fetchLocalMessageRequests(liveCurrentUserId),
     enabled: !isLiveMode,
+    retry: false,
     refetchOnMount: "always",
   });
   const liveRequestsQuery = useQuery({
@@ -43,14 +49,28 @@ export default function MessageRequestsScreen() {
     queryFn: () => fetchLiveMessageRequests(liveCurrentUserId),
     enabled: isLiveMode && !isCurrentUserLoading && Boolean(liveCurrentUserId),
   });
+  const activeRequestsQuery = isLiveMode ? liveRequestsQuery : localRequestsQuery;
+  const preferencesQuery = useQuery<LiveUserPreference>({
+    queryKey: queryKeys.settings.preferences(liveCurrentUserId, dataSourceMode),
+    queryFn: () => isLiveMode ? fetchLiveUserPreferences(liveCurrentUserId) : fetchLocalUserPreferences(liveCurrentUserId),
+    enabled: !isLiveMode || (!isCurrentUserLoading && Boolean(liveCurrentUserId)),
+    staleTime: 10_000,
+  });
+  const hiddenProfileIds = useMemo(() => preferencesQuery.data?.hiddenProfileIds ?? [], [preferencesQuery.data?.hiddenProfileIds]);
+  const blockedProfileIds = useMemo(() => preferencesQuery.data?.blockedProfileIds ?? [], [preferencesQuery.data?.blockedProfileIds]);
   const visibleRequests = useMemo<VisibleMessageRequest[]>(() => {
     const canShowRequester = (requesterId: string) => {
       if (isSameLiveUserId(requesterId, currentUser.id) || isSameLiveUserId(requesterId, liveCurrentUserId)) {
         return true;
       }
 
+      if (isLiveMode) {
+        return !isProfileHiddenOrBlocked(requesterId, hiddenProfileIds, blockedProfileIds);
+      }
+
       const profile = profiles.find((item) => isSameLiveUserId(item.id, requesterId));
-      return !profile || isPublicProfile(profile);
+      return !isProfileHiddenOrBlocked(requesterId, hiddenProfileIds, blockedProfileIds)
+        && Boolean(profile && isPublicProfile(profile));
     };
 
     if (isLiveMode) {
@@ -65,80 +85,61 @@ export default function MessageRequestsScreen() {
           requesterId: request.userId,
           name: request.name,
           avatar: request.avatar,
-          message: request.message,
+          message: request.status === "accepted" ? "Request accepted. Finish opening your conversation." : request.message,
           time: formatRequestTime(request.createdAt),
+          pendingAction: request.status === "accepted" ? "accept" as const : undefined,
         }));
     }
 
     return (localRequestsQuery.data ?? []).filter((request) => canShowRequester(request.requesterId));
-  }, [currentUser.id, isLiveMode, liveCurrentUserId, liveRequestsQuery.data, localRequestsQuery.data, profiles]);
+  }, [blockedProfileIds, currentUser.id, hiddenProfileIds, isLiveMode, liveCurrentUserId, liveRequestsQuery.data, localRequestsQuery.data, profiles]);
 
-  const requestActionMutation = useMutation({
-    mutationFn: ({ requestId, action }: { requestId: string; action: "accept" | "decline" }) => {
-      if (!liveCurrentUserId) {
-        throw new Error("Missing current user");
-      }
-
-      return updateLiveMessageRequest(requestId, action, liveCurrentUserId);
-    },
-    onSuccess: (updatedRequest, variables) => {
-      queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests(liveCurrentUserId), (previous = []) => previous.filter((item) => item.id !== variables.requestId));
-      if (variables.action === "accept") {
-        const requesterId = toLiveUserId(updatedRequest.userId);
-        void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
-        void queryClient.invalidateQueries({ queryKey: queryKeys.messages.thread(liveCurrentUserId, requesterId) });
-      }
-    },
-  });
-
-  const removeRequest = async (request: VisibleMessageRequest, action: "accept" | "decline"): Promise<VisibleMessageRequest | null> => {
-    if (pendingRequestId === request.id) {
-      return null;
-    }
-
+  const removeRequest = async (request: VisibleMessageRequest, action: "accept" | "decline"): Promise<void> => {
+    const attempt = beginMessageAction();
+    if (!attempt) return;
     setActionNotice(null);
     setPendingRequestId(request.id);
     if (isLiveMode) {
       try {
-        const updatedRequest = await requestActionMutation.mutateAsync({ requestId: request.id, action });
-        return {
-          id: updatedRequest.id,
-          requesterId: updatedRequest.userId,
-          name: updatedRequest.name,
-          avatar: updatedRequest.avatar,
-          message: updatedRequest.message,
-          time: formatRequestTime(updatedRequest.createdAt),
-        };
+        const updatedRequest = await updateLiveMessageRequest(request.id, action, liveCurrentUserId, request.requesterId, attempt.isCurrent);
+        if (!attempt.isCurrent()) return;
+        queryClient.setQueryData<LiveMessageRequest[]>(queryKeys.messages.requests(liveCurrentUserId), (previous = []) => previous.filter((item) => item.id !== request.id));
+        if (action === "accept") {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.messages.thread(liveCurrentUserId, updatedRequest.userId) });
+          openChat({ userId: updatedRequest.userId, userName: updatedRequest.name });
+        }
       } catch {
-        setActionNotice("Could not update this request. Try again.");
-        return null;
+        if (attempt.isCurrent()) {
+          setActionNotice("Could not finish this request. It may already be saved. Try again.");
+          void queryClient.invalidateQueries({ queryKey: queryKeys.messages.requests(liveCurrentUserId) });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.messages.conversations(liveCurrentUserId) });
+        }
       } finally {
-        setPendingRequestId(null);
+        if (attempt.isCurrent()) setPendingRequestId(null);
+        attempt.finish();
       }
+      return;
     }
 
-    const previousRequests = queryClient.getQueryData<MockMessageRequest[]>(localMessageRequestsKey) ?? localRequestsQuery.data ?? [];
-    const nextRequests = previousRequests.filter((item) => item.id !== request.id);
-    queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, nextRequests);
     try {
+      const nextRequests = await resolveLocalMessageRequest(liveCurrentUserId, request, action, attempt.isCurrent);
+      if (!attempt.isCurrent()) return;
+      queryClient.setQueryData<LocalMessageRequest[]>(localMessageRequestsKey, nextRequests);
       if (action === "accept") {
         const requesterId = toLiveUserId(request.requesterId);
-        const messages = await appendLocalChatMessage(
-          liveCurrentUserId,
-          requesterId,
-          createLocalRequestMessage(request),
-          [],
-        );
-        queryClient.setQueryData<ChatMessage[]>(queryKeys.messages.localThread(liveCurrentUserId, requesterId), messages);
+        void queryClient.invalidateQueries({ queryKey: queryKeys.messages.localThread(liveCurrentUserId, requesterId) });
+        void queryClient.invalidateQueries({ queryKey: ["message-conversations", "local", liveCurrentUserId] });
+        openChat({ userId: request.requesterId, userName: request.name });
       }
-      await saveLocalMessageRequests(liveCurrentUserId, nextRequests);
-      return request;
-    } catch {
-      queryClient.setQueryData<MockMessageRequest[]>(localMessageRequestsKey, previousRequests);
-      setActionNotice("Could not update this request. Try again.");
-      return null;
+    } catch (error) {
+      if (attempt.isCurrent()) {
+        setActionNotice(error instanceof LocalMessageRequestError ? error.message : "Could not finish this request. It may already be saved. Try again.");
+        void queryClient.invalidateQueries({ queryKey: localMessageRequestsKey });
+      }
     } finally {
-      setPendingRequestId(null);
+      if (attempt.isCurrent()) setPendingRequestId(null);
+      attempt.finish();
     }
   };
 
@@ -148,7 +149,7 @@ export default function MessageRequestsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.background }]}>
-      <Stack.Screen options={{ title: "Message Requests", headerShown: true }} />
+      <Stack.Screen options={{ title: "Message Requests", headerShown: true, headerLeft: () => <HeaderBackButton fallback="/messages" /> }} />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.infoCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
           <Shield size={18} color={colors.primary} />
@@ -159,67 +160,68 @@ export default function MessageRequestsScreen() {
         </View>
 
         {actionNotice ? (
-          <View style={[styles.noticeCard, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "33" }]}>
-            <Text style={[styles.noticeText, { color: colors.primary }]}>{actionNotice}</Text>
+          <View accessibilityLiveRegion="polite" style={[styles.noticeCard, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
+            <Text style={[styles.noticeText, { color: colors.destructive }]}>{actionNotice}</Text>
           </View>
         ) : null}
 
-        {isLiveMode && liveRequestsQuery.isLoading ? (
+        {activeRequestsQuery.isLoading ? (
           <View style={[styles.noticeCard, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
             <Text style={[styles.noticeText, { color: colors.mutedForeground }]}>Loading message requests...</Text>
           </View>
         ) : null}
 
-        {isLiveMode && liveRequestsQuery.isError ? (
-          <View style={[styles.noticeCard, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
-            <Text style={[styles.noticeText, { color: colors.destructive }]}>Could not load message requests.</Text>
+        {activeRequestsQuery.isError ? (
+          <View testID="message-requests-read-error" accessibilityLiveRegion="polite" style={[styles.noticeCard, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
+            <Text style={[styles.noticeText, { color: colors.destructive }]}>{isLiveMode ? "Could not load message requests." : "Saved message requests could not be read. Nothing was deleted."}</Text>
+            <TouchableOpacity testID="message-requests-retry" accessibilityRole="button" accessibilityLabel="Try again" disabled={activeRequestsQuery.isFetching} accessibilityState={{ disabled: activeRequestsQuery.isFetching, busy: activeRequestsQuery.isFetching }} style={styles.retryButton} onPress={() => { void activeRequestsQuery.refetch(); }}>
+              <RefreshCw size={16} color={colors.destructive} />
+              <Text style={[styles.noticeText, { color: colors.destructive }]}>Try again</Text>
+            </TouchableOpacity>
           </View>
         ) : null}
 
-        {visibleRequests.map((request) => {
-          const isCurrentRequestPending = pendingRequestId === request.id;
+        {(activeRequestsQuery.isError ? [] : visibleRequests).map((request) => {
+          const isCurrentRequestPending = isRequestActionPending && pendingRequestId === request.id;
+          const declineDisabled = isRequestActionPending || request.pendingAction === "accept";
+          const acceptDisabled = isRequestActionPending || !request.requesterId || request.pendingAction === "decline";
           return (
           <View key={request.id} testID={`message-request-card-${request.id}`} style={[styles.requestCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
-            <Image source={{ uri: request.avatar }} style={[styles.avatar, { backgroundColor: colors.secondary }]} contentFit="cover" />
+            <Avatar uri={request.avatar} name={request.name} style={[styles.avatar, { backgroundColor: colors.secondary }]} />
             <View style={styles.requestBody}>
               <View style={styles.requestTop}>
-                <Text style={[styles.name, { color: colors.foreground }]}>{request.name}</Text>
+                <Text translate={false} style={[styles.name, { color: colors.foreground }]}>{request.name}</Text>
                 <Text style={[styles.time, { color: colors.mutedForeground }]}>{request.time}</Text>
               </View>
-              <Text style={[styles.message, { color: colors.textSecondary }]}>{request.message}</Text>
+              <Text translate={false} style={[styles.message, { color: colors.textSecondary }]} numberOfLines={2}>{request.message}</Text>
               <View style={styles.actionsRow}>
                 <TouchableOpacity
                   testID={`message-request-decline-${request.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Decline request from ${request.name}`}
-                  accessibilityState={{ disabled: isRequestActionPending, busy: isCurrentRequestPending }}
-                  aria-disabled={isRequestActionPending}
-                  style={[styles.secondaryButton, { backgroundColor: colors.secondary }, isRequestActionPending && styles.disabledButton]}
+                  accessibilityState={{ disabled: declineDisabled, busy: isCurrentRequestPending }}
+                  aria-disabled={declineDisabled}
+                  style={[styles.secondaryButton, { backgroundColor: colors.secondary }, declineDisabled && styles.disabledButton]}
                   activeOpacity={0.75}
-                  disabled={isRequestActionPending}
+                  disabled={declineDisabled}
                   onPress={() => { void removeRequest(request, "decline"); }}
                 >
                   <X size={15} color={colors.mutedForeground} />
-                  <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>{isCurrentRequestPending ? "Updating..." : "Decline"}</Text>
+                  <Text style={[styles.secondaryText, { color: colors.mutedForeground }]}>{isCurrentRequestPending ? "Updating..." : request.pendingAction === "decline" ? "Finish declining" : "Decline"}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   testID={`message-request-accept-${request.id}`}
                   accessibilityRole="button"
                   accessibilityLabel={`Accept request from ${request.name}`}
-                  accessibilityState={{ disabled: isRequestActionPending || !request.requesterId, busy: isCurrentRequestPending }}
-                  aria-disabled={isRequestActionPending || !request.requesterId}
-                  style={[styles.primaryButton, { backgroundColor: colors.primary }, isRequestActionPending && styles.disabledButton]}
+                  accessibilityState={{ disabled: acceptDisabled, busy: isCurrentRequestPending }}
+                  aria-disabled={acceptDisabled}
+                  style={[styles.primaryButton, { backgroundColor: colors.primary }, acceptDisabled && styles.disabledButton]}
                   activeOpacity={0.75}
-                  disabled={isRequestActionPending || !request.requesterId}
-                  onPress={async () => {
-                    const updatedRequest = await removeRequest(request, "accept");
-                    if (updatedRequest?.requesterId) {
-                      openChat({ userId: updatedRequest.requesterId, userName: updatedRequest.name });
-                    }
-                  }}
+                  disabled={acceptDisabled}
+                  onPress={() => { void removeRequest(request, "accept"); }}
                 >
                   <Check size={15} color={colors.primaryButtonText} />
-                  <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>{isCurrentRequestPending ? "Opening..." : "Accept"}</Text>
+                  <Text style={[styles.primaryText, { color: colors.primaryButtonText }]}>{isCurrentRequestPending ? "Opening..." : request.pendingAction === "accept" ? "Finish accepting" : "Accept"}</Text>
                 </TouchableOpacity>
               </View>
             </View>
@@ -227,7 +229,7 @@ export default function MessageRequestsScreen() {
           );
         })}
 
-        {visibleRequests.length === 0 && !(isLiveMode && (liveRequestsQuery.isLoading || liveRequestsQuery.isError)) && (
+        {visibleRequests.length === 0 && !activeRequestsQuery.isLoading && !activeRequestsQuery.isError && (
           <View testID="message-requests-empty" style={styles.emptyState}>
             <MessageCircle size={34} color={colors.border} />
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No pending requests</Text>
@@ -240,40 +242,26 @@ export default function MessageRequestsScreen() {
   );
 }
 
-function createLocalRequestMessage(request: MockMessageRequest): ChatMessage {
-  return {
-    id: `accepted-${request.id}`,
-    senderId: toLiveUserId(request.requesterId),
-    text: request.message,
-    timestamp: formatAcceptedRequestTime(new Date()),
-    read: false,
-    type: "text",
-  };
-}
-
-function formatAcceptedRequestTime(date: Date) {
-  return date.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-}
-
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: 16, paddingBottom: 112, gap: 12 },
-  infoCard: { flexDirection: "row", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 18, padding: 13 },
+  infoCard: { flexDirection: "row", gap: 10, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 13 },
   infoCopy: { flex: 1 },
   infoTitle: { fontSize: 14, fontWeight: "900" as const },
   infoText: { fontSize: 12, lineHeight: 17, marginTop: 3 },
-  noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10 },
+  noticeCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
   noticeText: { fontSize: 12, fontWeight: "900" as const },
-  requestCard: { flexDirection: "row", gap: 11, borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 12 },
+  retryButton: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start" },
+  requestCard: { flexDirection: "row", gap: 11, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 12 },
   avatar: { width: 48, height: 48, borderRadius: 18 },
   requestBody: { flex: 1 },
   requestTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  name: { fontSize: 14, fontWeight: "900" as const },
+  name: { fontSize: 14, fontWeight: "900" as const, maxWidth: "70%" },
   time: { fontSize: 11, fontWeight: "700" as const },
   message: { fontSize: 13, lineHeight: 18, marginTop: 5 },
   actionsRow: { flexDirection: "row", gap: 8, marginTop: 12 },
-  secondaryButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 15, paddingVertical: 9 },
-  primaryButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 15, paddingVertical: 9 },
+  secondaryButton: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 8, paddingVertical: 9 },
+  primaryButton: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 8, paddingVertical: 9 },
   disabledButton: { opacity: 0.55 },
   secondaryText: { fontSize: 12, fontWeight: "900" as const },
   primaryText: { fontSize: 12, fontWeight: "900" as const },

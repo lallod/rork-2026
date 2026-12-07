@@ -1,0 +1,37 @@
+{
+  "at": "2026-11-09T17:40:39.239Z",
+  "taskId": "B01",
+  "version": 136,
+  "fontScale": 2,
+  "status": "PASS_BOUNDED_NEW_CONTROL_LAYOUT",
+  "visuallyReviewed": [
+    "13-primary-large-text.png",
+    "13b-large-editor.png"
+  ],
+  "observations": [
+    "Primary label and star fit within the photo button at system font scale 2.0.",
+    "Primary and remove targets remain separate.",
+    "The first route after font-driven activity recreation landed on Feed; reopening the same route after readiness reached the editor. No product defect was inferred."
+  ],
+  "notAccepted": [
+    "Full large-text screen coverage",
+    "Sorani native layout",
+    "Physical or iOS"
+  ],
+  "restored": true,
+  "controlsPreserved": true,
+  "captures": [
+    {
+      "file": "13-primary-large-text.png",
+      "sha256": "85bd761e43ecf0b4f286b97e455780154c129c0a29b8c044dac2399d836119a6"
+    },
+    {
+      "file": "13a-large-observation.png",
+      "sha256": "290bed2d03f0f19469ef7c9273d3feaa919e28231c89fac47b8c626fecb3b3fc"
+    },
+    {
+      "file": "13b-large-editor.png",
+      "sha256": "b23eb808663e24aa793fb6adb3812c2b949a997133191592b55f141dba9f31ff"
+    }
+  ]
+}

@@ -1,0 +1,188 @@
+{
+  "at": "2026-10-17T14:37:54.149Z",
+  "taskIds": [
+    "B01",
+    "B02"
+  ],
+  "surface": "S16",
+  "result": "S16_ONLINE_FIXTURE_VERIFIED_TWO_LABEL_FIXES_LOCALLY_ACCEPTED",
+  "project": "jajzwkfwuoxkvisvznet",
+  "publishedBaseline": {
+    "deployment": "3b84f83c",
+    "unchanged": true,
+    "androidVersion": 33,
+    "androidUnchanged": true
+  },
+  "onlineFixture": {
+    "fixtureId": "d6fec247-bbec-4eb9-83b0-d9d7fa67e0fb",
+    "disclosedSyntheticService": true,
+    "changedOnly": "beta_synthetic_activities.payload.location",
+    "originalLocation": "Halabja, Iraq",
+    "temporaryLocation": "Online",
+    "catalogEntryAccessible": true,
+    "catalogTotalProviders": 8,
+    "onlineOverviewMarkers": 5,
+    "onlineOverviewPhysicalEntries": 7,
+    "onlineDetailHasNoMap": true,
+    "externalMapDisabled": true,
+    "profileReturnVerified": true,
+    "originalFixtureRestoredBothTimes": true,
+    "otherActivityRowsPreserved": 621,
+    "receipts": [
+      "fixture-final.json",
+      "local-fixture/fixture-final.json"
+    ]
+  },
+  "reproduced": {
+    "taskIds": [
+      "B01",
+      "B02"
+    ],
+    "surface": "S16",
+    "affectedEvidence": "Beta 3b84f83c, online fixture detail-ckb-390/detail-ckb-320 and profile-ckb.txt in this directory",
+    "findings": [
+      "Online remained English in service-map metadata because all supplied locations bypassed translation, including remote status.",
+      "Remote from the app-owned map metadata was missing from the Sorani catalog."
+    ],
+    "beforeTest": {
+      "command": "node scripts/i18n-dynamic-coverage-test.cjs",
+      "passed": 132,
+      "failed": 5,
+      "failures": [
+        "Remote translation",
+        "Online status translation",
+        "Remote status translation",
+        "Online service status translation",
+        "Empty-location fallback translation"
+      ]
+    },
+    "scope": "Only these two labels. Supplied physical place names and provider names stay unchanged. No backend or security change."
+  },
+  "productChanges": [
+    "app/service-map.tsx",
+    "lib/i18n/soraniManual.ts"
+  ],
+  "testChanges": [
+    "scripts/i18n-dynamic-coverage-test.cjs",
+    "scripts/member-text-localization-check.cjs"
+  ],
+  "candidate": {
+    "file": "tmp/b02-online-web-test-r2-20261017.zip",
+    "bytes": 10939120,
+    "sha256": "2839190af062268c221fa183a8a9771cabdce3424a88e759c283346ce0a3a6b7",
+    "sourceCount": 440,
+    "mappedSourceCount": 335,
+    "files": 50,
+    "privateMapsAbsent": true,
+    "published": false
+  },
+  "browserAcceptance": {
+    "ordinaryGoogleMemberBLogin": true,
+    "loginScope": "Normal Google B login on local R1; same ordinary session retained while serving final R2 and navigating to its fresh page.",
+    "finalR2VisualEvidence": [
+      {
+        "json": "docs/verification/b02-online-service-2026-10-17/final-detail-en-320.json",
+        "image": "docs/verification/b02-online-service-2026-10-17/final-detail-en-320.png",
+        "width": 320,
+        "language": "en"
+      },
+      {
+        "json": "docs/verification/b02-online-service-2026-10-17/final-detail-en-390.json",
+        "image": "docs/verification/b02-online-service-2026-10-17/final-detail-en-390.png",
+        "width": 390,
+        "language": "en"
+      },
+      {
+        "json": "docs/verification/b02-online-service-2026-10-17/final-detail-ckb-320.json",
+        "image": "docs/verification/b02-online-service-2026-10-17/final-detail-ckb-320.png",
+        "width": 320,
+        "language": "ckb"
+      },
+      {
+        "json": "docs/verification/b02-online-service-2026-10-17/final-detail-ckb-390.json",
+        "image": "docs/verification/b02-online-service-2026-10-17/final-detail-ckb-390.png",
+        "width": 390,
+        "language": "ckb"
+      }
+    ],
+    "profileEvidence": "docs/verification/b02-online-service-2026-10-17/final-profile-ckb.txt",
+    "publishedBaselineOverviewEvidence": [
+      "overview-en-320",
+      "overview-en-390",
+      "overview-ckb-320",
+      "overview-ckb-390"
+    ],
+    "noHorizontalOverflow": true,
+    "controlsAtLeast44px": true,
+    "originalProviderAndPhysicalPlaceNamesPreserved": true,
+    "noMessagesRequestsReviewsSavesOrSharesSent": true,
+    "consoleErrors": 0
+  },
+  "checks": {
+    "at": "2026-10-17T14:29:21.897Z",
+    "taskIds": [
+      "B01",
+      "B02"
+    ],
+    "results": [
+      {
+        "name": "language",
+        "exitCode": 0
+      },
+      {
+        "name": "map-boundary",
+        "exitCode": 0
+      },
+      {
+        "name": "original-text",
+        "exitCode": 0
+      },
+      {
+        "name": "typecheck",
+        "exitCode": 0
+      },
+      {
+        "name": "lint",
+        "exitCode": 0
+      }
+    ],
+    "languagePassed": 137,
+    "mapBoundaryPassed": 29,
+    "originalTextGroupsPassed": 29,
+    "protectedOriginalFields": 68
+  },
+  "supersededIntermediate": {
+    "candidate": "c34a7544f719447eb3f89601c8a5cbd769e1099b2ce4a123aedd50c06d3abc0b",
+    "reason": "Long localized Online service metadata truncated at 320px; final short translated Online label verified at both widths.",
+    "excludedTransientCapture": "detail-en-390.png was taken during a viewport transition; final-detail-en-390.png is the stable replacement."
+  },
+  "cleanup": {
+    "at": "2026-10-17T14:36:14.811Z",
+    "loggedOutWelcomeObserved": true,
+    "language": "en",
+    "errorCount": 0,
+    "temporaryTabClosed": "60",
+    "viewportReset": true,
+    "recoveryTabPreserved": "31",
+    "publicTabPreserved": "51",
+    "localServerClosed": true,
+    "serverSessionExitCode": 0,
+    "memberReceipt": "docs/verification/b02-online-service-2026-10-17/local-member/final.json",
+    "memberSessions": {
+      "A": 1,
+      "B": 0,
+      "admin": 0
+    },
+    "profilesMessagesSettingsSecurityPreserved": true
+  },
+  "backendSchemaPoliciesFunctionsOrAccountsChanged": false,
+  "productionChanged": false,
+  "adminChanged": false,
+  "noStoreOtaOrPayment": true,
+  "remaining": [
+    "Controlled beta/native delivery of these exact two accepted labels",
+    "Existing supported native and device-location acceptance",
+    "Separate owner recovery and physical iOS/Android acceptance"
+  ],
+  "milestoneAchieved": false
+}

@@ -1,6 +1,8 @@
 import React, { useRef, useCallback } from "react";
-import { Animated, TouchableOpacity, StyleSheet, ViewStyle, Platform, AccessibilityRole } from "react-native";
+import { Animated, StyleSheet, ViewStyle, Platform, AccessibilityRole } from "react-native";
+import { LocalizedTouchableOpacity as TouchableOpacity } from "@/components/LocalizedText";
 import * as Haptics from "@/lib/ui/haptics";
+import { useReducedMotion } from "@/contexts/MotionPreferenceContext";
 
 const USE_NATIVE_DRIVER = Platform.OS !== "web";
 
@@ -30,24 +32,27 @@ export default React.memo(function AnimatedPressable({
   accessibilityRole = "button",
 }: AnimatedPressableProps) {
   const scaleAnim = useRef(new Animated.Value(1)).current;
+  const reducedMotion = useReducedMotion();
 
   const handlePressIn = useCallback(() => {
+    if (reducedMotion || disabled) { scaleAnim.setValue(1); return; }
     Animated.spring(scaleAnim, {
       toValue: scaleDown,
       speed: 50,
       bounciness: 0,
       useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
-  }, [scaleAnim, scaleDown]);
+  }, [scaleAnim, scaleDown, reducedMotion, disabled]);
 
   const handlePressOut = useCallback(() => {
+    if (reducedMotion || disabled) { scaleAnim.setValue(1); return; }
     Animated.spring(scaleAnim, {
       toValue: 1,
       speed: 18,
       bounciness: 6,
       useNativeDriver: USE_NATIVE_DRIVER,
     }).start();
-  }, [scaleAnim]);
+  }, [scaleAnim, reducedMotion, disabled]);
 
   const handlePress = useCallback(() => {
     if (haptic) {

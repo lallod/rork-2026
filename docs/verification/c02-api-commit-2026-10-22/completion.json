@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "taskId": "C02",
+  "date": "2026-10-22",
+  "validationEvidence": "docs/verification/c02-api-commit-2026-10-22/validation.json",
+  "status": "LOCAL_FIXED_ATOMIC_COMMAND_VERIFIED_READ_AND_HOSTED_INTEGRATION_OPEN",
+  "precedingEvidence": "docs/verification/c02-api-preparation-2026-10-22/completion.json",
+  "scope": "Existing C02 fixed API and atomic persistence remainder only. No plan scope change.",
+  "delivered": {
+    "sql": "supabase/candidates/c02-language-release/apiCommit.sql",
+    "server": "supabase/candidates/c02-language-release/apiCommit.ts",
+    "disposition": "Additive, disabled candidate only; not a migration, deployment or active runtime import.",
+    "fixedBoundary": "One narrowly typed command function persists artifact, audit, head and actor/request receipt in one database transaction. There is no generic SQL route, owner connection or project JWT-signing credential.",
+    "producer": "Only the unchanged real producer's preparation is signed by the private server wrapper. HMAC-SHA256 uses Node crypto and pgcrypto, a separate 32-byte scope/key-ID-bound secret, purpose separation, the exact payload bytes, actor binding and a maximum 60-second lifetime. No real key has been generated, stored or provisioned.",
+    "authorization": "Fresh existing require_admin guard, exact actor and Auth expiry, enabled scope, exact build, enabled purpose-specific key, key lock, then head lock. Receipt replay also requires current authorization, key and scope.",
+    "observations": "Under locks the database compares exact draft, approval, catalog and source observations, recomputes the snapshot, rereads retained evidence and its binding, checks byte count and hash, validates the prior artifact and its approval, and binds persisted package messages to the approved cells.",
+    "operations": "Activation, replacement with validated offline fallback, rollback only to the recorded approved fallback, and bundled fallback retain existing service semantics.",
+    "idempotency": "Actor/request intent is checked under the head lock. An uncertain commit is reconciled through the same request receipt; no automatic transport retry. The replay result and current newer head are distinct.",
+    "privileges": "The fixed function is owned by a new NOLOGIN/non-superuser/no-BYPASSRLS candidate role inheriting existing scoped executor permissions. The old executor cannot access the new key schema. UPDATE(enabled) exists only to allow PostgreSQL row locking; RLS WITH CHECK(false) prevents key updates even by the function role. No LOGIN, real admin or enabled key row is created.",
+    "payload": "Private preparation observations are server-to-database data, never browser output. Maximum payload 16 MiB, fail closed above this; full-catalog payload/transport acceptance remains to be measured.",
+    "errorAndResponse": "Malformed requests and expected failures expose only fixed codes; unexpected statement errors are masked. The wrapper and existing gateway return only minimal release states. Errors raised at transaction commit still require the reviewed transport/gateway projection.",
+    "fixtureChange": "The existing test fixture accepts an optional injected PGlite database to load pgcrypto. The default path remains new PGlite(); actual default draft creation was regression-tested."
+  },
+  "verification": {
+    "command": "node scripts/language-release-api-commit-check.cjs --out docs/verification/c02-api-commit-2026-10-22/attempt-6",
+    "acceptedAttempt": "docs/verification/c02-api-commit-2026-10-22/attempt-6/checks.json",
+    "checksPassed": 30,
+    "checksFailed": 0,
+    "engine": "Isolated PGlite with actual draft/release SQL, pgcrypto, real preparation, service, producer, new fixed commit SQL and private signer. Synthetic local data and an ephemeral in-memory test key only.",
+    "atomicity": "Fingerprints of every private draft/release/key table remain unchanged for rejected commands. Faults after each of the four write stages, a deferred COMMIT failure and proof expiry after an audit insert all roll back every write.",
+    "meaningfulChanges": "Actual archival after preparation, registry disablement, missing evidence binding, role/scope/key revocation, modified signed observations, changed artifact bytes, audit/receipt tampering, wrong MAC/purpose, stale head, expiry and foreign identity all fail.",
+    "serverPath": "A detached set of actual database reads feeds the unchanged producer and signer, which calls the fixed command once and persists a new activation. This validates the command boundary, not a finished API read adapter.",
+    "failures": [
+      {
+        "file": "docs/verification/c02-api-commit-2026-10-22/attempt-1/checks.json",
+        "disposition": "Missing column UPDATE privilege needed for SELECT FOR SHARE on the private key table; corrected only in the new candidate."
+      },
+      {
+        "file": "docs/verification/c02-api-commit-2026-10-22/attempt-2/checks.json",
+        "disposition": "RLS also needed an UPDATE USING policy for the lock. Added a scope-bound lock-only policy with WITH CHECK(false); direct update rejection is now explicitly tested. Broad rejection tests were tightened to exact expected codes."
+      },
+      {
+        "file": "docs/verification/c02-api-commit-2026-10-22/attempt-3/checks.json",
+        "disposition": "A qualified local PL/pgSQL variable required an explicit block label; fixed in the new candidate. A temporary unmasked in-memory diagnostic identified this error, not used as acceptance."
+      }
+    ],
+    "intermediateAttempts": [
+      {
+        "file": "docs/verification/c02-api-commit-2026-10-22/attempt-4/checks.json",
+        "passed": 26
+      },
+      {
+        "file": "docs/verification/c02-api-commit-2026-10-22/attempt-5/checks.json",
+        "passed": 29
+      }
+    ],
+    "typecheck": "PASS: strict apiCommit.ts check includes its actual imports.",
+    "fixtureRegression": "PASS: default fixture creation and actual draft write; prior 24 preparation checks were not repeated unchanged."
+  },
+  "sourceBindings": [
+    {
+      "file": "supabase/candidates/c02-language-release/apiCommit.ts",
+      "sha256": "e95d37ab966aca50686d0a7b023cf4c8822c43d122988619a3e209e164d6ee14"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiCommit.sql",
+      "sha256": "6da7c04af8506176e080da76357cec5f585ff388ad9b70807ef35e2349079dcb"
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/apiPreparation.ts",
+      "sha256": "438f3f8237ca6edb37f08a1c0c10cb0281ea274f1fe516c71046a3b6a6084c9d"
+    },
+    {
+      "file": "scripts/admin-language-workflow-fixture.cjs",
+      "sha256": "122a2d019f44514d51d673366e35ee7f1d84f40a264ff83ab0d3b096cb03839a"
+    },
+    {
+      "file": "scripts/language-release-api-commit-check.cjs",
+      "sha256": "bc6cbe0852b86e436ff5d08e505690a5ad9f88162a629a3c827e9125745f8e6e"
+    },
+    {
+      "file": "docs/verification/c02-api-commit-2026-10-22/attempt-6/checks.json",
+      "sha256": "fb4e280daed57f2e06c541777065880058e98dcba7a6638455074c6cbebd829d"
+    }
+  ],
+  "preservedSourceBindings": [
+    {
+      "file": "supabase/candidates/c02-language-release/repository.ts",
+      "sha256": "701ce02a89207243ac7f1019799732e228d8ddb3a3c36998cb0c362331c0b2c6",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/service.ts",
+      "sha256": "b11ad424c31beb608199bca0461914b8172e36fff6acfc4d961bffde6fa523f0",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/producer.ts",
+      "sha256": "bb6859c6cbc4536243244288dddfa06ff1417b7218fb4ad113c7d85de395d8d0",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/pool.ts",
+      "sha256": "d5af32e5a452c1c864ab4cba7ff4e188c146b262e24d5a95a047b86be7f1bb5c",
+      "unchanged": true
+    },
+    {
+      "file": "supabase/candidates/c02-language-release/connections-disabled.sql",
+      "sha256": "b3f9d36f0c1b3091fd73e7a1cc853f24cf96d53428221989f5dd1048505c6806",
+      "unchanged": true
+    },
+    {
+      "file": "scripts/admin-language-connection-preflight.cjs",
+      "sha256": "a8b117690acffe82fd2004498b90144ca5a1fabd4828a690ea5986d72d7348ab",
+      "unchanged": true
+    }
+  ],
+  "officialBasis": [
+    {
+      "url": "https://www.postgresql.org/docs/current/pgcrypto.html",
+      "readOn": "2026-10-22",
+      "use": "pgcrypto hmac(bytea, bytea, text) with SHA-256; no hand-rolled cryptography."
+    }
+  ],
+  "notProven": [
+    "The fixed authenticated read adapter and evidence-upload boundary are not yet implemented or wired.",
+    "No actual PostgREST/HTTP, multi-connection lock interleaving, live provider ACL or hosted Auth acceptance is claimed by these PGlite checks.",
+    "The existing direct-connection privilege guard, runtime/deployment gates and public delivery paths remain unchanged.",
+    "Before any staging activation: review the complete read/commit/evidence boundary, payload limits, dedicated producer-secret lifecycle, redacted request logging and narrowly scoped deployment/rollback package.",
+    "Excel client saved-file download/diff/import, human Sorani/font review, native testing and all other named milestone remainders remain open."
+  ],
+  "acceptance": {
+    "singlePlan": true,
+    "candidateOnly": true,
+    "activeRuntimeWired": false,
+    "hostedDatabaseChanged": false,
+    "providerMfaChanged": false,
+    "realAccountsCreated": false,
+    "realKeyProvisioned": false,
+    "languageActivated": false,
+    "published": false,
+    "C02Complete": false,
+    "milestoneAchieved": false
+  }
+}

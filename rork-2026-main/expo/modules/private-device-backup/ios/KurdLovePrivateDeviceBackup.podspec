@@ -1,0 +1,16 @@
+Pod::Spec.new do |s|
+  s.name = 'KurdLovePrivateDeviceBackup'
+  s.version = '1.0.0'
+  s.summary = 'Device-only storage policy for KurdLove private event covers'
+  s.description = s.summary
+  s.license = { :type => 'Proprietary' }
+  s.author = 'KurdLove'
+  s.homepage = 'https://kurdlove.com'
+  s.source = { :path => '.' }
+  s.platforms = { :ios => '16.4' }
+  s.swift_version = '5.9'
+  s.static_framework = true
+  s.dependency 'ExpoModulesCore'
+  s.source_files = '*.swift'
+  s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
+end
