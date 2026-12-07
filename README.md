@@ -176,5 +176,3 @@ pnpm --dir mobile typecheck
 4. Fix only concrete bugs and regressions found in signoff.
 5. Align Prisma models with KurdLove domain entities when moving beyond demo persistence.
 6. Add localization files for Sorani, Kurmanji, Norwegian, Swedish, and English.
-
-<!-- c01-free-sync-probe-20261207 -->
