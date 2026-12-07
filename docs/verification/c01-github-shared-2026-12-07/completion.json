@@ -90,9 +90,9 @@
     "path": "C:\\Users\\Lallo\\.codex\\backups\\kurdlove-before-shared-20261207\\supplement-output"
   },
   "rork": {
-    "connected": false,
+    "connected": true,
     "roundTripVerified": false,
-    "nextRequiredInput": "For the old connection: renewed Free quota and controlled CI handling before one actual Rork file-change return test. The new shared repo is still not connected; no complete source migration to the old project has been authorized by this probe or performed.",
+    "nextRequiredInput": "Renewed Free quota and controlled CI handling for one actual Rork file-change return test. The complete current source has now been transferred to the already connected repository and received in the original Rork project. No new connection is required for this chosen route.",
     "loginRequired": false,
     "loginPageObserved": "https://rork.com/auth?from=header",
     "observationAt": "2026-12-07T20:19:47.284Z",
@@ -104,7 +104,9 @@
       "linkedRepositoryObserved": "https://github.com/lallod/rork-2026",
       "connectionPreserved": true,
       "previewBundleIdObserved": "com.kurdlove.rorkpreview",
-      "sourceParityWithSharedRepositoryVerified": false
+      "sourceParityWithSharedRepositoryVerified": false,
+      "currentSourceReceiptObserved": true,
+      "currentSourceReceiptEvidence": "existingRepositoryUpdate.rorkReceipt"
     },
     "clonedProject": {
       "url": "https://rork.com/p/azff14fjrd3jwtpm5cowm",
@@ -132,7 +134,7 @@
       },
       "dialogClosed": true
     },
-    "status": "EXPO_CLONE_CREATED_GITHUB_FLOW_BLOCKED_BY_SUBSCRIPTION_GATE",
+    "status": "EXISTING_EXPO_CONNECTION_REUSED_CURRENT_SOURCE_RECEIVED_RETURN_FILE_TEST_PENDING",
     "appAgentPromptSent": true,
     "secretsEntered": false,
     "accessExpanded": false,
@@ -223,13 +225,14 @@
         "No app readiness or native acceptance"
       ],
       "officialPolicySource": "https://docs.rork.com/faq/code-export"
-    }
+    },
+    "connectedRepository": "https://github.com/lallod/rork-2026"
   },
   "existingRepositoryUpdate": {
-    "status": "PREPARED_NOT_YET_PUSHED",
+    "status": "PUSHED_TO_EXISTING_REPOSITORY_RORK_SOURCE_RECEIPT_OBSERVED",
     "ownerRequest": "Kan ikke vi oppdatere filene i den allerede koblet githuben?",
     "startedAt": "2026-12-07T21:40:10Z",
-    "recordedAt": "2026-12-07T21:44:03.513Z",
+    "recordedAt": "2026-12-07T21:53:00.336Z",
     "targetRepository": "https://github.com/lallod/rork-2026",
     "targetBranch": "main",
     "rorkProjectUrl": "https://rork.com/p/gq728uet0bocgatitsuk5",
@@ -242,7 +245,7 @@
       "modified": 208,
       "removedFromCurrentTree": 589
     },
-    "historicalFilesPreserved": "All old files remain in the parent commit and planned c01-before-current-source-20261207 recovery tag; retired files are not reintroduced into the active source.",
+    "historicalFilesPreserved": "All old files remain in the parent commit and verified remote c01-before-current-source-20261207 recovery tag; retired files are not reintroduced into the active source.",
     "recoveryTag": "c01-before-current-source-20261207",
     "worktree": "C:\\Users\\Lallo\\.codex\\worktrees\\kurdlove-rork-sync\\kurdlove",
     "localBranch": "codex/rork-existing-sync",
@@ -257,6 +260,62 @@
     "newRepositoryRole": "Separate complete source snapshot; not connected to Rork",
     "privateEvidenceStillExcluded": true,
     "productScopeChanged": false,
-    "runtimeReadinessClaimed": false
-  }
+    "runtimeReadinessClaimed": false,
+    "transferCommit": "23150b74b90e592ae5031328b0e47af41ca05077",
+    "transferTree": "f4fe9a5e461e45d0acfab429fe0dff4d88dfea28",
+    "remoteHeadAndTreeVerified": true,
+    "singleOriginalParentVerified": true,
+    "remoteTrackedFiles": 5206,
+    "remoteTreeTruncated": false,
+    "identicalSourceBlobs": 5202,
+    "documentationDifferences": [
+      "PLAN.md",
+      "README.md",
+      "apps/web/app/admin/launch-status.generated.json",
+      "docs/verification/c01-github-shared-2026-12-07/completion.json"
+    ],
+    "recoveryTagVerified": true,
+    "upstream": "rork/main",
+    "githubActionsRunsForTransferCommit": 0,
+    "rorkReceipt": {
+      "observedAt": "2026-12-07T21:53:00.337Z",
+      "method": "Read-only code UI in the original Rork project; no new agent prompt",
+      "syncNotice": "2 changes synced from GitHub · now · lallod",
+      "updatedReadmeTitle": "KurdLove",
+      "updatedReadmeSection": "Shared source and existing Rork connection",
+      "newlyVisibleDirectories": [
+        "output",
+        "patches",
+        "services",
+        "sites",
+        "supabase"
+      ],
+      "rorkJson": {
+        "apps": [
+          {
+            "name": "KurdLove",
+            "path": "rork-2026-main/expo",
+            "framework": "react-native"
+          }
+        ]
+      },
+      "sourceReceiptObserved": true,
+      "allRorkFileHashesCompared": false,
+      "previewStatus": "Updating preview...",
+      "previewRuntimeAccepted": false,
+      "directEditorReadOnly": true,
+      "freeQuotaExhaustedStillDisplayed": true,
+      "newAgentPromptsSent": 0
+    },
+    "remaining": [
+      "One controlled actual file change from Rork back to GitHub after free quota renews and automatic CI usage is handled.",
+      "Runtime/build compatibility and existing app-release acceptance remain unverified by this source transfer."
+    ],
+    "timing": {
+      "startedAt": "2026-12-07T21:40:10Z",
+      "sourceReceiptObservedBy": "2026-12-07T21:53:00.337Z",
+      "measurement": "Wall-clock timestamps; not an assertion of active work duration. Upload/wait time is included."
+    }
+  },
+  "rorkConnectionFieldScope": "Top-level repository/rorkConnected/actionsEnabled describe the separate new kurdlove-shared snapshot. The active existing connection is described in rork and existingRepositoryUpdate."
 }
