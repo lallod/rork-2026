@@ -48,6 +48,12 @@ jobs:
           node-version: 22
           cache: pnpm
 
+      - name: Prepare app compatibility path
+        run: node scripts/rork-app-path.cjs
+
+      - name: Test app path compatibility
+        run: node scripts/rork-app-path.test.cjs
+
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 

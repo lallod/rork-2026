@@ -2,7 +2,7 @@
   "apps": [
     {
       "name": "KurdLove",
-      "path": "rork-2026-main/expo",
+      "path": "kurdlove-app",
       "framework": "react-native"
     }
   ]

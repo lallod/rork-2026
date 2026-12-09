@@ -80,7 +80,7 @@ function markdownFiles(root) {
     }
   }
   // Adjacent imported projects have their own plans; they are not KurdLove scope.
-  const projectDirectories = new Set(["docs", "rork-2026-main", "apps", "packages", "scripts"]);
+  const projectDirectories = new Set(["docs", "rork-2026-main", "kurdlove-app", "apps", "packages", "scripts"]);
   for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
     if (entry.isSymbolicLink()) continue;
     const file = path.join(root, entry.name);

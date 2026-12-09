@@ -68,3 +68,6 @@ temp-beta-*
 *.pem
 *.key
 *.mobileprovision
+
+# Generated compatibility path; the single tracked app lives in kurdlove-app/.
+/rork-2026-main/expo

@@ -9,8 +9,14 @@ The owner selected updating the existing connection on 7 December 2026. See
 `PLAN.md` for the actual transfer and synchronization status; a connected badge
 alone does not prove full two-way file-change verification.
 
-The active mobile app stays at `rork-2026-main/expo`. Keep the repository layout,
-native modules, application identity and existing backend identities. `rork.json`
+The tracked mobile app lives in `kurdlove-app/`, the top-level folder selected by
+`rork.json`. Existing commands and evidence still use `rork-2026-main/expo` through
+a generated local compatibility link. Run `node scripts/rork-app-path.cjs` after
+checkout (also run automatically by root `pnpm install`). This uses a junction on
+Windows and a relative symlink on Linux/macOS; it never copies the app or replaces
+real files at the old path. If an older checkout has local files there, preserve
+and migrate them explicitly first. Keep native modules, application identity and
+existing backend identities. `rork.json`
 describes the app root. Continue the existing Expo project; a native Swift/Kotlin
 rebuild requires a separate product decision.
 
@@ -40,12 +46,17 @@ runtime testing, or establish release readiness.
 
 KurdLove is a Kurdish dating and community application with dating, messaging, posts, stories, questions, events, services, safety tools, notifications, memberships, and web administration.
 
+For rollback to a commit with the old physical app folder, first run
+`node scripts/rork-app-path.cjs --remove` while still on this version. It removes
+only the verified compatibility link and preserves the real app. Historical
+evidence paths remain unchanged.
+
 ## Active release path
 
 Only these components form the current public-release product:
 
 ```text
-rork-2026-main/expo/   Expo and React Native app
+kurdlove-app/          Expo and React Native app (single tracked source)
 apps/web/              Web admin dashboard
 supabase/              Database, storage policies, functions, and migrations
 packages/shared/       Shared contracts used by the active surfaces

@@ -335,7 +335,9 @@
     "start": "pnpm rork:web",
     "web:smoke": "pnpm rork:web:smoke",
     "web:route-smoke": "pnpm rork:web:route-smoke",
-    "web:interaction-smoke": "pnpm rork:web:interaction-smoke"
+    "web:interaction-smoke": "pnpm rork:web:interaction-smoke",
+    "postinstall": "node scripts/rork-app-path.cjs",
+    "rork:path-check": "node scripts/rork-app-path.cjs --check && node scripts/rork-app-path.test.cjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8",

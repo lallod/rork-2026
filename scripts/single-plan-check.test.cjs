@@ -152,3 +152,21 @@ test("AI catalog generator emits data evidence without recreating a plan", () =>
   assert.equal(summary.authorizesActivation, false);
   assert.equal(summary.changesLiveData, false);
 });
+
+
+test("the relocated app remains inside the single-plan guard", () => {
+  const temporary = fs.mkdtempSync(path.join(require("node:os").tmpdir(), "kurdlove-plan-path-"));
+  try {
+    fs.mkdirSync(path.join(temporary, "docs"));
+    fs.mkdirSync(path.join(temporary, "kurdlove-app/docs"), { recursive: true });
+    fs.writeFileSync(path.join(temporary, "PLAN.md"), content);
+    fs.writeFileSync(path.join(temporary, "docs/plan-lock.json"), JSON.stringify(lock));
+    fs.writeFileSync(path.join(temporary, "kurdlove-app/docs/another-plan.md"), "must be detected");
+    errorIncludes(checkRepository(temporary).errors, "Parallel plan files");
+  } finally {
+    const resolved = path.resolve(temporary);
+    assert.ok(resolved.startsWith(path.resolve(require("node:os").tmpdir()) + path.sep));
+    assert.ok(path.basename(resolved).startsWith("kurdlove-plan-path-"));
+    fs.rmSync(resolved, { recursive: true });
+  }
+});
