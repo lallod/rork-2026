@@ -94,13 +94,16 @@ export default function Workspace(props: Props) {
               <button className={styles.groupLabel} onClick={() => setClosedGroups(current => ({ ...current, [group.title]: !current[group.title] }))} aria-expanded={!closedGroups[group.title]} title={group.title}>
                 <span>{group.title}</span><ChevronDown size={13} style={{ transform: closedGroups[group.title] ? "rotate(-90deg)" : undefined }} />
               </button>
-              {((collapsed && !mobileOpen) || !closedGroups[group.title]) && group.items.map(item => (
-                <button key={item.key} className={styles.navItem} onClick={() => navigate(item.key)} aria-current={props.activeSection === item.key ? "page" : undefined} aria-label={item.label} title={item.label}>
-                  <span className={styles.navIcon} aria-hidden="true">{item.icon}</span>
-                  <span className={styles.navText}>{item.key === "dashboard" ? "Dashboard" : item.label}</span>
-                  {!!item.badge && <span className={styles.badge}>{item.badge}</span>}
-                </button>
-              ))}
+              {((collapsed && !mobileOpen) || !closedGroups[group.title]) && group.items.map(item => {
+                const displayLabel = item.key === "dashboard" ? "Dashboard" : item.label;
+                return (
+                  <button key={item.key} className={styles.navItem} onClick={() => navigate(item.key)} aria-current={props.activeSection === item.key ? "page" : undefined} aria-label={displayLabel} title={displayLabel}>
+                    <span className={styles.navIcon} aria-hidden="true">{item.icon}</span>
+                    <span className={styles.navText}>{displayLabel}</span>
+                    {!!item.badge && <span className={styles.badge}>{item.badge}</span>}
+                  </button>
+                );
+              })}
             </section>
           ))}
         </nav>

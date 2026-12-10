@@ -61,7 +61,7 @@
 [data-admin-appearance="dark"] .admin-theme-clean-light :is(h2, h3, h4, p, strong, span, small, label, th, td, dt, dd, li, summary) {
   color: var(--module-ink) !important;
 }
-[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-v2-toolbar, .admin-v2-row, .admin-v2-table, .admin-v2-card, .admin-v2-detail-panel, .admin-v2-focus-panel, .admin-v2-drawer, .admin-beta-launch-head, .admin-release-checklist, .admin-release-providers, .admin-release-panel, .admin-provider-card, .admin-launch-task, .admin-launch-guide, .admin-real-tester-requirements article) {
+[data-admin-appearance="dark"] .admin-theme-clean-light :is(.admin-v2-toolbar, .admin-v2-row, .admin-v2-table, .admin-v2-card, .admin-v2-empty, .admin-v2-detail-panel, .admin-v2-focus-panel, .admin-v2-drawer, .admin-beta-launch-head, .admin-release-checklist, .admin-release-providers, .admin-release-panel, .admin-provider-card, .admin-launch-task, .admin-launch-guide, .admin-real-tester-requirements article) {
   background: var(--module-surface) !important;
   border-color: var(--module-line) !important;
   box-shadow: none !important;
