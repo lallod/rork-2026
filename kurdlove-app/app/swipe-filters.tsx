@@ -81,6 +81,7 @@ function DistanceSlider({
   disabled: boolean;
   colors: ReturnType<typeof useTheme>["colors"];
 }) {
+  const { t } = useLanguage();
   const [trackWidth, setTrackWidth] = useState(1);
   const progress = ((value - DISTANCE_MIN) / (DISTANCE_MAX - DISTANCE_MIN)) * 100;
 
@@ -95,6 +96,18 @@ function DistanceSlider({
         <Text style={[styles.sliderValue, { color: colors.foreground }]}>{value} km</Text>
       </View>
       <View
+        testID="swipe-filters-distance-slider"
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={t("Maximum Distance")}
+        accessibilityValue={{ min: DISTANCE_MIN, max: DISTANCE_MAX, now: value, text: t(`${value} km`) }}
+        accessibilityState={{ disabled, busy: disabled }}
+        accessibilityActions={disabled ? [] : [{ name: "increment" }, { name: "decrement" }]}
+        onAccessibilityAction={({ nativeEvent }) => {
+          if (disabled) return;
+          if (nativeEvent.actionName === "increment") onChange(clamp((Math.floor(value / 5) + 1) * 5, DISTANCE_MIN, DISTANCE_MAX));
+          if (nativeEvent.actionName === "decrement") onChange(clamp((Math.ceil(value / 5) - 1) * 5, DISTANCE_MIN, DISTANCE_MAX));
+        }}
         style={styles.sliderTrackWrap}
         onLayout={(event: LayoutChangeEvent) => setTrackWidth(Math.max(1, event.nativeEvent.layout.width))}
         onStartShouldSetResponder={() => !disabled}
@@ -128,6 +141,7 @@ function AgeRangeSlider({
   disabled: boolean;
   colors: ReturnType<typeof useTheme>["colors"];
 }) {
+  const { t } = useLanguage();
   const [trackWidth, setTrackWidth] = useState(1);
   const activeThumb = useRef<"min" | "max">("min");
   const minProgress = ((minAge - AGE_MIN) / (AGE_MAX - AGE_MIN)) * 100;
@@ -172,8 +186,36 @@ function AgeRangeSlider({
       >
         <View style={[styles.sliderTrack, { backgroundColor: colors.border }]} />
         <View style={[styles.rangeFill, { left: `${minProgress}%`, width: `${maxProgress - minProgress}%`, backgroundColor: colors.primary }]} />
-        <View style={[styles.sliderThumb, { left: `${minProgress}%`, borderColor: colors.border, backgroundColor: colors.background }]} />
-        <View style={[styles.sliderThumb, { left: `${maxProgress}%`, borderColor: colors.border, backgroundColor: colors.background }]} />
+        <View
+          testID="swipe-filters-min-age-slider"
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={t("Minimum age")}
+          accessibilityValue={{ min: AGE_MIN, max: maxAge - 1, now: minAge }}
+          accessibilityState={{ disabled, busy: disabled }}
+          accessibilityActions={disabled ? [] : [{ name: "increment" }, { name: "decrement" }]}
+          onAccessibilityAction={({ nativeEvent }) => {
+            if (disabled) return;
+            if (nativeEvent.actionName === "increment") onChange(clamp(minAge + 1, AGE_MIN, maxAge - 1), maxAge);
+            if (nativeEvent.actionName === "decrement") onChange(clamp(minAge - 1, AGE_MIN, maxAge - 1), maxAge);
+          }}
+          style={[styles.sliderThumb, { left: `${minProgress}%`, borderColor: colors.border, backgroundColor: colors.background }]}
+        />
+        <View
+          testID="swipe-filters-max-age-slider"
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={t("Maximum age")}
+          accessibilityValue={{ min: minAge + 1, max: AGE_MAX, now: maxAge }}
+          accessibilityState={{ disabled, busy: disabled }}
+          accessibilityActions={disabled ? [] : [{ name: "increment" }, { name: "decrement" }]}
+          onAccessibilityAction={({ nativeEvent }) => {
+            if (disabled) return;
+            if (nativeEvent.actionName === "increment") onChange(minAge, clamp(maxAge + 1, minAge + 1, AGE_MAX));
+            if (nativeEvent.actionName === "decrement") onChange(minAge, clamp(maxAge - 1, minAge + 1, AGE_MAX));
+          }}
+          style={[styles.sliderThumb, { left: `${maxProgress}%`, borderColor: colors.border, backgroundColor: colors.background }]}
+        />
       </View>
       <View style={styles.sliderScale}>
         <Text style={[styles.scaleLabel, { color: colors.mutedForeground }]}>18</Text>

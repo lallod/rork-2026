@@ -1227,6 +1227,8 @@ export const soraniManualTranslations: Record<string, string> = {
   "Match with Kurdish identity, values, photos, and intent.": "بە ناسنامەی کوردی، بەهاکان، وێنەکان و مەبەست هاوتا ببە.",
   "Matching, chat, events, service providers, reports, and support requests all connect back to moderation and messaging.": "هاوتاکردن، گفتوگۆ، ڕووداو، پێشکەشکاری خزمەتگوزاری، ڕاپۆرت و داواکاری یارمەتی هەموویان بە چاودێری و نامەناردنەوە پەیوەستن.",
   "Maximum Distance": "زۆرترین دووری",
+  "Minimum age": "کەمترین تەمەن",
+  "Maximum age": "زۆرترین تەمەن",
   "Maybe": "لەوانەیە",
   "Maybe later": "لەوانەیە دواتر",
   "Maybe Later": "لەوانەیە دواتر",
