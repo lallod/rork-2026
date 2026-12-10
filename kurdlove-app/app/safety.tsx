@@ -61,6 +61,7 @@ export default function SafetyScreen() {
       <Stack.Screen options={{ title: "Safety Center", headerShown: true }} />
       <ScrollView contentContainerStyle={styles.content}>
         <LinearGradient colors={[colors.primary, colors.accent]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          {colors.isDark && <View pointerEvents="none" accessible={false} style={styles.heroContrast} />}
           <View style={styles.heroTop}>
             <AppBrandBadge />
             <View style={styles.heroIcon}>
@@ -172,6 +173,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { padding: 16, paddingBottom: 120, gap: 16 },
   hero: { borderRadius: 8, padding: 20, gap: 10, minHeight: 220, justifyContent: "space-between", overflow: "hidden" },
+  heroContrast: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(0,0,0,0.4)" },
   heroTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   heroIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.24)" },
   eyebrow: { color: "rgba(255,255,255,0.82)", fontSize: 12, fontWeight: "900", letterSpacing: 0, textTransform: "uppercase" },
