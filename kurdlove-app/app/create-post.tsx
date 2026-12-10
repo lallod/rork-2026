@@ -9,6 +9,7 @@ import { Image } from "expo-image";
 import { ImagePlus, Hash, MapPin, Users, Globe, X, Smile, Camera, Lock, ChevronDown, Sparkles } from "lucide-react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useAppData } from "@/contexts/AppDataContext";
 import AppBottomNav from "@/components/AppBottomNav";
 import AppBrandBadge from "@/components/AppBrandBadge";
@@ -107,6 +108,7 @@ export default function CreatePostScreen() {
 function CreatePostForm({ isStoryMode }: { isStoryMode: boolean }) {
   const { bottomNavHeight } = useMobileLayout();
   const { colors } = useTheme();
+  const { t } = useLanguage();
   const { currentUser, usingLiveData, isCurrentUserLoading, isCurrentUserError, errorMessage } = useAppData();
   const { dataSourceMode, authUserId } = useAppAccess();
   const account = useSettingsAccount(authUserId ?? "", dataSourceMode);
@@ -535,10 +537,10 @@ function CreatePostForm({ isStoryMode }: { isStoryMode: boolean }) {
           <View style={styles.mediaPreviewArea}>
             {mediaAttachments.length > 0 && (
               <View style={styles.mediaGrid}>
-                {mediaAttachments.map((media) => (
+                {mediaAttachments.map((media, index) => (
                   <View key={media} style={[styles.mediaTile, { backgroundColor: colors.secondary }]}>
                     <Image source={{ uri: media }} style={styles.mediaTileImage} contentFit="cover" />
-                    <TouchableOpacity testID={`create-post-remove-media-${mediaAttachments.indexOf(media)}`} accessibilityRole="button" accessibilityLabel="Remove media attachment" accessibilityState={{ disabled: isPosting, busy: isPosting }} aria-disabled={isPosting} disabled={isPosting} hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }} style={[styles.mediaRemove, isPosting && styles.disabledControl]} activeOpacity={isPosting ? 1 : 0.7} onPress={() => setMediaAttachments((prev) => prev.filter((item) => item !== media))}>
+                    <TouchableOpacity testID={`create-post-remove-media-${index}`} accessibilityRole="button" accessibilityLabel={t("Remove media attachment {{current}} of {{total}}", { current: index + 1, total: mediaAttachments.length })} accessibilityState={{ disabled: isPosting, busy: isPosting }} aria-disabled={isPosting} disabled={isPosting} hitSlop={{ top: 10, right: 10, bottom: 10, left: 10 }} style={[styles.mediaRemove, isPosting && styles.disabledControl]} activeOpacity={isPosting ? 1 : 0.7} onPress={() => setMediaAttachments((prev) => prev.filter((item) => item !== media))}>
                       <X size={12} color="#FFFFFF" />
                     </TouchableOpacity>
                   </View>

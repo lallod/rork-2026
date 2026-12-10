@@ -1417,6 +1417,7 @@ export const soraniManualTranslations: Record<string, string> = {
   "Religious Level": "ئاستی ئایینی",
   "Remove evidence photo": "وێنەی بەڵگە لاببە",
   "Remove media attachment": "هاوپێچی میدیا لاببە",
+  "Remove media attachment {{current}} of {{total}}": "هاوپێچی میدیای {{current}} لە {{total}} لاببە",
   "Repeat your new password": "وشەی نهێنی نوێ دووبارە بنووسە",
   "Reply": "وەڵامدانەوە",
   "Replying to": "وەڵامدانەوە بۆ",
