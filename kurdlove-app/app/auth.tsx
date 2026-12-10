@@ -12,13 +12,14 @@ import { Image } from "expo-image";
 import * as Linking from "expo-linking";
 import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
-import { ArrowLeft, ArrowRight, Check, Lock, Mail, Sun, UserPlus } from "lucide-react-native";
+import { ArrowLeft, ArrowRight, Check, Lock, Mail, UserPlus } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useReducedMotion } from "@/contexts/MotionPreferenceContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import KurdistanFlag from "@/components/KurdistanFlag";
 import { KurdLoveBrand } from "@/constants/brand";
 import BirthdaySelector from "@/components/BirthdaySelector";
 import PublicDocumentLinks from "@/components/PublicDocumentLinks";
@@ -507,11 +508,8 @@ export default function AuthScreen() {
         <View style={[styles.cinematicShell, isCompact && styles.cinematicShellCompact, height < 500 && styles.cinematicShellLandscape]}>
           <Image source={currentScene.image} accessibilityLabel={t(currentScene.title)} style={styles.cinematicImage} contentFit="cover" />
           <LinearGradient colors={["rgba(24,37,29,0.02)", "rgba(24,37,29,0.48)", "rgba(24,37,29,0.90)"]} style={styles.cinematicOverlay} />
-          <View style={styles.sceneFlagBand}>
-            <View style={styles.sceneFlagRed} />
-            <View style={styles.sceneFlagWhite} />
-            <View style={styles.sceneFlagSun}><Sun size={12} color={KurdLoveBrand.redDeep} strokeWidth={2.4} /></View>
-            <View style={styles.sceneFlagGreen} />
+          <View style={styles.sceneFlag}>
+            <KurdistanFlag />
           </View>
           <Animated.View style={[styles.sceneCopy, sceneAnimatedStyle]}>
             <View style={styles.sceneMetaRow}>
@@ -1004,12 +1002,8 @@ const createStyles = (colors: ThemeColors) => {
   cinematicShellLandscape: { minHeight: 148 },
   cinematicImage: { ...StyleSheet.absoluteFill },
   cinematicOverlay: { ...StyleSheet.absoluteFill },
-  sceneFlagBand: { position: "absolute", top: 0, left: 0, right: 0, height: 7, flexDirection: "row", overflow: "hidden", pointerEvents: "none" },
-  sceneFlagRed: { flex: 1, backgroundColor: KurdLoveBrand.red },
-  sceneFlagWhite: { flex: 1, backgroundColor: KurdLoveBrand.surface },
-  sceneFlagSun: { width: 28, alignItems: "center", justifyContent: "center", backgroundColor: KurdLoveBrand.sun },
-  sceneFlagGreen: { flex: 1, backgroundColor: KurdLoveBrand.green },
-  sceneCopy: { flex: 1, justifyContent: "flex-end", paddingHorizontal: 18, paddingBottom: 18, paddingTop: 20, gap: 8 },
+  sceneFlag: { position: "absolute", top: 12, left: 16, right: 16, height: 24, alignItems: "center", pointerEvents: "none" },
+  sceneCopy: { flex: 1, justifyContent: "flex-end", paddingHorizontal: 18, paddingBottom: 18, paddingTop: 52, gap: 8 },
   sceneMetaRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   sceneCounter: { color: "#ffffff", fontSize: 12, fontWeight: "900" as const, letterSpacing: 0 },
   sceneLabel: { color: "rgba(255,255,255,0.78)", fontSize: 11, fontWeight: "800" as const, letterSpacing: 0 },

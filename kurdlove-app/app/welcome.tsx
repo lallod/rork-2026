@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, CalendarHeart, Heart, Languages, ShieldCheck, Store, Sun } from "lucide-react-native";
 import AppBrandBadge from "@/components/AppBrandBadge";
+import KurdistanFlag from "@/components/KurdistanFlag";
 import { KurdLoveBrand } from "@/constants/brand";
 import type { ThemeColors } from "@/constants/colors";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -149,11 +150,8 @@ export default function WelcomeScreen() {
         <Animated.View testID="welcome-hero" style={[styles.heroCard, { minHeight: heroHeight }, animatedStyle]}>
           <Image source={HERO_IMAGE} accessibilityLabel={t("Kurdish couple overlooking a mountain landscape")} style={styles.heroImage} contentFit="cover" />
           <LinearGradient colors={["rgba(24,37,29,0.06)", "rgba(24,37,29,0.24)", "rgba(24,37,29,0.84)"]} locations={[0, 0.46, 1]} style={styles.heroOverlay} />
-          <View style={styles.heroFlagBand}>
-            <View style={styles.heroFlagRed} />
-            <View style={styles.heroFlagWhite} />
-            <View style={styles.heroFlagSun}><Sun size={12} color={KurdLoveBrand.redDeep} strokeWidth={2.4} /></View>
-            <View style={styles.heroFlagGreen} />
+          <View style={styles.heroFlag}>
+            <KurdistanFlag />
           </View>
 
           <View style={styles.heroTopText}>
@@ -344,7 +342,7 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   },
   heroCard: {
     justifyContent: "space-between",
-    paddingTop: 24,
+    paddingTop: 52,
     paddingBottom: 16,
     gap: 40,
     borderRadius: 8,
@@ -364,25 +362,15 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
   heroOverlay: {
     ...StyleSheet.absoluteFill,
   },
-  heroFlagBand: {
+  heroFlag: {
     position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 7,
-    flexDirection: "row",
-    overflow: "hidden",
+    top: 12,
+    left: 16,
+    right: 16,
+    height: 24,
+    alignItems: "center",
     pointerEvents: "none",
   },
-  heroFlagRed: { flex: 1, backgroundColor: KurdLoveBrand.red },
-  heroFlagWhite: { flex: 1, backgroundColor: KurdLoveBrand.surface },
-  heroFlagSun: {
-    width: 28,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: KurdLoveBrand.sun,
-  },
-  heroFlagGreen: { flex: 1, backgroundColor: KurdLoveBrand.green },
   heroTopText: {
     marginHorizontal: 16,
     gap: 8,
