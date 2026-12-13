@@ -1685,7 +1685,7 @@ export default function SettingsDetailScreen() {
           </View>
         ) : (
           <View testID="settings-detail-hidden-posts-list" style={styles.blockedList}>
-            {uniqueHiddenPosts.map((post) => {
+            {uniqueHiddenPosts.map((post, postIndex) => {
               const isPending = pendingPreferenceKeys.has(`unhide-post-${toSafeTestId(post.id)}`);
               return (
                 <View key={post.id} style={[styles.blockedRow, { backgroundColor: colors.secondary }]}>
@@ -1701,7 +1701,7 @@ export default function SettingsDetailScreen() {
                   <TouchableOpacity
                     testID={`settings-detail-unhide-post-${toSafeTestId(post.id)}`}
                     accessibilityRole="button"
-                    accessibilityLabel={`Unhide post by ${post.author}`}
+                    accessibilityLabel={t("Unhide post {{current}} of {{total}} by {{author}}", { current: postIndex + 1, total: uniqueHiddenPosts.length, author: post.author })}
                     accessibilityState={{ disabled: isPending, busy: isPending }}
                     aria-disabled={isPending}
                     disabled={isPending}

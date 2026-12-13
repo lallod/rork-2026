@@ -2082,6 +2082,7 @@ export const soraniManualTranslations: Record<string, string> = {
   "Unfollow": "شوێنکەوتن بوەستێنە",
   "Unfollow profile": "شوێنکەوتنی پرۆفایل بوەستێنە",
   "Unhide": "دووبارە پیشان بدە",
+  "Unhide post {{current}} of {{total}} by {{author}}": "دووبارە پیشاندانی بابەتی {{current}} لە {{total}} لەلایەن {{author}}",
   "Unlike story": "لایکی چیرۆک لاببە",
   "Unlock configured membership benefits when live payments are available": "کاتێک پارەدانی ڕاستەقینە بەردەست بوو، سوودە ڕێکخراوەکانی ئەندامێتی بکەرەوە",
   "Upgrade to Premium to see this user's full profile details": "بۆ بینینی وردەکاری تەواوی پرۆفایلی ئەم بەکارهێنەرە بەرز بکەرەوە بۆ پریمیۆم",
