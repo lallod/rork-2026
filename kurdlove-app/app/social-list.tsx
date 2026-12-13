@@ -546,7 +546,13 @@ export default function SocialListScreen() {
                   <Text style={[styles.name, { color: colors.foreground }]} numberOfLines={2}>{profile.name}</Text>
                   {profile.verified ? <BadgeCheck size={14} color={colors.info} /> : null}
                 </View>
-                <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={2}>{profile.occupation} - {profile.location}</Text>
+                {(profile.occupation ?? "").trim() || (profile.location ?? "").trim() ? (
+                  <Text style={[styles.meta, { color: colors.mutedForeground }]} numberOfLines={2}>
+                    {(profile.occupation ?? "").trim() ? profile.occupation : null}
+                    {(profile.occupation ?? "").trim() && (profile.location ?? "").trim() ? " - " : null}
+                    {(profile.location ?? "").trim() ? profile.location : null}
+                  </Text>
+                ) : null}
               </View>
             </TouchableOpacity>
             {mode === "followers" ? (
