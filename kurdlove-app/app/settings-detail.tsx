@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { randomUUID } from "expo-crypto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { LocalizedAlert as Alert, LocalizedImage as Image, LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
-import { Link, Stack, router, useLocalSearchParams } from "expo-router";
+import { Link, Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Camera, CreditCard, Database, ExternalLink, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, RefreshCw, Shield, ShieldCheck, Trash2, Upload, UserX } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -598,6 +598,24 @@ function SupportRequestFields() {
   );
 }
 
+type UnhideFocusTarget = React.ComponentRef<typeof TouchableOpacity> | View | null;
+
+// Delivers one-shot accessibility focus on a real node. Native: the React Native
+// accessibility focus API on the native handle (ref.focus() is only input focus and is
+// not used here); web: the DOM focus equivalent, guarded separately. A null native
+// handle is refused and reported so the intent can be revalidated instead of lost.
+function deliverUnhideAccessibilityFocus(target: UnhideFocusTarget): boolean {
+  if (!target) return false;
+  if (Platform.OS === "web") {
+    (target as unknown as { focus?: () => void }).focus?.();
+    return true;
+  }
+  const handle = findNodeHandle(target as unknown as Parameters<typeof findNodeHandle>[0]);
+  if (handle == null) return false;
+  AccessibilityInfo.setAccessibilityFocus(handle);
+  return true;
+}
+
 export default function SettingsDetailScreen() {
   const { bottomNavHeight } = useMobileLayout();
   const { colors } = useTheme();
@@ -737,8 +755,9 @@ export default function SettingsDetailScreen() {
   });
   const unhideButtonRefs = useRef<Map<string, React.ComponentRef<typeof TouchableOpacity>>>(new Map());
   const hiddenPostsEmptyRef = useRef<View | null>(null);
-  const hiddenPostsSectionRef = useRef<View | null>(null);
   const pendingUnhideFocusRef = useRef<{ postId: string; index: number; scope: string } | null>(null);
+  const unhideFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [unhideFocusTick, setUnhideFocusTick] = useState(0);
   const unhideFocusScope = `${dataSourceMode}:${liveCurrentUserId}:${sectionKey}`;
   const hiddenPostStableIds = useMemo(() => {
     const summaries = hiddenPostSummariesQuery.data ?? [];
@@ -749,31 +768,75 @@ export default function SettingsDetailScreen() {
     });
     return ids;
   }, [hiddenPostSummariesQuery.data]);
+  const cancelScheduledUnhideFocus = React.useCallback(() => {
+    if (unhideFocusTimerRef.current !== null) {
+      clearTimeout(unhideFocusTimerRef.current);
+      unhideFocusTimerRef.current = null;
+    }
+  }, []);
   // Keep screen-reader focus inside Hidden posts after a user-activated Unhide removes its row:
-  // next remaining Unhide at the removed index (previous row when last), else the empty state or
-  // the section container. No request is created on load, refetch, locale change or rollback;
-  // an account/section scope change discards the pending request without focusing.
+  // the next remaining Unhide at the removed index (previous row when last), else the empty
+  // state card, which is an accessible node with the localized visible label. No request is
+  // created on load, refetch, locale change or rollback; an account/section scope change
+  // discards the pending request without focusing.
   useEffect(() => {
     const request = pendingUnhideFocusRef.current;
     if (!request) return;
     if (request.scope !== unhideFocusScope) {
+      cancelScheduledUnhideFocus();
       pendingUnhideFocusRef.current = null;
       return;
     }
-    if (hiddenPostStableIds.includes(stablePostId(request.postId))) return;
-    pendingUnhideFocusRef.current = null;
-    const nextIndex = Math.min(request.index, hiddenPostStableIds.length - 1);
-    const nextButton = nextIndex >= 0 ? unhideButtonRefs.current.get(hiddenPostStableIds[nextIndex]) : null;
-    const target = nextButton ?? hiddenPostsEmptyRef.current ?? hiddenPostsSectionRef.current;
-    const focusTimer = setTimeout(() => {
-      target?.focus();
+    if (pendingPreferenceKeys.has(`unhide-post-${toSafeTestId(request.postId)}`)) return;
+    if (hiddenPostIdsQuery.isFetching || hiddenPostSummariesQuery.isFetching) return;
+    if (hiddenPostStableIds.includes(stablePostId(request.postId))) {
+      // The action settled but the row is listed again (failed or rolled back): drop the
+      // stale request so no later refetch can ever consume it.
+      cancelScheduledUnhideFocus();
+      pendingUnhideFocusRef.current = null;
+      return;
+    }
+    // placeholderData makes summaries read as [] mid-flight; the hidden ID list separates a
+    // true-empty result from a nonempty list whose summaries are still resolving.
+    if (hiddenPostIds.length === 0 && hiddenPostIdsQuery.isFetching) return;
+    if (unhideFocusTimerRef.current !== null) return;
+    unhideFocusTimerRef.current = setTimeout(() => {
+      unhideFocusTimerRef.current = null;
+      const requestNow = pendingUnhideFocusRef.current;
+      if (!requestNow || requestNow.scope !== unhideFocusScope) return;
+      const ids = hiddenPostStableIds;
+      const nextIndex = Math.min(requestNow.index, ids.length - 1);
+      const nextButton = nextIndex >= 0 ? unhideButtonRefs.current.get(ids[nextIndex]) : null;
+      if (deliverUnhideAccessibilityFocus(nextButton ?? hiddenPostsEmptyRef.current)) {
+        // Delivered exactly once; only a successful delivery clears the intent.
+        pendingUnhideFocusRef.current = null;
+      }
+      // Undelivered (target not mounted yet): the intent is retained and revalidated by the
+      // next relevant state change or screen re-focus; no retry timer keeps running.
     }, 100);
-    return () => clearTimeout(focusTimer);
-  }, [hiddenPostStableIds, unhideFocusScope]);
+    return cancelScheduledUnhideFocus;
+  }, [
+    cancelScheduledUnhideFocus,
+    hiddenPostIds,
+    hiddenPostIdsQuery.isFetching,
+    hiddenPostStableIds,
+    hiddenPostSummariesQuery.isFetching,
+    interfaceLanguage,
+    pendingPreferenceKeys,
+    unhideFocusScope,
+    unhideFocusTick,
+  ]);
+  // Route blur/unmount cancels a scheduled delivery while the intent is retained and
+  // revalidated when this screen is focused again; a full unmount discards everything.
+  useFocusEffect(React.useCallback(() => {
+    setUnhideFocusTick((tick) => tick + 1);
+    return cancelScheduledUnhideFocus;
+  }, [cancelScheduledUnhideFocus]));
   useEffect(() => () => {
+    cancelScheduledUnhideFocus();
     pendingUnhideFocusRef.current = null;
     unhideButtonRefs.current.clear();
-  }, []);
+  }, [cancelScheduledUnhideFocus]);
   const verificationQuery = useQuery<ProfileVerificationSummary | null>({
     queryKey: ["profile-verification", liveCurrentUserId],
     queryFn: () => fetchSupabaseProfileVerification(liveCurrentUserId),
@@ -1715,10 +1778,17 @@ export default function SettingsDetailScreen() {
     const isLoadingHiddenPosts = hiddenPostIdsQuery.isLoading || hiddenPostSummariesQuery.isLoading;
 
     return (
-      <View ref={hiddenPostsSectionRef} style={styles.controlSet}>
+      <View style={styles.controlSet}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>Hidden posts</Text>
         {uniqueHiddenPosts.length === 0 ? (
-          <View ref={hiddenPostsEmptyRef} testID="settings-detail-hidden-posts-list-empty" style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+          <View
+            ref={hiddenPostsEmptyRef}
+            testID="settings-detail-hidden-posts-list-empty"
+            accessible
+            accessibilityRole="text"
+            accessibilityLabel={isLoadingHiddenPosts ? t("Loading hidden posts...") : t("No hidden posts")}
+            style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}
+          >
             <FileText size={17} color={colors.mutedForeground} />
             <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>{isLoadingHiddenPosts ? "Loading hidden posts..." : "No hidden posts"}</Text>
           </View>
