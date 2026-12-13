@@ -3,7 +3,7 @@ import { randomUUID } from "expo-crypto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AccessibilityInfo, findNodeHandle, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { LocalizedAlert as Alert, LocalizedImage as Image, LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
-import { Link, Stack, router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Link, Stack, router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, Camera, CreditCard, Database, ExternalLink, Eye, FileText, Heart, HelpCircle, Languages, Lock, MapPin, RefreshCw, Shield, ShieldCheck, Trash2, Upload, UserX } from "lucide-react-native";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -757,8 +757,8 @@ export default function SettingsDetailScreen() {
   const hiddenPostsEmptyRef = useRef<View | null>(null);
   const pendingUnhideFocusRef = useRef<{ postId: string; index: number; scope: string } | null>(null);
   const unhideFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [unhideFocusTick, setUnhideFocusTick] = useState(0);
-  const unhideFocusScope = `${dataSourceMode}:${liveCurrentUserId}:${sectionKey}`;
+  const screenIsFocused = useIsFocused();
+  const unhideFocusScope = `${dataSourceMode}:${liveCurrentUserId}:${sectionKey}:${interfaceLanguage}`;
   const hiddenPostStableIds = useMemo(() => {
     const summaries = hiddenPostSummariesQuery.data ?? [];
     const ids: string[] = [];
@@ -768,6 +768,14 @@ export default function SettingsDetailScreen() {
     });
     return ids;
   }, [hiddenPostSummariesQuery.data]);
+  const hiddenAuthoritativeStableIds = useMemo(() => {
+    const ids: string[] = [];
+    hiddenPostIds.forEach((postId) => {
+      const stableId = stablePostId(postId);
+      if (!ids.includes(stableId)) ids.push(stableId);
+    });
+    return ids;
+  }, [hiddenPostIds]);
   const cancelScheduledUnhideFocus = React.useCallback(() => {
     if (unhideFocusTimerRef.current !== null) {
       clearTimeout(unhideFocusTimerRef.current);
@@ -777,28 +785,33 @@ export default function SettingsDetailScreen() {
   // Keep screen-reader focus inside Hidden posts after a user-activated Unhide removes its row:
   // the next remaining Unhide at the removed index (previous row when last), else the empty
   // state card, which is an accessible node with the localized visible label. No request is
-  // created on load, refetch, locale change or rollback; an account/section scope change
-  // discards the pending request without focusing.
+  // created or kept on load, refetch, locale change, blur or rollback: blur and a scope change
+  // (account/section/locale) discard the pending request without focusing.
   useEffect(() => {
     const request = pendingUnhideFocusRef.current;
     if (!request) return;
-    if (request.scope !== unhideFocusScope) {
+    if (!screenIsFocused || request.scope !== unhideFocusScope) {
       cancelScheduledUnhideFocus();
       pendingUnhideFocusRef.current = null;
       return;
     }
     if (pendingPreferenceKeys.has(`unhide-post-${toSafeTestId(request.postId)}`)) return;
     if (hiddenPostIdsQuery.isFetching || hiddenPostSummariesQuery.isFetching) return;
-    if (hiddenPostStableIds.includes(stablePostId(request.postId))) {
-      // The action settled but the row is listed again (failed or rolled back): drop the
-      // stale request so no later refetch can ever consume it.
+    if (hiddenPostIdsQuery.isError || hiddenPostSummariesQuery.isError) return;
+    // Rollback/failure is detected against the authoritative hidden-ID list, not summaries.
+    if (hiddenAuthoritativeStableIds.includes(stablePostId(request.postId))) {
+      // The action settled but the ID list still contains the target: drop the stale request
+      // so no later refetch can ever consume it.
       cancelScheduledUnhideFocus();
       pendingUnhideFocusRef.current = null;
       return;
     }
-    // placeholderData makes summaries read as [] mid-flight; the hidden ID list separates a
-    // true-empty result from a nonempty list whose summaries are still resolving.
-    if (hiddenPostIds.length === 0 && hiddenPostIdsQuery.isFetching) return;
+    // Summaries must be settled, non-placeholder and consistent with the authoritative ID
+    // list before any focus is scheduled; a placeholder/empty summary list while hidden IDs
+    // remain never focuses the empty card.
+    const summariesMatchIds = hiddenAuthoritativeStableIds.length === hiddenPostStableIds.length
+      && hiddenAuthoritativeStableIds.every((id) => hiddenPostStableIds.includes(id));
+    if (!summariesMatchIds) return;
     if (unhideFocusTimerRef.current !== null) return;
     unhideFocusTimerRef.current = setTimeout(() => {
       unhideFocusTimerRef.current = null;
@@ -812,26 +825,21 @@ export default function SettingsDetailScreen() {
         pendingUnhideFocusRef.current = null;
       }
       // Undelivered (target not mounted yet): the intent is retained and revalidated by the
-      // next relevant state change or screen re-focus; no retry timer keeps running.
+      // next relevant state change; no retry timer keeps running.
     }, 100);
     return cancelScheduledUnhideFocus;
   }, [
     cancelScheduledUnhideFocus,
-    hiddenPostIds,
+    hiddenAuthoritativeStableIds,
+    hiddenPostIdsQuery.isError,
     hiddenPostIdsQuery.isFetching,
     hiddenPostStableIds,
+    hiddenPostSummariesQuery.isError,
     hiddenPostSummariesQuery.isFetching,
-    interfaceLanguage,
     pendingPreferenceKeys,
+    screenIsFocused,
     unhideFocusScope,
-    unhideFocusTick,
   ]);
-  // Route blur/unmount cancels a scheduled delivery while the intent is retained and
-  // revalidated when this screen is focused again; a full unmount discards everything.
-  useFocusEffect(React.useCallback(() => {
-    setUnhideFocusTick((tick) => tick + 1);
-    return cancelScheduledUnhideFocus;
-  }, [cancelScheduledUnhideFocus]));
   useEffect(() => () => {
     cancelScheduledUnhideFocus();
     pendingUnhideFocusRef.current = null;
@@ -1821,7 +1829,7 @@ export default function SettingsDetailScreen() {
                     style={[styles.unblockButton, { backgroundColor: colors.card }, isPending && styles.disabledAction]}
                     activeOpacity={isPending ? 1 : 0.75}
                     onPress={() => {
-                      if (isPending) return;
+                      if (isPending || !screenIsFocused) return;
                       pendingUnhideFocusRef.current = { postId: post.id, index: postIndex, scope: unhideFocusScope };
                       handleUnhidePost(post.id);
                     }}
