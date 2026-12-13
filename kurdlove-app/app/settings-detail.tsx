@@ -735,6 +735,45 @@ export default function SettingsDetailScreen() {
     placeholderData: [],
     staleTime: 0,
   });
+  const unhideButtonRefs = useRef<Map<string, React.ComponentRef<typeof TouchableOpacity>>>(new Map());
+  const hiddenPostsEmptyRef = useRef<View | null>(null);
+  const hiddenPostsSectionRef = useRef<View | null>(null);
+  const pendingUnhideFocusRef = useRef<{ postId: string; index: number; scope: string } | null>(null);
+  const unhideFocusScope = `${dataSourceMode}:${liveCurrentUserId}:${sectionKey}`;
+  const hiddenPostStableIds = useMemo(() => {
+    const summaries = hiddenPostSummariesQuery.data ?? [];
+    const ids: string[] = [];
+    summaries.forEach((post) => {
+      const stableId = stablePostId(post.id);
+      if (!ids.includes(stableId)) ids.push(stableId);
+    });
+    return ids;
+  }, [hiddenPostSummariesQuery.data]);
+  // Keep screen-reader focus inside Hidden posts after a user-activated Unhide removes its row:
+  // next remaining Unhide at the removed index (previous row when last), else the empty state or
+  // the section container. No request is created on load, refetch, locale change or rollback;
+  // an account/section scope change discards the pending request without focusing.
+  useEffect(() => {
+    const request = pendingUnhideFocusRef.current;
+    if (!request) return;
+    if (request.scope !== unhideFocusScope) {
+      pendingUnhideFocusRef.current = null;
+      return;
+    }
+    if (hiddenPostStableIds.includes(stablePostId(request.postId))) return;
+    pendingUnhideFocusRef.current = null;
+    const nextIndex = Math.min(request.index, hiddenPostStableIds.length - 1);
+    const nextButton = nextIndex >= 0 ? unhideButtonRefs.current.get(hiddenPostStableIds[nextIndex]) : null;
+    const target = nextButton ?? hiddenPostsEmptyRef.current ?? hiddenPostsSectionRef.current;
+    const focusTimer = setTimeout(() => {
+      target?.focus();
+    }, 100);
+    return () => clearTimeout(focusTimer);
+  }, [hiddenPostStableIds, unhideFocusScope]);
+  useEffect(() => () => {
+    pendingUnhideFocusRef.current = null;
+    unhideButtonRefs.current.clear();
+  }, []);
   const verificationQuery = useQuery<ProfileVerificationSummary | null>({
     queryKey: ["profile-verification", liveCurrentUserId],
     queryFn: () => fetchSupabaseProfileVerification(liveCurrentUserId),
@@ -1676,10 +1715,10 @@ export default function SettingsDetailScreen() {
     const isLoadingHiddenPosts = hiddenPostIdsQuery.isLoading || hiddenPostSummariesQuery.isLoading;
 
     return (
-      <View style={styles.controlSet}>
+      <View ref={hiddenPostsSectionRef} style={styles.controlSet}>
         <Text style={[styles.controlLabel, { color: colors.foreground }]}>Hidden posts</Text>
         {uniqueHiddenPosts.length === 0 ? (
-          <View testID="settings-detail-hidden-posts-list-empty" style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
+          <View ref={hiddenPostsEmptyRef} testID="settings-detail-hidden-posts-list-empty" style={[styles.emptyBlockedCard, { backgroundColor: colors.secondary }]}>
             <FileText size={17} color={colors.mutedForeground} />
             <Text style={[styles.emptyBlockedText, { color: colors.mutedForeground }]}>{isLoadingHiddenPosts ? "Loading hidden posts..." : "No hidden posts"}</Text>
           </View>
@@ -1699,6 +1738,10 @@ export default function SettingsDetailScreen() {
                     </Text>
                   </View>
                   <TouchableOpacity
+                    ref={(node) => {
+                      if (node) unhideButtonRefs.current.set(stablePostId(post.id), node);
+                      else unhideButtonRefs.current.delete(stablePostId(post.id));
+                    }}
                     testID={`settings-detail-unhide-post-${toSafeTestId(post.id)}`}
                     accessibilityRole="button"
                     accessibilityLabel={t("Unhide post {{current}} of {{total}} by {{author}}", { current: postIndex + 1, total: uniqueHiddenPosts.length, author: post.author })}
@@ -1707,7 +1750,11 @@ export default function SettingsDetailScreen() {
                     disabled={isPending}
                     style={[styles.unblockButton, { backgroundColor: colors.card }, isPending && styles.disabledAction]}
                     activeOpacity={isPending ? 1 : 0.75}
-                    onPress={() => handleUnhidePost(post.id)}
+                    onPress={() => {
+                      if (isPending) return;
+                      pendingUnhideFocusRef.current = { postId: post.id, index: postIndex, scope: unhideFocusScope };
+                      handleUnhidePost(post.id);
+                    }}
                   >
                     <Text style={[styles.unblockText, { color: isPending ? colors.mutedForeground : colors.primary }]}>{isPending ? "Saving..." : "Unhide"}</Text>
                   </TouchableOpacity>
