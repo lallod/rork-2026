@@ -797,7 +797,12 @@ export default function SettingsDetailScreen() {
     }
     if (pendingPreferenceKeys.has(`unhide-post-${toSafeTestId(request.postId)}`)) return;
     if (hiddenPostIdsQuery.isFetching || hiddenPostSummariesQuery.isFetching) return;
-    if (hiddenPostIdsQuery.isError || hiddenPostSummariesQuery.isError) return;
+    if (hiddenPostIdsQuery.isError || hiddenPostSummariesQuery.isError) {
+      cancelScheduledUnhideFocus();
+      pendingUnhideFocusRef.current = null;
+      return;
+    }
+    if (hiddenPostSummariesQuery.isPlaceholderData) return;
     // Rollback/failure is detected against the authoritative hidden-ID list, not summaries.
     if (hiddenAuthoritativeStableIds.includes(stablePostId(request.postId))) {
       // The action settled but the ID list still contains the target: drop the stale request
@@ -836,6 +841,7 @@ export default function SettingsDetailScreen() {
     hiddenPostStableIds,
     hiddenPostSummariesQuery.isError,
     hiddenPostSummariesQuery.isFetching,
+    hiddenPostSummariesQuery.isPlaceholderData,
     pendingPreferenceKeys,
     screenIsFocused,
     unhideFocusScope,
