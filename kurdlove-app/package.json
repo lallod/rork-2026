@@ -74,6 +74,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
+    "@expo/ngrok": "^4.1.0",
     "@playwright/test": "^1.59.1",
     "@types/react": "~19.2.4",
     "babel-preset-expo": "~57.0.0",
