@@ -24,7 +24,10 @@ function transport(options = {}) {
   const calls = [], listeners = new Set(); let current = A;
   const fixture = { id: P, owner_id: A, business_name: 'Neutral fixture', status: 'approved', ...options.provider };
   const change = id => { current = id; for (const fn of listeners) fn('SIGNED_IN', id ? { user: { id } } : null); };
-  const clientFor = pinned => ({ from(table) {
+  const clientFor = pinned => ({ async rpc(name, args) {
+    calls.push({ pinned, name, args }); await options.hook?.(calls.length, change);
+    return { data: options.reply, error: options.rpcError };
+  }, from(table) {
     const call = { table, pinned, filters: [] };
     const chain = { select(fields) { call.fields = fields; return chain; }, order() { return chain; }, limit(n) { call.limit = n; return chain; }, eq(...args) { call.filters.push(args); return chain; }, is(...args) { call.filters.push(args); return chain; }, maybeSingle() { return chain; }, then(yes, no) { return run().then(yes, no); } };
     async function run() { calls.push(call); await options.hook?.(calls.length, change); return { data: table === 'service_providers' ? (options.missing ? null : fixture) : (Object.hasOwn(options, 'listings') ? options.listings : [listing]), error: options.errorAt === calls.length ? Error('offline') : null }; }
@@ -32,9 +35,9 @@ function transport(options = {}) {
   } });
   const client = { createAccountSupabaseClient: clientFor, supabase: { auth: { getUser: async () => ({ data: { user: current ? { id: current } : null }, error: null }), getSession: async () => ({ data: { session: current ? { user: { id: current }, access_token: current } : null }, error: null }), onAuthStateChange: fn => { listeners.add(fn); return { data: { subscription: { unsubscribe: () => listeners.delete(fn) } } }; } } } };
   const scope = loadSource(root + 'lib/supabase/accountScope.ts', { imports: { '@/lib/supabase/client': client } });
-  const publication = loadSource(root + 'lib/api/publicationAccount.ts', { imports: { '@/lib/supabase/client': client, '@/lib/supabase/accountScope': scope } });
+  const publication = loadSource(root + 'lib/api/publicationAccount.ts', { imports: { '@/lib/supabase/client': client, '@/lib/supabase/accountScope': scope }, globals: { AbortController, setTimeout, clearTimeout } });
   const api = loadSource(root + 'lib/api/serviceListing.ts', { imports: { './publicationAccount': publication } });
-  return { calls, listeners, read: (id = P, user = A) => api.fetchOwnedServiceListings(id, user) };
+  return { calls, listeners, api, read: (id = P, user = A) => api.fetchOwnedServiceListings(id, user) };
 }
 
 async function main() {
@@ -42,8 +45,23 @@ async function main() {
   await test('An active-status row is displayed expired at its actual end', async () => { const row = await mapped([{ ...listing, expires_at: '2026-11-04T12:00:00Z' }]); assert.equal(row.listingStatus, 'expired'); });
   await test('An approved provider without a listing cannot appear active', async () => { const row = await mapped([]); assert.equal(row.listingStatus, 'unavailable'); });
   await test('A future paid period is scheduled, not active now', async () => { const row = await mapped([{ ...listing, starts_at: '2026-11-05T00:00:00Z' }]); assert.equal(row.listingStatus, 'scheduled'); });
-  await test('Service checkout must not use the membership capability', () => { const text = source(root + 'app/create-service-profile.tsx'); assert(text.includes('const hasListingPaymentProvider = hasConfiguredServiceListingPaymentProvider()')); assert(!text.includes('const hasListingPaymentProvider = hasConfiguredPaymentProvider()')); });
+  await test('Service checkout must not use the membership capability', () => { const text = source(root + 'app/create-service-profile.tsx'); assert(text.includes('const hasListingPaymentProvider = mode === "paid" && hasConfiguredServiceListingPaymentProvider()')); assert(!text.includes('const hasListingPaymentProvider = hasConfiguredPaymentProvider()')); });
   if (!before) {
+    for (const required of [false,true]) await test('Server listing policy reads '+required, async () => {
+      const f=transport({reply:{requires_payment:required,revision:1}});
+      assert.equal(await f.api.serviceListingPolicyQuery(A).queryFn(),required?'paid':'free');
+      assert.equal(f.calls[0].name,'service_listing_policy'); assert.equal(f.calls[0].pinned,A);
+    });
+    await test('Malformed billing state never defaults to free',async () => {
+      const f=transport({reply:{requires_payment:null,revision:1}}); await assert.rejects(f.api.serviceListingPolicyQuery(A).queryFn());
+    });
+    await test('Renewal sends only the listing id as the signed-in owner',async () => {
+      const f=transport({reply:B}); assert.equal(await f.api.claimFreeServiceListing(A,L),B);
+      assert.deepEqual(plain(f.calls),[{pinned:A,name:'claim_free_service_listing',args:{p_listing_id:L}}]);
+    });
+    await test('Account switch discards free activation response',async () => {
+      const f=transport({reply:B,hook:(_,change)=>change(B)}); await assert.rejects(f.api.claimFreeServiceListing(A,L)); assert.equal(f.listeners.size,0);
+    });
     for (const [name, patch, time, expected] of [
       ['inside', {}, now, 'active'], ['exact start', {}, Date.parse(listing.starts_at), 'active'], ['exact end', {}, Date.parse(listing.expires_at), 'expired'],
       ['before start', {}, Date.parse(listing.starts_at) - 1, 'scheduled'], ['null dates retained', { starts_at: null, expires_at: null }, now, 'active'],

@@ -8,6 +8,31 @@ export type OwnedServiceListingState = { id: string; ownerId: string; name: stri
 const unavailable = () => new Error("Listing details are unavailable.");
 const date = (value: unknown): value is string => typeof value === "string" && Number.isFinite(Date.parse(value));
 
+export function serviceListingPolicyQuery(userId: string) {
+  return {
+    queryKey: ["service-listing-policy", userId] as const,
+    queryFn: () => withPublicationAccount(userId, async account => {
+      account.assertCurrent();
+      const { data, error } = await account.client.rpc("service_listing_policy");
+      account.assertCurrent();
+      if (error || typeof data?.requires_payment !== "boolean" || !Number.isInteger(data.revision) || data.revision < 1) throw unavailable();
+      return data.requires_payment ? "paid" as const : "free" as const;
+    }, 12000),
+    gcTime: 0, staleTime: 0, retry: false, refetchOnWindowFocus: true,
+  };
+}
+
+export async function claimFreeServiceListing(userId: string, listingId: string): Promise<string> {
+  if (!UUID.test(userId) || !UUID.test(listingId)) throw unavailable();
+  return withPublicationAccount(userId, async account => {
+    account.assertCurrent();
+    const { data, error } = await account.client.rpc("claim_free_service_listing", { p_listing_id: listingId });
+    account.assertCurrent();
+    if (error || typeof data !== "string" || !UUID.test(data)) throw unavailable();
+    return data;
+  }, 15000);
+}
+
 export async function fetchOwnedServiceListings(id: string, userId: string): Promise<OwnedServiceListingState> {
   if (!UUID.test(id) || !UUID.test(userId)) throw unavailable();
   return withPublicationAccount(userId, async account => {

@@ -32,6 +32,7 @@ import { usePickedImageDraft } from "@/lib/media/usePickedImageDraft";
 import { isSupabaseAuthEnabled } from "@/lib/supabase/client";
 import { uploadComposerImage } from "@/lib/media/composerImageUpload";
 import { reuseDraftUpload, type DraftUploadedImage } from "@/lib/media/draftUploadCache";
+import { serviceListingPolicyQuery } from "@/lib/api/serviceListing";
 import { hasConfiguredServiceListingPaymentProvider } from "@/lib/payments/config";
 import { useSettingsAccount } from "@/lib/settings/useSettingsAccount";
 import { useUnsavedChanges } from "@/lib/ui/useUnsavedChanges";
@@ -109,7 +110,7 @@ const SERVICE_STEPS = [
     label: "Listing",
     eyebrow: "Promotion",
     title: "Choose how it should appear.",
-    body: "Pick a listing period now. The profile waits for payment before it can be promoted publicly.",
+    body: "Choose how long your listing should be visible after approval.",
     image: require("@/assets/images/welcome-premium-function.png"),
   },
   {
@@ -213,7 +214,12 @@ function CreateServiceProfileForm({ recovery = null }: { recovery?: LiveServiceR
   const previewCoverImageUrl = trimmedCoverImageUrl;
   const hasNamedService = servicesOffered.some((service) => service.name.trim().length > 0);
   const canCreate = !isPickingImage && Boolean(businessName.trim() && location.trim() && bio.trim() && selectedSubcategories.length > 0 && hasNamedService);
-  const hasListingPaymentProvider = hasConfiguredServiceListingPaymentProvider();
+  const policy = useQuery({
+    ...serviceListingPolicyQuery(liveCurrentUserId),
+    enabled: isLiveMode && isSupabaseAuthEnabled() && Boolean(liveCurrentUserId) && activeStep >= 3,
+  });
+  const mode = !isLiveMode ? "free" : policy.isSuccess && !policy.isFetching ? policy.data : undefined;
+  const hasListingPaymentProvider = mode === "paid" && hasConfiguredServiceListingPaymentProvider();
   const stepProgress = (activeStep + 1) / SERVICE_STEPS.length;
   const stepCompletion = useMemo(() => [
     Boolean(businessName.trim() && location.trim() && bio.trim()),
@@ -552,7 +558,7 @@ function CreateServiceProfileForm({ recovery = null }: { recovery?: LiveServiceR
             reviewHighlights: [],
             priceIndication: payload.priceIndication || normalizedServices[0]?.price || "Contact provider",
             listingPeriod: selectedPeriod,
-            listingStatus: "pending_payment",
+            listingStatus: "draft",
             rating: 0,
             reviews: 0,
             verified: currentUser.verified,
@@ -758,21 +764,23 @@ function CreateServiceProfileForm({ recovery = null }: { recovery?: LiveServiceR
                   <View style={styles.periodGrid}>
                     {LISTING_PERIODS.map((period) => {
                       const selected = selectedPeriod === period.id;
-                      const periodPriceLabel = hasListingPaymentProvider ? period.price : "Payment pending";
+                      const periodPriceLabel = mode === "free" ? "Free" : hasListingPaymentProvider ? period.price : mode === "paid" ? "Payment pending" : "—";
                       return (
-                        <TouchableOpacity key={period.id} testID={`create-service-period-${period.id}`} accessibilityRole="radio" accessibilityLabel={`Choose ${period.label} service promotion period`} accessibilityState={{ checked: selected, disabled: formLocked, busy: isSaving }} aria-checked={selected} aria-disabled={formLocked} disabled={formLocked} style={[styles.periodCard, { borderColor: colors.cardBorder, backgroundColor: colors.background }, selected && { borderColor: colors.primary, backgroundColor: colors.primary + "0F" }, formLocked && styles.disabledControl]} activeOpacity={formLocked ? 1 : 0.75} onPress={() => setSelectedPeriod(period.id)}>
+                        <TouchableOpacity key={period.id} testID={`create-service-period-${period.id}`} accessibilityRole="radio" accessibilityLabel={`${t(`Choose ${period.label} service promotion period`)} · ${t(periodPriceLabel)}`} accessibilityState={{ checked: selected, disabled: formLocked, busy: isSaving }} aria-checked={selected} aria-disabled={formLocked} disabled={formLocked} style={[styles.periodCard, { borderColor: colors.cardBorder, backgroundColor: colors.background }, selected && { borderColor: colors.primary, backgroundColor: colors.primary + "0F" }, formLocked && styles.disabledControl]} activeOpacity={formLocked ? 1 : 0.75} onPress={() => setSelectedPeriod(period.id)}>
                           <View style={styles.periodTop}>
                             <Text style={[styles.periodLabel, { color: selected ? colors.primary : colors.foreground }]}>{period.label}</Text>
                             {selected ? <Check size={14} color={colors.primary} /> : null}
                           </View>
-                          <Text style={[styles.periodPrice, { color: hasListingPaymentProvider ? colors.foreground : colors.mutedForeground }]}>{periodPriceLabel}</Text>
+                          <Text style={[styles.periodPrice, { color: mode === "free" ? colors.primary : hasListingPaymentProvider ? colors.foreground : colors.mutedForeground }]}>{periodPriceLabel}</Text>
                         </TouchableOpacity>
                       );
                     })}
                   </View>
                   <Text style={[styles.billingNote, { color: colors.mutedForeground }]}>
-                    {hasListingPaymentProvider
-                      ? "Choose how long this service should be promoted. Listing confirmation is required before it goes live."
+                    {mode === "free" ? "Listing is free. Your period starts after approval."
+                      : !mode ? "Listing terms could not be confirmed. No payment will be taken."
+                      : hasListingPaymentProvider
+                       ? "Choose how long this service should be promoted. Listing confirmation is required before it goes live."
                       : "Payment collection is not active yet. The profile will be saved as payment pending and will not be promoted publicly."}
                   </Text>
                 </>

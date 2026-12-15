@@ -755,7 +755,7 @@ export async function createLiveServiceProfile(payload: CreateServiceProfilePayl
         servicesOffered: payload.servicesOffered ?? [],
         priceIndication: payload.priceIndication,
         listingPeriod: payload.listingPeriod,
-        listingStatus: "pending_payment",
+        // The owner read after commit supplies the server-assigned listing status.
         rating: 0,
         reviews: 0,
         verified: false,

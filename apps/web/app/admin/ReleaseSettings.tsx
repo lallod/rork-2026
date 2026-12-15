@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getSupabaseClient } from "../../lib/supabase/client";
+import ServiceListingBilling from "./ServiceListingBilling";
 import ProviderIntegrations from "./ProviderIntegrations";
 import { adminProjectTarget } from "./providerMetadata";
 import OperatorProfile from "./OperatorProfile";
@@ -374,6 +375,7 @@ export default function ReleaseSettings({ client, adminRole, adminUserId, onNavi
         </div>
       </div>
 
+      <ServiceListingBilling key={`listings-${adminUserId}`} client={client} adminRole={adminRole} adminUserId={adminUserId} />
       <ProviderIntegrations key={adminUserId} client={client} adminRole={adminRole} adminUserId={adminUserId} />
 
       <div className="admin-release-layout">

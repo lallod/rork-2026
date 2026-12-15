@@ -780,8 +780,13 @@ requireSourceIncludes(
 );
 requireSourceIncludes(
   path.join("rork-2026-main", "expo", "app", "create-service-profile.tsx"),
-  "listingStatus: \"pending_payment\",",
-  "Local service listing previews must show payment-pending status until listing billing is connected.",
+  "listingStatus: \"draft\",",
+  "A local service preview must stay a draft without a charge, review or activation claim.",
+);
+requireSourceIncludes(
+  path.join("rork-2026-main", "expo", "app", "create-service-profile.tsx"),
+  'mode === "paid" && hasConfiguredServiceListingPaymentProvider()',
+  "A paid listing requires both server policy and a dedicated payment integration.",
 );
 requireSourceIncludes(
   path.join("rork-2026-main", "expo", "app", "create-event.tsx"),

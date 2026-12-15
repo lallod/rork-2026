@@ -2,7 +2,7 @@ import React from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { CalendarClock, RefreshCw } from "lucide-react-native";
 import BackIcon from "@/components/BackIcon";
 import { LocalizedActivityIndicator as ActivityIndicator, LocalizedText as Text, LocalizedTouchableOpacity as TouchableOpacity } from "@/components/LocalizedText";
@@ -15,7 +15,7 @@ import { goBackOrReplace } from "@/lib/routing/navigation";
 import { isSupabaseAuthEnabled } from "@/lib/supabase/client";
 import { queryKeys } from "@/lib/api/queryKeys";
 import { toLiveUserId } from "@/lib/api/userIds";
-import { fetchOwnedServiceListings, type OwnedServiceListingState } from "@/lib/api/serviceListing";
+import { claimFreeServiceListing, fetchOwnedServiceListings, serviceListingPolicyQuery, type OwnedServiceListingState } from "@/lib/api/serviceListing";
 import { serviceListingStatusAt, serviceListingStatusLabel } from "@/lib/services/listingState";
 import { useListingClock } from "@/lib/services/useListingClock";
 import { formatAppDate } from "@/lib/i18n";
@@ -23,10 +23,44 @@ import { formatAppDate } from "@/lib/i18n";
 const validId = (value: unknown): value is string => typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 const periodLabels = { day: "Day", week: "Week", month: "Month", year: "Year" };
 
+function FreeListingAction({ userId, providerId, listingId, renew }: { userId: string; providerId: string; listingId: string; renew: boolean }) {
+  const client = useQueryClient();
+  const { colors } = useTheme();
+  const { t } = useLanguage();
+  const request = useMutation({
+    mutationFn: () => claimFreeServiceListing(userId, listingId),
+    retry: false,
+    onSuccess: async () => {
+      await Promise.all([
+        client.invalidateQueries({ queryKey: queryKeys.services.listing(userId, providerId) }),
+        client.invalidateQueries({ queryKey: queryKeys.services.provider(providerId) }),
+        client.invalidateQueries({ queryKey: queryKeys.services.providers }),
+      ]);
+    },
+  });
+  const label = renew ? "Renew for free" : "Submit for free";
+  return <View>
+    <TouchableOpacity testID="service-listing-free" accessibilityRole="button" accessibilityLabel={t(label)}
+      accessibilityState={{ disabled: !request.isIdle, busy: request.isPending }} disabled={!request.isIdle}
+      style={[styles.action, { backgroundColor: colors.secondary }]} onPress={() => request.mutate()}>
+      {request.isPending ? <ActivityIndicator color={colors.primary} /> : null}
+      <Text style={{ color: colors.primary }}>{label}</Text>
+    </TouchableOpacity>
+    {request.isError ? <Text accessibilityRole="alert" style={[styles.body, { color: colors.foreground }]}>Could not confirm the listing. Refresh to check its status.</Text> : null}
+  </View>;
+}
+
 function ListingDetails({ data, now }: { data: OwnedServiceListingState; now: number }) {
   const { colors } = useTheme();
   const { language, isRTL, t } = useLanguage();
   const { bottomInset } = useMobileLayout();
+  const policy = useQuery(serviceListingPolicyQuery(data.ownerId));
+  const free = policy.isSuccess && !policy.isFetching && policy.data === "free";
+  const latest = data.listings[0];
+  const status = serviceListingStatusAt(latest, now);
+  const canClaim = free && latest && ["pending", "approved"].includes(data.moderationStatus)
+    && (status === "pending_payment" || (status === "expired" && latest.expires_at && Date.parse(latest.expires_at) <= now))
+    && !data.listings.some(item => ["pending_review", "active", "scheduled"].includes(serviceListingStatusAt(item, now)));
   const date = (value: string | null) => value ? formatAppDate(value, { dateStyle: "medium", timeStyle: "short" }, language) : t("Not recorded");
   return <ScrollView contentContainerStyle={[styles.content, { paddingBottom: bottomInset + 24 }]}>
     <Text translate={false} style={[styles.name, { color: colors.foreground }]}>{data.name}</Text>
@@ -34,8 +68,18 @@ function ListingDetails({ data, now }: { data: OwnedServiceListingState; now: nu
     <View style={[styles.notice, isRTL && styles.reverse, { borderColor: colors.border }]}>
       <CalendarClock size={22} color={colors.primary} />
       <View style={styles.flex}>
-        <Text style={[styles.label, { color: colors.foreground }]}>Renewal unavailable</Text>
-        <Text style={[styles.body, { color: colors.textSecondary }]}>Service listing payments and renewals are not available yet. No payment or extension has been made.</Text>
+        {free ? <>
+          <Text style={[styles.label, { color: colors.foreground }]}>Free listings</Text>
+          <Text style={[styles.body, { color: colors.textSecondary }]}>{data.moderationStatus === "pending"
+            ? "Listing is free. Your period starts after approval."
+            : "New listing periods are free. You can renew when your period ends."}</Text>
+          {canClaim ? <FreeListingAction key={latest.id} userId={data.ownerId} providerId={data.id} listingId={latest.id} renew={status === "expired"} /> : null}
+        </> : policy.isFetching ? <ActivityIndicator color={colors.primary} /> : <>
+          <Text style={[styles.label, { color: colors.foreground }]}>Renewal unavailable</Text>
+          <Text style={[styles.body, { color: colors.textSecondary }]}>{policy.isError
+            ? "Listing terms could not be confirmed. No payment will be taken."
+            : "Service listing payments and renewals are not available yet. No payment or extension has been made."}</Text>
+        </>}
       </View>
     </View>
     <Text style={[styles.label, { color: colors.foreground }]}>Listing history</Text>
