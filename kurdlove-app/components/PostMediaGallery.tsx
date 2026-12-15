@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import PostImage from "@/components/PostImage";
 import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react-native";
 import { LocalizedText as Text, LocalizedTouchableOpacity as TouchableOpacity } from "@/components/LocalizedText";
@@ -105,8 +105,8 @@ export default function PostMediaGallery({ postId, mediaUrls, accessibilityLabel
 
 const styles = StyleSheet.create({
   frame: { width: "100%", height: 210, overflow: "hidden" },
-  scroll: { flex: 1, direction: "ltr" },
-  pages: { flexDirection: "row", direction: "ltr" },
+  scroll: { flex: 1, ...(Platform.OS === "web" ? { writingDirection: "ltr" as const } : { direction: "ltr" as const }) },
+  pages: { flexDirection: "row", ...(Platform.OS === "web" ? { writingDirection: "ltr" as const } : { direction: "ltr" as const }) },
   page: { height: 210 },
   image: { width: "100%", height: "100%" },
   fallback: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 52 },
