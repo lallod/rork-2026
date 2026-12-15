@@ -252,7 +252,7 @@ const uploadCacheRows = occurrenceRows.filter(row => /\/app\/create-/.test(row.f
   && /^(?:cover|gallery|logo|post|story):\{/.test(row.source_text));
 const expectedUploadCacheKeys = {
   'create-event.tsx': ['cover:{uploadUri}'],
-  'create-post.tsx': ['post:{uri}'],
+  'create-post.tsx': ['post:{uri}', 'post:{restrictedPostId}:{uri}'],
   'create-service-profile.tsx': ['logo:{normalizedProfileImageUrl}', 'cover:{normalizedCoverImageUrl}', 'gallery:{uri}'],
 };
 const actualUploadCacheKeys = uploadCacheRows.map(row => `${path.basename(row.file)}:${row.source_text}`).sort();

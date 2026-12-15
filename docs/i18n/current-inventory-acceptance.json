@@ -1,11 +1,14 @@
 {
   "schemaVersion": 1,
   "taskIds": [
-    "B01"
+    "B01",
+    "B02",
+    "C04",
+    "H07"
   ],
-  "date": "2026-11-05",
-  "purpose": "B01/S05 story reply layout and keyboard avoidance only. Existing Reply translation and descriptive accessibility hints retained. AI story interaction acceptance is bounded to the existing ordinary staging account. No new user-facing vocabulary or translation removal. Existing evidence, scope lock and all 32 task statuses preserved.",
-  "evidence": "docs/verification/b01-story-interactions-2026-11-05/inventory-review.json",
+  "date": "2026-12-15",
+  "purpose": "Reviewed source inventory for service listing terms, admin, maps and existing post UI. Technical catalog parity only. Human Sorani review, device acceptance and payment activation remain separate.",
+  "evidence": "docs/verification/b01-h07-free-listings-2026-12-15/source-inventory-review.json",
   "files": [
     {
       "name": "backend-text-field-register.csv",
@@ -15,47 +18,47 @@
     {
       "name": "translation-context-catalog-draft.csv",
       "historicalSha256": "a52d0c41a168b83a186e91cb950ae33340dbc2d5364d7b570f4ea4c6c0e1e552",
-      "currentSha256": "c46c6bd0d8cb4e27de21fd718629239b7dd330f56cb2162e1d4aded921f0a307"
+      "currentSha256": "b9bcf98b2977116f90489545afcce16e7b23dea53b2c0d3f0513bc96854f96ec"
     },
     {
       "name": "translation-exclusion-review.csv",
       "historicalSha256": "2228d5017697604dc89f4b00aa483a2c8e9876b8e855709049251e98a362c4a9",
-      "currentSha256": "a9e72bd951cdb25a43d05204ab8dac03f4cc7819736022382ea3d37ac9144237"
+      "currentSha256": "0d05f148347af63bada4bfa25f4cb213724b918c9b8628f2f4bb0a6d661fec00"
     },
     {
       "name": "translation-review-worklist.csv",
       "historicalSha256": "462be863ea700e738f3bd8ddb34a67f16bcd20cc5b96191f3425806d371a000d",
-      "currentSha256": "023b3860a37915529985c3678d8d8cf164e8f8b3392d61e391ea51937bfad348"
+      "currentSha256": "06f31d053c1a3cd8ce721bbc626d3793349f21bcb181f322c794006fbc8fdbea"
     },
     {
       "name": "translation-scanned-files.csv",
       "historicalSha256": "36d7bbff54b5a539ff9694bf38c7aa07014b27a9d6c27796e3dbbc30c3a8ceff",
-      "currentSha256": "1e01edb56e82ed4a098b56bae49b6a50ab52ff9cd815d51b15cfc4cd49197af7"
+      "currentSha256": "6c23a799ef015af35213debaa933927e733cf3cb12cd3b9ad67a72480a780d5d"
     },
     {
       "name": "translation-source-catalog-draft.csv",
       "historicalSha256": "8a8aec874ff8a4b7c529e5f852a79ccd33c7ba95512a5d1947ed9ef5fc64a1a5",
-      "currentSha256": "836a605155fe42b7e0255e023b50148cb542f96eebec22b70577968d7c62e2f3"
+      "currentSha256": "4bc117755b924ff9798e97376713024e0d05898b51fa8f6ede69f3db79ce2130"
     },
     {
       "name": "translation-source-occurrences.csv",
       "historicalSha256": "766b97abe577e5b7ee475aaa42ea6ba4050d30276d374799eaddbccdc02548b4",
-      "currentSha256": "ff09387451669359f13e6029c3013e93ff0b25a788344fe2bdf0cc1231123342"
+      "currentSha256": "0f99e253f5594bd982af396f8739317a9139b910122c69cb77ed00b036817589"
     },
     {
       "name": "translation-worklist-admin-and-public-web.csv",
       "historicalSha256": "2066eb58d83363de79c43fb508d78dc39d958b0db64d6a3313f317af9552435c",
-      "currentSha256": "5d7ca6a5e5d221dbfbb8272b80c7710522a9374c3e8fa8498aead1d841c9c484"
+      "currentSha256": "281b6c8e88573f49bdcec354dbff0f43fbfb61b733717515a5e5d1b1233f3cec"
     },
     {
       "name": "translation-worklist-backend-and-content.csv",
       "historicalSha256": "0e53fb99db740e912d5f4f051576c54584cb4f1d721557e2bcdac70ca306a04b",
-      "currentSha256": "459b3890f81dc28c66866cbb696a07df479c71dc65a6db139398444281b81604"
+      "currentSha256": "9f79890b358d179889a5ea62749f3dd53530a5f3373907b8d3538cde7849b81a"
     },
     {
       "name": "translation-worklist-legacy-review.csv",
       "historicalSha256": "1cac93ae976f5c162da0f4ca3f60b75356063f70084d8144b2aeff2597dbc510",
-      "currentSha256": "8e7c413a57183538507ee85542e0b70f0371c0af158c2b3c826e19d41f608a79"
+      "currentSha256": "613dfaffa8eabf7b7582f566deaa2b1e99955e4637eb06a83875b1c41d7666ac"
     },
     {
       "name": "translation-worklist-store-and-communications.csv",
@@ -65,7 +68,7 @@
     {
       "name": "translation-worklist-user-app.csv",
       "historicalSha256": "7806c10b6830960df73b63877e31ebdab6bc03656f93686ac5c6f00de4f7e9f2",
-      "currentSha256": "97e44fd70479670e6ce9d27c9cda58f549035bb5777f164df22f5916427442c5"
+      "currentSha256": "b096030aeaf914fb931172eff84bd41d029d920733bf9b11a715c80245ae11bd"
     }
   ]
 }

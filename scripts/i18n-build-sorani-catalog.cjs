@@ -129,6 +129,13 @@ const TEST_ID_PREFIXES = [
 ];
 
 const REVIEWED_TECHNICAL_CONTEXTS = [
+  // Native cache policies, image fit, request identity and accessibility action IDs.
+  ["memory", "rork-2026-main/expo/app/(tabs)/profile/index.tsx", "cachePolicy"],
+  ["increment", "rork-2026-main/expo/app/swipe-filters.tsx", "name"],
+  ["decrement", "rork-2026-main/expo/app/swipe-filters.tsx", "name"],
+  ["memory-disk", "rork-2026-main/expo/components/AndroidServiceMap.tsx", "cachePolicy"],
+  ["fill", "rork-2026-main/expo/components/AndroidServiceMap.tsx", "contentFit"],
+  ["KurdLove/1.0 (com.kurdlove.app; https://kurdlove-public.pages.dev/support/)", "rork-2026-main/expo/components/AndroidServiceMap.tsx", "User-Agent"],
   ["AbortError", "rork-2026-main/expo/lib/api/profiles.ts", "name"],
   ["incoming-likes", "rork-2026-main/expo/app/_layout.tsx", "name"],
   ["privacyPreferences", "rork-2026-main/expo/app/(tabs)/swipe/index.tsx", "RESETTABLE_DATING_FILTERS"],
@@ -183,6 +190,12 @@ function isTechnicalSource(row) {
 }
 
 function isProtectedContent(row) {
+  // Preserve the literal map attribution and the two already-localized Sorani zoom labels.
+  if (row.files?.size === 1 && row.files.has("rork-2026-main/expo/components/AndroidServiceMap.tsx")
+      && row.properties?.size === 1 && (
+        (row.source === "© OpenStreetMap contributors" && row.properties.has(""))
+        || (["نزیککردنەوە", "دوورکردنەوە"].includes(row.source) && row.properties.has("label"))
+      )) return true;
   return PROTECTED_CONTENT.has(row.source);
 }
 

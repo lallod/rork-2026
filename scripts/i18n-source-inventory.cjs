@@ -608,6 +608,13 @@ function scanCode(filePath, surface) {
 
     if (value !== null) {
       const start = sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile));
+      // Restricted post uploads select one of two cache keys in the second argument.
+      // Only direct branches qualify. Nested messages and the condition stay auditable.
+      const argument = ts.isConditionalExpression(node.parent)
+        && (node.parent.whenTrue === node || node.parent.whenFalse === node)
+        && callNameFor(node) === "reuseDraftUpload"
+        && (value === "post:{uri}" || value === "post:{restrictedPostId}:{uri}")
+        ? node.parent : node;
       addRow({
         surface,
         file: relative,
@@ -617,7 +624,7 @@ function scanCode(filePath, surface) {
         value,
         property: propertyNameFor(node),
         callName: callNameFor(node),
-        directCallArgumentIndex: ts.isCallExpression(node.parent) ? node.parent.arguments.indexOf(node) : -1,
+        directCallArgumentIndex: ts.isCallExpression(argument.parent) ? argument.parent.arguments.indexOf(argument) : -1,
         importPath: isImportPath(node),
         jsxAttribute: Boolean(node.parent && ts.isJsxAttribute(node.parent)),
         jsxExpression: isInsideJsxExpression(node),

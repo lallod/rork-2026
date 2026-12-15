@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "taskIds": [
+    "B01",
+    "B02",
+    "C04",
+    "H07"
+  ],
+  "date": "2026-12-15",
+  "purpose": "Reviewed source inventory for service listing terms, admin, maps and existing post UI. Technical catalog parity only. Human Sorani review, device acceptance and payment activation remain separate.",
+  "scopeSha256": "06121e177a7fbd19879f8e73a635df4257b795831c393f60ffdf436700ed4281",
+  "source": "Shared app",
+  "previous": {
+    "date": "2026-11-05",
+    "evidence": "docs/verification/b01-story-interactions-2026-11-05/inventory-review.json",
+    "previousFingerprints": [
+      {
+        "name": "backend-text-field-register.csv",
+        "historicalSha256": "273ad4fb06b305142f853dd2b82d9655fd6b68ad2b83c37212ef05b3080cf115",
+        "currentSha256": "54936c83561b2c80d23f03e1a480c5a7644347a2dd19f3d0c79c94f11e822b9a"
+      },
+      {
+        "name": "translation-context-catalog-draft.csv",
+        "historicalSha256": "a52d0c41a168b83a186e91cb950ae33340dbc2d5364d7b570f4ea4c6c0e1e552",
+        "currentSha256": "c46c6bd0d8cb4e27de21fd718629239b7dd330f56cb2162e1d4aded921f0a307"
+      },
+      {
+        "name": "translation-exclusion-review.csv",
+        "historicalSha256": "2228d5017697604dc89f4b00aa483a2c8e9876b8e855709049251e98a362c4a9",
+        "currentSha256": "a9e72bd951cdb25a43d05204ab8dac03f4cc7819736022382ea3d37ac9144237"
+      },
+      {
+        "name": "translation-review-worklist.csv",
+        "historicalSha256": "462be863ea700e738f3bd8ddb34a67f16bcd20cc5b96191f3425806d371a000d",
+        "currentSha256": "023b3860a37915529985c3678d8d8cf164e8f8b3392d61e391ea51937bfad348"
+      },
+      {
+        "name": "translation-scanned-files.csv",
+        "historicalSha256": "36d7bbff54b5a539ff9694bf38c7aa07014b27a9d6c27796e3dbbc30c3a8ceff",
+        "currentSha256": "1e01edb56e82ed4a098b56bae49b6a50ab52ff9cd815d51b15cfc4cd49197af7"
+      },
+      {
+        "name": "translation-source-catalog-draft.csv",
+        "historicalSha256": "8a8aec874ff8a4b7c529e5f852a79ccd33c7ba95512a5d1947ed9ef5fc64a1a5",
+        "currentSha256": "836a605155fe42b7e0255e023b50148cb542f96eebec22b70577968d7c62e2f3"
+      },
+      {
+        "name": "translation-source-occurrences.csv",
+        "historicalSha256": "766b97abe577e5b7ee475aaa42ea6ba4050d30276d374799eaddbccdc02548b4",
+        "currentSha256": "ff09387451669359f13e6029c3013e93ff0b25a788344fe2bdf0cc1231123342"
+      },
+      {
+        "name": "translation-worklist-admin-and-public-web.csv",
+        "historicalSha256": "2066eb58d83363de79c43fb508d78dc39d958b0db64d6a3313f317af9552435c",
+        "currentSha256": "5d7ca6a5e5d221dbfbb8272b80c7710522a9374c3e8fa8498aead1d841c9c484"
+      },
+      {
+        "name": "translation-worklist-backend-and-content.csv",
+        "historicalSha256": "0e53fb99db740e912d5f4f051576c54584cb4f1d721557e2bcdac70ca306a04b",
+        "currentSha256": "459b3890f81dc28c66866cbb696a07df479c71dc65a6db139398444281b81604"
+      },
+      {
+        "name": "translation-worklist-legacy-review.csv",
+        "historicalSha256": "1cac93ae976f5c162da0f4ca3f60b75356063f70084d8144b2aeff2597dbc510",
+        "currentSha256": "8e7c413a57183538507ee85542e0b70f0371c0af158c2b3c826e19d41f608a79"
+      },
+      {
+        "name": "translation-worklist-store-and-communications.csv",
+        "historicalSha256": "8f015a437e8a59c37b4c0a9636e10408f0afc7208ba1bd1ae46410bf064e0ef2",
+        "currentSha256": "b781ef6844843dbc3e00375a60c15bb05467c37d6cdf45909276684a4cd79547"
+      },
+      {
+        "name": "translation-worklist-user-app.csv",
+        "historicalSha256": "7806c10b6830960df73b63877e31ebdab6bc03656f93686ac5c6f00de4f7e9f2",
+        "currentSha256": "97e44fd70479670e6ce9d27c9cda58f549035bb5777f164df22f5916427442c5"
+      }
+    ]
+  },
+  "historicalCSVsUnchanged": true,
+  "priorSharedSnapshot": {
+    "ref": "c85d1c25f2fc08ad71e2707a28893000d8197d69",
+    "changedOutputsBeforeFeature": 10,
+    "changesFromFeature": [
+      "apps/web/app/admin/ReleaseSettings.tsx",
+      "apps/web/app/admin/ServiceListingBilling.tsx",
+      "rork-2026-main/expo/app/create-service-profile.tsx",
+      "rork-2026-main/expo/app/service-listing.tsx",
+      "rork-2026-main/expo/app/service-map.tsx",
+      "rork-2026-main/expo/components/AndroidServiceMap.tsx",
+      "rork-2026-main/expo/components/ServiceMapCanvas.tsx",
+      "rork-2026-main/expo/lib/api/serviceListing.ts",
+      "rork-2026-main/expo/lib/i18n/soraniManual.ts",
+      "rork-2026-main/expo/lib/services/visibleMapTiles.ts",
+      "supabase/migrations/202612150001_service_listing_free_mode.sql",
+      "rork-2026-main/expo/lib/api/services.ts"
+    ]
+  },
+  "deltaFromArchivedSources": {
+    "added": 1766,
+    "removed": 724,
+    "addedVisible": 489,
+    "removedVisible": 168,
+    "affected": 71
+  },
+  "coverage": {
+    "legacyCatalogEntries": 1577,
+    "legacyUniqueEnglishSourcesWithSorani": 1577,
+    "manualSoraniSources": 3078,
+    "activeUniqueSources": 3602,
+    "activeSourcesReused": 243,
+    "activeSourcesTranslatedManually": 2799,
+    "activeSourcesTranslatedDynamically": 425,
+    "activeSourcesExcludedTechnical": 126,
+    "activeSourcesProtectedContent": 8,
+    "activeSourcesProtectedUserContent": 1,
+    "activeSourcesMissing": 0,
+    "activeUserVisibleSources": 3467,
+    "activeCoveragePercent": 100
+  },
+  "unclassified": 0,
+  "classifications": [
+    "App copy includes moderation, holding payment, free renewal and failed policy reads. All four period labels retain dynamic translation plus an explicit price or status.",
+    "The old payment promise has been replaced. Attachment and unhide labels now use indexed localized templates. The obsolete cover token is internal. Audience-specific errors supersede the old blanket restriction.",
+    "Post paging, availability, upload errors and shared-post draft copy have Sorani entries. Member content is not a translation source.",
+    "The cache, image fit, network user agent and accessibility action identifiers are scoped by exact text, property and file. The existing Kurdish zoom labels and OpenStreetMap attribution remain literal. Zoom labels also have catalog entries.",
+    "Generated admin status and export metadata, account setup controls, admin billing and database messages are inventoried separately from mobile language quality. No runtime backend strings or user data are included in this evidence.",
+    "The shared tree omits legacy demo fixtures. No demo fixture, data export or translation CSV was modified to reconcile inventory.",
+    "Both direct alternatives in the post upload cache-key argument are validated as technical. Upload messages remain in scope."
+  ],
+  "humanReview": false,
+  "publicationReady": false
+}
