@@ -226,6 +226,7 @@ function ServiceReviewBody({ review, providerId, providerOwnerId, isSyntheticPro
 export default function ServiceProfileScreen() {
   const { topInset, bottomNavHeight } = useMobileLayout();
   const scrollRef = useRef<ScrollView>(null);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const preferredTimeRef = useRef<NativeTextInput>(null);
   const requestDetailsRef = useRef<NativeTextInput>(null);
   const feedbackInputRef = useRef<NativeTextInput>(null);
@@ -978,12 +979,12 @@ export default function ServiceProfileScreen() {
             <Text style={[styles.cardTitle, { color: colors.foreground }]}>Location</Text>
           </View>
           <View style={[styles.mapPreview, { backgroundColor: colors.secondary }]}>
-            <ServiceMapCanvas providers={[provider]} selectedProviderId={provider.id} />
-            {isServiceMapAvailable() ? (
+            <ServiceMapCanvas providers={[provider]} selectedProviderId={provider.id} onUnavailableChange={setMapUnavailable} />
+            {!mapUnavailable && (isServiceMapAvailable() ? (
               <View style={[styles.mapLabel, { backgroundColor: colors.card }]}>
                 <Text translate={false} style={[styles.mapLabelText, { color: colors.foreground }]} numberOfLines={1}>{provider.businessName}</Text>
               </View>
-            ) : null}
+            ) : null)}
           </View>
           <View style={styles.locationInfo}>
             <View style={styles.locationCopy}>

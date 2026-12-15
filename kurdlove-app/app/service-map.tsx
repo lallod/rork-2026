@@ -66,7 +66,9 @@ function ProviderMapPreview({ provider }: { provider: ServiceProvider }) {
   const mapInfo = getServiceMapInfo(provider.location);
   return (
     <View style={[styles.mapPanel, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
-      <ServiceMapCanvas providers={[provider]} selectedProviderId={provider.id} />
+      <View style={styles.mapViewport}>
+        <ServiceMapCanvas providers={[provider]} selectedProviderId={provider.id} />
+      </View>
       <View style={[styles.locationCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
         <Text style={[styles.locationTitle, { color: colors.foreground }]}>{mapInfo.area}</Text>
         <Text style={[styles.locationText, { color: colors.mutedForeground }]}>{mapInfo.address}</Text>
@@ -76,7 +78,11 @@ function ProviderMapPreview({ provider }: { provider: ServiceProvider }) {
   );
 }
 
-function ProviderMapOverview({ providers }: { providers: ServiceProvider[] }) {
+function ProviderMapOverview({ providers, unavailable, onUnavailableChange }: {
+  providers: ServiceProvider[];
+  unavailable?: boolean;
+  onUnavailableChange?: (value: boolean) => void;
+}) {
   const { colors } = useTheme();
   const visibleProviders = providers.slice(0, 8);
   const mappedProviderCount = visibleProviders.filter((provider) => {
@@ -86,15 +92,18 @@ function ProviderMapOverview({ providers }: { providers: ServiceProvider[] }) {
 
   return (
     <View style={[styles.mapPanel, { backgroundColor: colors.secondary, borderColor: colors.cardBorder }]}>
-      <ServiceMapCanvas
-        providers={visibleProviders}
-        onProviderPress={(nextProviderId) => router.push({ pathname: "/service-map", params: { providerId: nextProviderId } } as never)}
-      />
+      <View style={styles.mapViewport}>
+        <ServiceMapCanvas
+          providers={visibleProviders}
+          onUnavailableChange={onUnavailableChange}
+          onProviderPress={(nextProviderId) => router.push({ pathname: "/service-map", params: { providerId: nextProviderId } } as never)}
+        />
+      </View>
       <View style={[styles.locationCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
         <Text style={[styles.locationTitle, { color: colors.foreground }]}>Service locations</Text>
         <Text style={[styles.locationText, { color: colors.mutedForeground }]}>Browse providers by area, inspect locations, then open the full service profile.</Text>
         <Text style={[styles.coordinateText, { color: colors.primary }]}>
-          {isServiceMapAvailable() ? `${mappedProviderCount} of ${providers.length} locations on map` : "Map unavailable"}
+          {isServiceMapAvailable() && !unavailable ? `${mappedProviderCount} of ${providers.length} locations on map` : "Map unavailable"}
         </Text>
       </View>
     </View>
@@ -159,6 +168,7 @@ export default function ServiceMapScreen() {
   const { topInset } = useMobileLayout();
   const params = useLocalSearchParams<{ providerId?: string | string[] }>();
   const [isOpeningExternalMap, setIsOpeningExternalMap] = useState(false);
+  const [mapUnavailable, setMapUnavailable] = useState(false);
   const [isCreatingContact, setIsCreatingContact] = useState(false);
   const providerId = firstParam(params.providerId);
   const { colors } = useTheme();
@@ -282,7 +292,7 @@ export default function ServiceMapScreen() {
             </TouchableOpacity>
           </View>
 
-          <ProviderMapOverview providers={providersWithLocations} />
+          <ProviderMapOverview providers={providersWithLocations} unavailable={mapUnavailable} onUnavailableChange={setMapUnavailable} />
 
           {onlineProviderCount > 0 ? (
             <View style={[styles.onlineNotice, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
@@ -524,8 +534,9 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: "row", alignItems: "center", gap: 8 },
   iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   headerTitle: { flex: 1, minWidth: 0, fontSize: 17, fontWeight: "900" as const, textAlign: "center" },
-  mapPanel: { height: 330, borderRadius: 8, overflow: "hidden", borderWidth: 1, position: "relative" },
-  locationCard: { position: "absolute", left: 18, right: 18, bottom: 18, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 14, zIndex: 1 },
+  mapPanel: { height: Platform.OS === "android" ? undefined : 330, borderRadius: 8, overflow: "hidden", borderWidth: 1, position: "relative" },
+  mapViewport: Platform.OS === "android" ? { height: 242 } : StyleSheet.absoluteFill,
+  locationCard: Platform.OS === "android" ? { padding: 14 } : { position: "absolute", left: 18, right: 18, bottom: 18, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 14, zIndex: 1 },
   locationTitle: { fontSize: 16, fontWeight: "900" as const },
   locationText: { fontSize: 13, marginTop: 4 },
   coordinateText: { fontSize: 12, fontWeight: "900" as const, marginTop: 8 },

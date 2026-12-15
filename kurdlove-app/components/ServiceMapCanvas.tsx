@@ -7,6 +7,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { type ServiceProvider } from "@/types/domain";
 import { getServiceMapInfo } from "@/lib/services/mapInfo";
+import AndroidServiceMap from "@/components/AndroidServiceMap";
 
 declare const require: (moduleName: string) => unknown;
 
@@ -14,6 +15,7 @@ type ServiceMapCanvasProps = {
   providers: ServiceProvider[];
   selectedProviderId?: string;
   onProviderPress?: (providerId: string) => void;
+  onUnavailableChange?: (unavailable: boolean) => void;
 };
 
 type MapPoint = {
@@ -169,7 +171,7 @@ function getNativeMapModule() {
 }
 
 export function isServiceMapAvailable() {
-  return Platform.OS === "web" || getNativeMapModule() !== null;
+  return Platform.OS === "web" || Platform.OS === "android" || getNativeMapModule() !== null;
 }
 
 function EmptyMap({ unavailable = false }: { unavailable?: boolean }) {
@@ -279,7 +281,7 @@ function NativeMap({ points, selectedProviderId, onProviderPress }: { points: Ma
   );
 }
 
-export default function ServiceMapCanvas({ providers, selectedProviderId, onProviderPress }: ServiceMapCanvasProps) {
+export default function ServiceMapCanvas({ providers, selectedProviderId, onProviderPress, onUnavailableChange }: ServiceMapCanvasProps) {
   const points = useMemo(() => getMapPoints(providers), [providers]);
 
   if (points.length === 0) {
@@ -288,6 +290,10 @@ export default function ServiceMapCanvas({ providers, selectedProviderId, onProv
 
   if (Platform.OS === "web") {
     return <WebMap points={points} selectedProviderId={selectedProviderId} onProviderPress={onProviderPress} />;
+  }
+
+  if (Platform.OS === "android" && !getNativeMapModule()) {
+    return <AndroidServiceMap points={points} onProviderPress={onProviderPress} onUnavailableChange={onUnavailableChange} />;
   }
 
   return <NativeMap points={points} selectedProviderId={selectedProviderId} onProviderPress={onProviderPress} />;
