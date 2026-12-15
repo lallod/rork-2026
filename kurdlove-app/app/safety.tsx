@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
   checklistItemBody: { fontSize: 12, lineHeight: 17, fontWeight: "600" },
   quickActions: { flexDirection: "row", gap: 10 },
   quickAction: { flex: 1, minHeight: 52, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7, paddingHorizontal: 10 },
-  quickActionText: { fontSize: 12, fontWeight: "900" },
+  quickActionText: { fontSize: 12, fontWeight: "900", flexShrink: 1 },
   primaryButton: { minHeight: 54, borderRadius: 8, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
   primaryText: { fontSize: 15, fontWeight: "900" },
 });
