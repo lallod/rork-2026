@@ -114,6 +114,7 @@ function DistanceSlider({
         onMoveShouldSetResponder={() => !disabled}
         onResponderGrant={updateFromTouch}
         onResponderMove={updateFromTouch}
+        pointerEvents="box-only"
       >
         <View style={[styles.sliderTrack, { backgroundColor: colors.border }]} />
         <View style={[styles.sliderFill, { width: `${progress}%`, backgroundColor: colors.primary }]} />
