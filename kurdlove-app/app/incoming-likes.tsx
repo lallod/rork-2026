@@ -120,7 +120,7 @@ function IncomingLikesContent() {
             disabled={likes.isFetching} onPress={() => { void likes.fetchNextPage(); }} style={styles.button}>
             <Text style={{ color: colors.primary }}>{likes.isFetchingNextPage ? "Loading..." : "Load more"}</Text>
           </TouchableOpacity>
-        ) : null}
+        ) : undefined}
       />
       <AppBottomNav active="dating" />
     </View>

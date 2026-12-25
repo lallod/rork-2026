@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, StyleSheet, ScrollView, Platform, type TextInput as NativeTextInput } from "react-native";
+import { View, StyleSheet, ScrollView, Platform, type TextInputInstance , type ScrollViewInstance } from "react-native";
 import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
 
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -225,11 +225,11 @@ function ServiceReviewBody({ review, providerId, providerOwnerId, isSyntheticPro
 
 export default function ServiceProfileScreen() {
   const { topInset, bottomNavHeight } = useMobileLayout();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const [mapUnavailable, setMapUnavailable] = useState(false);
-  const preferredTimeRef = useRef<NativeTextInput>(null);
-  const requestDetailsRef = useRef<NativeTextInput>(null);
-  const feedbackInputRef = useRef<NativeTextInput>(null);
+  const preferredTimeRef = useRef<TextInputInstance | null>(null);
+  const requestDetailsRef = useRef<TextInputInstance | null>(null);
+  const feedbackInputRef = useRef<TextInputInstance | null>(null);
   const scrollToInput = useCallback((offset: number, animated: boolean) => {
     scrollRef.current?.scrollTo({ y: offset, animated });
   }, []);

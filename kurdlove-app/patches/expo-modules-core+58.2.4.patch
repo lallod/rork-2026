@@ -1,7 +1,6 @@
 diff --git a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt
 --- a/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt
 +++ b/node_modules/expo-modules-core/android/src/main/java/expo/modules/kotlin/AppContext.kt
-@@ -70,6 +70,7 @@ class AppContext(
    private val reactLifecycleDelegate = ReactLifecycleDelegate(this)
  
    private var hostWasDestroyed = false
@@ -9,7 +8,7 @@ diff --git a/node_modules/expo-modules-core/android/src/main/java/expo/modules/k
  
    private val modulesQueueDispatcher = HandlerThread("expo.modules.AsyncFunctionQueue")
      .apply { start() }
-@@ -307,13 +308,17 @@ class AppContext(
+@@ -306,13 +307,17 @@
        "Current Activity is of incorrect class, expected AppCompatActivity, received ${currentActivity?.localClassName}"
      }
  

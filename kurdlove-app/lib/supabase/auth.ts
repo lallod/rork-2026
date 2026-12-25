@@ -1,7 +1,7 @@
 import { createAccountSupabaseClient, supabase } from "@/lib/supabase/client";
 import { captureSupabaseAccount } from "@/lib/supabase/accountScope";
 import { runAuthMutation } from "@/lib/auth/authMutations";
-import * as QueryParams from "expo-auth-session/build/QueryParams";
+import * as QueryParams from "@/lib/supabase/queryParams";
 import { Platform } from "react-native";
 import { fetchMyLegalConsentStatus } from "@/lib/api/legal";
 import { getActiveLanguage } from "@/lib/i18n";

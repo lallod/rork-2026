@@ -743,7 +743,7 @@ export default function DiscoverScreen({ showBottomNav = false }: { showBottomNa
               {isLoadingMoreProviders ? "Loading more services..." : hasMoreLiveProviders ? "Scroll for more services" : "All matching services loaded"}
             </Text>
           </View>
-        ) : null}
+        ) : undefined}
       />
       {showBottomNav && <AppBottomNav active="feed" />}
     </View>

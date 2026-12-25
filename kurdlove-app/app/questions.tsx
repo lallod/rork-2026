@@ -351,7 +351,7 @@ export default function QuestionsScreen() {
               {isLoadingMoreQuestions ? "Loading more questions..." : hasMoreLiveQuestions ? "Scroll for more questions" : "All matching questions loaded"}
             </Text>
           </View>
-        ) : null}
+        ) : undefined}
       />
       <AppBottomNav active="feed" />
     </View>

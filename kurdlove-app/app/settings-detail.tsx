@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { randomUUID } from "expo-crypto";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { AccessibilityInfo, findNodeHandle, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, findNodeHandle, Platform, ScrollView, StyleSheet, View , type HostInstance } from "react-native";
 import { LocalizedAlert as Alert, LocalizedImage as Image, LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
 import { Link, Stack, router, useIsFocused, useLocalSearchParams } from "expo-router";
 import { useIsMutating, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -598,7 +598,7 @@ function SupportRequestFields() {
   );
 }
 
-type UnhideFocusTarget = React.ComponentRef<typeof TouchableOpacity> | View | null;
+type UnhideFocusTarget = React.ComponentRef<typeof TouchableOpacity> | HostInstance | null;
 
 // Delivers one-shot accessibility focus on a real node. Native: the React Native
 // accessibility focus API on the native handle (ref.focus() is only input focus and is
@@ -754,7 +754,7 @@ export default function SettingsDetailScreen() {
     staleTime: 0,
   });
   const unhideButtonRefs = useRef<Map<string, React.ComponentRef<typeof TouchableOpacity>>>(new Map());
-  const hiddenPostsEmptyRef = useRef<View | null>(null);
+  const hiddenPostsEmptyRef = useRef<HostInstance | null>(null);
   const pendingUnhideFocusRef = useRef<{ postId: string; index: number; scope: string } | null>(null);
   const unhideFocusTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const screenIsFocused = useIsFocused();

@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, View, type KeyboardAvoidingViewProps } from "react-native";
+import { KeyboardAvoidingView, Platform, View, type KeyboardAvoidingViewProps, type HostInstance } from "react-native";
 
 export default function KeyboardAvoidingFrame({ onLayout, style, behavior, ...props }: KeyboardAvoidingViewProps) {
-  const frame = useRef<View>(null);
+  const frame = useRef<HostInstance | null>(null);
   const [offset, setOffset] = useState(0);
   return (
     <View

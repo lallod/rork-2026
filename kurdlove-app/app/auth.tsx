@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Animated, Easing, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View , type ScrollViewInstance } from "react-native";
 import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
 
 import FontAwesome from "@expo/vector-icons/FontAwesome";
@@ -121,7 +121,7 @@ export default function AuthScreen() {
   const [draftSession] = useState(createAuthRegistrationDraftSession);
   const [hasLegacyDraft, setHasLegacyDraft] = useState(false);
   const editDraft = (action: () => void) => { draftEdited.current = true; action(); };
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const [registerStep, setRegisterStep] = useState(0);
   const [hasAcceptedLegal, setHasAcceptedLegal] = useState(false);
   const [hasAcceptedSensitiveData, setHasAcceptedSensitiveData] = useState(false);

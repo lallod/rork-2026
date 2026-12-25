@@ -411,7 +411,7 @@ export default function FeedScreen() {
     setFeedPaginationError(false);
     setRefreshing(true);
     if (usingLiveFeed) {
-      return Promise.allSettled([
+      void Promise.allSettled([
         liveFeedQuery.refetch(),
         liveStoriesQuery.refetch(),
         hiddenPostIdsQuery.refetch(),
@@ -419,7 +419,7 @@ export default function FeedScreen() {
         if (generation === feedRequestGenerationRef.current) setRefreshing(false);
       });
     }
-    return Promise.allSettled([
+    void Promise.allSettled([
       localDraftPostsQuery.refetch(),
       localDraftStoriesQuery.refetch(),
       hiddenPostIdsQuery.refetch(),
@@ -579,7 +579,7 @@ export default function FeedScreen() {
             <Text style={[s.emptyText, { color: colors.mutedForeground }]}>Could not load more posts</Text>
             <Text style={[s.emptyText, { color: colors.primary }]}>Retry</Text>
           </TouchableOpacity>
-        ) : null}
+        ) : undefined}
         ListEmptyComponent={
           liveFeedQuery.isLoading ? (
             <View style={s.loadingPosts} accessibilityLabel={t("Loading feed posts")}>

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View, type ScrollViewInstance } from "react-native";
 import PostImage from "@/components/PostImage";
 import { ChevronLeft, ChevronRight, ImageIcon } from "lucide-react-native";
 import { LocalizedText as Text, LocalizedTouchableOpacity as TouchableOpacity } from "@/components/LocalizedText";
@@ -29,7 +29,7 @@ export default function PostMediaGallery({ postId, mediaUrls, accessibilityLabel
   const { colors } = useTheme();
   const { t, isRTL } = useLanguage();
   const reducedMotion = useReducedMotion();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const currentRef = useRef(0);
   const [current, setCurrent] = useState(0);
   const [width, setWidth] = useState(0);

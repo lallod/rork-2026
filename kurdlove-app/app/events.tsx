@@ -496,7 +496,7 @@ export default function EventsScreen() {
             <Text style={[styles.emptyTitle, { color: colors.foreground }]}>{emptyEventsTitle}</Text>
             <Text style={[styles.emptySubtitle, { color: colors.mutedForeground }]}>{emptyEventsText}</Text>
           </View>
-        ) : null}
+        ) : undefined}
         ListFooterComponent={usingLiveEvents && filteredEvents.length > 0 ? (
           statusNotice ? (
             <View style={[styles.statusNotice, { backgroundColor: colors.destructive + "12", borderColor: colors.destructive + "33" }]}>
@@ -512,7 +512,7 @@ export default function EventsScreen() {
               </Text>
             </View>
           )
-        ) : null}
+        ) : undefined}
       />
       <AppBottomNav active="feed" />
     </View>

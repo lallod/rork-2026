@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View, type TextInput as NativeTextInput } from "react-native";
+import { ScrollView, StyleSheet, View, type TextInputInstance , type ScrollViewInstance } from "react-native";
 import KeyboardAvoidingFrame from "@/components/KeyboardAvoidingFrame";
 import { useMobileLayout } from "@/contexts/MobileLayoutContext";
 import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
@@ -51,7 +51,7 @@ function CreateQuestionForm() {
   const [category, setCategory] = useState("Dating");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const scrollToInput = useCallback((offset: number, animated: boolean) => {
     scrollRef.current?.scrollTo({ y: offset, animated });
   }, []);
@@ -301,9 +301,9 @@ function CreateQuestionForm() {
   );
 }
 
-function Field({ label, value, onChangeText, placeholder, multiline = false, testID, disabled = false, maxLength, onInputFocus }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string; disabled?: boolean; maxLength?: number; onInputFocus: (input: NativeTextInput | null) => void }) {
+function Field({ label, value, onChangeText, placeholder, multiline = false, testID, disabled = false, maxLength, onInputFocus }: { label: string; value: string; onChangeText: (value: string) => void; placeholder: string; multiline?: boolean; testID?: string; disabled?: boolean; maxLength?: number; onInputFocus: (input: TextInputInstance | null) => void }) {
   const { colors } = useTheme();
-  const inputRef = useRef<NativeTextInput>(null);
+  const inputRef = useRef<TextInputInstance | null>(null);
   return (
     <View style={styles.field}>
       <View style={styles.fieldLabelRow}>

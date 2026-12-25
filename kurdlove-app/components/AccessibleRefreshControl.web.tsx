@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, type ComponentProps } from "react";
-import { Animated, PanResponder, View, type RefreshControl } from "react-native";
+import { Animated, PanResponder, View, type RefreshControl , type HostInstance } from "react-native";
 import { LocalizedActivityIndicator as ActivityIndicator } from "@/components/LocalizedText";
 import { useReducedMotion } from "@/contexts/MotionPreferenceContext";
 
@@ -18,7 +18,7 @@ export default function AccessibleRefreshControl({
   colors,
   progressViewOffset = 0,
 }: RefreshControlProps) {
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<HostInstance | null>(null);
   const pull = useRef(new Animated.Value(0)).current;
   const reachedThreshold = useRef(false);
   const pendingRefresh = useRef(false);

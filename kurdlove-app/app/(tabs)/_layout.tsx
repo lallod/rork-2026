@@ -20,7 +20,7 @@ export default function TabLayout() {
         sceneStyle: { backgroundColor: colors.background },
       }}
       tabBar={({ state }) => (
-        <AppBottomNav active={activeByRouteName[state.routeNames[state.index]] ?? "feed"} floating={false} />
+        <AppBottomNav active={activeByRouteName[state.routes[state.index]?.name ?? "feed"] ?? "feed"} floating={false} />
       )}
     >
       <Tabs.Screen

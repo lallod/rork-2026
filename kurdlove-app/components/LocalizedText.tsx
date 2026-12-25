@@ -97,12 +97,13 @@ export const LocalizedTouchableOpacity = React.forwardRef<
   return <NativeTouchableOpacity ref={ref} {...useLocalizedAccessibility(props)} />;
 });
 
-export const LocalizedTouchableWithoutFeedback = React.forwardRef<
-  React.ElementRef<typeof NativeTouchableWithoutFeedback>,
-  React.ComponentProps<typeof NativeTouchableWithoutFeedback>
->(function LocalizedTouchableWithoutFeedback(props, ref) {
-  return <NativeTouchableWithoutFeedback ref={ref} {...useLocalizedAccessibility(props)} />;
-});
+// TouchableWithoutFeedback supports no refs (RN 0.88 types enforce it), so this
+// wrapper forwards none either; no caller passes one.
+export function LocalizedTouchableWithoutFeedback(
+  props: React.ComponentProps<typeof NativeTouchableWithoutFeedback>,
+) {
+  return <NativeTouchableWithoutFeedback {...useLocalizedAccessibility(props)} />;
+}
 
 export const LocalizedPressable = React.forwardRef<
   React.ElementRef<typeof NativePressable>,

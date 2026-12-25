@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from "react";
-import { View, StyleSheet, Animated, Modal, Platform, type TextInput as NativeTextInput } from "react-native";
+import { View, StyleSheet, Animated, Modal, Platform, type TextInputInstance } from "react-native";
 import { LocalizedTouchableOpacity as TouchableOpacity, LocalizedPressable as Pressable , LocalizedText as Text, LocalizedTextInput as TextInput } from "@/components/LocalizedText";
 import { Image } from "expo-image";
 import * as Crypto from "expo-crypto";
@@ -73,7 +73,7 @@ interface CommentsSheetProps {
   postSource?: "live" | "local";
   totalCount?: number;
   onCommentCountChange?: (delta: number) => void;
-  onComposerFocus?: (input: NativeTextInput | null) => void;
+  onComposerFocus?: (input: TextInputInstance | null) => void;
 }
 
 function formatCommentTime(createdAt?: string) {
@@ -373,7 +373,7 @@ export default React.memo(function CommentsSheet(props: CommentsSheetProps) {
 });
 
 function CommentsThread({ visible, onClose, postId, postSource, totalCount = 0, onCommentCountChange, onComposerFocus }: CommentsSheetProps) {
-  const inputRef = useRef<NativeTextInput>(null);
+  const inputRef = useRef<TextInputInstance | null>(null);
   const { colors } = useTheme();
   const { currentUser, profiles, isCurrentUserLoading, isCurrentUserError } = useAppData();
   const { dataSourceMode, authUserId } = useAppAccess();

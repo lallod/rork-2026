@@ -1,7 +1,7 @@
 import { usePostAccessIds } from "@/lib/feed/usePostAccess";
 import { isRestrictedPost } from "@/lib/feed/postAudience";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View , type ScrollViewInstance } from "react-native";
 import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
 
 import { Stack, router, useLocalSearchParams } from "expo-router";
@@ -108,7 +108,7 @@ function getPostLookupIds(postId?: string) {
 }
 
 export default function PostDetailScreen() {
-  const postScrollRef = useRef<ScrollView>(null);
+  const postScrollRef = useRef<ScrollViewInstance | null>(null);
   const scrollToComposer = useCallback((offset: number, animated: boolean) => {
     postScrollRef.current?.scrollTo({ y: offset, animated });
   }, []);

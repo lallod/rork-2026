@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef, useEffect } from "react";
-import { View, StyleSheet, Animated, Platform, type TextInput } from "react-native";
+import { View, StyleSheet, Animated, Platform, type TextInputInstance } from "react-native";
 import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
 
 import * as Haptics from "@/lib/ui/haptics";
@@ -49,7 +49,7 @@ interface PostCardProps {
   post: Post;
   index?: number;
   onHidden?: () => void;
-  onComposerFocus?: (input: TextInput | null) => void;
+  onComposerFocus?: (input: TextInputInstance | null) => void;
 }
 
 type WebMenuEvent =

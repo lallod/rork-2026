@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Animated, Easing, KeyboardAvoidingView, Linking, Platform, ScrollView, StyleSheet, View , type ScrollViewInstance } from "react-native";
 import { useMobileLayout } from "@/contexts/MobileLayoutContext";
 import { useAppAccess } from "@/contexts/AppAccessContext";
 import { useSettingsAccount } from "@/lib/settings/useSettingsAccount";
@@ -312,7 +312,7 @@ function OnboardingProfileForm({ authUserId, dataSourceMode }: { authUserId: str
   const childrenOptions = useMemo(() => profileOptionsForGroup(profileOptionGroups, "wants_children", CHILDREN_OPTIONS, "value"), [profileOptionGroups]);
   const loveLanguageOptions = useMemo(() => profileOptionsForGroup(profileOptionGroups, "love_language", LOVE_LANGUAGE_OPTIONS), [profileOptionGroups]);
   const profileInterestGroups = useMemo(() => profileInterestGroupsFromMasterData(profileOptionGroups, PROFILE_INTEREST_GROUPS), [profileOptionGroups]);
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<ScrollViewInstance | null>(null);
   const syncedProfileKeyRef = useRef<string | null>(null);
   const restoredDraftUserRef = useRef<string | null>(null);
   const autoLocationRequestedRef = useRef(false);

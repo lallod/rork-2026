@@ -2276,7 +2276,7 @@ function ChatContent() {
               )
               : null}
           </View>}
-          ListHeaderComponent={showTypingIndicator ? <TypingIndicator /> : null}
+          ListHeaderComponent={showTypingIndicator ? <TypingIndicator /> : undefined}
         />
         {showOlderHistoryError && <View testID="chat-older-history-error" style={[styles.olderHistoryError,
           { backgroundColor: colors.card, borderColor: colors.border, direction: isRTL ? "rtl" : "ltr" }]}>

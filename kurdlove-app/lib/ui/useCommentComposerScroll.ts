@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Keyboard, Platform, type NativeScrollEvent, type NativeSyntheticEvent, type TextInput } from "react-native";
+import { Keyboard, Platform, type NativeScrollEvent, type NativeSyntheticEvent, type TextInputInstance } from "react-native";
 import { useReducedMotion } from "@/contexts/MotionPreferenceContext";
 
 export function useCommentComposerScroll(scrollTo: (offset: number, animated: boolean) => void) {
   const reducedMotion = useReducedMotion();
   const offset = useRef(0);
-  const focusedInput = useRef<TextInput | null>(null);
+  const focusedInput = useRef<TextInputInstance | null>(null);
   const frame = useRef<number | null>(null);
   const active = useRef(true);
   const [keyboardInset, setKeyboardInset] = useState(0);
@@ -54,7 +54,7 @@ export function useCommentComposerScroll(scrollTo: (offset: number, animated: bo
     };
   }, [reveal]);
 
-  const onComposerFocus = useCallback((input: TextInput | null) => {
+  const onComposerFocus = useCallback((input: TextInputInstance | null) => {
     if (!input?.isFocused()) return;
     focusedInput.current = input;
     reveal();
