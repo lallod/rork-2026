@@ -4,6 +4,15 @@
       "name": "KurdLove",
       "path": "kurdlove-app",
       "framework": "react-native"
+    },
+    {
+      "name": "KurdLove iOS",
+      "path": "kurdlove-ios",
+      "framework": "swift",
+      "settings": {
+        "swiftSibling": false
+      }
     }
-  ]
+  ],
+  "$schema": "https://rork.com/schema/rork.json"
 }
