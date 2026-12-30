@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
   card: {
     width: "100%",
     maxWidth: 360,
-    borderRadius: 12,
+    borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 20,
     alignItems: "center",
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 18,
-    fontWeight: "900" as const,
+    fontWeight: "700" as const,
     textAlign: "center" as const,
   },
   message: {
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   button: {
     flex: 1,
     minHeight: 46,
-    borderRadius: 8,
+    borderRadius: 999,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 14,
@@ -148,10 +148,10 @@ const styles = StyleSheet.create({
   secondaryButton: {},
   primaryText: {
     fontSize: 14,
-    fontWeight: "900" as const,
+    fontWeight: "700" as const,
   },
   secondaryText: {
     fontSize: 14,
-    fontWeight: "900" as const,
+    fontWeight: "700" as const,
   },
 });

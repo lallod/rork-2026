@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   review: { gap: 12 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   action: { minHeight: 48, maxWidth: "100%", alignSelf: "flex-start", flexDirection: "row",
-    alignItems: "center", gap: 8, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
+    alignItems: "center", gap: 8, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 10 },
   actionText: { fontSize: 13, lineHeight: 20, fontWeight: "600", flexShrink: 1 },
   textAction: { minHeight: 48, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 6, paddingVertical: 10 },
   compactRow: { flexDirection: "row", alignItems: "center", gap: 4, minWidth: 0 },

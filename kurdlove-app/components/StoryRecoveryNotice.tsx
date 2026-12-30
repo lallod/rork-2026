@@ -36,6 +36,6 @@ const styles = StyleSheet.create({
   label: { flex: 1, minWidth: 110, fontSize: 13 },
   fullWidth: { flexBasis: "100%" },
   description: { width: "100%", fontSize: 13, lineHeight: 20 },
-  action: { flexDirection: "row", alignItems: "center", justifyContent: "center", minHeight: 48, gap: 6, paddingHorizontal: 10, borderRadius: 6 },
+  action: { flexDirection: "row", alignItems: "center", justifyContent: "center", minHeight: 48, gap: 6, paddingHorizontal: 10, borderRadius: 999 },
   remove: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
 });

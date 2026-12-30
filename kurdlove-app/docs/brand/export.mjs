@@ -1,0 +1,13 @@
+import { chromium } from "/usr/local/lib/node_modules/playwright/index.mjs";
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+const browser = await chromium.launch();
+const page = await browser.newPage({ viewport: { width: 1123, height: 794 }, deviceScaleFactor: 1.5 });
+await page.goto("file://" + resolve("docs/brand/KurdLove-Brand-Kit.html"));
+await page.pdf({ path: "docs/brand/KurdLove-Brand-Kit.pdf", preferCSSPageSize: true, printBackground: true });
+mkdirSync("docs/brand/boards", { recursive: true });
+const sections = await page.locator(".page").all();
+for (const [i, s] of sections.entries()) await s.screenshot({ path: `docs/brand/boards/${String(i + 1).padStart(2, "0")}.png` });
+const overflow = await page.$$eval(".page", els => els.map((e, i) => e.scrollHeight > e.clientHeight + 2 ? i + 1 : 0).filter(Boolean));
+console.log(JSON.stringify({ pages: sections.length, overflow }));
+await browser.close();

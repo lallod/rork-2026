@@ -6,7 +6,7 @@ import { X, type LucideIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LocalizedText as Text } from "@/components/LocalizedText";
 import PressableScale from "@/components/welcome/PressableScale";
-import { welcomeType, type WelcomePalette } from "@/components/welcome/welcomeTheme";
+import { welcomeType, type WelcomePalette, WELCOME_TILE } from "@/components/welcome/welcomeTheme";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useReducedMotion } from "@/contexts/MotionPreferenceContext";
 
@@ -91,7 +91,7 @@ const createStyles = (palette: WelcomePalette, isSorani: boolean) => StyleSheet.
   grabber: { position: "absolute", top: 10, alignSelf: "center", width: 40, height: 5, borderRadius: 3, backgroundColor: "rgba(255,255,255,0.8)" },
   closeButton: { position: "absolute", top: 12, width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(27,23,23,0.5)", borderWidth: 1, borderColor: "rgba(255,255,255,0.28)" },
   heading: { paddingHorizontal: 22, paddingBottom: 14, gap: 8 },
-  icon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#C92F45" },
+  icon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", backgroundColor: WELCOME_TILE.pomegranate },
   iconEnd: { alignSelf: "flex-end" },
   title: { color: "#FFFFFF", letterSpacing: -0.6, ...welcomeType(isSorani, 34, 42, "800", 28) },
   scroll: { flexShrink: 1 },

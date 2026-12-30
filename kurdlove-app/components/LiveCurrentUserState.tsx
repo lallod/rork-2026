@@ -72,12 +72,12 @@ export default function LiveCurrentUserState({ activeTab = "feed", isError = fal
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   content: { flex: 1, justifyContent: "center", paddingHorizontal: 18 },
-  card: { borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, padding: 18, alignItems: "center", gap: 10 },
-  title: { fontSize: 17, fontWeight: "800" as const, textAlign: "center" as const },
+  card: { borderRadius: 20, borderWidth: StyleSheet.hairlineWidth, padding: 18, alignItems: "center", gap: 10 },
+  title: { fontSize: 17, fontWeight: "700" as const, textAlign: "center" as const },
   text: { fontSize: 13, lineHeight: 19, textAlign: "center" as const },
   actions: { alignSelf: "stretch", gap: 10, marginTop: 4 },
-  primaryButton: { minHeight: 44, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  primaryButtonText: { fontSize: 14, fontWeight: "800" as const },
-  secondaryButton: { minHeight: 44, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  secondaryButtonText: { fontSize: 14, fontWeight: "800" as const },
+  primaryButton: { minHeight: 44, borderRadius: 999, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  primaryButtonText: { fontSize: 14, fontWeight: "700" as const },
+  secondaryButton: { minHeight: 44, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
+  secondaryButtonText: { fontSize: 14, fontWeight: "700" as const },
 });

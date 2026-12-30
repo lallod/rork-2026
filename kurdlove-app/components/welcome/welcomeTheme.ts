@@ -1,16 +1,18 @@
 import type { TextStyle } from "react-native";
+import { KurdLoveBrand } from "@/constants/brand";
+import { KurdLoveLight, MidnightRose } from "@/constants/colors";
 
-// Colors used only on the welcome screen.
-export const WELCOME_LIGHT = {
-  canvas: "#FAF8F5", glow: "#F8E3DF", ink: "#1B1717", accent: "#C92F45", muted: "#5F5753", pill: "#EEE9E4",
-  button: "#1B1717", buttonText: "#FFFFFF", sheet: "#FFFFFF",
+// The start page draws its colors from the shared themes.
+export const WELCOME_LIGHT: WelcomePalette = {
+  canvas: KurdLoveLight.background, glow: KurdLoveBrand.greenSoft, ink: KurdLoveLight.foreground, accent: KurdLoveLight.accent, muted: KurdLoveLight.mutedForeground, pill: KurdLoveBrand.greenSoft,
+  button: KurdLoveLight.primary, buttonText: KurdLoveLight.primaryButtonText, sheet: KurdLoveLight.card,
 };
-export type WelcomePalette = typeof WELCOME_LIGHT;
+export interface WelcomePalette { canvas: string; glow: string; ink: string; accent: string; muted: string; pill: string; button: string; buttonText: string; sheet: string }
 export const WELCOME_DARK: WelcomePalette = {
-  canvas: "#171211", glow: "#35191C", ink: "#FAF5F0", accent: "#FF8492", muted: "#C2B7B0", pill: "#2B2422",
-  button: "#FAF5F0", buttonText: "#1B1717", sheet: "#211A18",
+  canvas: MidnightRose.background, glow: MidnightRose.secondary, ink: MidnightRose.foreground, accent: MidnightRose.accent, muted: MidnightRose.mutedForeground, pill: MidnightRose.secondary,
+  button: MidnightRose.primary, buttonText: MidnightRose.primaryButtonText, sheet: MidnightRose.card,
 };
-export const WELCOME_TILE = { green: "#1F5B45", saffron: "#F4B740", ink: "#1B1717", pomegranate: "#C92F45" };
+export const WELCOME_TILE = { green: KurdLoveBrand.greenDeep, saffron: KurdLoveBrand.sun, ink: KurdLoveBrand.ink, pomegranate: KurdLoveBrand.redDeep };
 
 /** The Sorani fonts are taller than their size suggests; a fixed line height cuts off the letters. */
 export function welcomeType(isSorani: boolean, fontSize: number, lineHeight: number, fontWeight: TextStyle["fontWeight"], soraniSize = fontSize): TextStyle {

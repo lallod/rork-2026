@@ -106,7 +106,7 @@ export default function SafetyScreen() {
                   onPress={() => toggleChecklistItem(item.id)}
                 >
                   <View style={[styles.checkCircle, { backgroundColor: checked ? colors.success : colors.card, borderColor: checked ? colors.success : colors.cardBorder }]}>
-                    {checked ? <Check size={14} color="#FFFFFF" /> : <Icon size={14} color={colors.mutedForeground} />}
+                    {checked ? <Check size={14} color={colors.primaryButtonText} /> : <Icon size={14} color={colors.mutedForeground} />}
                   </View>
                   <View style={styles.checklistTextBlock}>
                     <Text style={[styles.checklistItemTitle, { color: colors.foreground }]}>{item.title}</Text>
@@ -176,36 +176,36 @@ const styles = StyleSheet.create({
   heroContrast: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: "rgba(0,0,0,0.4)" },
   heroTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   heroIcon: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.18)", borderWidth: 1, borderColor: "rgba(255,255,255,0.24)" },
-  eyebrow: { color: "rgba(255,255,255,0.82)", fontSize: 12, fontWeight: "900", letterSpacing: 0, textTransform: "uppercase" },
+  eyebrow: { color: "rgba(255,255,255,0.82)", fontSize: 12, fontWeight: "700", letterSpacing: 0, textTransform: "uppercase" },
   title: { color: "#FFFFFF", fontSize: 24, lineHeight: 34, fontWeight: "700" },
   subtitle: { color: "rgba(255,255,255,0.86)", fontSize: 15, lineHeight: 22, fontWeight: "700" },
   section: { gap: 10 },
-  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 14, flexDirection: "row", gap: 12 },
+  card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 14, flexDirection: "row", gap: 12 },
   cardIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
   cardText: { flex: 1, gap: 4 },
-  cardTitle: { fontSize: 15, fontWeight: "900" },
+  cardTitle: { fontSize: 15, fontWeight: "700" },
   cardBody: { fontSize: 13, lineHeight: 18, fontWeight: "600" },
   notice: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 16, gap: 6 },
-  noticeTitle: { fontSize: 16, fontWeight: "900" },
+  noticeTitle: { fontSize: 16, fontWeight: "700" },
   noticeBody: { fontSize: 13, lineHeight: 19, fontWeight: "600" },
-  checklistCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 14, gap: 12 },
+  checklistCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 14, gap: 12 },
   checklistHeader: { flexDirection: "row", alignItems: "center", gap: 10 },
   checklistIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
   checklistTitleBlock: { flex: 1 },
-  checklistTitle: { fontSize: 16, fontWeight: "900" },
-  checklistSubtitle: { fontSize: 12, fontWeight: "800", marginTop: 2 },
-  checklistProgressText: { fontSize: 15, fontWeight: "900" },
+  checklistTitle: { fontSize: 16, fontWeight: "700" },
+  checklistSubtitle: { fontSize: 12, fontWeight: "700", marginTop: 2 },
+  checklistProgressText: { fontSize: 15, fontWeight: "700" },
   progressTrack: { height: 6, borderRadius: 3, overflow: "hidden" },
   progressFill: { height: "100%", borderRadius: 3 },
   checklistItems: { gap: 8 },
   checklistItem: { borderRadius: 8, padding: 10, flexDirection: "row", alignItems: "center", gap: 10 },
   checkCircle: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, alignItems: "center", justifyContent: "center" },
   checklistTextBlock: { flex: 1, gap: 2 },
-  checklistItemTitle: { fontSize: 13, fontWeight: "900" },
+  checklistItemTitle: { fontSize: 13, fontWeight: "700" },
   checklistItemBody: { fontSize: 12, lineHeight: 17, fontWeight: "600" },
   quickActions: { flexDirection: "row", gap: 10 },
-  quickAction: { flex: 1, minHeight: 52, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7, paddingHorizontal: 10 },
-  quickActionText: { fontSize: 12, fontWeight: "900", flexShrink: 1 },
-  primaryButton: { minHeight: 54, borderRadius: 8, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
-  primaryText: { fontSize: 15, fontWeight: "900" },
+  quickAction: { flex: 1, minHeight: 52, borderRadius: 999, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7, paddingHorizontal: 10 },
+  quickActionText: { fontSize: 12, fontWeight: "700", flexShrink: 1 },
+  primaryButton: { minHeight: 54, borderRadius: 999, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 8 },
+  primaryText: { fontSize: 15, fontWeight: "700" },
 });

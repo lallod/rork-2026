@@ -22,7 +22,7 @@
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#205C40"
       },
       "package": "com.kurdlove.app",
       "permissions": [
@@ -37,7 +37,7 @@
       "output": "single",
       "lang": "en",
       "description": "KurdLove closed beta",
-      "themeColor": "#8f1738"
+      "themeColor": "#205C40"
     },
     "plugins": [
       "expo-router",
@@ -82,7 +82,7 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#F5F7F4"
         }
       ],
       "@sentry/react-native",

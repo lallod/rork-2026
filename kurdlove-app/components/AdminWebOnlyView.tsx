@@ -50,9 +50,9 @@ export default function AdminWebOnlyView({ title = "Admin dashboard" }: AdminWeb
 const styles = StyleSheet.create({
   screen: { flex: 1, justifyContent: "center", padding: 20 },
   brandWrap: { position: "absolute", top: 18, left: 16 },
-  card: { borderRadius: 8, borderWidth: 1, padding: 22, alignItems: "center" },
+  card: { borderRadius: 20, borderWidth: 1, padding: 22, alignItems: "center" },
   iconWrap: { width: 58, height: 58, borderRadius: 29, alignItems: "center", justifyContent: "center", marginBottom: 14 },
-  title: { fontSize: 20, fontWeight: "900" as const, textAlign: "center" },
+  title: { fontSize: 20, fontWeight: "800" as const, textAlign: "center" },
   subtitle: { fontSize: 13, lineHeight: 20, textAlign: "center", marginTop: 8 },
   note: { marginTop: 16, borderWidth: 1, borderRadius: 8, padding: 12, flexDirection: "row", alignItems: "center", gap: 9 },
   noteText: { flex: 1, fontSize: 12, lineHeight: 17, fontWeight: "700" as const },

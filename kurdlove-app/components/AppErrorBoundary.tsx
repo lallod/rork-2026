@@ -54,13 +54,13 @@ const styles = StyleSheet.create({
   eyebrow: {
     color: KurdLoveBrand.redDeep,
     fontSize: 13,
-    fontWeight: "800",
+    fontWeight: "700",
     marginBottom: 10,
   },
   title: {
     color: KurdLoveBrand.ink,
     fontSize: 24,
-    fontWeight: "900",
+    fontWeight: "800",
     textAlign: "center",
   },
   body: {
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
   button: {
     alignItems: "center",
     backgroundColor: KurdLoveBrand.greenDeep,
-    borderRadius: 8,
+    borderRadius: 999,
     justifyContent: "center",
     marginTop: 22,
     minHeight: 48,
@@ -87,6 +87,6 @@ const styles = StyleSheet.create({
   buttonText: {
     color: "#ffffff",
     fontSize: 15,
-    fontWeight: "800",
+    fontWeight: "700",
   },
 });

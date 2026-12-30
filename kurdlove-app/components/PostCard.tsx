@@ -751,7 +751,7 @@ function PostCardContent({ post, index = 0, onHidden, onComposerFocus }: PostCar
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 8,
+    borderRadius: 20,
     marginHorizontal: 16,
     marginBottom: 12,
     overflow: "hidden",
@@ -780,7 +780,7 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     justifyContent: "center",
   },
-  optionText: { fontSize: 13, fontWeight: "800" as const },
+  optionText: { fontSize: 13, fontWeight: "700" as const },
   contentButton: { minHeight: 48, justifyContent: "center" },
   content: { fontSize: 14, lineHeight: 20, paddingHorizontal: 14, marginBottom: 6 },
   hashtagRow: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 14, marginBottom: 8, gap: 6 },

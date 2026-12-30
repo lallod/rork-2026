@@ -529,7 +529,7 @@ function ReportForm({ targetType, targetId, reportQuestionId, reportPostId, repo
   const hasSelectedReason = Boolean(reason);
   const submitDisabled = isFormLocked || isPickingEvidence || isCheckingTarget || isOwnTarget || isOwnLiveTarget || !hasValidTarget || !hasSelectedReason;
   const submitLabel = isCheckingTarget ? "Checking content..." : isOwnTarget || isOwnLiveTarget ? "Cannot report your own content" : !hasValidTarget ? "Open content first" : !hasSelectedReason ? "Choose a reason" : isSubmitting ? "Submitting..." : "Submit report";
-  const submitContentColor = submitDisabled ? colors.mutedForeground : "#FFFFFF";
+  const submitContentColor = submitDisabled ? colors.mutedForeground : colors.primaryButtonText;
   const isShortWeb = Platform.OS === "web" && windowHeight < 620;
   const closeReport = () => draftNavigation.requestLeave(() => goBackOrReplace("/"));
 
@@ -1037,35 +1037,35 @@ const styles = StyleSheet.create({
   recoveryPanel: { gap: 16, paddingVertical: 16 },
   hero: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 18, alignItems: "center", gap: 8 },
   heroCompact: { padding: 14, gap: 6 },
-  title: { fontSize: 22, fontWeight: "900" as const },
+  title: { fontSize: 22, fontWeight: "800" as const },
   subtitle: { fontSize: 13, lineHeight: 18, textAlign: "center" as const },
   reasonGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   reasonPill: { minHeight: 44, borderRadius: 22, paddingHorizontal: 13, paddingVertical: 10, justifyContent: "center" },
-  reasonText: { fontSize: 12, fontWeight: "900" as const },
+  reasonText: { fontSize: 12, fontWeight: "700" as const },
   disabledControl: { opacity: 0.58 },
-  detailsInput: { minHeight: 120, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 14, fontSize: 14 },
+  detailsInput: { minHeight: 120, borderWidth: StyleSheet.hairlineWidth, borderRadius: 16, padding: 14, fontSize: 14 },
   detailsInputCompact: { minHeight: 72, paddingVertical: 11 },
   evidencePanel: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 12, gap: 10 },
   evidenceHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
   evidenceTitleWrap: { flex: 1 },
-  evidenceTitle: { fontSize: 14, fontWeight: "900" as const },
+  evidenceTitle: { fontSize: 14, fontWeight: "700" as const },
   evidenceCount: { fontSize: 12, fontWeight: "700" as const, marginTop: 2 },
-  evidenceAddButton: { minHeight: 44, borderRadius: 8, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6 },
-  evidenceAddText: { fontSize: 12, fontWeight: "900" as const },
+  evidenceAddButton: { minHeight: 44, borderRadius: 999, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 6 },
+  evidenceAddText: { fontSize: 12, fontWeight: "700" as const },
   evidenceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   evidenceThumbWrap: { width: 88, height: 88, borderRadius: 8, overflow: "hidden" },
   evidenceThumb: { width: "100%", height: "100%" },
   evidenceRemove: { position: "absolute", right: 0, top: 0, width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   errorText: { fontSize: 12, fontWeight: "700" as const, lineHeight: 17 },
-  primaryButton: { borderRadius: 8, paddingVertical: 13, minHeight: 44, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
-  primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "900" as const },
+  primaryButton: { borderRadius: 999, paddingVertical: 13, minHeight: 44, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7 },
+  primaryText: { color: "#FFFFFF", fontSize: 14, fontWeight: "700" as const },
   doneButton: { alignSelf: "stretch", paddingHorizontal: 16 },
-  successCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 20, alignItems: "center", gap: 10 },
-  successTitle: { fontSize: 18, fontWeight: "900" as const },
+  successCard: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 20, padding: 20, alignItems: "center", gap: 10 },
+  successTitle: { fontSize: 18, fontWeight: "700" as const },
   safetyActions: { alignSelf: "stretch", gap: 8, marginTop: 4 },
-  safetyActionsTitle: { fontSize: 14, fontWeight: "900" as const, textAlign: "center" as const },
+  safetyActionsTitle: { fontSize: 14, fontWeight: "700" as const, textAlign: "center" as const },
   safetyActionRow: { flexDirection: "row", gap: 8 },
-  secondaryButton: { flex: 1, minHeight: 44, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
-  secondaryText: { fontSize: 12, fontWeight: "900" as const },
-  safetyNotice: { fontSize: 12, fontWeight: "800" as const, textAlign: "center" as const },
+  secondaryButton: { flex: 1, minHeight: 44, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
+  secondaryText: { fontSize: 12, fontWeight: "700" as const },
+  safetyNotice: { fontSize: 12, fontWeight: "700" as const, textAlign: "center" as const },
 });

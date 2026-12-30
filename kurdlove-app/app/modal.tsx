@@ -95,7 +95,7 @@ export default function ModalScreen() {
               ))}
             </View>
             <TouchableOpacity testID="premium-modal-open-plans" accessibilityRole="button" accessibilityLabel="See plans and pricing" style={[styles.upgradeBtn, { backgroundColor: colors.primary }]} activeOpacity={0.7} onPress={() => { handleClose(); setTimeout(() => router.push("/premium"), 300); }}>
-              <Crown size={16} color="#FFFFFF" /><Text style={styles.upgradeBtnText}>See Plans & Pricing</Text>
+              <Crown size={16} color={colors.primaryButtonText} /><Text style={[styles.upgradeBtnText, { color: colors.primaryButtonText }]}>See Plans & Pricing</Text>
             </TouchableOpacity>
             <TouchableOpacity testID="premium-modal-later" accessibilityRole="button" accessibilityLabel="Maybe later" style={styles.laterBtn} onPress={handleClose} activeOpacity={0.7}><Text style={[styles.laterBtnText, { color: colors.mutedForeground }]}>Maybe Later</Text></TouchableOpacity>
           </ScrollView>
@@ -125,7 +125,7 @@ const styles = StyleSheet.create({
   perkCopy: { flex: 1, minWidth: 0 },
   perkAvailability: { fontSize: 12, lineHeight: 17, marginTop: 3 },
   perkLabel: { fontSize: 13, lineHeight: 18, fontWeight: "600" as const },
-  upgradeBtn: { width: "100%", minHeight: 48, borderRadius: 8, marginBottom: 10, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8, paddingVertical: 12 },
+  upgradeBtn: { width: "100%", minHeight: 48, borderRadius: 999, marginBottom: 10, flexDirection: "row", justifyContent: "center", alignItems: "center", gap: 8, paddingVertical: 12 },
   upgradeBtnText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" as const },
   laterBtn: { minHeight: 44, paddingVertical: 10, justifyContent: "center" },
   laterBtnText: { fontSize: 13, fontWeight: "500" as const },

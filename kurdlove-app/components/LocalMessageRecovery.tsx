@@ -49,6 +49,6 @@ const styles = StyleSheet.create({
   hint: { fontSize: 12, lineHeight: 18 },
   grow: { flexGrow: 1, flexShrink: 1, flexBasis: 120 },
   actions: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8, paddingTop: 6 },
-  retry: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, maxWidth: "100%", paddingHorizontal: 10, borderWidth: 1, borderRadius: 6 },
+  retry: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, minHeight: 44, maxWidth: "100%", paddingHorizontal: 10, borderWidth: 1, borderRadius: 8 },
   retryText: { flexShrink: 1, fontSize: 12, fontWeight: "600" },
 });

@@ -95,5 +95,5 @@ const styles = StyleSheet.create({
   bottomRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
   message: { fontSize: 13, flex: 1, marginRight: 8 },
   unreadBadge: { borderRadius: 10, minWidth: 20, height: 20, justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
-  unreadText: { fontSize: 11, fontWeight: "700" as const },
+  unreadText: { fontSize: 12, fontWeight: "700" as const },
 });

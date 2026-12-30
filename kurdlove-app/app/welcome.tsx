@@ -20,7 +20,7 @@ import { impactAsync, ImpactFeedbackStyle, selectionAsync } from "@/lib/ui/hapti
 import PublicDocumentLinks from "@/components/PublicDocumentLinks";
 
 const DATING_IMAGE = require("@/assets/images/welcome-bento-dating.jpg");
-const COMMUNITY_IMAGE = require("@/assets/images/welcome-user-community-music.png");
+const COMMUNITY_IMAGE = require("@/assets/images/welcome-user-community-music.jpg");
 const SERVICES_IMAGE = require("@/assets/images/welcome-bento-services.jpg");
 const EVENTS_IMAGE = require("@/assets/images/welcome-bento-events.jpg");
 

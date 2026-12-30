@@ -124,10 +124,10 @@ const styles = StyleSheet.create({
   tile: { position: "absolute", width: TILE_SIZE, height: TILE_SIZE },
   target: { position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   pin: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3 },
-  zoom: { position: "absolute", right: 8, top: 10, borderRadius: 10, elevation: 4 },
+  zoom: { position: "absolute", right: 8, top: 10, borderRadius: 12, elevation: 4 },
   control: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   credit: { position: "absolute", left: 0, paddingVertical: 4, paddingHorizontal: 6, backgroundColor: "#fffffff2" },
-  creditText: { fontSize: 11, color: "#174938", textDecorationLine: "underline" },
+  creditText: { fontSize: 12, color: "#174938", textDecorationLine: "underline" },
   retry: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center" },
   retryButton: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center" },
 });

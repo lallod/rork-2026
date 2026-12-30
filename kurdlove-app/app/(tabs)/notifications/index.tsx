@@ -353,7 +353,7 @@ export default function NotificationsScreen() {
       </View>
       <View style={styles.titleRow}>
         <Text testID="notifications-header-title" style={[styles.headerTitle, { color: colors.foreground }]}>Notifications</Text>
-        {unreadCount > 0 && <View style={[styles.countBadge, { backgroundColor: colors.accent }]}><Text style={[styles.countText, { color: "#FFFFFF" }]}>{unreadCount}</Text></View>}
+        {unreadCount > 0 && <View style={[styles.countBadge, { backgroundColor: colors.accent }]}><Text style={[styles.countText, { color: colors.primaryButtonText }]}>{unreadCount}</Text></View>}
       </View>
     </>
   );
@@ -430,7 +430,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   headerTitle: { fontSize: 20, lineHeight: 28, flexShrink: 1, fontWeight: "700" as const },
   countBadge: { borderRadius: 10, minWidth: 20, height: 20, justifyContent: "center", alignItems: "center", paddingHorizontal: 6 },
-  countText: { fontSize: 11, fontWeight: "700" as const },
+  countText: { fontSize: 12, fontWeight: "700" as const },
   headerRight: { flexDirection: "row", gap: 8 },
   markReadButton: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   disabledAction: { opacity: 0.55 },
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   filterChip: { height: 44, minWidth: 64, paddingHorizontal: 16, borderRadius: 22, justifyContent: "center", alignItems: "center", flexShrink: 0 },
   filterText: { fontSize: 13, fontWeight: "600" as const }, // numberOfLines={1} applied inline
   syncNotice: { marginHorizontal: 16, marginTop: 4, marginBottom: 2, borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 9 },
-  syncNoticeText: { fontSize: 12, fontWeight: "800" as const, textAlign: "center" as const },
+  syncNoticeText: { fontSize: 12, fontWeight: "700" as const, textAlign: "center" as const },
   sectionHeader: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 6 },
   sectionTitle: { fontSize: 12, fontWeight: "700" as const, textTransform: "uppercase" as const, letterSpacing: 0 },
   list: { paddingBottom: 100 },

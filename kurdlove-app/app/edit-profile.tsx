@@ -679,8 +679,8 @@ function EditProfileForm() {
                         disabled={isPhotoEditingDisabled}
                         onPress={() => makePrimaryPhoto(photo)}
                       >
-                        <Star size={16} color="#FFFFFF" fill={idx === 0 ? "#FFFFFF" : "transparent"} />
-                        {idx === 0 && <Text style={styles.primaryLabelText} numberOfLines={1}>Primary</Text>}
+                        <Star size={16} color={idx === 0 ? colors.primaryButtonText : "#FFFFFF"} fill={idx === 0 ? colors.primaryButtonText : "transparent"} />
+                        {idx === 0 && <Text style={[styles.primaryLabelText, { color: colors.primaryButtonText }]} numberOfLines={1}>Primary</Text>}
                       </TouchableOpacity>
               </View>
             ))}
@@ -831,7 +831,7 @@ function EditProfileForm() {
 const styles = StyleSheet.create({
   screen: { flex: 1 }, scrollContent: { paddingBottom: 130 },
   requirementsCard: { marginHorizontal: 16, marginTop: 12, borderLeftWidth: 3, paddingLeft: 10, paddingVertical: 4 },
-  requirementsTitle: { fontSize: 13, fontWeight: "800" as const },
+  requirementsTitle: { fontSize: 13, fontWeight: "700" as const },
   requirementsText: { fontSize: 12, lineHeight: 17, marginTop: 3 },
   saveBtn: { width: 48, height: 48, alignItems: "center", justifyContent: "center", borderRadius: 8 },
   saveBtnText: { fontSize: 14, fontWeight: "700" as const },
@@ -839,8 +839,8 @@ const styles = StyleSheet.create({
   sectionToggle: { minHeight: 62, flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
   sectionIcon: { width: 34, height: 34, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   sectionHeading: { flex: 1, minWidth: 0 },
-  sectionLabel: { fontSize: 14, lineHeight: 18, fontWeight: "800" as const },
-  sectionDescription: { fontSize: 11, lineHeight: 15, marginTop: 2 },
+  sectionLabel: { fontSize: 14, lineHeight: 18, fontWeight: "700" as const },
+  sectionDescription: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   sectionChevronExpanded: { transform: [{ rotate: "180deg" }] },
   sectionBody: { gap: 2, paddingBottom: 14 },
   photosGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
@@ -848,27 +848,27 @@ const styles = StyleSheet.create({
   photoImg: { width: "100%", height: "100%" },
   photoRemove: { position: "absolute", top: 6, right: 6, width: 44, height: 44, borderRadius: 22, backgroundColor: "rgba(239,68,68,0.85)", justifyContent: "center", alignItems: "center" },
   photoRemoveDisabled: { opacity: 0.35 },
-  photoPrimary: { position: "absolute", bottom: 6, left: 6, borderRadius: 6, minWidth: 44, maxWidth: 88, height: 44, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
-  primaryLabelText: { color: "#FFFFFF", fontSize: 9, fontWeight: "700" as const },
-  pickPhotoButton: { minHeight: 48, borderRadius: 8, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 10 },
-  pickPhotoButtonText: { fontSize: 12, fontWeight: "800" as const },
+  photoPrimary: { position: "absolute", bottom: 6, left: 6, borderRadius: 8, minWidth: 44, maxWidth: 88, height: 44, paddingHorizontal: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
+  primaryLabelText: { color: "#FFFFFF", fontSize: 12, fontWeight: "700" as const },
+  pickPhotoButton: { minHeight: 48, borderRadius: 999, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 7, marginTop: 10 },
+  pickPhotoButtonText: { fontSize: 12, fontWeight: "700" as const },
   disabledControl: { opacity: 0.58 },
   field: { paddingVertical: 10 },
   fieldDivider: { height: StyleSheet.hairlineWidth },
   fieldLabel: { fontSize: 12, fontWeight: "600" as const, marginBottom: 6, textTransform: "uppercase" as const, letterSpacing: 0 },
-  fieldPlacement: { fontSize: 11, lineHeight: 15, marginTop: -2, marginBottom: 7 },
-  fieldInput: { minHeight: 44, borderRadius: 8, borderWidth: 1, fontSize: 15, paddingHorizontal: 12, paddingVertical: 10 },
+  fieldPlacement: { fontSize: 12, lineHeight: 17, marginTop: -2, marginBottom: 7 },
+  fieldInput: { minHeight: 44, borderRadius: 16, borderWidth: 1, fontSize: 15, paddingHorizontal: 12, paddingVertical: 10 },
   fieldInputMultiline: { minHeight: 76, textAlignVertical: "top" },
-  charHint: { fontSize: 11, marginTop: 4, alignSelf: "flex-end" },
+  charHint: { fontSize: 12, marginTop: 4, alignSelf: "flex-end" },
   accountNotice: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 9, marginBottom: 4 },
-  accountNoticeText: { fontSize: 11, lineHeight: 16, fontWeight: "600" as const },
+  accountNoticeText: { fontSize: 12, lineHeight: 16, fontWeight: "600" as const },
   profileAction: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 10, borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 9 },
   profileActionIcon: { width: 32, height: 32, borderRadius: 8, alignItems: "center", justifyContent: "center" },
   profileActionCopy: { flex: 1, minWidth: 0 },
-  profileActionTitle: { fontSize: 13, lineHeight: 17, fontWeight: "800" as const },
-  profileActionDescription: { fontSize: 11, lineHeight: 15, marginTop: 2 },
+  profileActionTitle: { fontSize: 13, lineHeight: 17, fontWeight: "700" as const },
+  profileActionDescription: { fontSize: 12, lineHeight: 17, marginTop: 2 },
   profileActionArrow: { transform: [{ rotate: "-90deg" }] },
-  interestsHint: { fontSize: 11, marginBottom: 4, marginTop: 4 },
+  interestsHint: { fontSize: 12, marginBottom: 4, marginTop: 4 },
   interestsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   interestChip: { minHeight: 44, borderRadius: 22, paddingHorizontal: 16, paddingVertical: 10, borderWidth: 1, justifyContent: "center" },
   interestChipText: { fontSize: 13, fontWeight: "500" as const },

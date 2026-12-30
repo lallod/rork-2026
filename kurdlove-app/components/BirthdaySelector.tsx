@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 12,
-    fontWeight: "800",
+    fontWeight: "700",
     letterSpacing: 0,
     textTransform: "uppercase",
   },
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   },
   partButton: {
     alignItems: "center",
-    borderRadius: 8,
+    borderRadius: 999,
     borderWidth: 1,
     flex: 1,
     flexDirection: "row",
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
   partText: {
     flexShrink: 1,
     fontSize: 14,
-    fontWeight: "800",
+    fontWeight: "700",
   },
   hint: {
     fontSize: 12,
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   modalCard: {
-    borderRadius: 12,
+    borderRadius: 20,
     borderWidth: 1,
     maxWidth: 420,
     overflow: "hidden",
@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
   },
   modalTitle: {
     fontSize: 18,
-    fontWeight: "900",
+    fontWeight: "700",
     textTransform: "capitalize",
   },
   modalSubtitle: {
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: 16,
-    fontWeight: "800",
+    fontWeight: "700",
     textAlign: "center",
   },
 });

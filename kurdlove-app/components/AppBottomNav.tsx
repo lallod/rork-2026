@@ -157,7 +157,7 @@ export default function AppBottomNav({ active = "feed", floating = true }: { act
                     testID={`bottom-nav-${item.key}-unread-dot`}
                     style={[styles.unreadBadge, { backgroundColor: colors.accent }]}
                   >
-                    <Text style={styles.unreadBadgeText}>
+                    <Text style={[styles.unreadBadgeText, { color: colors.primaryButtonText }]}>
                       {unreadCount > 9 ? "9+" : unreadCount}
                     </Text>
                   </View>
@@ -262,8 +262,8 @@ const styles = StyleSheet.create({
   },
   unreadBadgeText: {
     color: "#FFFFFF",
-    fontSize: 9,
-    fontWeight: "800" as const,
+    fontSize: 12,
+    fontWeight: "700" as const,
   },
   navLabel: {
     width: "100%",
@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     textAlign: "center",
     minHeight: 32,
-    fontSize: 9.5,
+    fontSize: 12,
     lineHeight: 16,
     marginTop: 2,
     letterSpacing: 0,

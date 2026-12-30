@@ -47,5 +47,5 @@ export default function Avatar({ uri, name, style, textStyle, backgroundColor, t
 
 const styles = StyleSheet.create({
   fallback: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
-  initials: { fontWeight: "900" as const }
+  initials: { fontWeight: "700" as const }
 });
