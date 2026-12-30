@@ -166,7 +166,7 @@ struct LoginForm: View {
             }
 
             if let status = auth.statusMessage {
-                AuthStatusText(status)
+                AuthStatusText(status: status)
             }
         }
     }
@@ -185,7 +185,7 @@ struct RecoveryForm: View {
                 Task { await auth.attempt { try await auth.resetPassword(email: email.trimmingCharacters(in: .whitespaces)) } }
             }
             if let status = auth.statusMessage {
-                AuthStatusText(status)
+                AuthStatusText(status: status)
             }
         }
     }
@@ -319,7 +319,7 @@ struct RegisterFlow: View {
             .opacity(canRegister ? 1 : 0.5)
 
             if let status = auth.statusMessage {
-                AuthStatusText(status)
+                AuthStatusText(status: status)
             }
         }
     }

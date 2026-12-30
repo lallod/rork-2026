@@ -153,7 +153,7 @@ final class KDThemeManager {
         }
     }
 
-    @Published var appearance: Appearance
+    var appearance: Appearance
 
     init() {
         let stored = UserDefaults.standard.string(forKey: "kd.theme.appearance")

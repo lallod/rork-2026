@@ -34,7 +34,7 @@ struct KDField: View {
     let placeholderKey: String
     @Binding var text: String
     var isSecure = false
-    var keyboard: KeyboardType = .default
+    var keyboard: UIKeyboardType = .default
 
     var body: some View {
         Group {
@@ -138,7 +138,7 @@ struct KDCard<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        content
+        content()
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(theme.card)

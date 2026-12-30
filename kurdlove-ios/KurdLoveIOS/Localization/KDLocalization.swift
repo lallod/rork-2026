@@ -17,7 +17,7 @@ enum KDLanguage: String, CaseIterable, Identifiable {
 @MainActor
 @Observable
 final class KDLocalization {
-    @Published var language: KDLanguage
+    var language: KDLanguage
 
     private let sorani: [String: String]
 

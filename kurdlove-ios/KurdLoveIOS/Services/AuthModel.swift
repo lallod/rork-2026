@@ -60,7 +60,7 @@ final class AuthModel {
     }
 
     private func apply(_ session: Session?) {
-        session = session
+        self.session = session
         accountEmail = session?.user.email
         flowState = session == nil ? .signedOut : .signedIn
     }
