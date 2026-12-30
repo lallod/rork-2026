@@ -1,14 +1,12 @@
 import React, { useEffect, useMemo, useRef } from "react";
-import { Animated, Modal, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Animated, I18nManager, Modal, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { LocalizedTouchableOpacity as TouchableOpacity , LocalizedText as Text } from "@/components/LocalizedText";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { Stack, router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, CalendarHeart, Heart, Languages, ShieldCheck, Store, Sun } from "lucide-react-native";
-import AppBrandBadge from "@/components/AppBrandBadge";
-import KurdistanFlag from "@/components/KurdistanFlag";
+import { ArrowLeft, ArrowRight, CalendarHeart, Heart, ShieldCheck, Store } from "lucide-react-native";
 import { KurdLoveBrand } from "@/constants/brand";
 import type { ThemeColors } from "@/constants/colors";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -19,26 +17,26 @@ import { useReducedMotion } from "@/contexts/MotionPreferenceContext";
 import { APP_LANGUAGES } from "@/lib/i18n";
 import PublicDocumentLinks from "@/components/PublicDocumentLinks";
 
-const HERO_IMAGE = require("@/assets/images/welcome-kurdistan-map-hero.png");
+const DATING_IMAGE = require("@/assets/images/welcome-bento-dating.jpg");
 const COMMUNITY_IMAGE = require("@/assets/images/welcome-user-community-music.png");
-const SERVICES_MARKET_IMAGE = require("@/assets/images/welcome-services-market-function.png");
-const KURDISH_DANCE_CONCERT_IMAGE = require("@/assets/images/welcome-kurdish-dance-concert-function.png");
+const SERVICES_IMAGE = require("@/assets/images/welcome-bento-services.jpg");
+const EVENTS_IMAGE = require("@/assets/images/welcome-bento-events.jpg");
 
 const WELCOME_VISUALS = {
   dating: {
     detail: "Meet people who share your culture and values. Add photos and a short introduction, explore profiles, and choose who you would like to connect with.",
     icon: Heart,
-    image: HERO_IMAGE,
+    image: DATING_IMAGE,
   },
   services: {
     detail: "Explore Kurdish businesses and services. Read each listing for details and contact the provider with questions before making plans.",
     icon: Store,
-    image: SERVICES_MARKET_IMAGE,
+    image: SERVICES_IMAGE,
   },
   events: {
     detail: "Discover concerts, cultural gatherings, and community events. Check the date, location, organizer, and attendance details before joining.",
     icon: CalendarHeart,
-    image: KURDISH_DANCE_CONCERT_IMAGE,
+    image: EVENTS_IMAGE,
   },
   safety: {
     detail: "Choose what you share, respect other people's boundaries, and use reporting or blocking when needed. If you are in immediate danger, contact local emergency services.",
@@ -50,17 +48,39 @@ const WELCOME_VISUALS = {
 type WelcomeVisualKey = keyof typeof WELCOME_VISUALS;
 type WelcomeFunction = LiveAppContentBlock & (typeof WELCOME_VISUALS)[WelcomeVisualKey];
 
-function getWelcomeVisualKey(block: LiveAppContentBlock): WelcomeVisualKey {
+function getWelcomeVisualKey(block: LiveAppContentBlock): WelcomeVisualKey | undefined {
   const key = `${block.slug} ${block.title}`.toLowerCase();
   if (key.includes("service")) return "services";
   if (key.includes("event")) return "events";
   if (key.includes("safety")) return "safety";
-  return "dating";
+  if (key.includes("dating")) return "dating";
+  return undefined;
 }
+
+// Every tile has a fixed place, so a block missing from the live content uses its default text.
+function getWelcomeFunction(blocks: LiveAppContentBlock[], key: WelcomeVisualKey): WelcomeFunction {
+  const matches = (block: LiveAppContentBlock) => getWelcomeVisualKey(block) === key;
+  const block = blocks.find(matches) ?? getDefaultWelcomeContentBlocks().find(matches);
+  return { slug: `welcome-${key}`, area: "welcome", title: "", body: "", ...block, ...WELCOME_VISUALS[key] };
+}
+
+// Colors used only on this screen.
+const WELCOME_LIGHT = {
+  canvas: "#FAF8F5", ink: "#1B1717", accent: "#C92F45", muted: "#5F5753", pill: "#EEE9E4",
+  button: "#1B1717", buttonText: "#FFFFFF",
+};
+const WELCOME_DARK: typeof WELCOME_LIGHT = {
+  canvas: "#171211", ink: "#FAF5F0", accent: "#FF8492", muted: "#C2B7B0", pill: "#2B2422",
+  button: "#FAF5F0", buttonText: "#1B1717",
+};
+const TILE_GREEN = "#1F5B45";
+const TILE_SAFFRON = "#F4B740";
+const TILE_INK = "#1B1717";
+const WELCOME_VALUES = ["Respect", "Honesty", "Family", "Safety"];
 
 export default function WelcomeScreen() {
   const { colors } = useTheme();
-  const styles = useMemo(() => createStyles(colors), [colors]);
+  const styles = useMemo(() => createStyles(colors, colors.isDark ? WELCOME_DARK : WELCOME_LIGHT), [colors]);
   const reducedMotion = useReducedMotion();
   const insets = useSafeAreaInsets();
   const { height, width, fontScale } = useWindowDimensions();
@@ -74,15 +94,16 @@ export default function WelcomeScreen() {
     queryFn: () => fetchLiveAppContentBlocks("welcome"),
     initialData: getDefaultWelcomeContentBlocks(),
   });
-  const functions = useMemo<WelcomeFunction[]>(() => (
-    welcomeContentQuery.data.map((block) => ({
-      ...block,
-      ...WELCOME_VISUALS[getWelcomeVisualKey(block)],
-    }))
+  const [dating, events, services, safety] = useMemo(() => (
+    (["dating", "events", "services", "safety"] as const).map((key) => getWelcomeFunction(welcomeContentQuery.data, key))
   ), [welcomeContentQuery.data]);
   const [selectedFunction, setSelectedFunction] = React.useState<WelcomeFunction | null>(null);
   const SelectedIcon = selectedFunction?.icon;
-  const heroHeight = Math.min(460, Math.max(380, height * 0.54));
+  const datingHeight = Math.min(360, Math.max(190, height * 0.27));
+  // The web page already follows the document direction; native rows are mirrored here.
+  const rowStyle = { flexDirection: Platform.OS !== "web" && I18nManager.isRTL !== isRTL ? "row-reverse" as const : "row" as const };
+  const compactActions = height < 500 && width > height;
+  const values = WELCOME_VALUES.map((value) => t(value)).join(" · ");
   const actionWidthStyle = { flexBasis: 120 * Math.max(1, fontScale) };
   const modalMaxHeight = Math.max(1, height - Math.max(14, insets.top) - Math.max(14, insets.bottom));
   const modalImageHeight = Math.min(220, modalMaxHeight * 0.3);
@@ -125,109 +146,79 @@ export default function WelcomeScreen() {
     <View testID="welcome-screen" style={[styles.screen, { paddingTop: insets.top, paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScrollView style={styles.scrollViewport} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={styles.brandRow}>
-          <View style={styles.brandPill}>
-            <AppBrandBadge compact={width < 480} />
-          </View>
-          <View style={styles.headerActions}>
-            <TouchableOpacity
-              testID="welcome-language-toggle"
-              accessibilityRole="button"
-              accessibilityLabel={`Switch to ${nextLanguage.label}`}
-              style={styles.languageButton}
-              onPress={() => void setLanguage(nextLanguage.code)}
-              activeOpacity={0.78}
-            >
-              <Languages size={17} color={colors.primary} strokeWidth={2.2} />
-              <Text style={styles.languageButtonText} translate={false}>{nextLanguage.shortLabel}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity testID="welcome-header-join" accessibilityRole="button" accessibilityLabel="Join KurdLove" style={styles.headerButton} onPress={() => router.push("/auth")} activeOpacity={0.82}>
-              <Text style={styles.headerButtonText}>Join</Text>
-            </TouchableOpacity>
-          </View>
+        <View style={[styles.brandRow, rowStyle]}>
+          <Text testID="welcome-wordmark" translate={false} style={styles.wordmark}>
+            Kurd<Text translate={false} style={styles.wordmarkAccent}>Love</Text>
+          </Text>
+          <TouchableOpacity
+            testID="welcome-language-toggle"
+            accessibilityRole="button"
+            accessibilityLabel={`Switch to ${nextLanguage.label}`}
+            style={styles.languageButton}
+            onPress={() => void setLanguage(nextLanguage.code)}
+            activeOpacity={0.78}
+          >
+            <Text style={styles.languageButtonText} translate={false}>{nextLanguage.shortLabel}</Text>
+          </TouchableOpacity>
         </View>
 
-        <Animated.View testID="welcome-hero" style={[styles.heroCard, { minHeight: heroHeight }, animatedStyle]}>
-          <Image source={HERO_IMAGE} accessibilityLabel={t("Kurdish couple overlooking a mountain landscape")} style={styles.heroImage} contentFit="cover" />
-          <LinearGradient colors={["rgba(24,37,29,0.06)", "rgba(24,37,29,0.24)", "rgba(24,37,29,0.84)"]} locations={[0, 0.46, 1]} style={styles.heroOverlay} />
-          <View style={styles.heroFlag}>
-            <KurdistanFlag />
-          </View>
-
-          <View style={styles.heroTopText}>
-            <View style={styles.heroKicker}>
-              <Sun size={15} color={KurdLoveBrand.sun} strokeWidth={2.4} />
-              <Text style={styles.heroKickerText}>Rooted in Kurdish culture</Text>
-            </View>
-            <Text testID="welcome-hero-title" style={styles.title}>Kurdish love,{" "}real culture.</Text>
-            <Text style={styles.subtitle}>Dating, services, events, and safety for Kurdish hearts and diaspora communities.</Text>
-          </View>
-
-          <View style={styles.heroBottom}>
-            <View style={styles.cultureRow}>
-              <Text style={styles.cultureChip}>Kurmanci</Text>
-              <Text style={styles.cultureChip}>Sorani</Text>
-              <Text style={styles.cultureChip}>Diaspora</Text>
-            </View>
-
-            <View style={styles.actions}>
-              <TouchableOpacity testID="welcome-create-account" accessibilityRole="button" accessibilityLabel="Get started: create account" style={[styles.primaryButton, actionWidthStyle]} onPress={() => router.push("/auth")} activeOpacity={0.82}>
-                <Text style={styles.primaryText}>Get started</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity testID="welcome-login" accessibilityRole="button" accessibilityLabel="Sign in" style={[styles.secondaryButton, actionWidthStyle]} onPress={() => router.push("/auth?mode=login")} activeOpacity={0.75}>
-                <Text style={styles.secondaryText}>Login</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
+        <Animated.View testID="welcome-hero" style={[styles.hero, animatedStyle]}>
+          <Text testID="welcome-hero-title" accessibilityRole="header" style={styles.title}>Bi xêr hatî.</Text>
+          <Text style={styles.subtitle}>Your people are here.</Text>
         </Animated.View>
 
-        <Animated.View style={[styles.functionPanel, {
+        <Animated.View style={[styles.tiles, {
           opacity: detailsAnim,
           transform: [{ translateY: detailsAnim.interpolate({ inputRange: [0, 1], outputRange: [14, 0] }) }],
         }]}>
-          <View style={styles.sectionMarker}>
-            <View style={styles.sectionMarkerRed} />
-            <View style={styles.sectionMarkerSun} />
-            <View style={styles.sectionMarkerGreen} />
-          </View>
-          <Text style={styles.functionTitle}>Everything needed to connect</Text>
-          <Text style={styles.functionIntro}>One profile for dating, Kurdish culture, services, events, and safer community tools.</Text>
-
-          <View style={styles.functionGrid}>
-            {functions.map((item) => {
-              const Icon = item.icon;
-              return (
-                <TouchableOpacity key={item.slug} testID={`welcome-read-more-${item.slug.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} accessibilityRole="button" accessibilityLabel={`Read more about ${t(item.title)}`} style={styles.functionCard} onPress={() => setSelectedFunction(item)} activeOpacity={0.86}>
-                  <View style={styles.functionImageFrame}>
-                    <Image source={item.image} accessibilityLabel={t(`${t(item.title)} in KurdLove`)} style={styles.functionImage} contentFit="cover" />
-                    <LinearGradient colors={["rgba(16,23,19,0.02)", "rgba(16,23,19,0.62)"]} style={styles.functionImageOverlay} />
-                    <View style={styles.functionIcon}>
-                      <Icon size={15} color={KurdLoveBrand.greenDeep} />
-                    </View>
-                  </View>
-                  <View style={styles.functionCardCopy}>
-                    <Text style={styles.functionCardTitle}>{item.title}</Text>
-                    <Text style={styles.functionCardBody}>{item.body}</Text>
-                    <Text style={styles.readMoreText}>Read more</Text>
-                  </View>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </Animated.View>
-
-        <View style={styles.footer}>
-          <Text style={styles.footerTitle}>Ready to start your Kurdish connection?</Text>
-          <TouchableOpacity testID="welcome-footer-create-account" accessibilityRole="button" accessibilityLabel="Create account" style={styles.footerButton} onPress={() => router.push("/auth")} activeOpacity={0.82}>
-            <Text style={styles.footerButtonText}>Create account</Text>
-            <ForwardArrow size={16} color="#ffffff" />
+          <TouchableOpacity testID="welcome-read-more-welcome-dating" accessibilityRole="button" accessibilityLabel={`Read more about ${t(dating.title)}`} style={[styles.datingTile, { minHeight: datingHeight }]} onPress={() => setSelectedFunction(dating)} activeOpacity={0.88}>
+            <Image source={dating.image} accessible={false} style={styles.fill} contentFit="cover" contentPosition="top" />
+            <LinearGradient colors={["rgba(27,23,23,0)", "rgba(27,23,23,0.82)"]} locations={[0.42, 1]} style={styles.fill} />
+            <View style={styles.datingCopy}>
+              <Text style={styles.datingTitle}>{dating.title}</Text>
+              <Text style={styles.datingBody}>Meet with serious intentions</Text>
+            </View>
           </TouchableOpacity>
 
-          <Text style={styles.footerMeta}>Kurmanci / Sorani / Diaspora</Text>
-          <PublicDocumentLinks testIDPrefix="welcome" />
-        </View>
+          <View style={[styles.tileRow, rowStyle]}>
+            <TouchableOpacity testID="welcome-read-more-welcome-events" accessibilityRole="button" accessibilityLabel={`Read more about ${t(events.title)}`} style={[styles.smallTile, styles.eventsTile]} onPress={() => setSelectedFunction(events)} activeOpacity={0.88}>
+              <View style={styles.smallImageFrame}>
+                <Image source={events.image} accessible={false} style={styles.fill} contentFit="cover" contentPosition="top" />
+                <LinearGradient colors={["rgba(31,91,69,0)", TILE_GREEN]} locations={[0.6, 1]} style={styles.fill} />
+              </View>
+              <View style={styles.smallCopy}>
+                <Text style={[styles.smallTitle, styles.onGreen]}>{events.title}</Text>
+                <Text style={[styles.smallBody, styles.onGreen]}>Newroz, concerts, meetups</Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity testID="welcome-read-more-welcome-services" accessibilityRole="button" accessibilityLabel={`Read more about ${t(services.title)}`} style={[styles.smallTile, styles.servicesTile]} onPress={() => setSelectedFunction(services)} activeOpacity={0.88}>
+              <View style={[styles.smallImageFrame, styles.servicesImageFrame]}>
+                <Image source={services.image} accessible={false} style={styles.fill} contentFit="cover" />
+              </View>
+              <View style={styles.smallCopy}>
+                <Text style={[styles.smallTitle, styles.onSaffron]}>{services.title}</Text>
+                <Text style={[styles.smallBody, styles.onSaffron]}>Kurdish businesses near you</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
+
+          <TouchableOpacity testID="welcome-read-more-welcome-safety" accessibilityRole="button" accessibilityLabel={`Read more about ${t(safety.title)}`} style={styles.valuesButton} onPress={() => setSelectedFunction(safety)} activeOpacity={0.7}>
+            <Text translate={false} style={styles.valuesText}>{values}</Text>
+          </TouchableOpacity>
+        </Animated.View>
+
+        <PublicDocumentLinks testIDPrefix="welcome" />
       </ScrollView>
+
+      <View style={[styles.actions, compactActions && rowStyle]}>
+        <TouchableOpacity testID="welcome-create-account" accessibilityRole="button" accessibilityLabel="Create account" style={[styles.primaryButton, compactActions && styles.compactAction]} onPress={() => router.push("/auth")} activeOpacity={0.82}>
+          <Text style={styles.primaryText}>Create account</Text>
+        </TouchableOpacity>
+        <TouchableOpacity testID="welcome-login" accessibilityRole="button" accessibilityLabel="Log in" style={[styles.loginButton, compactActions && styles.compactAction]} onPress={() => router.push("/auth?mode=login")} activeOpacity={0.7}>
+          <Text style={styles.loginText}>Log in</Text>
+        </TouchableOpacity>
+      </View>
 
       <Modal visible={!!selectedFunction} transparent animationType="fade" onRequestClose={() => setSelectedFunction(null)}>
         <View style={[styles.modalBackdrop, { paddingTop: Math.max(14, insets.top), paddingBottom: Math.max(14, insets.bottom) }]}>
@@ -265,322 +256,77 @@ export default function WelcomeScreen() {
   );
 }
 
-const createStyles = (colors: ThemeColors) => StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  scrollViewport: {
-    flex: 1,
-  },
+const createStyles = (colors: ThemeColors, palette: typeof WELCOME_LIGHT) => StyleSheet.create({
+  screen: { flex: 1, backgroundColor: palette.canvas },
+  scrollViewport: { flex: 1 },
   content: {
     flexGrow: 1,
     width: "100%",
-    maxWidth: 1160,
+    maxWidth: 640,
     alignSelf: "center",
     paddingHorizontal: 16,
-    paddingTop: 12,
-    paddingBottom: 30,
-    gap: 18,
+    paddingTop: 8,
+    paddingBottom: 12,
+    gap: 12,
   },
-  brandRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 2,
-  },
-  brandPill: {
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-  },
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-  },
+  fill: { ...StyleSheet.absoluteFill },
+  brandRow: { flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" },
+  wordmark: { color: palette.ink, fontSize: 26, lineHeight: 34, fontWeight: "800" },
+  wordmarkAccent: { color: palette.accent, fontWeight: "800" },
   languageButton: {
     minWidth: 48,
     minHeight: 48,
-    borderRadius: 8,
-    paddingHorizontal: 9,
-    flexDirection: "row",
+    borderRadius: 24,
+    paddingHorizontal: 18,
     alignItems: "center",
     justifyContent: "center",
-    gap: 5,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
+    backgroundColor: palette.pill,
   },
-  languageButtonText: {
-    color: colors.primary,
-    fontSize: 10,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
-  headerButton: {
-    minHeight: 48,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: KurdLoveBrand.redDeep,
-    shadowColor: KurdLoveBrand.shadow,
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
-  },
-  headerButtonText: {
-    color: "#ffffff",
-    fontSize: 12,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
-  heroCard: {
-    justifyContent: "space-between",
-    paddingTop: 52,
-    paddingBottom: 16,
-    gap: 40,
-    borderRadius: 8,
-    overflow: "hidden",
-    backgroundColor: KurdLoveBrand.ink,
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: KurdLoveBrand.shadow,
-    shadowOpacity: 0.18,
-    shadowRadius: 24,
-    shadowOffset: { width: 0, height: 14 },
-    elevation: 7,
-  },
-  heroImage: {
-    ...StyleSheet.absoluteFill,
-  },
-  heroOverlay: {
-    ...StyleSheet.absoluteFill,
-  },
-  heroFlag: {
-    position: "absolute",
-    top: 12,
-    left: 16,
-    right: 16,
-    height: 24,
-    alignItems: "center",
-    pointerEvents: "none",
-  },
-  heroTopText: {
-    marginHorizontal: 16,
-    gap: 8,
-  },
-  heroKicker: {
-    alignSelf: "flex-start",
-    minHeight: 34,
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    maxWidth: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-    backgroundColor: "rgba(32,39,32,0.72)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.24)",
-  },
-  heroKickerText: {
-    flexShrink: 1,
-    color: "#ffffff",
-    fontSize: 11,
-    fontWeight: "800",
-    letterSpacing: 0,
-  },
-  title: {
-    color: "#ffffff",
-    fontSize: 30,
-    lineHeight: 42,
-    fontWeight: "700",
-    letterSpacing: 0,
-  },
-  subtitle: {
-    color: "rgba(255,255,255,0.88)",
-    fontSize: 14,
-    lineHeight: 22,
-    fontWeight: "400",
-    maxWidth: 360,
-  },
-  heroBottom: {
-    marginHorizontal: 16,
-    gap: 12,
-  },
-  cultureRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-  },
-  cultureChip: {
-    minHeight: 31,
-    borderRadius: 999,
-    paddingHorizontal: 11,
-    paddingTop: 7,
-    color: "#ffffff",
-    backgroundColor: "rgba(32,39,32,0.62)",
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.24)",
-    fontSize: 11,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
+  languageButtonText: { color: palette.ink, fontSize: 14, lineHeight: 22, fontWeight: "700", textAlign: "center" },
+  hero: { gap: 2 },
+  title: { color: palette.ink, fontSize: 38, lineHeight: 48, fontWeight: "800" },
+  subtitle: { color: palette.accent, fontSize: 25, lineHeight: 34, fontWeight: "700" },
+  tiles: { gap: 12 },
+  datingTile: { borderRadius: 24, overflow: "hidden", justifyContent: "flex-end", backgroundColor: TILE_INK },
+  datingCopy: { paddingHorizontal: 18, paddingTop: 90, paddingBottom: 16 },
+  datingTitle: { color: "#FFFFFF", fontSize: 28, lineHeight: 38, fontWeight: "800" },
+  datingBody: { color: "#FFFFFF", fontSize: 16, lineHeight: 24, fontWeight: "500" },
+  tileRow: { gap: 12, alignItems: "stretch" },
+  smallTile: { flex: 1, minWidth: 0, borderRadius: 24, overflow: "hidden" },
+  eventsTile: { backgroundColor: TILE_GREEN },
+  servicesTile: { backgroundColor: TILE_SAFFRON },
+  smallImageFrame: { height: 108, overflow: "hidden" },
+  servicesImageFrame: { borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
+  smallCopy: { flexGrow: 1, paddingHorizontal: 14, paddingTop: 6, paddingBottom: 14 },
+  smallTitle: { fontSize: 20, lineHeight: 29, fontWeight: "800" },
+  smallBody: { fontSize: 14, lineHeight: 21, fontWeight: "500" },
+  onGreen: { color: "#FFFFFF" },
+  onSaffron: { color: TILE_INK },
+  valuesButton: { minHeight: 44, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
+  valuesText: { color: palette.muted, fontSize: 14, lineHeight: 22, fontWeight: "600", textAlign: "center" },
   actions: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 4,
+    gap: 2,
+    backgroundColor: palette.canvas,
   },
+  compactAction: { flex: 1 },
   primaryButton: {
-    flexGrow: 1,
-    flexBasis: 120,
-    minWidth: 120,
-    maxWidth: "100%",
-    minHeight: 48,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    flexDirection: "row",
+    minHeight: 56,
+    borderRadius: 28,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
-    backgroundColor: KurdLoveBrand.redDeep,
-    shadowColor: KurdLoveBrand.shadow,
-    shadowOpacity: 0.18,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 4,
+    backgroundColor: palette.button,
   },
-  primaryText: {
-    flexShrink: 1,
-    textAlign: "center",
-    color: "#ffffff",
-    fontSize: 14,
-    lineHeight: 24,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
-  secondaryButton: {
-    flexGrow: 1,
-    flexBasis: 120,
-    minWidth: 120,
-    maxWidth: "100%",
-    minHeight: 48,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: "rgba(255,255,255,0.48)",
-    backgroundColor: "rgba(32,39,32,0.68)",
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryText: {
-    flexShrink: 1,
-    textAlign: "center",
-    color: "#ffffff",
-    fontSize: 14,
-    lineHeight: 24,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
-  functionPanel: {
-    paddingHorizontal: 2,
-    paddingVertical: 10,
-    gap: 10,
-  },
-  sectionMarker: {
-    width: 60,
-    height: 5,
-    borderRadius: 3,
-    overflow: "hidden",
-    flexDirection: "row",
-  },
-  sectionMarkerRed: { flex: 1, backgroundColor: KurdLoveBrand.red },
-  sectionMarkerSun: { flex: 1, backgroundColor: KurdLoveBrand.sun },
-  sectionMarkerGreen: { flex: 1, backgroundColor: KurdLoveBrand.green },
-  functionTitle: {
-    color: colors.foreground,
-    fontSize: 22,
-    lineHeight: 27,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
-  functionIntro: {
-    color: colors.mutedForeground,
-    fontSize: 13,
-    lineHeight: 19,
-    fontWeight: "400",
-    maxWidth: 620,
-  },
-  functionGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
-  },
-  functionCard: {
-    flexBasis: 136,
-    flexGrow: 1,
-    borderRadius: 8,
-    overflow: "hidden",
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: KurdLoveBrand.shadow,
-    shadowOpacity: 0.07,
-    shadowRadius: 12,
-    shadowOffset: { width: 0, height: 7 },
-    elevation: 2,
-  },
-  functionImageFrame: {
-    height: 112,
-    backgroundColor: KurdLoveBrand.ink,
-  },
-  functionImage: {
-    ...StyleSheet.absoluteFill,
-  },
-  functionImageOverlay: {
-    ...StyleSheet.absoluteFill,
-  },
-  functionIcon: {
-    position: "absolute",
-    left: 10,
-    bottom: 10,
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: KurdLoveBrand.greenSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  functionCardCopy: {
-    padding: 12,
-    gap: 5,
-  },
-  functionCardTitle: {
-    color: colors.foreground,
-    fontSize: 14,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
-  functionCardBody: {
-    color: colors.mutedForeground,
-    fontSize: 13,
-    lineHeight: 20,
-    fontWeight: "400",
-  },
-  readMoreText: {
-    color: colors.accent,
-    fontSize: 12,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
+  primaryText: { color: palette.buttonText, fontSize: 17, lineHeight: 25, fontWeight: "700", textAlign: "center" },
+  loginButton: { minHeight: 48, paddingHorizontal: 20, paddingVertical: 10, alignItems: "center", justifyContent: "center" },
+  loginText: { color: palette.ink, fontSize: 16, lineHeight: 24, fontWeight: "700", textAlign: "center" },
   modalBackdrop: {
     flex: 1,
     backgroundColor: "rgba(23,34,27,0.48)",
@@ -707,47 +453,5 @@ const createStyles = (colors: ThemeColors) => StyleSheet.create({
     fontSize: 13,
     fontWeight: "900",
     letterSpacing: 0,
-  },
-  footer: {
-    alignItems: "center",
-    paddingTop: 4,
-    paddingBottom: 4,
-    gap: 10,
-  },
-  footerTitle: {
-    color: colors.foreground,
-    fontSize: 17,
-    lineHeight: 22,
-    fontWeight: "900",
-    textAlign: "center",
-  },
-  footerButton: {
-    maxWidth: "100%",
-    minHeight: 48,
-    borderRadius: 8,
-    paddingHorizontal: 22,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    backgroundColor: KurdLoveBrand.green,
-    shadowColor: KurdLoveBrand.shadow,
-    shadowOpacity: 0.12,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 4,
-  },
-  footerButtonText: {
-    flexShrink: 1,
-    textAlign: "center",
-    color: "#ffffff",
-    fontSize: 13,
-    fontWeight: "900",
-    letterSpacing: 0,
-  },
-  footerMeta: {
-    color: colors.primary,
-    fontSize: 11,
-    fontWeight: "900",
   },
 });

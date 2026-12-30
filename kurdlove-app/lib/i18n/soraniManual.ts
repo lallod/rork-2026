@@ -3077,4 +3077,12 @@ export const soraniManualTranslations: Record<string, string> = {
   "An organizer posted an event update.": "ڕێکخەرێک نوێکارییەکی بۆنەی نارد.",
   "Event update sent": "نوێکاریی بۆنە نێردرا",
   "Your event update was sent in the app.": "نوێکاریی بۆنەکەت لە ئەپەکەدا نێردرا.",
+  "Bi xêr hatî.": "بەخێربێیت.",
+  "Your people are here.": "کەسانی خۆت لێرەن.",
+  "Meet with serious intentions": "بە نیازی جددی یەکتر بناسن",
+  "Newroz, concerts, meetups": "نەورۆز، کۆنسێرت و کۆبوونەوە",
+  "Kurdish businesses near you": "کاروبارە کوردییەکانی نزیکت",
+  "Log in": "چوونەژوورەوە",
+  "Honesty": "ڕاستگۆیی",
+  "Family": "خێزان",
 };
