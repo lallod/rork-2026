@@ -126,6 +126,6 @@ const styles = StyleSheet.create({
   content: { flex: 1, marginStart: 12 },
   message: { fontSize: 13, lineHeight: 19 }, // numberOfLines={2} applied inline
   userName: { fontWeight: "700" as const },
-  time: { fontSize: 12, marginTop: 3 },
+  time: { fontSize: 11, marginTop: 3 },
   unreadDot: { width: 8, height: 8, borderRadius: 4, marginStart: 8 },
 });

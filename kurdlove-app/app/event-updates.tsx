@@ -121,8 +121,8 @@ const styles = StyleSheet.create({
   screen: { flex: 1 }, header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 12, paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth },
   icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" }, title: { fontSize: 18, lineHeight: 26, fontWeight: "700" }, flex: { flex: 1, minWidth: 0 },
   content: { padding: 20, gap: 16, maxWidth: 640, width: "100%", alignSelf: "center" }, body: { fontSize: 14, lineHeight: 22 }, label: { fontSize: 15, lineHeight: 23, fontWeight: "600" },
-  reverse: { flexDirection: "row-reverse" }, row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 }, form: { gap: 10 }, input: { minHeight: 120, maxHeight: 220, padding: 12, borderWidth: 1, borderRadius: 16, fontSize: 16, lineHeight: 24, textAlignVertical: "top" },
+  reverse: { flexDirection: "row-reverse" }, row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10 }, form: { gap: 10 }, input: { minHeight: 120, maxHeight: 220, padding: 12, borderWidth: 1, borderRadius: 8, fontSize: 16, lineHeight: 24, textAlignVertical: "top" },
   counter: { fontSize: 12, lineHeight: 18 }, item: { paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, gap: 8 },
-  action: { minHeight: 48, padding: 12, borderRadius: 999, flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "center" },
+  action: { minHeight: 48, padding: 12, borderRadius: 8, flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "center" },
   empty: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: 16 }, feedback: { borderBottomWidth: 1, padding: 16, gap: 4 },
 });

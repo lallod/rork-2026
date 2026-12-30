@@ -116,6 +116,6 @@ const styles = StyleSheet.create({
   icon: { width: 44, height: 44, alignItems: "center", justifyContent: "center" }, title: { fontSize: 18, lineHeight: 26, fontWeight: "700" }, flex: { flex: 1, minWidth: 0 },
   content: { padding: 20, gap: 16, maxWidth: 640, width: "100%", alignSelf: "center" }, body: { fontSize: 14, lineHeight: 22 }, label: { fontSize: 15, lineHeight: 23, fontWeight: "600" },
   stats: { flexDirection: "row", gap: 12, paddingVertical: 12 }, number: { fontSize: 18, lineHeight: 26, fontWeight: "700" }, reverse: { flexDirection: "row-reverse" },
-  guest: { paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, gap: 8 }, action: { minHeight: 48, padding: 12, borderWidth: 1, borderRadius: 999, flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "center" },
+  guest: { paddingVertical: 14, borderBottomWidth: StyleSheet.hairlineWidth, gap: 8 }, action: { minHeight: 48, padding: 12, borderWidth: 1, borderRadius: 8, flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "center" },
   empty: { flex: 1, justifyContent: "center", alignItems: "center", padding: 24, gap: 16 }, feedback: { borderBottomWidth: 1, padding: 16 },
 });

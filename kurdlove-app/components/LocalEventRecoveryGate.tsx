@@ -102,6 +102,6 @@ const styles = StyleSheet.create({
   page: { flex: 1, paddingHorizontal: 20 }, back: { width: 48, height: 48, alignItems: "center", justifyContent: "center" },
   content: { width: "100%", maxWidth: 480, alignSelf: "center", gap: 16, paddingVertical: 24 },
   title: { fontSize: 22, lineHeight: 30, fontWeight: "700" }, eventTitle: { fontSize: 17, lineHeight: 25, fontWeight: "600" },
-  hint: { fontSize: 14, lineHeight: 22 }, button: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, padding: 12, borderRadius: 999 },
+  hint: { fontSize: 14, lineHeight: 22 }, button: { minHeight: 48, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, padding: 12, borderRadius: 8 },
   buttonText: { fontSize: 15, fontWeight: "700", flexShrink: 1, textAlign: "center" },
 });

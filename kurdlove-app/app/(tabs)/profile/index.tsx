@@ -750,7 +750,7 @@ export default function ProfileScreen() {
               disabled={isCreatingStory}
               onPress={openDirectStoryPicker}
             >
-              <Plus size={15} color={colors.primaryButtonText} />
+              <Plus size={15} color="#FFFFFF" />
             </TouchableOpacity>
           </View>
           <View style={styles.statsContainer}>
@@ -1020,8 +1020,8 @@ export default function ProfileScreen() {
                     accessibilityLabel="Retry loading posts" disabled={isLoadingMoreLikedPosts}
                     accessibilityState={{ disabled: isLoadingMoreLikedPosts, busy: isLoadingMoreLikedPosts }}
                     style={[styles.emptyAction, { backgroundColor: colors.primary }]} onPress={() => loadMoreLikedPosts(true)}>
-                    <RefreshCw size={16} color={colors.primaryButtonText} />
-                    <Text style={[styles.emptyActionText, { color: colors.primaryButtonText }]}>Try again</Text>
+                    <RefreshCw size={16} color="#fff" />
+                    <Text style={[styles.emptyActionText, { color: "#fff" }]}>Retry</Text>
                   </TouchableOpacity>}
                 </View>
               ) : null}
@@ -1049,7 +1049,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingBottom: 8, zIndex: 10 },
   headerLeft: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
   headerCenter: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 5, marginHorizontal: 8 },
-  username: { flexShrink: 1, fontSize: 15, fontWeight: "700" as const, letterSpacing: 0 },
+  username: { flexShrink: 1, fontSize: 15, fontWeight: "900" as const, letterSpacing: 0 },
   headerRight: { flexDirection: "row", alignItems: "center", flexShrink: 0 },
   headerBtn: { width: 48, height: 48, borderRadius: 24, alignItems: "center", justifyContent: "center" },
   scrollContent: { paddingBottom: 136 },
@@ -1069,25 +1069,25 @@ const styles = StyleSheet.create({
   bioLocationRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 4 },
   bioLocation: { fontSize: 13, flex: 1 },
   actionRow: { flexDirection: "row", paddingHorizontal: 16, gap: 6, paddingBottom: 12 },
-  editProfileBtn: { flex: 1, minWidth: 0, minHeight: 44, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  editProfileBtn: { flex: 1, minWidth: 0, minHeight: 44, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
   editProfileText: { maxWidth: "100%", textAlign: "center", fontSize: 14, fontWeight: "600" as const },
-  shareProfileBtn: { flex: 1, minWidth: 0, minHeight: 44, borderRadius: 999, paddingVertical: 10, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
+  shareProfileBtn: { flex: 1, minWidth: 0, minHeight: 44, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 10, alignItems: "center", justifyContent: "center" },
   shareProfileText: { maxWidth: "100%", textAlign: "center", fontSize: 14, fontWeight: "600" as const },
   discoverBtn: { minWidth: 44, minHeight: 44, borderRadius: 22, paddingHorizontal: 13, paddingVertical: 10, justifyContent: "center", alignItems: "center" },
   quickLinkRow: { flexDirection: "row", gap: 10, paddingHorizontal: 16, paddingBottom: 12 },
-  quickLinkCard: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 20, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 12 },
+  quickLinkCard: { flex: 1, minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, borderRadius: 8, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 12 },
   quickLinkText: { flex: 1, fontSize: 13, fontWeight: "700" as const },
   highlightsRow: { flexDirection: "row", paddingHorizontal: 10, gap: 10, paddingBottom: 12 },
   highlightItem: { alignItems: "center", width: 66 },
   highlightCircle: { width: 62, height: 62, borderRadius: 31, borderWidth: 1.5, justifyContent: "center", alignItems: "center" },
   highlightCircleActive: { width: 62, height: 62, borderRadius: 31, borderWidth: 2, padding: 2, overflow: "hidden" },
-  highlightImage: { width: "100%", height: "100%", borderRadius: 24 },
-  highlightLabel: { fontSize: 12, marginTop: 4, textAlign: "center" as const },
+  highlightImage: { width: "100%", height: "100%", borderRadius: 30 },
+  highlightLabel: { fontSize: 11, marginTop: 4, textAlign: "center" as const },
   profileDetails: { paddingHorizontal: 14, gap: 10, paddingBottom: 14 },
-  detailCard: { borderWidth: 1, borderRadius: 20, padding: 14, gap: 10 },
-  detailTitle: { fontSize: 17, fontWeight: "700" as const },
+  detailCard: { borderWidth: 1, borderRadius: 8, padding: 14, gap: 10 },
+  detailTitle: { fontSize: 17, fontWeight: "900" as const },
   detailRow: { gap: 3 },
-  detailLabel: { fontSize: 12, fontWeight: "700" as const, textTransform: "uppercase" as const, letterSpacing: 0 },
+  detailLabel: { fontSize: 11, fontWeight: "800" as const, textTransform: "uppercase" as const, letterSpacing: 0 },
   detailValue: { fontSize: 14, lineHeight: 20, fontWeight: "600" as const },
   detailEmpty: { fontSize: 13, lineHeight: 19, fontWeight: "600" as const },
   profilePhotoList: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
@@ -1101,7 +1101,7 @@ const styles = StyleSheet.create({
   gridMediaRetry: { position: "absolute", bottom: 0, start: 0, end: 0, minHeight: 44, paddingHorizontal: 4, paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 4 },
   gridMediaRetryText: { fontSize: 12, textAlign: "center", flexShrink: 1 },
   textPostTile: { borderWidth: StyleSheet.hairlineWidth, padding: 10, justifyContent: "center", gap: 8 },
-  textPostPreview: { fontSize: 12, lineHeight: 17, fontWeight: "700" as const },
+  textPostPreview: { fontSize: 11, lineHeight: 15, fontWeight: "800" as const },
   translatableTile: { paddingBottom: 48, gap: 0 },
   gridTranslationAction: { position: "absolute", bottom: 0, end: 0, width: 48, height: 48, alignItems: "center", justifyContent: "center" },
   previewBackdrop: { flex: 1, padding: 16, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" },
@@ -1114,14 +1114,14 @@ const styles = StyleSheet.create({
   emptyTabTitle: { fontSize: 17, fontWeight: "700" as const },
   emptyTabSub: { width: "100%", fontSize: 14, textAlign: "center" },
   emptyAction: { minHeight: 48, marginTop: 6, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 9, flexDirection: "row", alignItems: "center", gap: 7 },
-  emptyActionText: { fontSize: 13, fontWeight: "700" as const },
+  emptyActionText: { fontSize: 13, fontWeight: "800" as const },
   savedList: { paddingHorizontal: 14, paddingTop: 12, gap: 8 },
   savedRow: { borderWidth: 1, borderRadius: 8, padding: 12, flexDirection: "row", alignItems: "center", gap: 11 },
   savedIcon: { width: 38, height: 38, borderRadius: 19, justifyContent: "center", alignItems: "center" },
   savedTextBlock: { flex: 1, minWidth: 0 },
-  savedTitle: { fontSize: 14, fontWeight: "700" as const },
+  savedTitle: { fontSize: 14, fontWeight: "800" as const },
   savedMeta: { fontSize: 12, marginTop: 3, textTransform: "capitalize" as const },
   profileFeedFooter: { width: "100%", marginTop: 10, borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 12, alignItems: "center" },
-  profileFeedFooterText: { fontSize: 12, fontWeight: "700" as const },
+  profileFeedFooterText: { fontSize: 12, fontWeight: "800" as const },
   bottomSpacer: { height: 48 },
 });

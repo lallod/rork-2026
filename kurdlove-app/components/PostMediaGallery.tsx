@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   image: { width: "100%", height: "100%" },
   fallback: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 52 },
   fallbackText: { fontSize: 12, fontWeight: "600", textAlign: "center" },
-  counter: { position: "absolute", top: 8, backgroundColor: "rgba(0,0,0,0.68)", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 4 },
+  counter: { position: "absolute", top: 8, backgroundColor: "rgba(0,0,0,0.68)", borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4 },
   counterLeft: { left: 8 },
   counterRight: { right: 8 },
   counterText: { color: "#ffffff", fontSize: 12, fontWeight: "600", writingDirection: "ltr" },

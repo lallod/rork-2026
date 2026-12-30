@@ -2,7 +2,7 @@ import type { TextStyle } from "react-native";
 import type { AppLanguage } from "@/lib/i18n";
 
 export const SORANI_FONTS = {
-  SoraniRegular: require("../../assets/fonts/NotoSansArabic-Regular.ttf"),
+  RudawRegular: require("../../assets/fonts/Rudaw-Regular.ttf"),
   SoraniBold: require("../../assets/fonts/NotoSansArabic-Bold.ttf"),
 };
 
@@ -19,7 +19,8 @@ export function localizedFontStyle(
   if (!fontsReady || (language !== "ckb" && !hasSoraniText)) return undefined;
   const bold = weight === "bold" || Number(weight) >= 600;
   return {
-    fontFamily: bold ? "SoraniBold" : "SoraniRegular",
+    // Rudaw Bold's KUR language system omits contextual shaping features.
+    fontFamily: bold ? "SoraniBold" : "RudawRegular",
     // Each native family is loaded from its own face; avoid requesting a missing weight.
     fontWeight: "normal",
     letterSpacing: 0,

@@ -115,6 +115,6 @@ const styles = StyleSheet.create({
   content: { padding: 20, gap: 12 },
   title: { fontSize: 20, lineHeight: 28, fontWeight: '700' },
   copy: { fontSize: 15, lineHeight: 23 },
-  button: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, alignItems: 'center', justifyContent: 'center', gap: 10 },
+  button: { minHeight: 48, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', gap: 10 },
   buttonText: { fontSize: 15, lineHeight: 22, fontWeight: '700', flexShrink: 1, textAlign: 'center' },
 });

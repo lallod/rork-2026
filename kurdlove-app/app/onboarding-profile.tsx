@@ -69,25 +69,25 @@ const STEP_META = [
     eyebrow: "Identity",
     question: "Let’s build your real profile.",
     detail: "Complete your identity, birthday, work, and interests.",
-    image: require("@/assets/images/welcome-kurdish-hero.jpg"),
+    image: require("@/assets/images/welcome-kurdish-hero.png"),
   },
   {
     eyebrow: "Kurdish roots",
     question: "How do you carry your Kurdish identity?",
     detail: "Share your languages, traditions, and optional homeland connection.",
-    image: require("@/assets/images/welcome-user-community-music.jpg"),
+    image: require("@/assets/images/welcome-user-community-music.png"),
   },
   {
     eyebrow: "Dating intent",
     question: "What kind of connection are you open to?",
     detail: "Choose your connection goals, lifestyle details, and love language.",
-    image: require("@/assets/images/welcome-user-love-event.jpg"),
+    image: require("@/assets/images/welcome-user-love-event.png"),
   },
   {
     eyebrow: "Finish",
     question: "Show people who you are.",
     detail: "Add profile photos and write the introduction people will see.",
-    image: require("@/assets/images/welcome-match-card.jpg"),
+    image: require("@/assets/images/welcome-match-card.png"),
   },
 ] as const;
 
@@ -1082,7 +1082,7 @@ function OnboardingProfileForm({ authUserId, dataSourceMode }: { authUserId: str
 
         <Animated.View style={stepCardAnimatedStyle}>
         {activeStep === 0 ? <View style={styles.sceneStack}>
-          <SceneCard counter="01 / 04" eyebrow="Account basics" title={hasSavedAccountBasics ? "Check your saved identity." : "Start with your identity."} image={require("@/assets/images/welcome-user-love-mountain.jpg")} icon={<BookHeart size={18} color="#FFFFFF" />}>
+          <SceneCard counter="01 / 04" eyebrow="Account basics" title={hasSavedAccountBasics ? "Check your saved identity." : "Start with your identity."} image={require("@/assets/images/welcome-user-love-mountain.png")} icon={<BookHeart size={18} color="#FFFFFF" />}>
             <Field label="Display name" value={name} onChangeText={() => {}} placeholder="Your display name" maxLength={80} disabled />
             <View style={[styles.displayNameNotice, { backgroundColor: colors.cardAlt, borderColor: colors.border }]}>
               <Text style={[styles.displayNameNoticeText, { color: colors.foreground }]}>{DISPLAY_NAME_LOCK_NOTICE} {DISPLAY_NAME_MODERATION_NOTICE}</Text>
@@ -1163,15 +1163,15 @@ function OnboardingProfileForm({ authUserId, dataSourceMode }: { authUserId: str
           >
             <Text style={[styles.locationDescription, { color: colors.mutedForeground }]}>City data: OpenStreetMap contributors</Text>
           </TouchableOpacity>
-          <SceneCard counter="02 / 04" eyebrow="Kurdish roots" title="Where are you from?" image={require("@/assets/images/welcome-user-food-love.jpg")} icon={<Flag size={18} color="#FFFFFF" />}>
+          <SceneCard counter="02 / 04" eyebrow="Kurdish roots" title="Where are you from?" image={require("@/assets/images/welcome-user-food-love.png")} icon={<Flag size={18} color="#FFFFFF" />}>
             <DropdownChoicePicker label="Kurdish region / origin" value={region} options={KURDISH_REGION_OPTIONS} onChange={setRegion} placeholder="Choose Kurdish region" disabled={isFieldDisabled} testIDPrefix="onboarding-region" />
             <DropdownChoicePicker label="Hometown" value={hometown} options={KURDISH_HOMETOWN_OPTIONS} onChange={setHometown} placeholder="Choose or search hometown" searchable disabled={isFieldDisabled} testIDPrefix="onboarding-hometown" />
           </SceneCard>
-          <SceneCard counter="03 / 04" eyebrow="Community & work" title="What do you do and study?" image={require("@/assets/images/welcome-services-market-function.jpg")} icon={<Sparkles size={18} color="#FFFFFF" />}>
+          <SceneCard counter="03 / 04" eyebrow="Community & work" title="What do you do and study?" image={require("@/assets/images/welcome-services-market-function.png")} icon={<Sparkles size={18} color="#FFFFFF" />}>
             <ChoiceGrid label="Occupation" options={occupationOptions} values={splitList(occupation)} onToggle={toggleOccupation} disabled={isFieldDisabled} searchable searchPlaceholder="Search all occupations" testIDPrefix="onboarding-occupation" />
             <ChoiceGrid label="Education" options={educationOptions} value={education} onChange={setEducation} disabled={isFieldDisabled} testIDPrefix="onboarding-education" />
           </SceneCard>
-          <SceneCard counter="04 / 04" eyebrow="Interests" title="Choose what people can match with." image={require("@/assets/images/welcome-kurdish-dance-concert-function.jpg")} icon={<Heart size={18} color="#FFFFFF" />}>
+          <SceneCard counter="04 / 04" eyebrow="Interests" title="Choose what people can match with." image={require("@/assets/images/welcome-kurdish-dance-concert-function.png")} icon={<Heart size={18} color="#FFFFFF" />}>
             <View style={styles.interestIntro}>
               <View style={styles.interestIntroRow}>
                 <Text style={[styles.interestIntroTitle, { color: colors.foreground }]}>Interest</Text>
@@ -1193,39 +1193,39 @@ function OnboardingProfileForm({ authUserId, dataSourceMode }: { authUserId: str
         </View> : null}
 
         {activeStep === 1 ? <View style={styles.sceneStack}>
-          <SceneCard counter="01 / 03" eyebrow="Language" title="Your Kurdish voice." image={require("@/assets/images/welcome-user-community-music.jpg")} icon={<Flag size={18} color="#FFFFFF" />}>
+          <SceneCard counter="01 / 03" eyebrow="Language" title="Your Kurdish voice." image={require("@/assets/images/welcome-user-community-music.png")} icon={<Flag size={18} color="#FFFFFF" />}>
             <ChoiceGrid label="Kurdish dialects (choose all that apply)" options={dialectOptions} values={splitList(dialect)} onToggle={(option) => toggleDelimitedChoice(setDialect, option)} disabled={isFieldDisabled} testIDPrefix="onboarding-dialect" />
             <ChoiceGrid label="Kurdish level" options={tongueOptions} value={motherTongueLevel} onChange={(value) => setMotherTongueLevel(value as KurdishCultureInfo["motherTongueLevel"])} disabled={isFieldDisabled} testIDPrefix="onboarding-kurdish-level" />
             <DropdownChoicePicker label="Tribe / family identity (optional)" value={tribe} options={tribeOptions} onChange={setTribe} placeholder="Choose or search family identity" searchable disabled={isFieldDisabled} testIDPrefix="onboarding-tribe" />
             <ChoiceGrid label="Other languages you speak (optional)" options={languageOptions} values={splitList(otherLanguages)} onToggle={(option) => toggleDelimitedChoice(setOtherLanguages, option)} disabled={isFieldDisabled} testIDPrefix="onboarding-other-languages" />
           </SceneCard>
-          <SceneCard counter="02 / 03" eyebrow="Culture" title="Traditions people can recognize." image={require("@/assets/images/welcome-kurdish-dance-concert-function.jpg")} icon={<Sparkles size={18} color="#FFFFFF" />}>
+          <SceneCard counter="02 / 03" eyebrow="Culture" title="Traditions people can recognize." image={require("@/assets/images/welcome-kurdish-dance-concert-function.png")} icon={<Sparkles size={18} color="#FFFFFF" />}>
             <ChoiceGrid label="Traditional dance" options={kurdishDanceOptions} values={splitList(traditionalDance)} onToggle={(option) => toggleDelimitedChoice(setTraditionalDance, option)} disabled={isFieldDisabled} testIDPrefix="onboarding-traditional-dance" />
             <ChoiceGrid label="Favorite Kurdish music styles" options={kurdishMusicOptions} values={splitList(favoriteKurdishMusic)} onToggle={(option) => toggleDelimitedChoice(setFavoriteKurdishMusic, option)} disabled={isFieldDisabled} testIDPrefix="onboarding-kurdish-music" />
           </SceneCard>
-          <SceneCard counter="03 / 03" eyebrow="Homeland" title="Your connection to Kurdistan." image={require("@/assets/images/welcome-kurdistan-map-hero.jpg")} icon={<BookHeart size={18} color="#FFFFFF" />}>
+          <SceneCard counter="03 / 03" eyebrow="Homeland" title="Your connection to Kurdistan." image={require("@/assets/images/welcome-kurdistan-map-hero.png")} icon={<BookHeart size={18} color="#FFFFFF" />}>
             <ChoiceGrid label="Connection to homeland (optional)" options={homelandConnectionOptions} value={connectionToHomeland} onChange={setConnectionToHomeland} disabled={isFieldDisabled} testIDPrefix="onboarding-homeland" />
           </SceneCard>
         </View> : null}
 
         {activeStep === 2 ? <View style={styles.sceneStack}>
-          <SceneCard counter="01 / 03" eyebrow="Connection" title="What are you looking for?" image={require("@/assets/images/welcome-user-love-event.jpg")} icon={<Heart size={18} color="#FFFFFF" />}>
+          <SceneCard counter="01 / 03" eyebrow="Connection" title="What are you looking for?" image={require("@/assets/images/welcome-user-love-event.png")} icon={<Heart size={18} color="#FFFFFF" />}>
             <ChoiceGrid label="Looking for" options={lookingForOptions} value={lookingFor} onChange={(value) => setLookingFor(value as DatingInfo["lookingFor"])} disabled={isFieldDisabled} testIDPrefix="onboarding-looking-for" />
             <ChoiceGrid label="Relationship status" options={relationshipOptions} value={relationshipStatus} onChange={(value) => setRelationshipStatus(value as DatingInfo["relationshipStatus"])} disabled={isFieldDisabled} testIDPrefix="onboarding-relationship-status" />
           </SceneCard>
-          <SceneCard counter="02 / 03" eyebrow="Lifestyle" title="Basic dating details." image={require("@/assets/images/welcome-user-food-love.jpg")} icon={<Sparkles size={18} color="#FFFFFF" />}>
+          <SceneCard counter="02 / 03" eyebrow="Lifestyle" title="Basic dating details." image={require("@/assets/images/welcome-user-food-love.png")} icon={<Sparkles size={18} color="#FFFFFF" />}>
             <DropdownChoicePicker label="Height" value={height} options={HEIGHT_OPTIONS} onChange={setHeight} placeholder="Choose height in cm" searchable disabled={isFieldDisabled} testIDPrefix="onboarding-height" />
             <ChoiceGrid label="Body type" options={bodyTypeOptions} value={bodyType} onChange={setBodyType} disabled={isFieldDisabled} testIDPrefix="onboarding-body-type" />
             <DropdownChoicePicker label="Religion" value={religion} options={religionOptions} onChange={setReligion} placeholder="Choose religion or preference" disabled={isFieldDisabled} testIDPrefix="onboarding-religion" />
             <ChoiceGrid label="Children" options={childrenOptions} value={wantsChildren} onChange={(value) => setWantsChildren(value as DatingInfo["wantsChildren"])} disabled={isFieldDisabled} testIDPrefix="onboarding-children" />
           </SceneCard>
-          <SceneCard counter="03 / 03" eyebrow="Chemistry" title="How love feels to you." image={require("@/assets/images/welcome-match-card.jpg")} icon={<Heart size={18} color="#FFFFFF" />}>
+          <SceneCard counter="03 / 03" eyebrow="Chemistry" title="How love feels to you." image={require("@/assets/images/welcome-match-card.png")} icon={<Heart size={18} color="#FFFFFF" />}>
             <ChoiceGrid label="Love language" options={loveLanguageOptions} values={splitList(loveLanguage)} onToggle={(option) => toggleDelimitedChoice(setLoveLanguage, option)} disabled={isFieldDisabled} testIDPrefix="onboarding-love-language" />
           </SceneCard>
         </View> : null}
 
         {activeStep === 3 ? <View style={styles.sceneStack}>
-        <SceneCard counter="01 / 02" eyebrow="Profile gallery" title="Add photos from your device." image={require("@/assets/images/welcome-match-card.jpg")} icon={<Camera size={18} color="#FFFFFF" />}>
+        <SceneCard counter="01 / 02" eyebrow="Profile gallery" title="Add photos from your device." image={require("@/assets/images/welcome-match-card.png")} icon={<Camera size={18} color="#FFFFFF" />}>
           <TouchableOpacity testID="onboarding-pick-photos" accessibilityRole="button" accessibilityLabel="Choose profile photos from device" accessibilityState={{ disabled: isSaving || isPickingPhotos, busy: isPickingPhotos }} disabled={isSaving || isPickingPhotos} style={[styles.pickPhotoButton, (isSaving || isPickingPhotos) && styles.disabled]} onPress={pickProfilePhotos} activeOpacity={0.75}>
             <LinearGradient colors={[colors.primary, colors.primary]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             {isPickingPhotos ? <ActivityIndicator accessibilityLabel="Opening photo picker" aria-label="Opening photo picker" color={colors.primaryButtonText} /> : <Camera size={18} color={colors.primaryButtonText} />}
@@ -1442,15 +1442,15 @@ const styles = StyleSheet.create({
   heroEyebrow: {
     color: "rgba(255,255,255,0.84)",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
     letterSpacing: 0,
     textTransform: "uppercase",
   },
   heroTitle: {
     color: "#FFFFFF",
-    fontSize: 28,
-    lineHeight: 38,
-    fontWeight: "800",
+    fontSize: 30,
+    lineHeight: 33,
+    fontWeight: "900",
     letterSpacing: 0,
   },
   heroSubtitle: {
@@ -1462,7 +1462,7 @@ const styles = StyleSheet.create({
   heroStepCounter: {
     color: "rgba(255,255,255,0.84)",
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   heroProgressTrack: {
     height: 8,
@@ -1477,12 +1477,12 @@ const styles = StyleSheet.create({
   },
   heroProgressText: {
     color: "rgba(255,255,255,0.82)",
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
   },
   eyebrow: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
     letterSpacing: 0,
     textTransform: "uppercase",
   },
@@ -1509,7 +1509,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 34,
     lineHeight: 37,
-    fontWeight: "800",
+    fontWeight: "900",
     letterSpacing: 0,
   },
   subtitle: {
@@ -1519,7 +1519,7 @@ const styles = StyleSheet.create({
   },
   stepCounter: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   progressWrap: {
     gap: 8,
@@ -1534,7 +1534,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   progressText: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
   },
   heroChipRow: {
@@ -1553,7 +1553,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   heroChipText: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: "600",
   },
   loadingRow: {
@@ -1588,11 +1588,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   stepDotText: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 11,
+    fontWeight: "900",
   },
   stepPillText: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: "700",
   },
   launchQaGuide: {
@@ -1610,21 +1610,21 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   launchQaGuideKicker: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 11,
+    fontWeight: "900",
     letterSpacing: 0,
     textTransform: "uppercase",
   },
   launchQaGuideTitle: {
     fontSize: 16,
-    fontWeight: "700",
+    fontWeight: "900",
   },
   launchQaGuideItem: {
     gap: 2,
   },
   launchQaGuideItemTitle: {
     fontSize: 13,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   launchQaGuideItemDetail: {
     fontSize: 12,
@@ -1636,7 +1636,7 @@ const styles = StyleSheet.create({
   },
   sceneCard: {
     minHeight: 230,
-    borderRadius: 20,
+    borderRadius: 8,
     overflow: "hidden",
     padding: 15,
     gap: 12,
@@ -1683,14 +1683,14 @@ const styles = StyleSheet.create({
   },
   sceneCardCounter: {
     color: "rgba(255,255,255,0.92)",
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 11,
+    fontWeight: "900",
     letterSpacing: 0,
   },
   sceneCardEyebrow: {
     color: "rgba(255,255,255,0.72)",
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 10,
+    fontWeight: "900",
     letterSpacing: 0,
     textTransform: "uppercase",
   },
@@ -1706,9 +1706,9 @@ const styles = StyleSheet.create({
   },
   sceneCardTitle: {
     color: "#FFFFFF",
-    fontSize: 24,
-    lineHeight: 33,
-    fontWeight: "800",
+    fontSize: 25,
+    lineHeight: 28,
+    fontWeight: "900",
     maxWidth: 340,
   },
   sceneGlass: {
@@ -1747,17 +1747,17 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   sectionEyebrow: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 10,
+    fontWeight: "900",
     letterSpacing: 0,
     textTransform: "uppercase",
   },
   sectionTitle: {
     fontSize: 22,
-    fontWeight: "800",
+    fontWeight: "900",
   },
   savedBasicsCard: {
-    borderRadius: 20,
+    borderRadius: 8,
     borderWidth: 1,
     padding: 14,
   },
@@ -1778,13 +1778,13 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   savedBasicsLabel: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 11,
+    fontWeight: "800",
     textTransform: "uppercase",
   },
   savedBasicsName: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "900",
   },
   savedBasicsMeta: {
     fontSize: 12,
@@ -1799,23 +1799,23 @@ const styles = StyleSheet.create({
     lineHeight: 18,
   },
   fieldPromptLabel: {
-    fontWeight: "700",
+    fontWeight: "900",
   },
   fieldPlacement: {
-    fontSize: 12,
-    fontWeight: "700",
+    fontSize: 11,
+    fontWeight: "800",
     lineHeight: 16,
   },
   label: {
     fontSize: 12,
-    fontWeight: "700",
+    fontWeight: "900",
     letterSpacing: 0,
     textTransform: "uppercase",
   },
   input: {
     minHeight: 58,
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: 8,
     paddingHorizontal: 18,
     paddingVertical: 10,
     fontSize: 14,
@@ -1839,7 +1839,7 @@ const styles = StyleSheet.create({
   },
   fieldCountText: {
     flexShrink: 1,
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
   },
   disabledField: {
@@ -1888,7 +1888,7 @@ const styles = StyleSheet.create({
   },
   locationTitle: {
     fontSize: 18,
-    fontWeight: "700",
+    fontWeight: "800",
   },
   locationDescription: {
     fontSize: 12,
@@ -1897,7 +1897,7 @@ const styles = StyleSheet.create({
   },
   locationButton: {
     alignItems: "center",
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     flexDirection: "row",
     gap: 8,
@@ -1913,20 +1913,20 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   manualLocationDivider: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
     textAlign: "center",
     textTransform: "uppercase",
   },
   detectedLocationCard: {
-    borderRadius: 20,
+    borderRadius: 8,
     borderWidth: 1,
     gap: 2,
     paddingHorizontal: 14,
     paddingVertical: 12,
   },
   detectedLocationLabel: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
     textTransform: "uppercase",
   },
@@ -1935,7 +1935,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   locationHint: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: "700",
     lineHeight: 16,
   },
@@ -1950,7 +1950,7 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   interestIntroTitle: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: "800",
   },
   viewAllText: {
@@ -1964,7 +1964,7 @@ const styles = StyleSheet.create({
   },
   aroundMeText: {
     fontSize: 15,
-    fontWeight: "700",
+    fontWeight: "800",
     marginTop: 4,
   },
   aroundMeSubText: {
@@ -1974,7 +1974,7 @@ const styles = StyleSheet.create({
   },
   pickPhotoButton: {
     minHeight: 60,
-    borderRadius: 999,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -1998,7 +1998,7 @@ const styles = StyleSheet.create({
     gap: 6,
     position: "relative",
   },
-  photoThumbnail: { width: "100%", aspectRatio: 1, borderRadius: 8 },
+  photoThumbnail: { width: "100%", aspectRatio: 1, borderRadius: 6 },
   photoRemoveIcon: { position: "absolute", right: 4, top: 4, width: 26, height: 26, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   photoChipText: {
     fontSize: 12,
@@ -2033,7 +2033,7 @@ const styles = StyleSheet.create({
   saveButton: {
     flex: 1,
     minHeight: 60,
-    borderRadius: 999,
+    borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",
     flexDirection: "row",
@@ -2055,7 +2055,7 @@ const styles = StyleSheet.create({
   },
   secondaryButton: {
     minHeight: 60,
-    borderRadius: 999,
+    borderRadius: 8,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",

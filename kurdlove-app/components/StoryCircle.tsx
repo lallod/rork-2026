@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
   innerRing: {
     width: "100%",
     height: "100%",
-    borderRadius: 24,
+    borderRadius: 29,
     padding: 2,
     justifyContent: "center",
     alignItems: "center",
@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
   avatar: {
     width: "100%",
     height: "100%",
-    borderRadius: 24,
+    borderRadius: 26,
   },
   addButton: {
     position: "absolute",
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   name: {
     marginTop: 4,
-    fontSize: 12,
+    fontSize: 10,
     textAlign: "center",
   },
 });

@@ -124,6 +124,6 @@ const styles = StyleSheet.create({
   body: { fontSize: 14, lineHeight: 21 },
   review: { gap: 10 },
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  button: { minHeight: 48, borderWidth: 1, borderRadius: 999, paddingVertical: 12, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, flexShrink: 1 },
+  button: { minHeight: 48, borderWidth: 1, borderRadius: 8, paddingVertical: 12, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, flexShrink: 1 },
   buttonText: { fontSize: 14, lineHeight: 20, fontWeight: "600", flexShrink: 1 },
 });

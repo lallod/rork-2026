@@ -168,9 +168,9 @@ const styles = StyleSheet.create({
   screen: { flex: 1 }, flex: { flex: 1 }, header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   icon: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" }, heading: { flex: 1, fontSize: 18, lineHeight: 26, fontWeight: "700" },
   content: { padding: 20, maxWidth: 640, width: "100%", alignSelf: "center" }, label: { fontSize: 14, lineHeight: 22, fontWeight: "600" }, field: { gap: 8, marginBottom: 16 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, lineHeight: 24 }, row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  input: { minHeight: 48, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, lineHeight: 24 }, row: { flexDirection: "row", alignItems: "center", gap: 12 },
   categoryToggle: { minHeight: 60, borderBottomWidth: 1, flexDirection: "row", gap: 12, alignItems: "center", paddingVertical: 12 },
   options: { gap: 4, paddingVertical: 8 }, option: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 }, mark: { height: 22, width: 22, borderWidth: 1, borderRadius: 4, alignItems: "center", justifyContent: "center" },
-  offering: { borderTopWidth: 1, paddingTop: 12, marginTop: 16 }, disabled: { opacity: 0.45 }, action: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
+  offering: { borderTopWidth: 1, paddingTop: 12, marginTop: 16 }, disabled: { opacity: 0.45 }, action: { minHeight: 44, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   conflict: { gap: 12, marginTop: 20 }, error: { fontSize: 14, lineHeight: 22, textAlign: "center" }, state: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 24, gap: 16 },
 });

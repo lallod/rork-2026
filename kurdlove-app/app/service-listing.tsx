@@ -133,5 +133,5 @@ const styles = StyleSheet.create({
   period: { gap: 8, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth }, row: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   status: { flexShrink: 1, maxWidth: "65%", textAlign: "right" }, date: { flex: 1, textAlign: "right" },
   reverse: { flexDirection: "row-reverse" },
-  state: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 24, gap: 16 }, action: { minHeight: 48, padding: 12, borderRadius: 999, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
+  state: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 24, gap: 16 }, action: { minHeight: 48, padding: 12, borderRadius: 8, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10 },
 });

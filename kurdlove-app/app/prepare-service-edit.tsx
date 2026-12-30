@@ -116,6 +116,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 }, header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   icon: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" }, heading: { flex: 1, fontSize: 18, lineHeight: 26, fontWeight: "700" },
   content: { padding: 20, gap: 16, maxWidth: 640, width: "100%", alignSelf: "center" }, name: { fontSize: 16, lineHeight: 24, fontWeight: "600" }, body: { fontSize: 15, lineHeight: 24 },
-  action: { minHeight: 48, borderRadius: 999, padding: 12, flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center" }, actionText: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontWeight: "600", textAlign: "center" },
+  action: { minHeight: 48, borderRadius: 8, padding: 12, flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center" }, actionText: { flexShrink: 1, fontSize: 15, lineHeight: 22, fontWeight: "600", textAlign: "center" },
   disabled: { opacity: 0.45 }, state: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 24, gap: 16 },
 });

@@ -302,7 +302,7 @@ export default function ServiceMapCanvas({ providers, selectedProviderId, onProv
 const styles = StyleSheet.create({
   container: { ...StyleSheet.absoluteFill },
   emptyMap: { ...StyleSheet.absoluteFill, alignItems: "center", justifyContent: "center", gap: 8 },
-  emptyText: { fontSize: 12, fontWeight: "700" as const },
+  emptyText: { fontSize: 12, fontWeight: "800" as const },
   pin: {
     position: "absolute",
     width: 44,

@@ -228,6 +228,6 @@ const styles = StyleSheet.create({
   content: { padding: 20, maxWidth: 640, width: "100%", alignSelf: "center" }, name: { fontSize: 14, lineHeight: 22, marginBottom: 12 }, section: { gap: 12, paddingVertical: 20, borderTopWidth: StyleSheet.hairlineWidth },
   label: { fontSize: 15, lineHeight: 23, fontWeight: "600" }, imageRow: { gap: 8 }, logo: { height: 120, width: 120, borderRadius: 8, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   preview: { width: "100%", aspectRatio: 16 / 9, borderRadius: 8, overflow: "hidden", alignItems: "center", justifyContent: "center" }, tools: { flexDirection: "row", justifyContent: "flex-end", gap: 8 },
-  action: { minHeight: 44, borderRadius: 999, paddingHorizontal: 16, paddingVertical: 10, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" }, actionText: { flexShrink: 1, fontSize: 14, lineHeight: 22 },
+  action: { minHeight: 44, borderRadius: 8, paddingHorizontal: 16, paddingVertical: 10, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" }, actionText: { flexShrink: 1, fontSize: 14, lineHeight: 22 },
   disabled: { opacity: 0.45 }, count: { fontSize: 13, lineHeight: 20, textAlign: "right" }, notice: { gap: 12, paddingBottom: 20 }, state: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 24, gap: 16 },
 });

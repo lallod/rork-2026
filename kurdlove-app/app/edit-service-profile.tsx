@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1 }, header: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 16, paddingBottom: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   icon: { width: 44, height: 44, borderRadius: 8, alignItems: "center", justifyContent: "center" }, heading: { flex: 1, fontSize: 18, lineHeight: 26, fontWeight: "700" },
   content: { padding: 20, maxWidth: 640, width: "100%", alignSelf: "center" }, field: { marginBottom: 20 }, label: { fontSize: 14, lineHeight: 22, fontWeight: "600", marginBottom: 8 },
-  input: { minHeight: 48, borderWidth: 1, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, lineHeight: 24 }, description: { minHeight: 168, textAlignVertical: "top" },
+  input: { minHeight: 48, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, lineHeight: 24 }, description: { minHeight: 168, textAlignVertical: "top" },
   disabled: { opacity: 0.45 }, conflict: { gap: 12 }, error: { fontSize: 14, lineHeight: 22, textAlign: "center" }, reload: { minHeight: 44, borderRadius: 8, paddingHorizontal: 16, flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center" },
   state: { flex: 1, justifyContent: "center", alignItems: "center", paddingHorizontal: 24, gap: 16 },
 });

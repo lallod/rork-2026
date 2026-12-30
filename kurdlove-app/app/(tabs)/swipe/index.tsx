@@ -846,7 +846,7 @@ function SwipeContent() {
             <AnimatedActionButton testID="swipe-action-rewind" accessibilityLabel="Rewind last profile" disabled={swipeHistory.length === 0 || isSwiping} onPress={() => handleAction("rewind")} style={[styles.actionRewindStyle, { backgroundColor: colors.card, opacity: swipeHistory.length > 0 && !isSwiping ? 1 : 0.45 }, platformShadow({ color: colors.shadowColor, offsetY: 2, radius: 8, opacity: 0.08, elevation: 2 })]}><RotateCcw size={20} color={colors.warning} /></AnimatedActionButton>
             <AnimatedActionButton testID="swipe-action-nope" accessibilityLabel="Pass profile" disabled={isSwiping} onPress={() => handleAction("nope")} style={[styles.actionNopeStyle, { backgroundColor: colors.card, opacity: isSwiping ? 0.55 : 1 }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><X size={26} color={colors.nope} /></AnimatedActionButton>
             <AnimatedActionButton testID="swipe-action-superlike" accessibilityLabel={superlikeLimitReached ? "Daily Super Like limit reached" : "Super like profile"} disabled={superlikeLimitReached || isSwiping} onPress={() => handleAction("superlike")} style={[styles.actionSuperlikeStyle, { backgroundColor: colors.card, opacity: superlikeLimitReached || isSwiping ? 0.48 : 1 }, platformShadow({ color: colors.shadowColor, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Star size={24} color={superlikeLimitReached ? colors.mutedForeground : colors.gold} /></AnimatedActionButton>
-            <AnimatedActionButton testID="swipe-action-like" accessibilityLabel={likeLimitReached ? "Daily like limit reached" : "Like profile"} disabled={likeLimitReached || isSwiping} onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: likeLimitReached || isSwiping ? colors.border : colors.accent, opacity: likeLimitReached || isSwiping ? 0.58 : 1 }, platformShadow({ color: colors.accent, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color={likeLimitReached || isSwiping ? colors.mutedForeground : colors.primaryButtonText} fill={likeLimitReached || isSwiping ? "transparent" : colors.primaryButtonText} /></AnimatedActionButton>
+            <AnimatedActionButton testID="swipe-action-like" accessibilityLabel={likeLimitReached ? "Daily like limit reached" : "Like profile"} disabled={likeLimitReached || isSwiping} onPress={() => handleAction("like")} style={[styles.actionLikeStyle, { backgroundColor: likeLimitReached || isSwiping ? colors.border : colors.primary, opacity: likeLimitReached || isSwiping ? 0.58 : 1 }, platformShadow({ color: colors.primary, offsetY: 3, radius: 10, opacity: 0.12, elevation: 3 })]} large><Heart size={26} color={likeLimitReached || isSwiping ? colors.mutedForeground : "#FFFFFF"} fill={likeLimitReached || isSwiping ? "transparent" : "#FFFFFF"} /></AnimatedActionButton>
           </View>
         )}
       </View>
@@ -865,21 +865,21 @@ const styles = StyleSheet.create({
   headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
   limitsRow: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", alignItems: "center", columnGap: 14, rowGap: 3 },
   limitItem: { maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: 3 },
-  limitText: { flexShrink: 1, fontSize: 12, fontWeight: "600" as const },
+  limitText: { flexShrink: 1, fontSize: 11, fontWeight: "600" as const },
   liveModePill: { alignSelf: "center", minHeight: 22, borderRadius: 11, flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 9, paddingVertical: 3 },
   liveModeDot: { width: 6, height: 6, borderRadius: 3 },
-  premiumPill: { minWidth: 48, minHeight: 48, justifyContent: "center", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 20, paddingHorizontal: 12, paddingVertical: 8 },
-  premiumText: { fontSize: 12, fontWeight: "700" as const },
-  filterButton: { width: 48, height: 48, borderRadius: 20, justifyContent: "center", alignItems: "center" },
+  premiumPill: { minWidth: 48, minHeight: 48, justifyContent: "center", flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 22, paddingHorizontal: 12, paddingVertical: 8 },
+  premiumText: { fontSize: 11, fontWeight: "700" as const },
+  filterButton: { width: 48, height: 48, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   cardContainer: { flex: 1, alignItems: "center", paddingHorizontal: 6, paddingTop: 1, position: "relative", minHeight: 0 },
   actionNotice: { alignSelf: "center", borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 8, zIndex: 20 },
-  actionNoticeText: { fontSize: 12, fontWeight: "700" as const },
+  actionNoticeText: { fontSize: 12, fontWeight: "900" as const },
   cardWrapper: { position: "absolute", width: "100%", alignItems: "center" },
   stamp: { position: "absolute", top: 50, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 3, borderRadius: 12, transform: [{ rotate: "-18deg" }] },
   stampLike: { left: 30 },
-  stampLikeText: { fontSize: 28, fontWeight: "800" as const, letterSpacing: 0 },
+  stampLikeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 0 },
   stampNope: { right: 30, transform: [{ rotate: "18deg" }] },
-  stampNopeText: { fontSize: 28, fontWeight: "800" as const, letterSpacing: 0 },
+  stampNopeText: { fontSize: 30, fontWeight: "900" as const, letterSpacing: 0 },
   actionBar: { flexDirection: "row", justifyContent: "center", alignItems: "center", paddingTop: 6, marginBottom: 0, gap: 10, position: "relative", zIndex: 40, elevation: 8 },
   actionSmall: { width: 44, height: 44, borderRadius: 22, justifyContent: "center", alignItems: "center" },
   actionLarge: { width: 52, height: 52, borderRadius: 26, justifyContent: "center", alignItems: "center" },
@@ -896,12 +896,12 @@ const styles = StyleSheet.create({
   emptySubtitleCompact: { fontSize: 12, marginTop: 3, lineHeight: 16 },
   missingFieldWrap: { marginTop: 16, flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8, maxWidth: 320 },
   missingFieldPill: { minHeight: 34, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, paddingHorizontal: 12, alignItems: "center", justifyContent: "center" },
-  missingFieldText: { fontSize: 12, fontWeight: "700" as const },
+  missingFieldText: { fontSize: 12, fontWeight: "800" as const },
   emptyActionsCompact: { flexDirection: "row", gap: 8, marginTop: 6, alignSelf: "stretch" },
   emptyRewindButton: { marginTop: 18, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
   emptyResetButton: { marginTop: 12, paddingHorizontal: 20, paddingVertical: 12, borderRadius: 8, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", gap: 8 },
   emptyButtonCompact: { flex: 1, justifyContent: "center", marginTop: 0, paddingHorizontal: 10, paddingVertical: 6 },
-  emptyRewindText: { fontSize: 14, fontWeight: "700" as const },
+  emptyRewindText: { fontSize: 14, fontWeight: "800" as const },
   emptyActionTextCompact: { fontSize: 12 },
   adjustButton: { marginTop: 24, paddingHorizontal: 28, paddingVertical: 14, borderRadius: 8, flexDirection: "row", alignItems: "center", gap: 8 },
   adjustButtonCompact: { flex: 1, justifyContent: "center", marginTop: 0, paddingHorizontal: 10, paddingVertical: 7 },

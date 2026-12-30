@@ -247,7 +247,7 @@ const styles = StyleSheet.create({
   },
   loadingTitle: {
     fontSize: 17,
-    fontWeight: "700" as const,
+    fontWeight: "900" as const,
   },
   loadingText: {
     fontSize: 13,
@@ -261,11 +261,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 8,
     paddingHorizontal: 18,
-    borderRadius: 999,
+    borderRadius: 8,
   },
   retryButtonText: {
     fontSize: 14,
-    fontWeight: "700" as const,
+    fontWeight: "800" as const,
   },
 });
 

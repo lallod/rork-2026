@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   tool: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: 6, maxWidth: "100%" },
   hint: { fontSize: 13, lineHeight: 19, marginBottom: 8 },
   label: { flexShrink: 1, fontSize: 13, fontWeight: "600" },
-  option: { borderWidth: 1, borderRadius: 8, padding: 12, marginTop: 8, minHeight: 44 },
+  option: { borderWidth: 1, borderRadius: 6, padding: 12, marginTop: 8, minHeight: 44 },
   preview: { fontSize: 13, lineHeight: 20, marginTop: 8 },
-  confirm: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", minHeight: 44, borderRadius: 8, padding: 10, marginTop: 16 },
+  confirm: { flexDirection: "row", gap: 8, alignItems: "center", justifyContent: "center", minHeight: 44, borderRadius: 6, padding: 10, marginTop: 16 },
 });

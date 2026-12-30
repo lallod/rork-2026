@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   discoverChipRow: { flexDirection: "row", paddingHorizontal: 16, gap: 8, paddingBottom: 14 },
   discoverChip: { width: 70, height: 32, borderRadius: 16 },
   discoverGrid: { flexDirection: "row", flexWrap: "wrap", paddingHorizontal: 16, gap: GRID_GAP },
-  discoverCard: { borderRadius: 20 },
+  discoverCard: { borderRadius: 8 },
   profileTop: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingTop: 16, paddingBottom: 12 },
   profileAvatar: { width: 86, height: 86, borderRadius: 43, marginRight: 24 },
   profileStats: { flex: 1, flexDirection: "row", justifyContent: "space-around" },
