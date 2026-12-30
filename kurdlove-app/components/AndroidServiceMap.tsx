@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Linking, StyleSheet, View } from "react-native";
+import { Animated, Linking, Platform, StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { MapPin, Minus, Plus } from "lucide-react-native";
@@ -120,7 +120,7 @@ function MapViewport({ points, size, onProviderPress, onUnavailableChange }: Pro
 }
 
 const styles = StyleSheet.create({
-  frame: { ...StyleSheet.absoluteFill, overflow: "hidden", direction: "ltr" },
+  frame: { ...StyleSheet.absoluteFill, overflow: "hidden", ...(Platform.OS === "web" ? { writingDirection: "ltr" as const } : { direction: "ltr" as const }) },
   tile: { position: "absolute", width: TILE_SIZE, height: TILE_SIZE },
   target: { position: "absolute", width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   pin: { width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderColor: "#fff", alignItems: "center", justifyContent: "center", elevation: 3 },
